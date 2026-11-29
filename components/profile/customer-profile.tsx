@@ -14,7 +14,10 @@ import { generalSans } from '@/lib/fonts/storefront'
 import { profileDisplayName } from '@/lib/validations/account-profile'
 import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
+import { ProfileAddressesTab } from './profile-addresses-tab'
 import { ProfileInformationCard } from './profile-information-card'
+import { ProfileOrdersTab } from './profile-orders-tab'
+import { ProfilePreferencesTab } from './profile-preferences-tab'
 import { ProfileSecurity, ProfileUnavailable } from './profile-tab-content'
 import { ProfileWishlistTab } from './profile-wishlist-tab'
 
@@ -125,7 +128,10 @@ export function CustomerProfile() {
               .filter(
                 (tab) =>
                   tab.value !== 'personal-info' &&
+                  tab.value !== 'orders' &&
+                  tab.value !== 'addresses' &&
                   tab.value !== 'wishlist' &&
+                  tab.value !== 'preferences' &&
                   tab.value !== 'security',
               )
               .map((tab) => (
@@ -134,8 +140,20 @@ export function CustomerProfile() {
                 </TabsContent>
               ))}
 
+            <TabsContent value='orders'>
+              <ProfileOrdersTab />
+            </TabsContent>
+
+            <TabsContent value='addresses'>
+              <ProfileAddressesTab />
+            </TabsContent>
+
             <TabsContent value='wishlist'>
               <ProfileWishlistTab />
+            </TabsContent>
+
+            <TabsContent value='preferences'>
+              <ProfilePreferencesTab />
             </TabsContent>
 
             <TabsContent value='security'>
