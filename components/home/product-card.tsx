@@ -11,7 +11,7 @@ import {
 } from '@/hooks/use-account-endpoint'
 import { useApiRequest } from '@/hooks/use-api-request'
 import { useToast } from '@/stores/hooks/use-toast'
-import type { WishlistChangeResponse } from '@/types/account'
+import type { WishlistChangeResponse, WishlistItem } from '@/types/account'
 import type { CatalogProduct } from '@/types/catalog'
 import { Heart } from 'lucide-react'
 import Image from 'next/image'
@@ -21,10 +21,15 @@ export function HomeProductCard({
   product,
   imageSizes = '(max-width: 767px) 50vw, 25vw',
 }: {
-  product: CatalogProduct
+  product: CatalogProduct | WishlistItem
   imageSizes?: string
 }) {
-  const [image, alternate] = product.images
+  const productId = 'product_id' in product ? product.product_id : product.id
+  const imageUrl = 'images' in product ? product.images[0]?.url : product.image_url
+  const imageAlt = 'images' in product ? product.images[0]?.alt : product.image_alt
+  const alternate = 'images' in product ? product.images[1] : undefined
+  const isUnavailable = 'stock' in product ? product.stock === 0 : !product.available
+
   const { toast } = useToast()
   const { mutate } = useSWRConfig()
   const submitting = useRef(false)
@@ -36,8 +41,8 @@ export function HomeProductCard({
 
   // Determine if the product is already saved in the user's wishlist
   const isSaved =
-    wishlistData?.data?.items.some((item) => item.product_id === product.id) ??
-    false
+    'product_id' in product ||
+    (wishlistData?.data?.items.some((item) => item.product_id === productId) ?? false)
 
   const { execute, loading } = useApiRequest<WishlistChangeResponse>()
 
@@ -59,7 +64,7 @@ export function HomeProductCard({
     try {
       const response = await execute(
         isSaved ? 'delete' : 'put',
-        `/account/wishlist/${product.id}`,
+        `/account/wishlist/${productId}`,
       )
 
       toast(
@@ -104,10 +109,10 @@ export function HomeProductCard({
           aria-label={`View ${product.name}`}
           className='group absolute inset-0 overflow-hidden'
         >
-          {image && (
+          {imageUrl && (
             <Image
-              src={image.url}
-              alt={image.alt}
+              src={imageUrl}
+              alt={imageAlt || product.name}
               fill
               sizes={imageSizes}
               className='object-cover'
@@ -150,12 +155,14 @@ export function HomeProductCard({
         <p className='text-sm font-medium'>
           <CatalogPriceLabel
             price={product.display_price}
-            starting={product.pricing_type === 'starting_from'}
+            starting={'pricing_type' in product && product.pricing_type === 'starting_from'}
           />
         </p>
       </div>
-      {product.stock === 0 && (
-        <p className='text-xs text-red-700'>Out of stock</p>
+      {isUnavailable && (
+        <p className='text-xs text-red-700'>
+          {'stock' in product ? 'Out of stock' : 'Currently unavailable'}
+        </p>
       )}
     </article>
   )

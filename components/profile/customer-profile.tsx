@@ -16,6 +16,7 @@ import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 import { ProfileInformationCard } from './profile-information-card'
 import { ProfileSecurity, ProfileUnavailable } from './profile-tab-content'
+import { ProfileWishlistTab } from './profile-wishlist-tab'
 
 const tabs = [
   { value: 'personal-info', label: 'Personal information' },
@@ -123,13 +124,19 @@ export function CustomerProfile() {
             {tabs
               .filter(
                 (tab) =>
-                  tab.value !== 'personal-info' && tab.value !== 'security',
+                  tab.value !== 'personal-info' &&
+                  tab.value !== 'wishlist' &&
+                  tab.value !== 'security',
               )
               .map((tab) => (
                 <TabsContent key={tab.value} value={tab.value}>
                   <ProfileUnavailable title={tab.label} />
                 </TabsContent>
               ))}
+
+            <TabsContent value='wishlist'>
+              <ProfileWishlistTab />
+            </TabsContent>
 
             <TabsContent value='security'>
               <ProfileSecurity />
