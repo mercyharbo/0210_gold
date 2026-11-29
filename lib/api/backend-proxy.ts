@@ -1,10 +1,37 @@
-import { backendCookieHeader, hasBackendSession } from '@/lib/auth/backend-cookies'
-import { isPublicBackendPath } from './backend-routes'
+import { backendCookieHeader } from '@/lib/auth/backend-cookies'
 import { jsonResponse } from './response'
 import type { ApiMethod } from './types'
 
-export { getBackendPath } from './backend-routes'
 const methodsWithBody = new Set<ApiMethod>(['POST', 'PUT', 'PATCH', 'DELETE'])
+
+// Only these two historical frontend names differ from the FastAPI paths.
+const legacyAliases = new Map([
+  ['identity/me', 'auth/me'],
+  ['identity/bootstrap', 'auth/bootstrap'],
+])
+
+export function getBackendPath(endpoint: string) {
+  const segments = endpoint.split('/')
+
+  // Validate URL structure, not business IDs or a list of permitted endpoints.
+  if (segments.some((segment) => !segment || segment === '.' || segment === '..' ||
+    /[\\%?#]/.test(segment) || Array.from(segment).some((character) =>
+      character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127))) {
+    return null
+  }
+
+  if (segments[0] === 'v1') {
+    segments.shift()
+  }
+  if (!segments.length) {
+    return null
+  }
+
+  const path = segments.join('/')
+  const backendPath = legacyAliases.get(path) ?? path
+
+  return `/v1/${backendPath.split('/').map(encodeURIComponent).join('/')}`
+}
 
 function unavailable(code: string, message: string) {
   return jsonResponse({ success: false, status: 503, error: { code, message } })
@@ -18,7 +45,7 @@ function googleFailure(request: Request, error: string) {
 }
 
 export async function proxyBackendRequest(request: Request, method: ApiMethod, backendPath: string) {
-  const callback = backendPath === '/v1/auth/google/callback'
+  const callback = method === 'GET' && backendPath === '/v1/auth/google/callback'
   let backend: URL
   try {
     backend = new URL(process.env.BACKEND_URL ?? '')
@@ -33,12 +60,10 @@ export async function proxyBackendRequest(request: Request, method: ApiMethod, b
     return jsonResponse({ success: false, status: 403,
       error: { code: 'INVALID_ORIGIN', message: 'Request origin is not allowed.' } })
   }
-  if (!isPublicBackendPath(backendPath) && !hasBackendSession(request.headers.get('cookie'))) {
-    return jsonResponse({ success: false, status: 401,
-      error: { code: 'UNAUTHENTICATED', message: 'Sign in to continue.' } })
-  }
+  // FastAPI decides which endpoints are public and validates every protected request.
   const headers = new Headers()
-  for (const name of ['accept', 'content-type', 'origin', 'x-csrf-token', 'sec-fetch-site']) {
+  for (const name of ['accept', 'content-type', 'origin', 'x-csrf-token', 'sec-fetch-site',
+    'idempotency-key', 'x-bachs-signature-v2', 'x-bachs-signature', 'x-bachs-timestamp']) {
     const value = request.headers.get(name)
     if (value) headers.set(name, value)
   }

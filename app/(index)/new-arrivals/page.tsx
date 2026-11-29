@@ -6,11 +6,14 @@ import type { BrowseSearchParams } from '@/lib/catalog/browse-query'
 
 export const metadata: Metadata = {
   title: 'New arrivals | FM LUXE',
-  description: 'Explore the latest additions to the FM LUXE gold jewellery collection.',
+  description:
+    'Explore the latest additions to the FM LUXE gold jewellery collection.',
   alternates: { canonical: '/new-arrivals' },
 }
 
-export default async function NewArrivalsPage({ searchParams }: {
+export default async function NewArrivalsPage({
+  searchParams,
+}: {
   searchParams: Promise<BrowseSearchParams>
 }) {
   const catalogContent = await readBrowseContent(searchParams)

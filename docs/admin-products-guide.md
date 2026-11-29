@@ -13,12 +13,12 @@ UI is preserved; its dropzone and slug helper are shared without changing behavi
 - `components/admin/products/product-form.tsx`: `handleCreateProduct` and
   `handleUpdateProduct` visibly call POST/PUT with `productPayload(values)`.
 - `products-client.tsx`: `handleDeleteProducts` calls DELETE after `ConfirmDialog`.
-- `useApiRequest` adds fresh CSRF and cookies. The existing allowlisted Next.js
+- `useApiRequest` adds fresh CSRF and cookies. The automatic Next.js
   proxy forwards to FastAPI, which independently enforces administrator permissions.
 
 Routes: `/admin/products`, `/admin/products/new`, `/admin/products/{id}`. The older
 `/{id}/edit` route redirects to the single editor. Initial reads show plain loading
-text. IDs remain opaque in the UI; FastAPI/proxy still enforce their current contract.
+text. IDs remain opaque in the UI; FastAPI validates their contract.
 
 Core filters: product name, category slug, status, label, availability and sort.
 All search/filtering/pagination is server-side, with 24 rows per page. API advanced

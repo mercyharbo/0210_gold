@@ -11,7 +11,7 @@ browser cache. The storefront layout composes its header and footer directly.
 2. Sections receive their initial result directly and call focused read hooks
    from `hooks/use-home-endpoint.ts`.
 3. Hooks reuse `useCatalogRead` and `apiFetcher`. Browser requests use explicit
-   `/api/catalog/**` keys forwarded through the allowlisted proxy to FastAPI.
+   `/api/catalog/**` keys forwarded automatically to FastAPI `/v1/catalog/**`.
 4. SWR owns data, loading, errors and refresh. Sections retain stale content on
    refresh errors and call their own `mutate` for targeted retries.
 

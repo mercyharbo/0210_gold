@@ -12,7 +12,7 @@ in `app/(auth)/login/page.tsx`. There is no separate login form component.
    `X-CSRF-Token` automatically. Concurrent protocol reads share one promise; each
    mutation still owns its own loading/errors. Features do not repeat header setup.
 4. The existing transport prefixes `/api` and includes cookies automatically.
-5. The allowlisted Next.js handler forwards the request to FastAPI `/v1/auth/login`.
+5. The automatic Next.js proxy forwards the request to FastAPI `/v1/auth/login`.
    No Neon client, SQL call or Supabase action runs in the login page.
 6. FastAPI validates credentials, initializes the profile and returns an HttpOnly
    session cookie. Next.js preserves every `Set-Cookie` header separately.
@@ -76,3 +76,27 @@ hooks or stores. No catalog forms were rewritten as part of login.
 The generated `types/api-schema.d.ts` comes from FastAPI OpenAPI. Small aliases in
 `types/authentication.ts` reference those schemas; do not hand-edit generated types.
 Proxy/session regression checks: `node --test scripts/test-login-proxy.mjs`.
+
+## Adding another API integration
+
+Call the backend path without `/v1` in the owning component. For example:
+
+```ts
+await execute('put', `/account/wishlist/${product.id}`)
+```
+
+The transport adds `/api`; the proxy forwards `/api/account/wishlist/{id}` to
+FastAPI `/v1/account/wishlist/{id}`. GET hooks use full `/api/**` keys as before.
+All seven HTTP methods are forwarded. There is no per-endpoint registration or
+frontend public/protected API registry; FastAPI validates methods, payloads,
+identifiers, authentication and permissions. Its 401/403/404/405 responses pass through.
+
+The fixed server-only `BACKEND_URL`, mutation origin checks, CSRF headers, session
+cookies, separate `Set-Cookie` headers, no-store policy and timeouts remain in place.
+Unsafe URL paths are rejected. Existing `/api/v1/auth/google/callback` and legacy
+`/identity/me` and `/identity/bootstrap` names remain compatible. No auth SDK
+fallback or legacy catch-all dispatcher runs for forwarded requests.
+
+Idempotency headers are forwarded for order/payment integrations. Bachs webhooks
+still go directly to FastAPI; provider callbacks are not browser-origin requests.
+Existing dedicated local routes, such as `/api/states`, remain separate.

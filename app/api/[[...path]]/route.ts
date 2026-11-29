@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server'
 
 import { getBackendPath, proxyBackendRequest } from '@/lib/api/backend-proxy'
-import { dispatchApiRequest } from '@/lib/api/dispatch'
+import { jsonResponse } from '@/lib/api/response'
 import type { ApiMethod } from '@/lib/api/types'
 
 type ApiRouteContext = {
@@ -16,17 +16,14 @@ async function handleApiRequest(
   context: ApiRouteContext,
 ) {
   const { path = [] } = await context.params
-  const endpoint = path
-    .map((segment) => segment.trim())
-    .filter(Boolean)
-    .join('/')
-  const backendPath = getBackendPath(method, endpoint)
+  const backendPath = getBackendPath(path.join('/'))
 
   if (backendPath) {
     return proxyBackendRequest(request, method, backendPath)
   }
 
-  return dispatchApiRequest(request, method, path)
+  return jsonResponse({ success: false, status: 400,
+    error: { code: 'INVALID_API_PATH', message: 'The API path is invalid.' } })
 }
 
 export function GET(request: NextRequest, context: ApiRouteContext) {
@@ -47,4 +44,12 @@ export function PATCH(request: NextRequest, context: ApiRouteContext) {
 
 export function DELETE(request: NextRequest, context: ApiRouteContext) {
   return handleApiRequest(request, 'DELETE', context)
+}
+
+export function HEAD(request: NextRequest, context: ApiRouteContext) {
+  return handleApiRequest(request, 'HEAD', context)
+}
+
+export function OPTIONS(request: NextRequest, context: ApiRouteContext) {
+  return handleApiRequest(request, 'OPTIONS', context)
 }

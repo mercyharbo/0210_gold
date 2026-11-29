@@ -1,18 +1,104 @@
+'use client'
+
+import { useRef, type MouseEvent } from 'react'
+import { useSWRConfig } from 'swr'
+
 import { CatalogPriceLabel } from '@/components/catalog/price'
+import { Button } from '@/components/ui/button'
+import {
+  accountWishlistKey,
+  useAccountWishlist,
+} from '@/hooks/use-account-endpoint'
+import { useApiRequest } from '@/hooks/use-api-request'
+import { useToast } from '@/stores/hooks/use-toast'
+import type { WishlistChangeResponse } from '@/types/account'
 import type { CatalogProduct } from '@/types/catalog'
 import { Heart } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 
-export function HomeProductCard({ product, imageSizes = '(max-width: 767px) 50vw, 25vw' }: {
+export function HomeProductCard({
+  product,
+  imageSizes = '(max-width: 767px) 50vw, 25vw',
+}: {
   product: CatalogProduct
   imageSizes?: string
 }) {
   const [image, alternate] = product.images
+  const { toast } = useToast()
+  const { mutate } = useSWRConfig()
+  const submitting = useRef(false)
+  const {
+    data: wishlistData,
+    isLoading: isWishlistLoading,
+    error: wishlistError,
+  } = useAccountWishlist()
+
+  // Determine if the product is already saved in the user's wishlist
+  const isSaved =
+    wishlistData?.data?.items.some((item) => item.product_id === product.id) ??
+    false
+
+  const { execute, loading } = useApiRequest<WishlistChangeResponse>()
+
+  // Handle adding/removing the product from the user's wishlist
+  async function handleToggleWishlist(event: MouseEvent<HTMLButtonElement>) {
+    event.preventDefault()
+
+    if (submitting.current || loading || isWishlistLoading) {
+      return
+    }
+
+    if (wishlistError) {
+      toast(wishlistError.message, 'failure')
+      return
+    }
+
+    submitting.current = true
+
+    try {
+      const response = await execute(
+        isSaved ? 'delete' : 'put',
+        `/account/wishlist/${product.id}`,
+      )
+
+      toast(
+        response.message ||
+          (isSaved ? 'Removed from wishlist.' : 'Added to wishlist.'),
+        'success',
+      )
+    } catch (error: unknown) {
+      toast(
+        error instanceof Error
+          ? error.message
+          : 'Unable to update your wishlist.',
+        'failure',
+      )
+      submitting.current = false
+      return
+    }
+
+    // Refresh every mounted wishlist view; a refresh failure is not a failed save.
+    try {
+      await mutate(
+        (key) =>
+          typeof key === 'string' &&
+          (key === accountWishlistKey ||
+            key.startsWith(`${accountWishlistKey}?`)),
+      )
+    } catch {
+      toast(
+        'Your wishlist was updated, but refreshing it failed. Please refresh the page.',
+        'warning',
+      )
+    } finally {
+      submitting.current = false
+    }
+  }
 
   return (
     <article className='flex min-w-0 flex-col gap-2'>
-      <div className='relative aspect-[7/10] bg-[#f0f0f0]'>
+      <div className='relative aspect-7/10 bg-[#f0f0f0]'>
         <Link
           href={`/products/${product.slug}`}
           aria-label={`View ${product.name}`}
@@ -37,17 +123,29 @@ export function HomeProductCard({ product, imageSizes = '(max-width: 767px) 50vw
             />
           )}
         </Link>
-        <Link
-          href='/profile?tab=wishlist'
-          aria-label={`Favorites for ${product.name}`}
-          className='absolute left-4 top-4'
+        <Button
+          type='button'
+          variant='ghost'
+          onClick={handleToggleWishlist}
+          disabled={loading || isWishlistLoading}
+          aria-busy={loading || isWishlistLoading}
+          aria-pressed={isSaved}
+          aria-label={
+            isSaved
+              ? `Remove ${product.name} from wishlist`
+              : `Save ${product.name} to wishlist`
+          }
+          className='absolute left-2 top-2 size-9 rounded-none p-0 text-black
+            hover:text-[#e10600] aria-pressed:text-[#e10600] disabled:opacity-50'
         >
-          <Heart className='size-4' strokeWidth={1.5} />
-        </Link>
+          <Heart fill={isSaved ? 'currentColor' : 'none'} strokeWidth={1.5} />
+        </Button>
       </div>
       <div className='flex flex-col gap-1'>
         <Link href={`/products/${product.slug}`}>
-          <h3 className='break-words text-sm font-semibold leading-[1.6]'>{product.name}</h3>
+          <h3 className='break-words text-sm font-semibold leading-1.5'>
+            {product.name}
+          </h3>
         </Link>
         <p className='text-sm font-medium'>
           <CatalogPriceLabel

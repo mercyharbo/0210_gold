@@ -4,7 +4,7 @@
 in active categories. `GET /v1/admin/products` requires a verified admin/super_admin
 cookie session or bearer identity and includes unpublished records by default.
 Cookie GET requests do not require CSRF. Browser calls use `/api/catalog/products`
-or `/api/admin/products` through the existing allowlisted Next.js proxy.
+or `/api/admin/products` through the automatic Next.js proxy. No frontend endpoint registration is needed.
 
 Every filter is optional and single-valued. Supplied filters combine with AND.
 Omitted filters retain existing behavior; unknown query names are ignored.

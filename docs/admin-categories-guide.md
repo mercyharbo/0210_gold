@@ -14,7 +14,7 @@ composes the interface and does not repeat the session request.
    and visible POST/PUT calls. `categories-client.tsx` owns DELETE and confirmation.
 3. `useApiRequest` obtains fresh CSRF and sends cookies automatically. Handlers
    never add authorization headers or call Neon/Supabase directly.
-4. The existing allowlisted `/api/**` proxy forwards to FastAPI `/v1/**`.
+4. The automatic `/api/**` proxy forwards to FastAPI `/v1/**`; no endpoint registration is needed.
 5. Confirmed writes toast the server message, then revalidate affected category
    and product SWR keys. A refresh failure does not retry the write.
 

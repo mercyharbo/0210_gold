@@ -92,6 +92,7 @@ Use the `nextjs-api-state` skill for frontend request and state architecture.
 - Reuse the existing API transport, fetcher, and typed error handling. Do not introduce competing request wrappers.
 - `useApiRequest` centrally obtains fresh CSRF through the focused SWR auth read and attaches the security header to mutations. Do not repeat CSRF/header setup in feature handlers; keep their method, endpoint and payload visible.
 - Browser application requests use same-origin `/api/**`. Keep backend origins and secrets server-only. FastAPI owns authorization, validation, business rules, and authoritative totals.
+- Forward versioned backend endpoints automatically: `/api/<path>` maps to `/v1/<path>`. Do not maintain per-endpoint or per-method frontend allowlists or a second public/protected route registry. Keep the fixed backend origin, safe path handling, cookie forwarding and mutation origin/CSRF protections; FastAPI owns endpoint permissions.
 - Where OAuth redirects or session-cookie protocols require the official provider SDK, keep those SDK calls visible in the owning auth form and document the exception. Do not force protocol operations through an incompatible wrapper.
 
 ## State Ownership and Prop Drilling
@@ -143,7 +144,7 @@ Use the `nextjs-api-state` skill for frontend request and state architecture.
 - Document behavior needed for correct integration, such as units/currency, timestamps, idempotency, webhook signature requirements, and state transitions when relevant to that endpoint.
 - Express authentication through OpenAPI security schemes so Swagger UI clearly shows protected endpoints and supports authorization.
 - Keep `/docs`, `/redoc`, and `/openapi.json` consistent with runtime behavior. Verify examples and schemas against actual responses with focused checks.
-- Regenerate frontend OpenAPI TypeScript types when integrating public contract changes into the website. During explicitly backend-only phases, defer frontend generation and proxy allowlist changes until website integration. Do not manually edit generated types or maintain conflicting handwritten copies.
+- Regenerate frontend OpenAPI TypeScript types when integrating public contract changes into the website. During explicitly backend-only phases, defer frontend generation until website integration. New versioned endpoints require no frontend proxy registration. Do not manually edit generated types or maintain conflicting handwritten copies.
 - Update backend setup documentation when configuration, startup commands, or integration requirements change. An endpoint is not complete until another developer can understand and exercise its documented contract.
 
 # Product Scope and Migration Boundaries

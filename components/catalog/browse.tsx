@@ -76,11 +76,11 @@ export function CatalogBrowse({
   return (
     <section className='flex w-full flex-col gap-12 px-6 pb-12 pt-10 md:gap-16'>
       <div className='flex flex-col gap-4'>
-        <h1 className='text-2xl font-semibold leading-[1.4] md:text-4xl'>
+        <h1 className='text-2xl font-semibold leading-1 md:text-4xl'>
           {heading}
         </h1>
 
-        <p className='max-w-[520px] text-sm leading-[1.6]'>
+        <p className='max-w-[520px] text-sm leading-1.5'>
           {description}
         </p>
       </div>

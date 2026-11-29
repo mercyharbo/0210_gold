@@ -24,28 +24,31 @@ const { getBackendPath, proxyBackendRequest } = load('lib/api/backend-proxy.ts')
 const { loginDestination, verifiedSessionRole } = load('lib/auth/login-destination.ts')
 process.env.BACKEND_URL = 'http://backend.invalid:8000'
 
-test('allowlist accepts only the selected auth methods and callback path', () => {
-  assert.equal(getBackendPath('GET', 'account/profile'), '/v1/account/profile')
-  assert.equal(getBackendPath('PATCH', 'account/profile'), '/v1/account/profile')
-  for (const method of ['POST', 'PUT', 'DELETE']) assert.equal(getBackendPath(method, 'account/profile'), null)
-  assert.equal(getBackendPath('POST', 'auth/login'), '/v1/auth/login')
-  assert.equal(getBackendPath('POST', 'auth/signup'), '/v1/auth/signup')
-  assert.equal(getBackendPath('GET', 'auth/csrf'), '/v1/auth/csrf')
-  assert.equal(getBackendPath('POST', 'auth/email-verification/confirm'), '/v1/auth/email-verification/confirm')
-  assert.equal(getBackendPath('POST', 'auth/password-reset/request'), '/v1/auth/password-reset/request')
-  assert.equal(getBackendPath('GET', 'auth/password-reset/request'), null)
-  assert.equal(getBackendPath('POST', 'auth/password-reset/confirm'), '/v1/auth/password-reset/confirm')
-  assert.equal(getBackendPath('GET', 'auth/password-reset/confirm'), null)
-  assert.equal(getBackendPath('GET', 'v1/auth/google/callback'), '/v1/auth/google/callback')
-  for (const [method, endpoint] of [['GET', 'auth/login'], ['GET', 'auth/signup'],
-    ['POST', 'v1/auth/google/callback'], ['POST', 'auth/google/start/extra'], ['DELETE', 'admin/categories/invalid']]) {
-    assert.equal(getBackendPath(method, endpoint), null)
+test('backend paths forward automatically, preserving existing aliases and callback URLs', () => {
+  for (const endpoint of ['account/profile', 'account/wishlist', 'account/wishlist/product-id',
+    'catalog/products/ring/reviews', 'orders/order-id/payment-attempts', 'auth/login',
+    'auth/signup', 'auth/password-reset/confirm', 'admin/categories/short-id', 'future/resource', 'toString', '__proto__']) {
+    assert.equal(getBackendPath(endpoint), `/v1/${endpoint}`)
+    assert.equal(getBackendPath(`v1/${endpoint}`), `/v1/${endpoint}`)
+  }
+  assert.equal(getBackendPath('identity/me'), '/v1/auth/me')
+  assert.equal(getBackendPath('identity/bootstrap'), '/v1/auth/bootstrap')
+  assert.equal(getBackendPath('v1/auth/google/callback'), '/v1/auth/google/callback')
+  assert.equal(getBackendPath('catalog/products/a ring'), '/v1/catalog/products/a%20ring')
+  for (const endpoint of ['', 'v1', '/account/profile', 'account//profile', '../health',
+    'account/../auth/login', 'account/%2e%2e/login', 'https://evil.invalid',
+    '//evil.invalid', 'account\\profile', 'account/profile?admin=1', 'account/profile#admin', 'bad\npath']) {
+    assert.equal(getBackendPath(endpoint), null)
   }
 })
 
-test('profile proxy requires a session and preserves PATCH field errors and cookies', async (t) => {
+test('FastAPI decides authentication; proxy preserves its 401 and PATCH field errors', async (t) => {
   const fetch = t.mock.method(globalThis, 'fetch', async (url, options) => {
     assert.equal(url.pathname, '/v1/account/profile')
+    if (options.method === 'GET') {
+      assert.equal(options.headers.get('cookie'), null)
+      return Response.json({ error: { code: 'UNAUTHENTICATED', message: 'Sign in to continue.' } }, { status: 401 })
+    }
     assert.equal(options.headers.get('cookie'), 'fmluxe_session=opaque; fmluxe_csrf=csrf')
     assert.equal(options.headers.get('x-csrf-token'), 'csrf')
     return Response.json({ success: false, status: 422, error: {
@@ -54,13 +57,38 @@ test('profile proxy requires a session and preserves PATCH field errors and cook
   })
   const guest = await proxyBackendRequest(new Request('http://localhost:4100/api/account/profile'), 'GET', '/v1/account/profile')
   assert.equal(guest.status, 401)
-  assert.equal(fetch.mock.callCount(), 0)
+  assert.equal(fetch.mock.callCount(), 1)
   const response = await proxyBackendRequest(new Request('http://localhost:4100/api/account/profile', {
     method: 'PATCH', headers: { Origin: 'http://localhost:4100', Cookie: 'fmluxe_session=opaque; fmluxe_csrf=csrf',
       'X-CSRF-Token': 'csrf' }, body: '{"phone":"bad"}',
   }), 'PATCH', '/v1/account/profile')
   assert.equal(response.status, 422)
   assert.deepEqual((await response.json()).error.fieldErrors, { phone: ['Invalid phone.'] })
+})
+
+test('automatic forwarding preserves methods, query parameters, raw bodies and idempotency', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url.origin, 'http://backend.invalid:8000')
+    assert.equal(url.pathname, '/v1/future/resource')
+    assert.equal(url.search, '?page=2&page_size=24')
+    assert.equal(options.headers.get('idempotency-key'), 'request-123')
+    assert.equal(options.headers.get('cookie'), 'fmluxe_session=opaque')
+    assert.equal(options.headers.get('authorization'), null)
+    const write = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(options.method)
+    assert.equal(options.body ? new TextDecoder().decode(options.body) : undefined, write ? '{"value":1}' : undefined)
+    return new Response(null, { status: 405 })
+  })
+  for (const method of ['GET', 'HEAD', 'OPTIONS', 'POST', 'PUT', 'PATCH', 'DELETE']) {
+    const write = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)
+    const request = new Request('http://localhost:4100/api/future/resource?page=2&page_size=24', {
+      method, body: write ? '{"value":1}' : undefined,
+      headers: { Origin: 'http://localhost:4100', 'Idempotency-Key': 'request-123',
+        Cookie: 'fmluxe_session=opaque; sdk=ignored', Authorization: 'Bearer ignored' },
+    })
+    const response = await proxyBackendRequest(request, method, getBackendPath('future/resource'))
+    assert.equal(response.status, 405)
+  }
+  assert.equal(fetch.mock.callCount(), 7)
 })
 
 test('profile changes send only contact edits and null clears; validation rejects invalid values', () => {
@@ -97,15 +125,19 @@ test('login forwards CSRF and backend cookies; preserves distinct HttpOnly cooki
   assert.equal(response.headers.get('cache-control'), 'private, no-store')
 })
 
-test('cross-origin writes and protected requests without cookies never reach backend', async (t) => {
-  const fetch = t.mock.method(globalThis, 'fetch', () => { throw Error('Must not run') })
+test('cross-origin writes never reach backend; guest authorization is enforced by FastAPI', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async (_url, options) => {
+    assert.equal(options.headers.get('authorization'), null)
+    return Response.json({ error: { code: 'UNAUTHENTICATED' } }, { status: 401 })
+  })
   assert.equal((await proxyBackendRequest(new Request('http://localhost:4100/api/auth/login', {
     method: 'POST', headers: { Origin: 'https://evil.invalid' },
   }), 'POST', '/v1/auth/login')).status, 403)
+  assert.equal(fetch.mock.callCount(), 0)
   assert.equal((await proxyBackendRequest(new Request('http://localhost:4100/api/admin/categories', {
     headers: { Authorization: 'Bearer ignored' },
   }), 'GET', '/v1/admin/categories')).status, 401)
-  assert.equal(fetch.mock.callCount(), 0)
+  assert.equal(fetch.mock.callCount(), 1)
 })
 
 test('backend permission failures are preserved, not treated as successful empty data', async (t) => {

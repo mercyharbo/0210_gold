@@ -62,7 +62,7 @@ export function useApiRequest<
 
       try {
         const headers = new Headers(options?.headers)
-        if (method.toUpperCase() !== 'GET') {
+        if (!['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase())) {
           headers.set('X-CSRF-Token', await freshCsrf(refreshCsrf))
         }
         const nextResponse = await apiRequest<TResponse>(
