@@ -62,3 +62,8 @@ Record meaningful outcomes, not every command. Keep credentials, customer inform
 - The approved existing membership limit remains: only the shared first 100 saved products are checked. Larger-wishlist membership is not claimed to work; no pagination scanner or backend membership endpoint was introduced.
 - Checks: 39 mocked component/proxy/read tests passed, changed-file lint passed, TypeScript passed and the merge diff was checked for unrelated reversions. No real account, backend data, browser/UI test, broad build, push or deployment was involved.
 - The automatic safety review initially blocked bulk conflict resolution. The initial working tree was verified clean, conflicted main-side blobs were verified against pre-merge HEAD and the affected files were backed up outside the repository before the reviewed resolution succeeded.
+
+## 2026-12-02 — Product gallery controls
+
+- Moved previous/next image buttons to the vertical middle of the main image while keeping the counter at bottom center. The overlay does not intercept swipes outside the buttons; thumbnails, disabled boundaries and reduced-motion behavior are unchanged.
+- Verification: scoped lint and whitespace checks only; no browser/UI tests, API changes or build rerun for this positioning change.

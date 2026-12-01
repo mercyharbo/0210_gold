@@ -77,21 +77,17 @@ export function ProductGallery({ images, productName }: {
         </div>
 
         {images.length > 1 && (
-          <div className='absolute inset-x-4 bottom-4 flex items-center justify-between gap-4'>
+          <div className='pointer-events-none absolute inset-x-4 top-1/2 flex -translate-y-1/2 items-center justify-between gap-4'>
             <Button
               type='button'
               variant='outline'
               aria-label='Previous product image'
               disabled={imageIndex === 0}
               onClick={() => handleSelectImage(imageIndex - 1)}
-              className='size-11 rounded-none border-gray-200 bg-white disabled:opacity-40'
+              className='pointer-events-auto size-11 rounded-none border-gray-200 bg-white disabled:opacity-40'
             >
               <ArrowLeft className='size-4' />
             </Button>
-
-            <p aria-live='polite' aria-atomic='true' className='bg-white px-3 py-2 text-xs'>
-              {imageIndex + 1} / {images.length}
-            </p>
 
             <Button
               type='button'
@@ -99,11 +95,21 @@ export function ProductGallery({ images, productName }: {
               aria-label='Next product image'
               disabled={imageIndex === images.length - 1}
               onClick={() => handleSelectImage(imageIndex + 1)}
-              className='size-11 rounded-none border-gray-200 bg-white disabled:opacity-40'
+              className='pointer-events-auto size-11 rounded-none border-gray-200 bg-white disabled:opacity-40'
             >
               <ArrowRight className='size-4' />
             </Button>
           </div>
+        )}
+
+        {images.length > 1 && (
+          <p
+            aria-live='polite'
+            aria-atomic='true'
+            className='pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 bg-white px-3 py-2 text-xs'
+          >
+            {imageIndex + 1} / {images.length}
+          </p>
         )}
       </div>
 
