@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect } from 'react'
-import { ArrowUpRight, ChevronRight, Heart } from 'lucide-react'
+import { ArrowUpRight, ChevronRight } from 'lucide-react'
 
 import { ApiFeedback } from '@/components/ui/api-feedback'
 import { Button } from '@/components/ui/button'
@@ -14,6 +14,7 @@ import { CatalogPriceLabel } from './price'
 import { ProductGallery } from './product-gallery'
 import { ProductInformation } from './product-information'
 import { ProductOptions } from './product-options'
+import { WishlistButton } from './wishlist-button'
 import { useStoreAnalytics } from '@/stores/hooks/use-store-analytics'
 import { trackEcommerce } from '@/lib/analytics/events'
 import { catalogAnalyticsItem } from '@/lib/analytics/items'
@@ -112,7 +113,7 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
               {product.stock > 0 ? 'In stock' : 'Out of stock'}
             </p>
 
-            <div className='flex gap-3'>
+            <div className='flex flex-wrap gap-3'>
               <Button
                 type='button'
                 disabled
@@ -122,20 +123,11 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
                 {product.stock > 0 ? 'Add to bag' : 'Out of stock'}
                 <ArrowUpRight data-icon='inline-end' />
               </Button>
-              <Button
-                type='button'
-                variant='outline'
-                disabled
-                aria-label='Save to wishlist, currently unavailable'
-                aria-describedby='product-shopping-availability'
-                className='size-12 rounded-none border-gray-300'
-              >
-                <Heart className='size-5' strokeWidth={1.5} />
-              </Button>
+              <WishlistButton product={product} />
             </div>
 
             <p id='product-shopping-availability' className='text-xs leading-5 text-gray-600'>
-              Online checkout and saved items are currently unavailable.
+              Online checkout is currently unavailable.
             </p>
           </div>
 
