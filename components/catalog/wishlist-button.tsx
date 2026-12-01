@@ -21,16 +21,29 @@ import type { CatalogProduct } from '@/types/catalog'
 
 const buttonClassName = 'size-12 rounded-none border-gray-300'
 
+// Network failures and server/dependency errors may clear up; 403 and 404 will not.
+function isRetryable(status: number) {
+  return status === 0 || status >= 500
+}
+
 export function WishlistButton({ product }: { product: CatalogProduct }) {
   const { toast } = useToast()
   const { mutate, cache } = useSWRConfig()
   const { execute, loading } = useApiRequest<WishlistChange>()
-  const { data: profile, error: profileError } = useAccountProfile()
+  const {
+    data: profile,
+    error: profileError,
+    isValidating: profileValidating,
+    mutate: mutateProfile,
+  } = useAccountProfile()
 
   const isGuest = profileError?.status === 401
   const isSignedIn = !!profile?.data && !isGuest
+  const accountError = profileError && !isGuest ? profileError : undefined
   const { isSaved, scanning, error, isRetrying, retry, restartScan } =
     useWishlistMembership(product.id, isSignedIn)
+  const wishlistError = error && error.status !== 401 ? error : undefined
+  const readError = accountError ?? wishlistError
 
   // Server-confirmed state, kept until the refreshed wishlist agrees with it.
   const [confirmedSaved, setConfirmedSaved] = useState<boolean | null>(null)
@@ -104,9 +117,15 @@ export function WishlistButton({ product }: { product: CatalogProduct }) {
   }
 
   const busy = loading || scanning
-  const label = !isSignedIn
-    ? 'Checking your account'
-    : saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`
+  const label = accountError
+    ? 'Wishlist unavailable'
+    : !isSignedIn
+      ? 'Checking your account'
+      : saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`
+
+  function retryRead() {
+    void (accountError ? mutateProfile() : retry())
+  }
 
   return (
     <>
@@ -124,13 +143,13 @@ export function WishlistButton({ product }: { product: CatalogProduct }) {
         <Heart className={saved ? 'size-5 fill-current' : 'size-5'} strokeWidth={1.5} />
       </Button>
 
-      {error && error.status !== 401 && (
+      {readError && (
         <div className='basis-full'>
           <ApiFeedback
-            message={error.message}
+            message={readError.message}
             error
-            onRetry={() => void retry()}
-            isRetrying={isRetrying}
+            onRetry={isRetryable(readError.status) ? retryRead : undefined}
+            isRetrying={accountError ? profileValidating : isRetrying}
           />
         </div>
       )}

@@ -11,7 +11,7 @@ export type ApiResponse<TData = unknown> = {
   status: number
   data?: TData
   error?: string | ApiErrorDetail
-  message?: string
+  message?: string | null
 }
 
 export type ApiHandlerContext<TBody = unknown> = {
