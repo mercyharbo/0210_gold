@@ -6,6 +6,7 @@ const routes: Partial<Record<ApiMethod, ReadonlyMap<string, string>>> = {
     ['health', '/v1/health'], ['identity/me', '/v1/auth/me'],
     ['admin/auth-check', '/v1/admin/auth-check'], ['auth/csrf', '/v1/auth/csrf'],
     ['auth/session', '/v1/auth/session'], ['v1/auth/google/callback', '/v1/auth/google/callback'],
+    ['account/wishlist', '/v1/account/wishlist'],
   ]),
   POST: new Map([
     ['auth/signup', '/v1/auth/signup'],
@@ -34,6 +35,8 @@ export function getBackendPath(method: ApiMethod, endpoint: string) {
   if (method === 'POST' && (/^admin\/media\/(uploads|cleanup)$/.test(endpoint) ||
     new RegExp(`^admin/media/${uuid}/complete$`).test(endpoint))) return `/v1/${endpoint}`
   if (method === 'DELETE' && new RegExp(`^admin/media/${uuid}$`).test(endpoint)) return `/v1/${endpoint}`
+  if ((method === 'PUT' || method === 'DELETE') &&
+    new RegExp(`^account/wishlist/${uuid}$`).test(endpoint)) return `/v1/${endpoint}`
   return routes[method]?.get(endpoint) ?? null
 }
 

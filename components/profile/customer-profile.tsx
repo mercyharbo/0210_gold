@@ -12,7 +12,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAccountProfile } from '@/hooks/use-account-endpoint'
 import { generalSans } from '@/lib/fonts/storefront'
 import { profileDisplayName } from '@/lib/validations/account-profile'
-import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 import { ProfileInformationCard } from './profile-information-card'
 import { ProfileSecurity, ProfileUnavailable } from './profile-tab-content'
@@ -27,9 +26,8 @@ const tabs = [
   { value: 'security', label: 'Security and support' },
 ]
 
-export function CustomerProfile() {
+export function CustomerProfile({ requestedTab }: { requestedTab: string | null }) {
   const { data, error, isLoading } = useAccountProfile()
-  const requestedTab = useSearchParams().get('tab')
   const initialTab =
     tabs.find((tab) => tab.value === requestedTab)?.value || 'personal-info'
   const [selection, setSelection] = useState({
