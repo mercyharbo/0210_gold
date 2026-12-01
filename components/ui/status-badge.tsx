@@ -22,6 +22,7 @@ function getStatusStyles(status: string): string {
       return 'bg-gold/10 text-gold border-gold/20'
 
     case 'delivered':
+    case 'approved':
     case 'paid':
     case 'active':
     case 'completed':

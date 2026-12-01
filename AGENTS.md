@@ -157,3 +157,21 @@ Use the `nextjs-api-state` skill for frontend request and state architecture.
 - Keep payment confirmation exclusively in the verified Bachs backend path. Do not add manual transfers, arbitrary mark-paid actions, refunds or identity administration without a separate approved scope.
 - Introduce no paid subscriptions or services. Do not create fictional products or migrate existing Supabase users/data.
 - Preserve environment files, historical SQL and remote legacy records unless a specific deletion is explicitly authorized.
+
+# Business Baseline and Evidence
+
+- Use `docs/project-baseline.md` for the dated implementation matrix, priorities and external verification gaps. Recheck source before treating a dated finding as current.
+- Prioritize trustworthy product discovery, accurate pricing and stock, accessible purchasing, secure payment confirmation and maintainable operations. Measure improvements before claiming commercial results.
+- Record meaningful changes, decisions, checks and limitations in `docs/development-journal.md`. Separate static source evidence, historical reports, automated checks, live observations, pending checks and inaccessible checks. A blocked HTTP request does not prove an outage; a passing test does not prove production delivery.
+- Preserve account/role boundaries, CSRF protection, server-only secrets, authoritative backend totals, reservation rules and verified/idempotent Bachs confirmation. Do not activate production payments or make external mutations during documentation audits.
+- Use a confirmed canonical domain consistently in metadata, sitemap, robots and structured data. Account/auth/private pages require deliberate indexing controls; robots exclusions do not replace authorization or `noindex`.
+- Keep public product content indexable, metadata accurate and structured data consistent with visible content. Never invent reviews, availability, authenticity, delivery coverage or return policies to improve SEO.
+- Preserve browser zoom, keyboard access, visible focus, accessible labels, readable errors and reduced-motion support. Record untested accessibility behavior rather than claiming compliance from source inspection.
+- Future analytics must use consistent backend product IDs, NGN money values and consent-aware measurement. Never send email, phone, address, passwords, tokens or verification codes as analytics data.
+- Future checkout implementation must support purchasing without mandatory account creation, with separately defined secure guest order-access rules. This direction does not make the current verified-account checkout API guest-capable.
+- Measure applicable `begin_checkout`, `add_shipping_info`, `add_payment_info` and verified `purchase` events for both guest and signed-in checkout. Preserve `checkout_type: guest | signed_in` through payment, and use the unique backend transaction ID for purchase deduplication; browser returns cannot establish payment success.
+- Report guest conversion and abandonment separately where consent and available data permit. Define funnel denominators and distinguish missing measurement from zero sales. Pre-orders and refunds require separate approved scope.
+- Confirm business domain, delivery coverage/fees, policies, authenticity claims and Google integrations with the owner before publishing or activating them. Introduce no paid services.
+- Follow `docs/weekly-reviews/README.md` for the Monday private content review. Scheduled work may write review documentation only: no application changes, deployment, database/payment operations, commit, push or external publication.
+- Every newly implemented page must include a metadata/indexing review, accessibility checks and applicable consent-aware analytics verification in the same scope. Use `docs/storefront-seo-analytics.md` and existing shared SEO/analytics helpers; do not install parallel tags or emit checkout/purchase events from unfinished workflows.
+- Keep indexing and analytics disabled by default. Enable indexing only for the confirmed launch domain; load GA4 only after explicit opt-in. Keep private/auth/admin activity, raw queries/referrers and sensitive information out of analytics, and preserve browser zoom.

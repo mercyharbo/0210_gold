@@ -1,24 +1,16 @@
 'use client'
 
-import { Label } from '@/components/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAccountProfile } from '@/hooks/use-account-endpoint'
-import { generalSans } from '@/lib/fonts/storefront'
 import { profileDisplayName } from '@/lib/validations/account-profile'
 import { useSearchParams } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { ProfileAddressesTab } from './profile-addresses-tab'
 import { ProfileInformationCard } from './profile-information-card'
 import { ProfileOrdersTab } from './profile-orders-tab'
 import { ProfilePreferencesTab } from './profile-preferences-tab'
-import { ProfileSecurity, ProfileUnavailable } from './profile-tab-content'
+import { ProfileReviewsTab } from './profile-reviews-tab'
+import { ProfileSecurity } from './profile-tab-content'
 import { ProfileWishlistTab } from './profile-wishlist-tab'
 
 const tabs = [
@@ -31,8 +23,21 @@ const tabs = [
   { value: 'security', label: 'Security and support' },
 ]
 
+function subscribeToDesktopWidth(onChange: () => void) {
+  const media = window.matchMedia('(min-width: 1024px)')
+  media.addEventListener('change', onChange)
+
+  return () => media.removeEventListener('change', onChange)
+}
+
+function isDesktopWidth() {
+  return window.matchMedia('(min-width: 1024px)').matches
+}
+
 export function CustomerProfile() {
   const { data, error, isLoading } = useAccountProfile()
+  const isDesktop = useSyncExternalStore(subscribeToDesktopWidth, isDesktopWidth, () => false)
+  const navigationRef = useRef<HTMLDivElement>(null)
   const requestedTab = useSearchParams().get('tab')
   const initialTab =
     tabs.find((tab) => tab.value === requestedTab)?.value || 'personal-info'
@@ -46,12 +51,31 @@ export function CustomerProfile() {
   const selectTab = (value: string) =>
     setSelection({ query: initialTab, value })
 
-  if (isLoading)
+  useEffect(() => {
+    const navigation = navigationRef.current
+
+    if (!navigation || isDesktop) {
+      return
+    }
+
+    const selected = navigation.querySelector<HTMLElement>('[data-state="active"]')
+
+    if (selected) {
+      // Scroll the tab strip only; never move the page away from its content.
+      navigation.scrollTo({
+        left: Math.max(0, selected.offsetLeft - (navigation.clientWidth - selected.offsetWidth) / 2),
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      })
+    }
+  }, [selectedTab, isDesktop, isLoading, data?.data?.id])
+
+  if (isLoading) {
     return (
       <p role='status' className='px-6 py-12 text-sm'>
         Loading...
       </p>
     )
+  }
 
   const profile = data?.data
   
@@ -82,38 +106,29 @@ export function CustomerProfile() {
         <Tabs
           value={selectedTab}
           onValueChange={selectTab}
-          orientation='vertical'
-          className='grid items-start gap-8 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-12'
+          orientation={isDesktop ? 'vertical' : 'horizontal'}
+          className='grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-12'
         >
-          <div className='space-y-3 lg:hidden'>
-            <Label htmlFor='account-section' className='text-sm font-medium'>
-              Account section
-            </Label>
-            <Select value={selectedTab} onValueChange={selectTab}>
-              <SelectTrigger
-                id='account-section'
-                className='h-12 w-full rounded-none border-gray-300 shadow-none'
-                size='lg'
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent
-                className={`${generalSans.className} rounded-none`}
-              >
-                {tabs.map((tab) => (
-                  <SelectItem key={tab.value} value={tab.value}>
-                    {tab.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
           <TabsList
+            ref={navigationRef}
             aria-label='Account sections'
-            className='hidden h-auto w-full flex-col items-stretch gap-1 rounded-none bg-transparent p-0 lg:flex'
+            className='relative flex h-auto w-full min-w-0 snap-x snap-mandatory flex-nowrap justify-start
+              gap-1 overflow-x-auto rounded-none bg-transparent p-0 pb-1 [scrollbar-width:thin]
+              group-data-horizontal/tabs:h-auto lg:flex-col lg:items-stretch lg:overflow-visible lg:pb-0'
           >
             {tabs.map(({ value, label }) => (
-              <TabsTrigger key={value} value={value} className='account-tab'>
+              <TabsTrigger
+                key={value}
+                value={value}
+                className='h-11 min-h-11 w-auto flex-none shrink-0 snap-start justify-start whitespace-nowrap
+                  rounded-none border-0 border-b border-transparent bg-transparent px-4 py-0 text-sm
+                  font-normal text-gray-600 shadow-none transition-colors hover:text-black
+                  focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#e10600]
+                  data-[state=active]:border-b-[#e10600] data-[state=active]:bg-transparent
+                  data-[state=active]:font-medium data-[state=active]:text-black data-[state=active]:shadow-none
+                  motion-reduce:transition-none lg:w-full lg:border-b-0 lg:border-l
+                  lg:data-[state=active]:border-l-[#e10600]'
+              >
                 {label}
               </TabsTrigger>
             ))}
@@ -124,21 +139,9 @@ export function CustomerProfile() {
               <ProfileInformationCard profile={profile} />
             </TabsContent>
 
-            {tabs
-              .filter(
-                (tab) =>
-                  tab.value !== 'personal-info' &&
-                  tab.value !== 'orders' &&
-                  tab.value !== 'addresses' &&
-                  tab.value !== 'wishlist' &&
-                  tab.value !== 'preferences' &&
-                  tab.value !== 'security',
-              )
-              .map((tab) => (
-                <TabsContent key={tab.value} value={tab.value}>
-                  <ProfileUnavailable title={tab.label} />
-                </TabsContent>
-              ))}
+            <TabsContent value='reviews'>
+              <ProfileReviewsTab />
+            </TabsContent>
 
             <TabsContent value='orders'>
               <ProfileOrdersTab />

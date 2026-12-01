@@ -4,6 +4,9 @@ import localFont from "next/font/local";
 import { Suspense } from "react";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { getCanonicalSiteUrl, getSiteUrl, isSiteIndexable } from "@/lib/site-url";
+import { publicMetadata } from "@/lib/seo";
+import { StorefrontAnalytics } from "@/components/analytics/storefront-analytics";
 import { QueryParamToast } from "@/components/query-param-toast";
 import { ToastProvider } from "@/components/toast-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -47,90 +50,38 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const siteUrl =
-  process.env.SITE_URL ?? "https://fm-luxe.vercel.app";
+const siteUrl = getSiteUrl();
+const canonicalSiteUrl = isSiteIndexable() ? getCanonicalSiteUrl() : undefined;
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "FM LUXE | Gold Jewellery",
-    template: "%s | FM LUXE",
-  },
-  description:
+  ...publicMetadata(
+    "FM LUXE | Gold Jewellery",
     "Explore FM LUXE gold jewellery collections, product details and customer support.",
+    "/",
+  ),
+  metadataBase: new URL(siteUrl),
+  // Every public page owns its canonical; never inherit the homepage URL.
+  alternates: { canonical: null },
+  title: { default: "FM LUXE | Gold Jewellery", template: "%s | FM LUXE" },
   applicationName: "FM LUXE",
-  authors: [{ name: "FM LUXE" }],
-  creator: "FM LUXE",
-  publisher: "FM LUXE",
-  keywords: [
-    "FM LUXE",
-    "gold jewellery",
-    "premium jewellery",
-    "luxury accessories",
-    "gold necklaces",
-    "gold rings",
-    "gold earrings",
-    "gold bracelets",
-    "Nigeria jewellery",
-    "UK jewellery",
-  ],
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    type: "website",
-    url: "/",
-    siteName: "FM LUXE",
-    title: "FM LUXE | Gold Jewellery",
-    description:
-      "Explore the FM LUXE gold jewellery collection.",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "FM LUXE gold jewellery",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "FM LUXE | Gold Jewellery",
-    description:
-      "Explore the FM LUXE gold jewellery collection.",
-    images: ["/og-image.png"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-      "max-video-preview": -1,
-    },
-  },
 };
 
 const organizationJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'OnlineStore',
   name: 'FM LUXE',
-  url: siteUrl,
+  ...(canonicalSiteUrl ? { url: canonicalSiteUrl } : {}),
   logo: `${siteUrl}/og-image.png`,
   image: `${siteUrl}/og-image.png`,
   description:
     'Explore FM LUXE gold jewellery collections, product details and customer support.',
   currenciesAccepted: 'NGN',
-  areaServed: ['NG', 'GB'],
+  areaServed: ['NG'],
 }
 
 export default function RootLayout({
@@ -154,7 +105,7 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(organizationJsonLd),
+            __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c"),
           }}
         />
       </head>
@@ -165,6 +116,9 @@ export default function RootLayout({
             <QueryParamToast />
           </Suspense>
           <ToastProvider />
+          <Suspense fallback={null}>
+            <StorefrontAnalytics />
+          </Suspense>
         </TooltipProvider>
       </body>
     </html>

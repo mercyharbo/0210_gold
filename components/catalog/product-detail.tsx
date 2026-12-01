@@ -14,10 +14,20 @@ import { CatalogPriceLabel } from './price'
 import { ProductGallery } from './product-gallery'
 import { ProductInformation } from './product-information'
 import { ProductOptions } from './product-options'
+import { useStoreAnalytics } from '@/stores/hooks/use-store-analytics'
+import { trackEcommerce } from '@/lib/analytics/events'
+import { catalogAnalyticsItem } from '@/lib/analytics/items'
 
 export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
   const { productId, karat, select, reset } = useStoreProduct()
   const selectedKarat = productId === product.id ? karat : null
+  const { ready } = useStoreAnalytics()
+
+  useEffect(() => {
+    if (ready) {
+      trackEcommerce('view_item', [catalogAnalyticsItem(product)], undefined, `product:${product.id}`)
+    }
+  }, [product, ready])
 
   // Retain the existing server-calculated price preview; no new API integration.
   const { data, error, isValidating, mutate } = useCatalogPrice(product.slug, selectedKarat)

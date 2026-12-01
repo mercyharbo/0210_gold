@@ -5,10 +5,13 @@ import Link from 'next/link'
 import { useStoreSettings } from '@/hooks/use-home-endpoint'
 import { useStoreFooter } from '@/stores/hooks/use-storefront-navigation'
 import type { CatalogSettings } from '@/types/catalog'
+import { analyticsMeasurementId } from '@/lib/analytics/config'
+import { useStoreAnalytics } from '@/stores/hooks/use-store-analytics'
 
 export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
   const { data } = useStoreSettings(initial)
   const { setNewsletterOpen } = useStoreFooter()
+  const { openPreferences } = useStoreAnalytics()
 
   const settings = data?.data
 
@@ -86,6 +89,11 @@ export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
         <p>© {settings?.store_name || 'FM LUXE'} {new Date().getFullYear()}. All Rights Reserved</p>
 
         <button onClick={handleBackToTop}>Back to Top</button>
+        {analyticsMeasurementId() && (
+          <button type='button' onClick={openPreferences} className='underline underline-offset-4 hover:text-[#e10600]'>
+            Analytics preferences
+          </button>
+        )}
       </div>
 
       <p aria-hidden='true' className='w-full whitespace-nowrap pt-6 text-center text-[20vw] font-semibold leading-[.8]'>

@@ -1,43 +1,13 @@
 import type { MetadataRoute } from 'next'
 
-const siteUrl = process.env.SITE_URL ?? 'https://fm-luxe.vercel.app'
+import { getCanonicalSiteUrl, isSiteIndexable } from '@/lib/site-url'
 
 export default function robots(): MetadataRoute.Robots {
+  const siteUrl = getCanonicalSiteUrl()
+
+  // Public noindex pages stay crawlable so robots can read the directive.
   return {
-    rules: [
-      {
-        userAgent: '*',
-        allow: '/',
-        disallow: [
-          '/admin/',
-          '/api/',
-          '/auth/',
-          '/cart',
-          '/checkout',
-          '/profile',
-        ],
-      },
-      {
-        userAgent: [
-          'Googlebot',
-          'Bingbot',
-          'GPTBot',
-          'ChatGPT-User',
-          'PerplexityBot',
-          'ClaudeBot',
-          'Bytespider',
-        ],
-        allow: '/',
-        disallow: [
-          '/admin/',
-          '/api/',
-          '/auth/',
-          '/cart',
-          '/checkout',
-          '/profile',
-        ],
-      },
-    ],
-    sitemap: `${siteUrl}/sitemap.xml`,
+    rules: { userAgent: '*', allow: '/', disallow: ['/api/'] },
+    ...(isSiteIndexable() && siteUrl ? { sitemap: `${siteUrl}/sitemap.xml` } : {}),
   }
 }

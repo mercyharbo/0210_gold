@@ -8,6 +8,8 @@ import { formatNaira } from '@/components/index/shop/shop-data'
 import { Button } from '@/components/ui/button'
 import { useCart, type CartItem } from '@/stores/hooks/use-cart'
 import { useToast } from '@/stores/hooks/use-toast'
+import { trackEcommerce } from '@/lib/analytics/events'
+import { cartAnalyticsItem } from '@/lib/analytics/items'
 
 export function CartProductRow({ item }: { item: CartItem }) {
   const { updateQuantity, removeItem } = useCart()
@@ -18,11 +20,20 @@ export function CartProductRow({ item }: { item: CartItem }) {
   const selectedOptions = [selectedKarat, selectedColor, selectedSize].filter(Boolean).join(' / ')
 
   function handleChangeQuantity(quantity: number) {
-    updateQuantity(product.id, quantity, selectedSize, selectedColor, selectedKarat)
+    const nextQuantity = Math.max(1, quantity)
+    const difference = nextQuantity - item.quantity
+
+    if (!difference) {
+      return
+    }
+
+    updateQuantity(product.id, nextQuantity, selectedSize, selectedColor, selectedKarat)
+    trackEcommerce(difference > 0 ? 'add_to_cart' : 'remove_from_cart', [cartAnalyticsItem(item, Math.abs(difference))])
   }
 
   function handleRemoveCartProduct() {
     removeItem(product.id, selectedSize, selectedColor, selectedKarat)
+    trackEcommerce('remove_from_cart', [cartAnalyticsItem(item)])
     toast('Product removed from your bag.', 'success')
   }
 

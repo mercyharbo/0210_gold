@@ -1,13 +1,9 @@
-import type { Metadata } from 'next'
+import { publicMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
 
-export const metadata: Metadata = {
-  title: 'Frequently Asked Questions | FM LUXE',
-  description: 'Answers to questions about FM LUXE gold jewellery, product options, prices, delivery and order support.',
-  alternates: { canonical: '/faq' },
-}
+export const metadata = publicMetadata('Frequently asked questions', 'Find answers about FM LUXE products and customer support.', '/faq')
 
 const questions = [
   { question: 'What does FM LUXE sell?', answer: 'Our current store focuses on our own gold jewellery collections. The shop shows the products currently available.' },

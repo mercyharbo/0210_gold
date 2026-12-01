@@ -1,9 +1,13 @@
+import { privateRobots } from '@/lib/seo'
+
 import { StorefrontHeader } from '@/components/storefront/header'
 import { StorefrontFooter } from '@/components/storefront/footer'
 import { HomeNewsletter } from '@/components/home/newsletter'
 import { readStoreSettings } from '@/lib/catalog/home'
 import { generalSans } from '@/lib/fonts/storefront'
 import '@/components/auth/account.css'
+
+export const metadata = { robots: privateRobots }
 
 export const dynamic = 'force-dynamic'
 

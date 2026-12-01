@@ -1,0 +1,10 @@
+import type { components } from './api-schema'
+import type { CatalogProduct } from './catalog'
+
+export type AccountReview = components['schemas']['ReviewData']
+export type ReviewFormValues = components['schemas']['ReviewBody']
+
+// Optional display information can be supplied when product data is available.
+export type ProfileReview = AccountReview & {
+  product?: Pick<CatalogProduct, 'name' | 'slug'>
+}

@@ -4,6 +4,10 @@ import { useHomeProducts } from '@/hooks/use-home-endpoint'
 import type { homeProductQueries } from '@/lib/catalog/home-queries'
 import type { CatalogPage } from '@/types/catalog'
 import { HomeProductCard } from './product-card'
+import { useAnalyticsImpression } from '@/hooks/use-analytics-impression'
+import { catalogAnalyticsItem } from '@/lib/analytics/items'
+import { trackEcommerce } from '@/lib/analytics/events'
+import type { AnalyticsList } from '@/types/analytics'
 
 const sections = {
   arrivals: {
@@ -34,6 +38,11 @@ export function HomeProductSection({
   const { data } = useHomeProducts(section, initial)
   const products = data?.data
   const { id, title, empty } = sections[section]
+  const list: AnalyticsList = `home_${section}`
+  const productIds = products?.items.map((product) => product.id).join(',') || ''
+  const impressionRef = useAnalyticsImpression(() => {
+    trackEcommerce('view_item_list', products?.items.map(catalogAnalyticsItem) || [], list, `list:${list}:${productIds}`)
+  }, `${list}:${productIds}`)
 
   return (
     <section
@@ -48,9 +57,9 @@ export function HomeProductSection({
         {title}
       </h2>
       {!!products?.items.length && (
-        <div className='grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4'>
+        <div ref={impressionRef} className='grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4'>
           {products.items.map((product) => (
-            <HomeProductCard key={product.id} product={product} />
+            <HomeProductCard key={product.id} product={product} analyticsList={list} />
           ))}
         </div>
       )}

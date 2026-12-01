@@ -5,9 +5,8 @@ export const metadata: Metadata = {
   title: 'Track Order & Waybill Progress',
   description:
     'Track your live gold jewellery order status, dispatch updates, and delivery progress at FM LUXE.',
-  alternates: {
-    canonical: '/track-order',
-  },
+  robots: { index: false, follow: false },
+  alternates: { canonical: null },
   openGraph: {
     title: 'Track Order & Waybill Progress | FM LUXE',
     description:

@@ -16,13 +16,18 @@ import type { CatalogProduct } from '@/types/catalog'
 import { Heart } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { catalogAnalyticsItem } from '@/lib/analytics/items'
+import { trackEcommerce } from '@/lib/analytics/events'
+import type { AnalyticsList } from '@/types/analytics'
 
 export function HomeProductCard({
   product,
   imageSizes = '(max-width: 767px) 50vw, 25vw',
+  analyticsList,
 }: {
   product: CatalogProduct | WishlistItem
   imageSizes?: string
+  analyticsList?: AnalyticsList
 }) {
   const productId = 'product_id' in product ? product.product_id : product.id
   const imageUrl = 'images' in product ? product.images[0]?.url : product.image_url
@@ -45,6 +50,12 @@ export function HomeProductCard({
     (wishlistData?.data?.items.some((item) => item.product_id === productId) ?? false)
 
   const { execute, loading } = useApiRequest<WishlistChangeResponse>()
+
+  function handleSelectProduct() {
+    if (analyticsList && 'images' in product) {
+      trackEcommerce('select_item', [catalogAnalyticsItem(product)], analyticsList)
+    }
+  }
 
   // Handle adding/removing the product from the user's wishlist
   async function handleToggleWishlist(event: MouseEvent<HTMLButtonElement>) {
@@ -106,6 +117,7 @@ export function HomeProductCard({
       <div className='relative aspect-7/10 bg-[#f0f0f0]'>
         <Link
           href={`/products/${product.slug}`}
+          onClick={handleSelectProduct}
           aria-label={`View ${product.name}`}
           className='group absolute inset-0 overflow-hidden'
         >
@@ -147,7 +159,7 @@ export function HomeProductCard({
         </Button>
       </div>
       <div className='flex flex-col gap-1'>
-        <Link href={`/products/${product.slug}`}>
+        <Link href={`/products/${product.slug}`} onClick={handleSelectProduct}>
           <h3 className='break-words text-sm font-semibold leading-1.5'>
             {product.name}
           </h3>

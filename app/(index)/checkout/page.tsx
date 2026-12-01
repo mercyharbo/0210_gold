@@ -1,10 +1,11 @@
+import { privateRobots } from '@/lib/seo'
 import type { Metadata } from 'next'
 
 import { CheckoutForm } from './checkout-form'
 
 export const metadata: Metadata = {
-  title: 'Checkout | FM LUXE',
-  robots: { index: false, follow: false },
+  title: 'Checkout',
+  robots: privateRobots,
 }
 
 export default function CheckoutPage() {

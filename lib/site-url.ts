@@ -1,3 +1,29 @@
+export function getCanonicalSiteUrl() {
+  try {
+    const url = new URL(process.env.SITE_URL || '')
+
+    if (url.protocol !== 'https:' || url.username || url.password ||
+      url.pathname !== '/' || url.search || url.hash ||
+      /^(localhost|127\.|\[::1\])/.test(url.hostname)) {
+      return undefined
+    }
+
+    return url.origin
+  } catch {
+    return undefined
+  }
+}
+
 export function getSiteUrl() {
-  return process.env.SITE_URL ?? 'http://localhost:4000'
+  const deploymentHost = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL
+
+  return getCanonicalSiteUrl() ||
+    (deploymentHost ? `https://${deploymentHost}` : 'http://localhost:4000')
+}
+
+export function isSiteIndexable() {
+  return process.env.SITE_INDEXABLE === 'true' &&
+    process.env.NODE_ENV === 'production' &&
+    (!process.env.VERCEL_ENV || process.env.VERCEL_ENV === 'production') &&
+    Boolean(getCanonicalSiteUrl())
 }

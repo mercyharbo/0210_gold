@@ -8,9 +8,20 @@ import { useCart } from '@/stores/hooks/use-cart'
 
 import { CartProductRow } from './cart-product-row'
 import { OrderSummary } from './order-summary'
+import { useEffect } from 'react'
+import { useStoreAnalytics } from '@/stores/hooks/use-store-analytics'
+import { trackEcommerce } from '@/lib/analytics/events'
+import { cartAnalyticsItem } from '@/lib/analytics/items'
 
 export function CartContent() {
   const { items, totalItems, isHydrated } = useCart()
+  const { ready } = useStoreAnalytics()
+
+  useEffect(() => {
+    if (isHydrated && ready && items.length) {
+      trackEcommerce('view_cart', items.map((item) => cartAnalyticsItem(item)), undefined, 'view_cart')
+    }
+  }, [isHydrated, ready, items])
 
   if (!isHydrated) {
     return <p role='status' className='px-6 py-10'>Loading...</p>

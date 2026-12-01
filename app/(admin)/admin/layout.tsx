@@ -1,7 +1,11 @@
+import { privateRobots } from '@/lib/seo'
+
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { AdminHeader } from "@/components/admin/admin-header"
 import { AdminSidebar } from "@/components/admin/admin-sidebar"
 
+
+export const metadata = { robots: privateRobots }
 
 export default function RootAdminLayout({
   children,

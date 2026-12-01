@@ -2,6 +2,7 @@
 
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { useAccountPreferences } from '@/hooks/use-account-endpoint'
 import type { CatalogCategory } from '@/types/catalog'
 import { useForm, useWatch } from 'react-hook-form'
 
@@ -16,6 +17,14 @@ interface PreferencesFormValues {
 export function ProfilePreferencesTab({
   categories = [],
 }: ProfilePreferencesTabProps) {
+  const {
+    data: preferencesData,
+    isLoading: isPreferencesLoading,
+    error: preferencesError,
+  } = useAccountPreferences()
+
+  console.log('preferencesData', preferencesData)
+
   const form = useForm<PreferencesFormValues>({
     defaultValues: {
       categoryIds: [],

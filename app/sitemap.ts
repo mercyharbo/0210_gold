@@ -4,11 +4,17 @@ import { getAuthProvider } from '@/lib/auth/provider'
 import { readCatalog } from '@/lib/catalog/server'
 import type { CatalogPage } from '@/types/catalog'
 
-const siteUrl = process.env.SITE_URL ?? 'https://fm-luxe.vercel.app'
+import { getCanonicalSiteUrl, isSiteIndexable } from '@/lib/site-url'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const siteUrl = getCanonicalSiteUrl()
+
+  if (!isSiteIndexable() || !siteUrl) {
+    return []
+  }
+
   if (getAuthProvider() === 'neon') {
-    const routes: MetadataRoute.Sitemap = ['/', '/shop', '/new-arrivals', '/categories', '/about', '/contact'].map((path) => ({ url: `${siteUrl}${path}` }))
+    const routes: MetadataRoute.Sitemap = ['/', '/shop', '/new-arrivals', '/categories', '/about', '/contact', '/faq'].map((path) => ({ url: `${siteUrl}${path}` }))
     let page = 1
     let result: CatalogPage
     do {
@@ -55,12 +61,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.7,
-    },
-    {
-      url: `${siteUrl}/track-order`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.6,
     },
   ]
 

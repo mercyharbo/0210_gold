@@ -1,0 +1,23 @@
+export type AnalyticsConsent = 'accepted' | 'rejected'
+
+export type AnalyticsItem = {
+  item_id: string
+  item_name: string
+  item_brand: 'FM LUXE'
+  item_category?: string
+  price?: number
+  quantity: number
+  item_variant?: string
+}
+
+export type AnalyticsList = 'home_arrivals' | 'home_necklaces' | 'home_featured' | 'shop' | 'new_arrivals'
+
+export type EcommerceEvent = 'view_item_list' | 'select_item' | 'view_item' |
+  'view_cart' | 'add_to_cart' | 'remove_from_cart'
+
+declare global {
+  interface Window {
+    dataLayer?: unknown[]
+    gtag?: (...args: unknown[]) => void
+  }
+}

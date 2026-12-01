@@ -28,6 +28,9 @@ import type { CatalogCategory, CatalogPage } from '@/types/catalog'
 import { CatalogFilters } from './filters'
 import { CatalogPagination } from './pagination'
 import { CatalogProductsLoading } from './products-loading'
+import { useAnalyticsImpression } from '@/hooks/use-analytics-impression'
+import { catalogAnalyticsItem } from '@/lib/analytics/items'
+import { trackEcommerce } from '@/lib/analytics/events'
 
 export function CatalogBrowse({
   serverProductResults,
@@ -62,6 +65,14 @@ export function CatalogBrowse({
   const isUpdatingProducts = isNavigating || isValidating
   const showProductLoading = isNavigating || (isLoading && !productResults)
   const { heading, description } = catalogPageCopy[catalogPath]
+  const analyticsList = catalogPath === '/shop' ? 'shop' : 'new_arrivals'
+  const productIds = productResults?.items.map((product) => product.id).join(',') || ''
+  const impressionKey = `list:${analyticsList}:${productQueryString}:${productIds}`
+  const impressionRef = useAnalyticsImpression(() => {
+    if (!showProductLoading) {
+      trackEcommerce('view_item_list', productResults?.items.map(catalogAnalyticsItem) || [], analyticsList, impressionKey)
+    }
+  }, `${impressionKey}:${showProductLoading}`)
 
   useEffect(() => {
     reset()
@@ -137,11 +148,12 @@ export function CatalogBrowse({
               <div className='flex flex-col gap-6'>
                 <h2 className='sr-only'>Products</h2>
 
-                <div className='grid grid-cols-1 gap-x-4 gap-y-8 md:grid-cols-2 lg:grid-cols-4'>
+                <div ref={impressionRef} className='grid grid-cols-1 gap-x-4 gap-y-8 md:grid-cols-2 lg:grid-cols-4'>
                   {productResults.items.map((product) => (
                     <HomeProductCard
                       key={product.id}
                       product={product}
+                      analyticsList={analyticsList}
                       imageSizes='(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 25vw'
                     />
                   ))}

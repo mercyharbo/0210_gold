@@ -16,7 +16,18 @@ export function useAccountProfile() {
 }
 
 export function useAccountWishlist(page = 1, enabled = true) {
-  return useApiRead<WishlistResponse>(enabled ? `${accountWishlistKey}?page=${page}&page_size=100` : null, {
+  return useApiRead<WishlistResponse>(
+    enabled ? `${accountWishlistKey}?page=${page}&page_size=100` : null,
+    {
+      shouldRetryOnError: false,
+      revalidateOnFocus: true,
+    },
+  )
+}
+
+export function useAccountPreferences() {
+  return useApiRead('/api/account/category-preferences', {
     shouldRetryOnError: false,
+    revalidateOnFocus: true,
   })
 }

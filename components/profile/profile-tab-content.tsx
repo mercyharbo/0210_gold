@@ -1,15 +1,6 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 
-export function ProfileUnavailable({ title }: { title: string }) {
-  return (
-    <section className='account-profile-section'>
-      <h2 className='account-section-title'>{title}</h2>
-      <p className='text-sm text-muted-foreground'>This feature is currently unavailable while we connect your account services.</p>
-    </section>
-  )
-}
-
 export function ProfileSecurity() {
   return (
     <section className='account-profile-section'>

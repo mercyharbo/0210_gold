@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+import { isSiteIndexable } from './lib/site-url'
+import { privatePagePaths } from './lib/seo'
 
 function getSupabaseHostname() {
   if (!process.env.SUPABASE_URL) {
@@ -16,6 +18,16 @@ const supabaseHostname = getSupabaseHostname();
 const storageHostname = process.env.AWS_ENDPOINT_URL_S3 ? new URL(process.env.AWS_ENDPOINT_URL_S3).hostname : undefined;
 
 const nextConfig: NextConfig = {
+  async headers() {
+    const paths = isSiteIndexable()
+      ? privatePagePaths.map((path) => `${path}/:path*`)
+      : ['/:path*']
+
+    return paths.map((source) => ({
+      source,
+      headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+    }))
+  },
   logging: {
     incomingRequests: { ignore: [/\/api\/v1\/auth\/google\/callback/] },
   },

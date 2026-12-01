@@ -1,14 +1,16 @@
-import type { Metadata } from 'next'
+import { publicMetadata } from '@/lib/seo'
 
 import { CatalogBrowse } from '@/components/catalog/browse'
 import { readBrowseContent } from '@/lib/catalog/browse'
 import type { BrowseSearchParams } from '@/lib/catalog/browse-query'
 
-export const metadata: Metadata = {
-  title: 'New arrivals | FM LUXE',
-  description:
-    'Explore the latest additions to the FM LUXE gold jewellery collection.',
-  alternates: { canonical: '/new-arrivals' },
+export async function generateMetadata({ searchParams }: {
+  searchParams: Promise<BrowseSearchParams>
+}) {
+  const filters = await searchParams
+  const filtered = ['q', 'category', 'sort', 'page'].some((key) => Boolean(filters[key]))
+
+  return publicMetadata('New arrivals', 'Explore the latest additions to the FM LUXE gold jewellery collection.', '/new-arrivals', filtered)
 }
 
 export default async function NewArrivalsPage({

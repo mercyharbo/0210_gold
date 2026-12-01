@@ -1,14 +1,10 @@
-import type { Metadata } from 'next'
+import { publicMetadata } from '@/lib/seo'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, Gem, PackageCheck, Heart } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
-export const metadata: Metadata = {
-  title: 'About FM LUXE | Gold Jewellery',
-  description: 'Discover FM LUXE and explore our gold jewellery collections, product details and customer support.',
-  alternates: { canonical: '/about' },
-}
+export const metadata = publicMetadata('About FM LUXE', 'Discover FM LUXE and explore our gold jewellery collections, product details and customer support.', '/about')
 
 const values = [
   { title: 'A considered collection', description: 'Explore our own selection of gold jewellery, with the available options described on each product page.', Icon: Gem },

@@ -1,3 +1,4 @@
+import { publicMetadata } from '@/lib/seo'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { CatalogProductDetail } from '@/components/catalog/product-detail'
@@ -14,11 +15,12 @@ async function getProduct(slug: string) {
 }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const product = await getProduct((await params).slug)
+  const metadata = publicMetadata(product.name, product.description, `/products/${product.slug}`)
+
   return {
-    title: `${product.name} | FM LUXE`,
-    description: product.description,
-    alternates: { canonical: `/products/${product.slug}` },
+    ...metadata,
     openGraph: {
+      ...metadata.openGraph,
       title: product.name,
       description: product.description,
       images: product.images.map((image) => ({ url: image.url, alt: image.alt })),

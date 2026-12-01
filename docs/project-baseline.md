@@ -1,0 +1,106 @@
+# FM LUXE project baseline
+
+Recorded 1 December 2026 (Africa/Lagos), against HEAD `702dc71` and the current working tree. Existing uncommitted profile/UI edits were inspected as local work, preserved, and are not evidence of a production release.
+
+## Implementation update — storefront SEO and analytics
+
+The matrix and finding register below preserve the original audit snapshot. A subsequent approved implementation on 1 December added these local source changes; none is evidence of deployment or Google reporting:
+
+- S01/S02: consolidated URL validation, explicit production indexing opt-in, no canonical emission before launch, private-page metadata and HTTP noindex safeguards. An existing SITE_URL alone cannot enable indexing or publish canonicals.
+- S03/S05: prelaunch sitemap remains empty; launch sitemap includes FAQ and active products; catalog query variants have an explicit noindex/base-canonical policy; touched page titles use the root branding template once.
+- S04/A01: removed unsupported UK targeting and root browser-zoom restrictions. Browser accessibility verification remains pending.
+- M01: consent-gated GA4 configuration and real catalog/cart event calls now exist. Missing/disabled configuration loads no Google script. Consent UI, persisted choice, withdrawal, payload sanitization and view deduplication are implemented; GA4 stream configuration and live measurement remain pending.
+- C01/C02/C03 and other workflow/operations gaps remain unresolved. No checkout/purchase/refund tracking, backend change, production payment or deployment was added.
+
+See `docs/storefront-seo-analytics.md` and the journal for setup, event meanings, executed checks and limitations.
+
+## Objectives and boundaries
+
+Build a dependable storefront for FM LUXE's own gold jewellery, with accurate prices, reliable stock/payment handling and manageable customer operations. Other fashion products may follow only when requested. Personal shopping, sourcing and food services are outside scope.
+
+This delivery audits and documents; it does not change application behavior, endpoints, schemas, environments, payments or deployment. Future guest checkout is approved planning direction. Pre-orders, refunds and identity administration require separate scope. No historical revenue, profitability, conversion or growth claim has been independently verified.
+
+Evidence labels: **Static** = inspected source; **Automated** = executed isolated checks; **Historical** = earlier report, not reverified; **Live** = observed remote behavior; **Pending** = not exercised; **Inaccessible** = a check could not reach its target, not proof of failure. No production end-to-end behavior was verified in this audit.
+
+## Implementation matrix
+
+| Area | Current source behavior | Verification / remaining boundary |
+| --- | --- | --- |
+| Catalog and discovery | Home, shop, New Arrivals and product reads use FastAPI catalog contracts; server initial reads support public content. | Static; current deployed results and performance pending. |
+| Catalog administration | Categories/products list and write forms use backend endpoints; presigned media upload/completion exists. | Static; production bucket CORS, uploads and failures not exercised. |
+| Identity | FastAPI wraps Neon Auth; cookie sessions, origin/CSRF checks and backend roles are implemented. | Static plus isolated proxy checks; deployed Google/email/reset flows pending. |
+| Profile and wishlist | Profile GET/PATCH and wishlist reads/mutations have frontend consumers. | Static; full account behavior not live-verified. |
+| Other account sections | Preferences have partial reads; address/order/review presentation exists with incomplete website integration. | Static local work; UI existence is not a connected workflow. |
+| Cart and checkout | Local cart controls and checkout UI exist; payment action is disabled. | Static; customers cannot complete the intended new website purchase flow yet. |
+| Checkout backend | Quotes, orders, reservation expiry, idempotency and payment attempts exist; verified identity is required. | Static; guest checkout is not implemented. Real/concurrent database verification pending. |
+| Payments | Bachs adapter explicitly accepts sandbox credentials/environment; raw-body signature verification and reconciliation exist. | Static; no real charge, webhook delivery or live activation tested here. |
+| Inventory | Row locks, unexpired reservation accounting, release and consume guards exist. | Static; concurrent production behavior not established. |
+| Customer/admin operations | Backend addresses, reviews, notifications, customer reads and fulfilment APIs exist. Several admin routes show unavailable messages. | Static; backend availability does not imply connected website controls. |
+| Newsletter | Visible subscription controls are disabled. | Static; no subscription delivery/consent workflow established. |
+| Legacy workflows | Supabase/Paystack order success and tracking code remains; Neon routing gates these pages to temporary account UI and blocks legacy writes. | Static; not evidence of an active production payment vulnerability. Removal needs scoped integration work. |
+| SEO | Public metadata, product Offer structured data, robots and sitemap exist. Domain and indexing controls need review below. | Static; indexing, Search Console and production metadata pending. |
+| Analytics | No GA4/GTM/dataLayer implementation found in searched application/backend sources. | Static absence in searched paths; external injected tags and Google account configuration unverified. |
+| Accessibility/operations | Shared shadcn controls and reduced-motion treatment exist; root viewport restricts zoom. | Static; no browser/accessibility audit, backup restore or incident drill performed. |
+
+## Prioritized findings
+
+Severity reflects potential business impact, not a claim of exploitation or measured lost revenue. No Critical production incident was established by this audit.
+
+| ID / priority | Evidence and verification | Business impact | Recommended next remedy (not applied) |
+| --- | --- | --- | --- |
+| C01 / High | `components/cart/order-summary.tsx` and checkout UI keep payment unavailable; `backend/app/api/routes/commerce.py` has account-only commerce contracts. Static. | Purchase intent cannot complete through the intended website flow. | Plan checkout integration as a small contract-first batch, explicitly designing secure guest order access before implementation. |
+| C02 / High | `backend/app/services/bachs_provider.py` enforces sandbox mode; webhook/inventory services exist. Static, live confirmation pending. | Production payment readiness and operational recovery remain unproven. | Verify merchant requirements, credentials, webhook delivery, reconciliation and stock outcomes in a separately authorized sandbox checkpoint; scope live activation separately. |
+| C03 / High, conditional cutover risk | `app/(index)/order-success/page.tsx`, `app/(index)/track-order/actions.ts` retain legacy providers; `lib/auth/neon-proxy.ts` currently gates them. Static. | Removing gates without replacing these paths could expose incompatible payment/order behavior. | Replace legacy confirmation/tracking only with verified backend ownership/payment paths, then remove unused provider code. Keep gates until ready. |
+| S01 / High | `app/layout.tsx`, `app/robots.ts`, `app/sitemap.ts` fall back to an unconfirmed site URL when `SITE_URL` is absent. Static; production env unknown. | Incorrect canonical/sitemap hosts could split indexing signals. | Confirm final domain and inspect rendered production metadata before changing URL policy. |
+| A01 / High | Root viewport in `app/layout.tsx` sets `maximumScale: 1` and `userScalable: false`. Static. | Restricts browser zoom needed by some customers. | Remove zoom restrictions in an approved accessibility fix and verify browser behavior. |
+| S02 / High | Root indexing is enabled; account/auth pages lack a deliberate page-specific noindex policy in inspected files. Static; access boundaries remain separate. | Private/task pages may be treated inconsistently by crawlers. | Add explicit private/auth indexing policy without weakening authorization; verify output. |
+| M01 / Medium | No application analytics instrumentation found in inspected paths. Static; external tags unknown. | No defensible funnel baseline or attribution can be produced from this audit. | Approve consent and event contracts, then instrument verified commerce behavior gradually. |
+| O01 / Medium | Unintegrated account/admin sections and disabled newsletter controls remain. Static. | Customer expectations and operator workload may not match available functions. | Connect one existing backend workflow at a time; retain clear unavailable states. |
+| S03 / Medium | Neon sitemap branch in `app/sitemap.ts` omits FAQ; catalog query pages lack an explicit search/facet indexing policy. Static. | Discovery/index coverage may be inconsistent. | Confirm intended indexable pages, pagination and search/facet rules, then adjust sitemap/metadata together. |
+| S04 / Medium | Root store structured data includes NG and GB service areas; current delivery logic is Nigerian. Static; business coverage unknown. | Search metadata could imply unsupported delivery coverage. | Confirm actual delivery geography before changing visible copy or schema. |
+| O02 / Medium, verification gap | Production storage CORS, backups/restore, monitoring, provider limits and application abuse controls were not remotely validated. | Upload failures or operational recovery limitations may affect trading. | Document and verify free-tier configuration, alerting and recovery with read-only checks first. |
+| S05 / Low | Product title supplies branding while root metadata also has a branding template. Static candidate. | Potential repeated title text. | Inspect generated title before making a narrowly scoped correction. |
+| U01 / Low, capacity limitation | Product-card saved-state lookup uses a bounded wishlist read. Static; affected users unknown. | Larger wishlists may not display complete saved state. | Revisit a simple backend membership contract if actual usage requires it; do not add speculative client complexity. |
+| F01 / Future opportunity | No approved pre-order/refund workflow or measured merchandising experiments. | Could support later growth, but adds operational complexity. | Define policy and separate scope first; do not infer demand or financial returns. |
+
+## Recommended staged roadmap
+
+1. **Next small batch: safety and SEO foundations.** Confirm canonical domain and intended indexing, then separately approve removing zoom restrictions and correcting relevant metadata. Validate only changed behavior; this audit applies no fixes.
+2. **Commerce planning checkpoint.** Design guest ownership/access, existing authenticated checkout integration, inventory/reservation errors and backend-confirmed payment return states. Agree delivery coverage/fees and policies before coding.
+3. **Sandbox commerce verification.** Exercise payment confirmation, retries, reconciliation and reservation transitions with authorized disposable fixtures; no real charges or production activation by default.
+4. **Gradual website integration.** Connect checkout and remaining customer/admin workflows individually. Remove the replaced legacy paths in the same scoped cutover, preserving historical SQL and records.
+5. **Measurement and operating readiness.** Implement consent-aware analytics, validate event payloads/deduplication, confirm recovery/monitoring, then review launch evidence. No paid upgrade is assumed.
+6. **Future business features.** Pre-orders, refunds and additional fashion requirements need independent approval and verified policy.
+
+## Future analytics contract
+
+Use canonical backend product IDs consistently across product views, lists, cart and checkout. Monetary events use numeric amounts in NGN, with explicitly documented shipping/tax/discount inclusion; do not treat displayed starting prices as accepted order totals.
+
+| Event | Trigger and ownership |
+| --- | --- |
+| `view_item_list`, `select_item`, `view_item` | Real visible catalog/list selections and product views; consistent item IDs and list context. |
+| `add_to_cart`, `remove_from_cart`, `view_cart` | Confirmed local cart changes or cart view, with actual selected items/quantities. |
+| `begin_checkout` | Entry to a usable checkout with real cart items, for guests and signed-in customers. |
+| `add_shipping_info` | Successfully accepted shipping step, not each keystroke. |
+| `add_payment_info` | Accepted payment-method/initiation step, never payment success. |
+| `purchase` | Verified backend payment only, immutable order amounts and unique backend transaction ID; idempotent across webhook retries and return-page refreshes. |
+
+Preserve `checkout_type: guest | signed_in` across checkout and payment confirmation. Guest purchasing must not require account creation, but secure order access, recovery and abuse controls need their own contract first. Do not use emails, phone numbers or addresses as transaction identifiers, event parameters, URLs or analytics user IDs.
+
+Choose one deduplicated purchase-emission design during implementation; sending the same purchase from browser and server without coordination is not acceptable. Store event-delivery/deduplication state only through separately approved backend changes. Guest and signed-in funnel conversion/abandonment must use documented denominators, consent status and available observations; payment-provider transitions and missing consent can limit attribution. No analytics is activated by this document.
+
+## External confirmations and verification gaps
+
+- Owner: final canonical domain, actual delivery areas/fees/timelines, contact/support details and legal business identity.
+- Owner: product authenticity evidence, materials/carat claims, care guidance, returns/cancellations/privacy/terms; do not invent guarantees or certifications.
+- Owner/provider: pre-order and refund policies only if those future scopes are approved; current payment stage remains sandbox.
+- Google: property ownership and appropriate access for Search Console, GA4 and any Merchant Center/Business Profile requirements; setup and eligibility are unverified, not activated.
+- Hosting/storage: correct branch/credentials/origins, public catalog image policy, bucket CORS, free-tier ceilings, cold starts, logs, backups and restore responsibilities. Do not copy secret values into documentation.
+- Live: production login, catalog metadata/indexing, media upload, checkout, webhook delivery and operational alerts remain unverified here. Inaccessible historical HTTP attempts do not establish an outage.
+- Metrics: sessions, revenue, conversion, abandonment and organic visibility are unknown until valid evidence is supplied. Unknown is not zero.
+
+## Checks for this delivery
+
+- Isolated frontend transport/read tests: `node --test scripts/test-login-proxy.mjs scripts/test-profile-proxy.mjs scripts/test-api-read.mjs` — 30 passed. These are mocked/unit checks, not production or browser evidence.
+- Isolated backend selection: 41 passed (pricing, validation, signatures and contracts); see the journal for the exact command and exclusions. Two runs stalled at in-process HTTP tests and were interrupted; authentication/permission HTTP regressions did not complete. No live database or provider validation is claimed.
+- Documentation checks cover changed-file scope, source references, private-draft ignore rules and the saved weekly schedule. No production mutations, payment transactions, browser/UI tests or application build are required for this documentation-only delivery.
