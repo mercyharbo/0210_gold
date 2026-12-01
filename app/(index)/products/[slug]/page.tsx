@@ -36,7 +36,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     image: product.images.map((image) => image.url),
     description: product.description,
     sku: product.id,
-    brand: { '@type': 'Brand', name: 'FM LUXE' },
+    brand: { '@type': 'Brand', name: '0210 Gold' },
     ...(product.display_price.available && product.display_price.amount !== null
       ? {
           offers: {

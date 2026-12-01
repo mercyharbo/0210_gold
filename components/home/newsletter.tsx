@@ -30,7 +30,7 @@ export function HomeNewsletter({ autoOpen = true }: { autoOpen?: boolean }) {
         <div className='relative min-h-[220px] md:min-h-[550px]'>
           <Image
             src='/images/hero-editorial-jewellery.png'
-            alt='FM LUXE jewellery collection'
+            alt='0210 Gold jewellery collection'
             fill
             sizes='(max-width: 767px) 100vw, 380px'
             className='object-cover'
@@ -39,7 +39,7 @@ export function HomeNewsletter({ autoOpen = true }: { autoOpen?: boolean }) {
 
         <div className='flex flex-col justify-between gap-6 p-6 md:gap-8'>
           <p className='text-left text-2xl font-semibold leading-none max-[390px]:text-[22px]'>
-            fm luxe
+            0210 Gold
           </p>
 
           <DialogHeader>
@@ -47,7 +47,7 @@ export function HomeNewsletter({ autoOpen = true }: { autoOpen?: boolean }) {
               Join the Collection
             </DialogTitle>
 
-            <DialogDescription>New arrivals and collection updates from FM LUXE.</DialogDescription>
+            <DialogDescription>New arrivals and collection updates from 0210 Gold.</DialogDescription>
           </DialogHeader>
 
           <div className='flex flex-col gap-4'>

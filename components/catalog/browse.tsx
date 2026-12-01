@@ -25,12 +25,12 @@ import {
 import { useStoreCatalog } from '@/stores/hooks/use-store-catalog'
 import type { CatalogCategory, CatalogPage } from '@/types/catalog'
 
+import { useAnalyticsImpression } from '@/hooks/use-analytics-impression'
+import { trackEcommerce } from '@/lib/analytics/events'
+import { catalogAnalyticsItem } from '@/lib/analytics/items'
 import { CatalogFilters } from './filters'
 import { CatalogPagination } from './pagination'
 import { CatalogProductsLoading } from './products-loading'
-import { useAnalyticsImpression } from '@/hooks/use-analytics-impression'
-import { catalogAnalyticsItem } from '@/lib/analytics/items'
-import { trackEcommerce } from '@/lib/analytics/events'
 
 export function CatalogBrowse({
   serverProductResults,
@@ -66,11 +66,17 @@ export function CatalogBrowse({
   const showProductLoading = isNavigating || (isLoading && !productResults)
   const { heading, description } = catalogPageCopy[catalogPath]
   const analyticsList = catalogPath === '/shop' ? 'shop' : 'new_arrivals'
-  const productIds = productResults?.items.map((product) => product.id).join(',') || ''
+  const productIds =
+    productResults?.items.map((product) => product.id).join(',') || ''
   const impressionKey = `list:${analyticsList}:${productQueryString}:${productIds}`
   const impressionRef = useAnalyticsImpression(() => {
     if (!showProductLoading) {
-      trackEcommerce('view_item_list', productResults?.items.map(catalogAnalyticsItem) || [], analyticsList, impressionKey)
+      trackEcommerce(
+        'view_item_list',
+        productResults?.items.map(catalogAnalyticsItem) || [],
+        analyticsList,
+        impressionKey,
+      )
     }
   }, `${impressionKey}:${showProductLoading}`)
 
@@ -91,12 +97,13 @@ export function CatalogBrowse({
           {heading}
         </h1>
 
-        <p className='max-w-[520px] text-sm leading-1.5'>
-          {description}
-        </p>
+        <p className='max-w-130 text-sm'>{description}</p>
       </div>
 
-      <div className='flex min-w-0 flex-col gap-6' aria-busy={isUpdatingProducts}>
+      <div
+        className='flex min-w-0 flex-col gap-6'
+        aria-busy={isUpdatingProducts}
+      >
         <div className='flex flex-wrap items-center justify-between gap-4'>
           <Select
             value={query.sort}
@@ -132,11 +139,17 @@ export function CatalogBrowse({
           />
         </div>
 
-
         <ApiFeedback
-          message={isNavigating ? undefined : productsError?.message || (!productResults ? productsLoadError : undefined)}
+          message={
+            isNavigating
+              ? undefined
+              : productsError?.message ||
+                (!productResults ? productsLoadError : undefined)
+          }
           error
-          onRetry={() => { void mutate() }}
+          onRetry={() => {
+            void mutate()
+          }}
           isRetrying={isValidating}
         />
 
@@ -148,7 +161,10 @@ export function CatalogBrowse({
               <div className='flex flex-col gap-6'>
                 <h2 className='sr-only'>Products</h2>
 
-                <div ref={impressionRef} className='grid grid-cols-1 gap-x-4 gap-y-8 md:grid-cols-2 lg:grid-cols-4'>
+                <div
+                  ref={impressionRef}
+                  className='grid grid-cols-1 gap-x-4 gap-y-8 md:grid-cols-2 lg:grid-cols-4'
+                >
                   {productResults.items.map((product) => (
                     <HomeProductCard
                       key={product.id}
@@ -172,7 +188,9 @@ export function CatalogBrowse({
                   <Button
                     variant='link'
                     className='h-auto p-0 text-black'
-                    onClick={() => handleNavigateCatalog(clearBrowseFilters(query))}
+                    onClick={() =>
+                      handleNavigateCatalog(clearBrowseFilters(query))
+                    }
                   >
                     Clear filters
                   </Button>
@@ -183,7 +201,9 @@ export function CatalogBrowse({
             <CatalogPagination
               productResults={productResults}
               isUpdatingProducts={isUpdatingProducts}
-              onPageChange={(pageNumber) => handleNavigateCatalog({ ...query, page: String(pageNumber) })}
+              onPageChange={(pageNumber) =>
+                handleNavigateCatalog({ ...query, page: String(pageNumber) })
+              }
             />
           </>
         )}

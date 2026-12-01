@@ -110,10 +110,11 @@ export function CustomerProfile() {
           className='grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-12'
         >
           <TabsList
+            variant='line'
             ref={navigationRef}
             aria-label='Account sections'
             className='relative flex h-auto w-full min-w-0 snap-x snap-mandatory flex-nowrap justify-start
-              gap-1 overflow-x-auto rounded-none bg-transparent p-0 pb-1 [scrollbar-width:thin]
+              gap-1 overflow-x-auto rounded-none bg-transparent p-0 pb-1 scrollbar-hide
               group-data-horizontal/tabs:h-auto lg:flex-col lg:items-stretch lg:overflow-visible lg:pb-0'
           >
             {tabs.map(({ value, label }) => (
@@ -122,7 +123,7 @@ export function CustomerProfile() {
                 value={value}
                 className='h-11 min-h-11 w-auto flex-none shrink-0 snap-start justify-start whitespace-nowrap
                   rounded-none border-0 border-b border-transparent bg-transparent px-4 py-0 text-sm
-                  font-normal text-gray-600 shadow-none transition-colors hover:text-black
+                  font-normal text-gray-600 shadow-none transition-colors hover:text-black after:hidden
                   focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#e10600]
                   data-[state=active]:border-b-[#e10600] data-[state=active]:bg-transparent
                   data-[state=active]:font-medium data-[state=active]:text-black data-[state=active]:shadow-none

@@ -10,7 +10,7 @@ import type { CatalogBanner } from '@/types/catalog'
 
 const fallback = {
   id: 'editorial', title: 'Gold for every day.',
-  description: 'A considered collection of gold jewellery, chosen to become part of your everyday. Discover your next signature piece with FM LUXE.',
+  description: 'A considered collection of gold jewellery, chosen to become part of your everyday. Discover your next signature piece with 0210 Gold.',
   route: '/shop', image: '/images/hero-editorial-jewellery.png',
   alt: 'Gold earrings, rings and layered necklaces worn with a black blazer',
 }

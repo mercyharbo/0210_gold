@@ -14,7 +14,7 @@ const sections = {
     id: 'new-arrivals',
     title: 'New Arrivals',
     empty:
-      'Our next pieces are on their way. Explore FM LUXE while we prepare the collection.',
+      'Our next pieces are on their way. Explore 0210 Gold while we prepare the collection.',
   },
   necklaces: {
     id: 'featured-necklaces',

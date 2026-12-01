@@ -3,7 +3,7 @@ export type AnalyticsConsent = 'accepted' | 'rejected'
 export type AnalyticsItem = {
   item_id: string
   item_name: string
-  item_brand: 'FM LUXE'
+  item_brand: '0210 Gold'
   item_category?: string
   price?: number
   quantity: number

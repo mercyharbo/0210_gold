@@ -36,7 +36,7 @@ async def test_health_returns_versioned_success_envelope() -> None:
         "success": True,
         "status": 200,
         "data": {
-            "service": "FM LUXE API",
+            "service": "0210 Gold API",
             "version": "0.1.0",
             "environment": "development",
             "database": {"status": "connected"},

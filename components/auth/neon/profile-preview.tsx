@@ -40,7 +40,7 @@ export function ProfilePreview() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Your FM LUXE account</CardTitle>
+        <CardTitle>Your 0210 Gold account</CardTitle>
         <CardDescription>
           Authentication preview. Shopping account features will be connected in
           later migration phases.

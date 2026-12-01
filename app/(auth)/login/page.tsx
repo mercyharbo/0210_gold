@@ -99,7 +99,7 @@ export default function LoginPage() {
     <div className='flex flex-col gap-8'>
       <div className='flex flex-col gap-2'>
         <h1 className='account-title'>Sign in</h1>
-        <p className='text-sm text-muted-foreground'>Welcome back. Sign in to your FM LUXE account.</p>
+        <p className='text-sm text-muted-foreground'>Welcome back. Sign in to your 0210 Gold account.</p>
       </div>
       
       <div className='flex flex-col gap-5'>

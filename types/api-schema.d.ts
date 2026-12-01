@@ -3403,7 +3403,7 @@ export interface components {
         "SettingsBody-Input": {
             /**
              * Store Name
-             * @default FM LUXE
+             * @default 0210 Gold
              */
             store_name: string;
             /**
@@ -3466,7 +3466,7 @@ export interface components {
         "SettingsBody-Output": {
             /**
              * Store Name
-             * @default FM LUXE
+             * @default 0210 Gold
              */
             store_name: string;
             /**
@@ -10086,7 +10086,7 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "store_name": "FM LUXE",
+                 *       "store_name": "0210 Gold",
                  *       "primary_currency": "NGN",
                  *       "local_shipping_fee": "5000.00"
                  *     }

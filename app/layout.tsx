@@ -60,26 +60,26 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   ...publicMetadata(
-    "FM LUXE | Gold Jewellery",
-    "Explore FM LUXE gold jewellery collections, product details and customer support.",
+    "0210 Gold | Gold Jewellery",
+    "Explore 0210 Gold jewellery collections, product details and customer support.",
     "/",
   ),
   metadataBase: new URL(siteUrl),
   // Every public page owns its canonical; never inherit the homepage URL.
   alternates: { canonical: null },
-  title: { default: "FM LUXE | Gold Jewellery", template: "%s | FM LUXE" },
-  applicationName: "FM LUXE",
+  title: { default: "0210 Gold | Gold Jewellery", template: "%s | 0210 Gold" },
+  applicationName: "0210 Gold",
 };
 
 const organizationJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'OnlineStore',
-  name: 'FM LUXE',
+  name: '0210 Gold',
   ...(canonicalSiteUrl ? { url: canonicalSiteUrl } : {}),
   logo: `${siteUrl}/og-image.png`,
   image: `${siteUrl}/og-image.png`,
   description:
-    'Explore FM LUXE gold jewellery collections, product details and customer support.',
+    'Explore 0210 Gold jewellery collections, product details and customer support.',
   currenciesAccepted: 'NGN',
   areaServed: ['NG'],
 }

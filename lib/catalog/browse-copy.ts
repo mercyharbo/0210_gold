@@ -3,7 +3,7 @@ import type { BrowsePath } from './browse-query'
 export const catalogPageCopy: Record<BrowsePath, { heading: string; description: string }> = {
   '/shop': {
     heading: 'Shop All',
-    description: 'Discover the FM LUXE gold jewellery collection. Explore necklaces, rings, bracelets and earrings to wear your way.',
+    description: 'Discover the 0210 Gold jewellery collection. Explore necklaces, rings, bracelets and earrings to wear your way.',
   },
   '/new-arrivals': {
     heading: 'New Arrivals',

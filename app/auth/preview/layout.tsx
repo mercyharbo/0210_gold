@@ -20,7 +20,7 @@ export default async function PreviewLayout({
           href="/auth/preview/account"
           className="text-sm underline underline-offset-4"
         >
-          FM LUXE account
+          0210 Gold account
         </Link>
         {children}
       </div>

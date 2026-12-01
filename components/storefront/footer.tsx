@@ -23,7 +23,7 @@ export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
   }
 
   return (
-    <footer className='flex min-h-svh flex-col gap-12 bg-white px-6 pb-3 pt-16 text-black md:gap-20 md:pt-[106px]'>
+    <footer className='@container flex flex-col gap-8 bg-white px-6 pt-16 text-black md:gap-10 md:pt-[106px]'>
       <div className='grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[2.7fr_repeat(3,1fr)_1.25fr] md:gap-8'>
         <div className='col-span-full flex max-w-full flex-col items-start gap-3 md:col-span-1 md:max-w-[420px]'>
           <p className='text-base font-semibold'>
@@ -38,7 +38,7 @@ export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
             className='inline-flex min-h-11 w-fit items-center justify-center gap-2.5 bg-black px-4 text-sm font-medium leading-[1.6] text-white transition-colors duration-200 hover:bg-[#e10600] motion-reduce:transition-none'
             onClick={() => setNewsletterOpen(true)}
           >
-            Sign Up
+            Join the newsletter
           </button>
         </div>
 
@@ -86,7 +86,7 @@ export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
       </div>
 
       <div className='flex flex-wrap items-center gap-4 text-xs'>
-        <p>© {settings?.store_name || 'FM LUXE'} {new Date().getFullYear()}. All Rights Reserved</p>
+        <p>© {settings?.store_name || '0210 Gold'} {new Date().getFullYear()}. All Rights Reserved</p>
 
         <button onClick={handleBackToTop}>Back to Top</button>
         {analyticsMeasurementId() && (
@@ -96,8 +96,11 @@ export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
         )}
       </div>
 
-      <p aria-hidden='true' className='w-full whitespace-nowrap pt-6 text-center text-[20vw] font-semibold leading-[.8]'>
-        FM LUXE
+      <p
+        aria-hidden='true'
+        className='w-full whitespace-nowrap text-[18cqw] font-semibold leading-[.8] [text-align-last:justify]'
+      >
+        0210 GOLD
       </p>
     </footer>
   )

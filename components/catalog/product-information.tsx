@@ -37,7 +37,7 @@ export function ProductInformation({ product }: { product: CatalogProduct }) {
           For delivery information and help with your order,{' '}
           <Link href='/faq' className='text-black hover:text-[#e10600]'>read our FAQs</Link>
           {' '}or{' '}
-          <Link href='/contact' className='text-black hover:text-[#e10600]'>contact FM LUXE</Link>.
+          <Link href='/contact' className='text-black hover:text-[#e10600]'>contact 0210 Gold</Link>.
         </AccordionContent>
       </AccordionItem>
     </Accordion>

@@ -119,7 +119,7 @@ export default function SignupPage() {
     <div className='flex flex-col gap-8'>
       <div className='space-y-2'>
         <h1 className='account-title'>Create an account</h1>
-        <p className='text-sm text-muted-foreground'>Create your FM LUXE account. Verify your email, then sign in.</p>
+        <p className='text-sm text-muted-foreground'>Create your 0210 Gold account. Verify your email, then sign in.</p>
       </div>
 
       {createdEmail ? (

@@ -28,15 +28,15 @@ export function StorefrontHeader() {
 
       <div
         className='h-7 overflow-hidden bg-[#e10600] text-white'
-        aria-label='Discover FM LUXE gold jewellery'
+        aria-label='Discover 0210 Gold jewellery'
       >
-        <Marquee label='Discover FM LUXE gold jewellery'>
+        <Marquee label='Discover 0210 Gold jewellery'>
           {[0, 1, 2, 3, 4, 5].map((item) => (
             <span
               key={item}
               className='flex items-center gap-7 whitespace-nowrap pr-7 text-xs leading-[14px]'
             >
-              Discover FM LUXE gold jewellery
+              Discover 0210 Gold jewellery
               <i className='size-1 rounded-full bg-white' />
             </span>
           ))}
@@ -93,10 +93,10 @@ export function StorefrontHeader() {
 
         <Link
           href='/'
-          aria-label='FM LUXE home'
+          aria-label='0210 Gold home'
           className='justify-self-start text-2xl font-semibold leading-none lg:justify-self-center max-[390px]:text-[22px]'
         >
-          fm luxe
+          0210 Gold
         </Link>
 
         <nav aria-label='Shopping navigation' className='flex items-center justify-end gap-4 lg:gap-6 max-[390px]:gap-3'>

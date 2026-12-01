@@ -8,7 +8,7 @@ import type { CatalogSettings } from '@/types/catalog'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 
-export const metadata = publicMetadata('Contact us', 'Contact FM LUXE for product enquiries and customer support.', '/contact')
+export const metadata = publicMetadata('Contact us', 'Contact 0210 Gold for product enquiries and customer support.', '/contact')
 
 export default async function ContactPage() {
   const settings = getAuthProvider() === 'neon'

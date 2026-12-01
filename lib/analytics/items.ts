@@ -16,7 +16,7 @@ export function catalogAnalyticsItem(product: CatalogProduct): AnalyticsItem {
   return {
     item_id: product.id,
     item_name: product.name,
-    item_brand: 'FM LUXE',
+    item_brand: '0210 Gold',
     item_category: product.category.name,
     price: product.display_price.available ? numericPrice(product.display_price.amount) : undefined,
     quantity: 1,
@@ -27,7 +27,7 @@ export function cartAnalyticsItem(item: CartItem, quantity = item.quantity): Ana
   return {
     item_id: item.product.id,
     item_name: item.product.name,
-    item_brand: 'FM LUXE',
+    item_brand: '0210 Gold',
     item_category: item.product.category,
     price: numericPrice(item.unitPrice ?? item.product.price),
     quantity,

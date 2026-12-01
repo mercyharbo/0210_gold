@@ -22,7 +22,7 @@ export function StorefrontSearch() {
         className={`${generalSans.className} rounded-none text-black motion-reduce:animate-none motion-reduce:transition-none`}
       >
         <DialogHeader>
-          <DialogTitle className='[font-family:inherit]'>Search FM LUXE</DialogTitle>
+          <DialogTitle className='[font-family:inherit]'>Search 0210 Gold</DialogTitle>
           <DialogDescription>Find a piece for your collection.</DialogDescription>
         </DialogHeader>
 

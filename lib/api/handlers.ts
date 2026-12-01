@@ -9,7 +9,7 @@ const handlers: HandlerMap = {
     health: () =>
       ok(
         {
-          service: 'FM LUXE API',
+          service: '0210 Gold API',
           timestamp: new Date().toISOString(),
         },
         { message: 'API is healthy' },

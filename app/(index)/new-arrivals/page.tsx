@@ -10,7 +10,7 @@ export async function generateMetadata({ searchParams }: {
   const filters = await searchParams
   const filtered = ['q', 'category', 'sort', 'page'].some((key) => Boolean(filters[key]))
 
-  return publicMetadata('New arrivals', 'Explore the latest additions to the FM LUXE gold jewellery collection.', '/new-arrivals', filtered)
+  return publicMetadata('New arrivals', 'Explore the latest additions to the 0210 Gold jewellery collection.', '/new-arrivals', filtered)
 }
 
 export default async function NewArrivalsPage({

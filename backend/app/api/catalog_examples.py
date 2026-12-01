@@ -21,7 +21,7 @@ def add_catalog_examples(schema):
             example = deepcopy({"products": PRODUCT, "categories": CATEGORY, "banners": BANNER}.get(kind, {}))
             if "requestBody" in operation:
                 if path.endswith("/settings"):
-                    example = {"store_name": "FM LUXE", "primary_currency": "NGN", "local_shipping_fee": "5000.00"}
+                    example = {"store_name": "0210 Gold", "primary_currency": "NGN", "local_shipping_fee": "5000.00"}
                 elif path.endswith("/gold-rates"):
                     example = {"rates": {"18k": "133700.00", "22k": "163400.00", "24k": "178300.00"}}
                 elif path.endswith("/uploads"):

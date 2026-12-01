@@ -7,7 +7,7 @@ from app.schemas.catalog import CatalogBody, Karat, Money
 
 
 class SettingsBody(CatalogBody):
-    store_name: str = Field(default="FM LUXE", min_length=1, max_length=200)
+    store_name: str = Field(default="0210 Gold", min_length=1, max_length=200)
     support_email: str = Field(default="", max_length=320, pattern=r"^$|^[^\s@]+@[^\s@]+\.[^\s@]+$")
     support_phone: str = Field(default="", max_length=40)
     store_address: str = Field(default="", max_length=1000)

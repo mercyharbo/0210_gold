@@ -14,7 +14,7 @@ export function sourceLoader(stubs = {}) {
     if (cache.has(resolved)) return cache.get(resolved)
 
     const source = ts.transpileModule(fs.readFileSync(resolved, 'utf8'), {
-      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
     }).outputText
     const compiled = { exports: {} }
     const localRequire = (name) => {

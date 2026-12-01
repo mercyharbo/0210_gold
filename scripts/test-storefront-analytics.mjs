@@ -16,7 +16,7 @@ globalThis.window = {
   location: { origin: 'https://shop.example', pathname: '/shop', search: '?email=private@example.invalid', hash: '#token=secret' },
   gtag: (...args) => calls.push(args),
 }
-const item = { item_id: 'backend-product', item_name: 'Gold ring', item_brand: 'FM LUXE', quantity: 2, price: 1250.5 }
+const item = { item_id: 'backend-product', item_name: 'Gold ring', item_brand: '0210 Gold', quantity: 2, price: 1250.5 }
 
 test.beforeEach(() => {
   process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID = 'G-TEST123'

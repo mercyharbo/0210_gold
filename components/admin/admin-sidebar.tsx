@@ -79,7 +79,7 @@ export function AdminSidebar() {
           href='/admin'
           className='flex items-center gap-2.5 text-lg font-bold text-white group-data-[collapsible=icon]:hidden'
         >
-          <span>FM</span> LUXE Admin
+          <span>0210</span> Gold Admin
         </Link>
         <div className='hidden h-9 w-9 items-center justify-center rounded-lg bg-white text-gold group-data-[collapsible=icon]:flex font-bold text-sm shadow-sm shrink-0'>
           G

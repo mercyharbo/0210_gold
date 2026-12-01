@@ -115,7 +115,7 @@ export function StorefrontMenu() {
         </nav>
 
         <nav aria-label='Company navigation' className='flex flex-col items-start gap-4 font-medium'>
-          <p className='text-xs font-normal text-[#e10600]'>FM LUXE</p>
+          <p className='text-xs font-normal text-[#e10600]'>0210 Gold</p>
 
           <Link href='/about' onClick={reset}>About</Link>
           <Link href='/contact' onClick={reset}>Contact Us</Link>
@@ -125,7 +125,7 @@ export function StorefrontMenu() {
         <div className='relative hidden min-h-[386px] lg:block'>
           <Image
             src='/images/hero-editorial-jewellery.png'
-            alt='FM LUXE gold jewellery'
+            alt='0210 Gold jewellery'
             fill
             sizes='25vw'
             className='object-cover'

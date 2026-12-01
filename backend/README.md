@@ -1,4 +1,8 @@
-# FM LUXE API
+# 0210 Gold API
+
+Display branding and external `APP_NAME`/Neon email-name updates are documented in
+[the branding guide](../docs/branding-update.md). Revision `0007_store_brand` updates
+only the original default store name; apply it through the normal authorized migration workflow.
 
 Render setup, production frontend origins, callback URLs and verification:
 [Render deployment guide](docs/render-deployment.md).

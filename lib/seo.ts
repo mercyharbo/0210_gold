@@ -33,9 +33,9 @@ export function publicMetadata(
       title,
       description,
       url: siteUrl ? `${siteUrl}${pathname}` : undefined,
-      siteName: 'FM LUXE',
+      siteName: '0210 Gold',
       type: 'website',
-      images: [{ url: '/og-image.png', alt: 'FM LUXE gold jewellery' }],
+      images: [{ url: '/og-image.png', alt: '0210 Gold jewellery' }],
     },
     twitter: { card: 'summary_large_image', title, description, images: ['/og-image.png'] },
   }

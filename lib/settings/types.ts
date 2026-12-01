@@ -24,7 +24,7 @@ export type StoreSettingsRecord = {
 
 export const defaultStoreSettings: StoreSettingsRecord = {
   id: '00000000-0000-0000-0000-000000000001',
-  store_name: 'FM LUXE',
+  store_name: '0210 Gold',
   support_email: 'support@fmluxe.com',
   support_phone: '+234 800 000 0000',
   store_address: 'Victoria Island, Lagos, Nigeria',
