@@ -1,64 +1,31 @@
+import { ContactDetails } from '@/components/contact/contact-details'
+import { ContactForm } from '@/components/contact/contact-form'
+import { readStoreSettings } from '@/lib/catalog/home'
 import { publicMetadata } from '@/lib/seo'
-import { Clock, Mail, MapPin, Phone } from 'lucide-react'
-import Link from 'next/link'
-import { getStoreSettingsAction } from '@/app/(admin)/admin/settings/actions'
-import { getAuthProvider } from '@/lib/auth/provider'
-import { readCatalog } from '@/lib/catalog/server'
-import type { CatalogSettings } from '@/types/catalog'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 
-export const metadata = publicMetadata('Contact us', 'Contact 0210 Gold for product enquiries and customer support.', '/contact')
+export const metadata = publicMetadata(
+  'Contact us',
+  'Ask 0210 Gold about jewellery details or get support with an existing order.',
+  '/contact',
+)
 
 export default async function ContactPage() {
-  const settings = getAuthProvider() === 'neon'
-    ? await readCatalog<CatalogSettings>('settings')
-    : await getStoreSettingsAction()
-  const phone = settings.support_phone.replace(/[^0-9+]/g, '')
-  const whatsapp = `https://wa.me/${phone.replace('+', '')}`
-  const methods = [
-    { title: 'Email', detail: settings.support_email, href: `mailto:${settings.support_email}`, Icon: Mail },
-    { title: 'Phone', detail: settings.support_phone, href: `tel:${phone}`, Icon: Phone },
-    { title: 'Store address', detail: settings.store_address, Icon: MapPin },
-    { title: 'Opening hours', detail: settings.business_hours, Icon: Clock },
-  ]
+  const settings = await readStoreSettings()
+
   return (
-    <div className="bg-white text-black">
-      <section className="bg-muted px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6">
-          <p className="text-sm font-medium text-muted-foreground">Contact us</p>
-          <h1 className="max-w-3xl font-heading text-5xl font-semibold leading-tight sm:text-6xl">Here to help with your jewellery and orders.</h1>
-          <p className="max-w-2xl text-base leading-7 text-muted-foreground">Ask about a product, its available options, delivery or an existing order. Include your order reference when you have one.</p>
-        </div>
-      </section>
-      <section className="px-5 py-16 sm:px-8 lg:px-12">
-        <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-2">
-          <div className="grid gap-6 sm:grid-cols-2">
-            {methods.filter(({ detail }) => detail.trim()).map(({ title, detail, href, Icon }) => (
-              <article key={title} className="flex min-w-0 flex-col gap-3 border-t border-black/10 py-5">
-                <Icon className="size-5 text-gold" aria-hidden="true" />
-                <h2 className="text-sm font-semibold">{title}</h2>
-                {href ? <a href={href} className="break-words text-sm leading-6 underline underline-offset-4 focus-visible:outline-2">{detail}</a> : <p className="text-sm leading-6 text-muted-foreground">{detail}</p>}
-              </article>
-            ))}
-          </div>
-          <Card>
-            <CardHeader>
-              <CardTitle className="font-heading text-3xl">Product and order enquiries</CardTitle>
-              <CardDescription>Share the product name or order reference so our team can help.</CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-5">
-              <p className="text-sm leading-7 text-muted-foreground">For a question about a piece in our collection, send the product link and the size or karat you are considering. For an existing order, include its reference and a short description of the issue.</p>
-              <div className="flex flex-wrap gap-3">
-                {phone && <Button asChild><a href={whatsapp} target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></Button>}
-                {settings.support_email && <Button asChild variant="outline"><a href={`mailto:${settings.support_email}`}>Email support</a></Button>}
-                <Button asChild variant="link"><Link href="/faq">Read the FAQs</Link></Button>
-              </div>
-              {!phone && !settings.support_email && <p className="text-sm text-muted-foreground">Contact details are being updated. Please check back soon.</p>}
-            </CardContent>
-          </Card>
-        </div>
-      </section>
-    </div>
+    <section className='mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 py-12 md:gap-16 md:py-16'>
+      <div className='flex max-w-2xl flex-col gap-5'>
+        <h1 className='text-3xl font-semibold leading-tight md:text-4xl'>Let’s talk.</h1>
+        <p className='text-base leading-relaxed text-gray-600'>
+          A question about a piece, a detail you want to check, or an order you
+          need help with? We’re here to help you find the right information.
+        </p>
+      </div>
+
+      <div className='grid items-start gap-12 lg:grid-cols-2 lg:gap-16'>
+        <ContactDetails settings={settings} />
+        <ContactForm />
+      </div>
+    </section>
   )
 }
