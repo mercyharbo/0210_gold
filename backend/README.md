@@ -13,6 +13,11 @@ checkout/payments, customer accounts, reviews, notifications and fulfilment.
 The migrated storefront uses Neon. The backend is hosted on Render; remaining
 commerce and account workflows are integrated into the website separately.
 
+Public Nigerian state/FCT and LGA reads are documented under **locations** in Swagger.
+The [junior address integration guide](../docs/junior-address-integration.md) covers
+the existing address CRUD contracts, validation, messages and future frontend wiring.
+Frontend integration and type regeneration are deliberately deferred to that task.
+
 Public/admin product reads support documented reusable filters and sorting; see
 [catalog filters and homepage integration](docs/catalog-filters.md) for query examples,
 price/stock semantics, permissions and pagination. All filters also appear in Swagger.

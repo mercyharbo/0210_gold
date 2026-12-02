@@ -67,3 +67,13 @@ Record meaningful outcomes, not every command. Keep credentials, customer inform
 
 - Moved previous/next image buttons to the vertical middle of the main image while keeping the counter at bottom center. The overlay does not intercept swipes outside the buttons; thumbnails, disabled boundaries and reduced-motion behavior are unchanged.
 - Verification: scoped lint and whitespace checks only; no browser/UI tests, API changes or build rerun for this positioning change.
+
+## 2026-12-02 — Address API readiness and junior handoff
+
+- Added public `/v1/locations/states` and `/v1/locations/local-areas?state=...` using the existing bundled Nigerian dataset, exact address values and alphabetic ordering. No country provider, external lookup, schema migration or geographic-data edit was introduced.
+- Added explicit location response/query models, public security documentation, server messages and 422 field-error examples. Address create/merged-edit validation now identifies invalid state and LGA fields individually while preserving the accepted pairs and all existing address limits.
+- Added success messages and corrected address CRUD Swagger examples, limits, cookie/CSRF headers, ownership/default rules and failure statuses. Address ownership/default service logic and historical order snapshots were not changed.
+- Wrote `docs/junior-address-integration.md` with literal frontend steps, exact routes/payloads, generated-type names, GET/mutation ownership, validation limits, default-address handling, server feedback and CRUD acceptance checks.
+- Verification: 23 new location/address HTTP/model/OpenAPI tests passed against in-process ASGI and mocked dependencies. All bundled state/LGA options passed address validation. Existing authentication/permission and commerce contract regressions passed (20 tests); 43 total passed. TestClient emitted a dependency deprecation warning; no dependency was changed to address it.
+- Database ownership/default concurrency tests were not run: the existing harness creates a disposable schema on remote Neon rather than using an available dedicated local test database. No remote customer data or production configuration was accessed or mutated. Live deployment verification remains pending.
+- The dialog and its size, frontend validation, read hooks, generated frontend types and address-tab wiring are untouched for the junior developer. No browser/UI test, frontend build, commit, push or deployment occurred. Whitespace/scope checks passed.

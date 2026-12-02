@@ -1,11 +1,11 @@
 from datetime import datetime
 from typing import Generic, Literal, TypeVar
 from uuid import UUID
-from pydantic import Field, model_validator
+from pydantic import Field, ValidationInfo, field_validator, model_validator
 from app.schemas.auth import ProfileData
 from app.schemas.checkout import StrictBody
 from app.schemas.catalog import PriceData
-from app.services.locations import nigeria_locations
+from app.services.locations import nigeria_locations, validate_nigerian_state
 
 T = TypeVar("T")
 
@@ -40,46 +40,54 @@ class PreferencesBody(StrictBody):
 
 
 class AddressBody(StrictBody):
-    label: str | None = Field(None, max_length=100)
-    recipient_name: str = Field(min_length=2, max_length=200)
-    phone: str = Field(pattern=r"^\+?[0-9 ()-]{7,30}$")
-    address_line_1: str = Field(min_length=5, max_length=1000)
-    address_line_2: str | None = Field(None, max_length=1000)
-    country: Literal["Nigeria"] = "Nigeria"
-    state: str = Field(min_length=1, max_length=100)
-    local_area: str = Field(min_length=1, max_length=100, description="Local government area, distinct from locality.")
-    locality: str | None = Field(None, max_length=150)
-    postal_code: str | None = Field(None, max_length=20)
-    delivery_notes: str | None = Field(None, max_length=1000)
+    label: str | None = Field(None, max_length=100, description="Optional address label, for example Home. Null means no label.")
+    recipient_name: str = Field(min_length=2, max_length=200, description="Required recipient name, 2–200 characters.")
+    phone: str = Field(pattern=r"^\+?[0-9 ()-]{7,30}$", description="Required phone: optional + then 7–30 digits, spaces, parentheses or hyphens.")
+    address_line_1: str = Field(min_length=5, max_length=1000, description="Required street/building address, 5–1000 characters.")
+    address_line_2: str | None = Field(None, max_length=1000, description="Optional additional address information; null means absent.")
+    country: Literal["Nigeria"] = Field("Nigeria", description="Only Nigeria is supported. Cannot be changed through PATCH.")
+    state: str = Field(min_length=1, max_length=100, description="Exact value from GET /v1/locations/states.")
+    local_area: str = Field(min_length=1, max_length=100, description="Exact LGA from GET /v1/locations/local-areas for state; not a city/town.")
+    locality: str | None = Field(None, max_length=150, description="Optional city/town/neighbourhood free text, separate from the LGA.")
+    postal_code: str | None = Field(None, max_length=20, description="Optional postal code; at most 20 characters. No postal-code lookup is performed.")
+    delivery_notes: str | None = Field(None, max_length=1000, description="Optional delivery instructions; at most 1000 characters.")
 
-    @model_validator(mode="after")
-    def location(self):
-        if self.local_area not in nigeria_locations().get(self.state, []):
-            raise ValueError("Choose a valid Nigerian state and local government area.")
-        return self
+    @field_validator("state")
+    @classmethod
+    def known_state(cls, value: str) -> str:
+        return validate_nigerian_state(value)
+
+    @field_validator("local_area")
+    @classmethod
+    def matching_local_area(cls, value: str, info: ValidationInfo) -> str:
+        state = info.data.get("state")
+        if state is not None and value not in nigeria_locations()[state]:
+            raise ValueError("Choose a local government area belonging to the selected state.")
+        return value
 
 
 class AddressCreate(AddressBody):
-    is_default: bool = False
+    is_default: bool = Field(False, description="Make this address default. The first saved address becomes default automatically, even if false.")
 
 
 class AddressPatch(StrictBody):
+    """Omitted fields stay unchanged; null clears only optional address fields."""
     label: str | None = Field(None, max_length=100)
-    recipient_name: str | None = Field(None, min_length=2, max_length=200)
-    phone: str | None = Field(None, pattern=r"^\+?[0-9 ()-]{7,30}$")
-    address_line_1: str | None = Field(None, min_length=5, max_length=1000)
+    recipient_name: str | None = Field(None, min_length=2, max_length=200, description="Omit to keep the name; explicit null is rejected when the merged address is validated.")
+    phone: str | None = Field(None, pattern=r"^\+?[0-9 ()-]{7,30}$", description="Omit to keep the phone; explicit null is rejected on merged validation.")
+    address_line_1: str | None = Field(None, min_length=5, max_length=1000, description="Omit to keep the street address; explicit null is rejected on merged validation.")
     address_line_2: str | None = Field(None, max_length=1000)
-    state: str | None = Field(None, max_length=100)
-    local_area: str | None = Field(None, max_length=100)
+    state: str | None = Field(None, max_length=100, description="Omit to keep; null is rejected. Send the matching local_area when changing state.")
+    local_area: str | None = Field(None, max_length=100, description="Omit to keep; null is rejected. The merged state/LGA pair must be valid.")
     locality: str | None = Field(None, max_length=150)
     postal_code: str | None = Field(None, max_length=20)
     delivery_notes: str | None = Field(None, max_length=1000)
 
 
 class AddressData(AddressBody):
-    id: str
-    is_default: bool
-    created_at: datetime
+    id: str = Field(description="Server-owned address UUID, used in address endpoint paths.")
+    is_default: bool = Field(description="Whether this is the customer's current default address.")
+    created_at: datetime = Field(description="Server-owned ISO 8601 creation timestamp.")
 
 
 class WishlistData(StrictBody):

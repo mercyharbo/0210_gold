@@ -1,6 +1,7 @@
 from copy import deepcopy
 from app.api.commerce_examples import ID, ORDER
 from app.api.account_docs import PROFILE_UPDATE_EXAMPLE
+from app.api.address_docs import ADDRESS_MESSAGES
 
 PROFILE = {"id": "identity_example", "email": "ada@example.com", "name": "Ada James", "first_name": "Ada",
     "last_name": "James", "phone": "+2348012345678", "role": "customer",
@@ -30,8 +31,8 @@ def add_account_examples(schema):
         "getAccountProfile": (None, PROFILE), "patchAccountProfile": ({"first_name": "Ada", "phone": None}, PROFILE),
         "getCategoryPreferences": (None, {"category_ids": [ID]}),
         "replaceCategoryPreferences": ({"category_ids": [ID]}, {"category_ids": [ID]}),
-        "listOwnedAddresses": (None, [ADDRESS]), "createOwnedAddress": (ADDRESS_BODY, ADDRESS),
-        "patchOwnedAddress": ({"address_line_1": "14 Example Street"}, ADDRESS),
+        "listOwnedAddresses": (None, [ADDRESS]), "createOwnedAddress": ({**ADDRESS_BODY, "is_default": False}, ADDRESS),
+        "patchOwnedAddress": ({"address_line_1": "14 Example Street"}, {**ADDRESS, "address_line_1": "14 Example Street"}),
         "deleteOwnedAddress": (None, {"deleted": True}), "setDefaultAddress": (None, ADDRESS),
         "listOwnedWishlist": (None, page({"product_id": ID, "name": "Gold pendant", "slug": "gold-pendant",
             "display_price": {"amount": 120000, "currency": "NGN", "available": True, "reason": None, "karat": None},
@@ -66,7 +67,14 @@ def add_account_examples(schema):
                 operation["requestBody"]["content"]["application/json"]["example"] = deepcopy(body)
             status = "201" if identifier == "createOwnedAddress" else "200"
             operation["responses"][status]["content"]["application/json"]["example"] = {
-                "success": True, "status": int(status), "message": None, "data": deepcopy(data)}
+                "success": True, "status": int(status), "message": ADDRESS_MESSAGES.get(identifier), "data": deepcopy(data)}
+            if identifier in ADDRESS_MESSAGES and identifier != "listOwnedAddresses":
+                operation.setdefault("parameters", []).extend([
+                    {"name": "Origin", "in": "header", "required": False, "schema": {"type": "string"},
+                     "description": "Required trusted application origin for cookie-authenticated mutations; forwarded by the frontend proxy."},
+                    {"name": "X-CSRF-Token", "in": "header", "required": False, "schema": {"type": "string"},
+                     "description": "Required with cookie authentication: token from GET /v1/auth/csrf and its cookie. useApiRequest supplies it."},
+                ])
             if identifier == "patchAccountProfile":
                 operation["responses"][status]["content"]["application/json"]["example"] = deepcopy(PROFILE_UPDATE_EXAMPLE)
     return schema

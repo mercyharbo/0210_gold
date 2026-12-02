@@ -7,6 +7,7 @@ from app.schemas.catalog import Deleted
 from app.schemas.envelope import ApiSuccess
 from app.schemas.operations import ChangedData
 from app.services import account, addresses, wishlist
+from app.api.address_docs import ADDRESS_ERRORS, ADDRESS_MESSAGES, ADDRESS_PRIVATE
 
 router = APIRouter(prefix="/account", tags=["customer account"], responses=ERRORS)
 
@@ -42,33 +43,40 @@ async def update_preferences(body: PreferencesBody, session: Session, customer: 
 
 
 @router.get("/addresses", response_model=ApiSuccess[list[AddressData]], operation_id="listOwnedAddresses",
-    summary="List your saved addresses", description=PRIVATE + "Default first, then oldest creation timestamp and ID. No body.")
+    summary="List your saved addresses", responses=ADDRESS_ERRORS,
+    description=ADDRESS_PRIVATE + "No body; not paginated. Default first, then oldest creation timestamp and ID. An empty account returns data=[].")
 async def address_list(session: Session, customer: Customer):
-    return ApiSuccess(status=200, data=await addresses.listing(session, customer.id))
+    return ApiSuccess(status=200, message=ADDRESS_MESSAGES["listOwnedAddresses"], data=await addresses.listing(session, customer.id))
 
 
 @router.post("/addresses", status_code=201, response_model=ApiSuccess[AddressData], operation_id="createOwnedAddress",
-    summary="Save a Nigerian delivery address", description=PRIVATE + "JSON address fields use bundled Nigerian state/FCT and local government area values. First address becomes default automatically. is_default=true atomically replaces the current default. Saved addresses do not alter placed orders.")
+    summary="Save a Nigerian delivery address", responses=ADDRESS_ERRORS,
+    description=ADDRESS_PRIVATE + "JSON address fields use /v1/locations/states and /v1/locations/local-areas values. "
+        "First address becomes default automatically. is_default=true atomically replaces the current default. Saved addresses do not alter placed orders.")
 async def address_create(body: AddressCreate, session: Session, customer: Customer):
-    return ApiSuccess(status=201, data=await addresses.create(session, customer.id, body))
+    return ApiSuccess(status=201, message=ADDRESS_MESSAGES["createOwnedAddress"], data=await addresses.create(session, customer.id, body))
 
 
 @router.patch("/addresses/{identifier}", response_model=ApiSuccess[AddressData], operation_id="patchOwnedAddress",
-    summary="Edit your saved address", description=PRIVATE + "Partial JSON update; merged address is validated. Required fields cannot be null. Change defaults through the separate default endpoint; country remains Nigeria.")
+    summary="Edit your saved address", responses=ADDRESS_ERRORS,
+    description=ADDRESS_PRIVATE + "Partial JSON update; omitted fields stay unchanged and merged address is validated. "
+        "Send state and its local_area together when changing state. country and is_default are forbidden; use the separate default endpoint.")
 async def address_patch(identifier: UUID, body: AddressPatch, session: Session, customer: Customer):
-    return ApiSuccess(status=200, data=await addresses.patch(session, customer.id, str(identifier), body))
+    return ApiSuccess(status=200, message=ADDRESS_MESSAGES["patchOwnedAddress"], data=await addresses.patch(session, customer.id, str(identifier), body))
 
 
 @router.delete("/addresses/{identifier}", response_model=ApiSuccess[Deleted], operation_id="deleteOwnedAddress",
-    summary="Delete your saved address", description=PRIVATE + "No body. If default, selects the oldest remaining address with ID as tie-breaker; otherwise leaves default unchanged. Existing order snapshots are preserved.")
+    summary="Delete your saved address", responses=ADDRESS_ERRORS,
+    description=ADDRESS_PRIVATE + "No body. If default, selects the oldest remaining address with ID as tie-breaker; otherwise leaves default unchanged. Existing order snapshots are preserved.")
 async def address_delete(identifier: UUID, session: Session, customer: Customer):
-    return ApiSuccess(status=200, data=await addresses.remove(session, customer.id, str(identifier)))
+    return ApiSuccess(status=200, message=ADDRESS_MESSAGES["deleteOwnedAddress"], data=await addresses.remove(session, customer.id, str(identifier)))
 
 
 @router.put("/addresses/{identifier}/default", response_model=ApiSuccess[AddressData], operation_id="setDefaultAddress",
-    summary="Choose your default address", description=PRIVATE + "No body. Idempotent and serialized per customer; at most one address is default, including concurrent calls.")
+    summary="Choose your default address", responses=ADDRESS_ERRORS,
+    description=ADDRESS_PRIVATE + "No body. Idempotent and serialized per customer; at most one address is default, including concurrent calls.")
 async def address_default(identifier: UUID, session: Session, customer: Customer):
-    return ApiSuccess(status=200, data=await addresses.set_default(session, customer.id, str(identifier)))
+    return ApiSuccess(status=200, message=ADDRESS_MESSAGES["setDefaultAddress"], data=await addresses.set_default(session, customer.id, str(identifier)))
 
 
 @router.get("/wishlist", response_model=ApiSuccess[Page[WishlistData]], operation_id="listOwnedWishlist",
