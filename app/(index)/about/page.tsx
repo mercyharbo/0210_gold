@@ -1,13 +1,14 @@
 import {
-  AboutCollection,
+  AboutStory,
   AboutIntroduction,
   AboutSupport,
 } from '@/components/about/about-sections'
+import { AboutGallery } from '@/components/about/about-gallery'
 import { publicMetadata } from '@/lib/seo'
 
 export const metadata = publicMetadata(
   'About 0210 Gold',
-  'Discover 0210 Gold and explore our gold jewellery collections, product details and customer support.',
+  'Explore 0210 Gold’s approach to personal style, discover our jewellery collection and learn what to look for when choosing a piece.',
   '/about',
 )
 
@@ -15,7 +16,8 @@ export default function AboutPage() {
   return (
     <>
       <AboutIntroduction />
-      <AboutCollection />
+      <AboutStory />
+      <AboutGallery />
       <AboutSupport />
     </>
   )

@@ -92,7 +92,8 @@ test('HTTP noindex protects every prelaunch page and private routes after launch
   process.env.SITE_URL = 'https://shop.example'
   process.env.SITE_INDEXABLE = 'true'
   const sources = (await config.headers()).map((rule) => rule.source)
-  for (const pathname of ['/admin', '/profile', '/login', '/verify-email', '/cart', '/checkout']) {
+  for (const pathname of ['/admin', '/profile', '/login', '/verify-email', '/cart', '/checkout',
+    '/order-success', '/payment-status', '/track-order']) {
     assert.ok(sources.includes(`${pathname}/:path*`))
   }
   assert.equal(sources.includes('/:path*'), false)

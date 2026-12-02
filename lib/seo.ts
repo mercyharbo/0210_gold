@@ -10,7 +10,7 @@ export const privateRobots = {
 
 export const privatePagePaths = [
   '/auth', '/admin', '/api', '/profile', '/cart', '/checkout', '/order-success',
-  '/track-order', '/login', '/signup', '/register', '/verify-email',
+  '/track-order', '/payment-status', '/login', '/signup', '/register', '/verify-email',
   '/forgot-password', '/change-password',
 ]
 

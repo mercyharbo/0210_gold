@@ -1,20 +1,15 @@
 import type { Metadata } from 'next'
-import { TrackOrderClient } from './track-order-client'
+import { OrderTracking } from '@/components/orders/order-tracking'
+import { privateRobots } from '@/lib/seo'
 
 export const metadata: Metadata = {
-  title: 'Track Order & Waybill Progress',
+  title: 'Track your order',
   description:
-    'Track your live gold jewellery order status, dispatch updates, and delivery progress at 0210 Gold.',
-  robots: { index: false, follow: false },
+    'Find order tracking and delivery support for your 0210 Gold purchase.',
+  robots: privateRobots,
   alternates: { canonical: null },
-  openGraph: {
-    title: 'Track Order & Waybill Progress | 0210 Gold',
-    description:
-      'Track your live gold jewellery order status, dispatch updates, and delivery progress at 0210 Gold.',
-    url: '/track-order',
-  },
 }
 
 export default function TrackOrderPage() {
-  return <TrackOrderClient />
+  return <OrderTracking />
 }

@@ -15,10 +15,7 @@ export async function neonProxy(request: NextRequest) {
       )
     }
     // These routes now render UI only; legacy order/payment submissions stay blocked.
-    if (path === '/cart' || path === '/checkout') {
-      return NextResponse.next()
-    }
-    return NextResponse.redirect(new URL('/auth/preview/account', request.url))
+    return NextResponse.next()
   }
   // The admin layout and FastAPI validate the backend session and role.
   if (path === '/admin' || path.startsWith('/admin/') || path === '/login') return NextResponse.next()
