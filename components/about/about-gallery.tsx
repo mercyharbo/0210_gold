@@ -21,8 +21,8 @@ const editorialImages = [
 
 export function AboutGallery() {
   return (
-    <section aria-labelledby='about-editorial-heading' className='flex flex-col gap-6 px-6 py-10 md:py-16'>
-      <div className='mx-auto flex w-full max-w-3xl flex-col gap-3'>
+    <section aria-labelledby='about-editorial-heading' className='flex flex-col gap-5 px-5 py-5'>
+      <div className='mx-auto flex w-full max-w-6xl px-5 flex-col gap-3'>
         <h2 id='about-editorial-heading' className='text-2xl font-semibold leading-snug md:text-[28px]'>
           A closer look at personal style
         </h2>
@@ -31,7 +31,7 @@ export function AboutGallery() {
         </p>
       </div>
 
-      <div className='mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 md:grid-cols-2'>
+      <div className='mx-auto grid w-full max-w-6xl grid-cols-1 gap-5 md:grid-cols-2'>
         {editorialImages.map(({ filename, alt }) => (
           <Image
             key={filename}

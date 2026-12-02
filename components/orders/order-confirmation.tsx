@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/storefront/navigation-link'
 import { ArrowRight, ShoppingBag } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'

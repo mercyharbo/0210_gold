@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/storefront/navigation-link'
 import { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
 
@@ -99,7 +99,7 @@ export function StorefrontMenu() {
         </nav>
 
         <nav aria-label='Category navigation' className='flex flex-col items-start gap-4 font-medium'>
-          <p className='text-xs font-normal text-[#e10600]'>Jewellery</p>
+          <p className='text-xs text-[#e10600]'>Jewellery</p>
 
           {categories.map((category) => (
             <Link
@@ -115,7 +115,7 @@ export function StorefrontMenu() {
         </nav>
 
         <nav aria-label='Company navigation' className='flex flex-col items-start gap-4 font-medium'>
-          <p className='text-xs font-normal text-[#e10600]'>0210 Gold</p>
+          <p className='text-xs text-[#e10600]'>0210 Gold</p>
 
           <Link href='/about' onClick={reset}>About</Link>
           <Link href='/contact' onClick={reset}>Contact Us</Link>

@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/storefront/navigation-link'
 import { useRef } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 

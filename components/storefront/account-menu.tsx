@@ -1,7 +1,8 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/storefront/navigation-link'
 import { UserRound } from 'lucide-react'
+import { usePathname } from 'next/navigation'
 
 import { SignOutButton } from '@/components/auth/neon/sign-out-button'
 import {
@@ -18,6 +19,7 @@ import { profileDisplayName } from '@/lib/validations/account-profile'
 import { NavLabel } from './nav-label'
 
 export function StorefrontAccountMenu() {
+  const pathname = usePathname()
   const { data, error, isLoading } = useAccountProfile()
 
   const profile = error?.status === 401 ? undefined : data?.data
@@ -44,7 +46,7 @@ export function StorefrontAccountMenu() {
   const name = profileDisplayName(profile)
 
   return (
-    <DropdownMenu>
+    <DropdownMenu key={pathname}>
       <DropdownMenuTrigger
         className='group inline-flex items-center gap-3 whitespace-nowrap
               text-base font-medium leading-none transition-colors duration-200 hover:text-black motion-reduce:transition-none
@@ -60,7 +62,7 @@ export function StorefrontAccountMenu() {
 
         <DropdownMenuSeparator />
 
-        <DropdownMenuItem asChild>
+        <DropdownMenuItem asChild onSelect={(event) => event.preventDefault()}>
           <Link href='/profile'>Profile</Link>
         </DropdownMenuItem>
 

@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/storefront/navigation-link'
 import { useRef } from 'react'
 import { Heart } from 'lucide-react'
 import { useSWRConfig } from 'swr'

@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/storefront/navigation-link'
 import { ArrowUpRight } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -30,14 +30,21 @@ const storySections = [
 
 export function AboutIntroduction() {
   return (
-    <section aria-labelledby='about-heading' className='flex flex-col gap-10 py-10 md:gap-16 md:py-16'>
-      <div className='mx-auto flex w-full max-w-3xl flex-col gap-5 px-6'>
-        <h1 id='about-heading' className='text-[28px] font-semibold leading-snug md:text-[34px]'>
+    <section aria-labelledby='about-heading' className='flex flex-col gap-5 pb-5 '>
+      <Image
+        src='/images/about/ceo-studio-landscape.jpg'
+        alt='0210 Gold’s CEO in three studio poses, wearing a red gown with gold necklaces, earrings, bracelets and rings'
+        width={1672}
+        height={941}
+        loading='eager'
+        sizes='100vw'
+        className='h-auto w-full bg-gray-100'
+      />
+
+      <div className='mx-auto flex w-full max-w-6xl flex-col gap-5 px-5'>
+        <h1 id='about-heading' className='text-2xl font-semibold leading-snug md:text-4xl'>
           About 0210 Gold
         </h1>
-        <p className='text-2xl font-medium leading-snug md:text-3xl'>
-          Gold jewellery, worn your way.
-        </p>
         <p className='text-base leading-7 text-gray-600'>
           0210 Gold is a place to find jewellery that feels like you. Explore
           pieces for daily wear, occasions worth dressing for, and gifts chosen
@@ -53,22 +60,13 @@ export function AboutIntroduction() {
         </Link>
       </div>
 
-      <Image
-        src='/images/about/ceo-studio-landscape.jpg'
-        alt='0210 Gold’s CEO in three studio poses, wearing a red gown with gold necklaces, earrings, bracelets and rings'
-        width={1672}
-        height={941}
-        loading='eager'
-        sizes='100vw'
-        className='h-auto w-full bg-gray-100'
-      />
     </section>
   )
 }
 
 export function AboutStory() {
   return (
-    <div className='mx-auto flex w-full max-w-3xl flex-col gap-12 px-6 py-10 md:gap-16 md:py-16'>
+    <div className='mx-auto flex w-full max-w-6xl flex-col gap-5 px-5 py-5 '>
       {storySections.map(({ title, paragraphs }, index) => (
         <section
           key={title}
@@ -91,7 +89,7 @@ export function AboutStory() {
 
 export function AboutSupport() {
   return (
-    <section aria-labelledby='about-support-heading' className='mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 py-12 md:py-16'>
+    <section aria-labelledby='about-support-heading' className='mx-auto flex w-full max-w-6xl flex-col gap-5 px-5 py-5'>
       <h2 id='about-support-heading' className='text-[28px] font-semibold leading-snug md:text-[34px]'>
         A little help with your choice
       </h2>
@@ -104,7 +102,7 @@ export function AboutSupport() {
       <div className='flex flex-wrap items-center gap-5'>
         <Button
           asChild
-          className='h-12 rounded-none bg-black px-6 text-sm font-medium text-white transition-colors hover:bg-[#e10600] motion-reduce:transition-none'
+          className='h-12 rounded-none bg-black px-5 text-sm font-medium text-white transition-colors hover:bg-[#e10600] motion-reduce:transition-none'
         >
           <Link href='/shop'>
             Shop jewellery

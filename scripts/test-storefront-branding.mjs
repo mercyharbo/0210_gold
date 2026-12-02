@@ -12,7 +12,7 @@ let newsletterOpen = false
 let account
 let accountReads = 0
 const load = sourceLoader({
-  'next/link': { default: ({ children, ...props }) => createElement('a', props, children) },
+  '@/components/storefront/navigation-link': { default: ({ children, ...props }) => createElement('a', props, children) },
   '@/hooks/use-home-endpoint': { useStoreSettings: () => ({ data: { data: { store_name: '0210 Gold' } } }) },
   '@/hooks/use-account-endpoint': { useAccountProfile: () => { accountReads++; return account } },
   '@/stores/hooks/use-storefront-navigation': { useStoreFooter: () => ({ setNewsletterOpen: (open) => { newsletterOpen = open } }) },

@@ -1,52 +1,65 @@
 'use client'
 
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import Form from 'next/form'
+import { Search } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { usePathname, useSearchParams } from 'next/navigation'
+
 import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { generalSans } from '@/lib/fonts/storefront'
 import { useStoreSearch } from '@/stores/hooks/use-storefront-navigation'
 
+import { StorefrontSearchResults } from './search-results'
+import { SearchSubmit } from './search-submit'
+
 export function StorefrontSearch() {
   const { searchOpen, setSearchOpen } = useStoreSearch()
+  const [searchText, setSearchText] = useState('')
+  const pathname = usePathname()
+  const queryString = useSearchParams().toString()
+
+  useEffect(() => {
+    setSearchOpen(false)
+  }, [pathname, queryString, setSearchOpen])
+
+  function handleSearchOpenChange(open: boolean) {
+    setSearchOpen(open)
+
+    if (!open) {
+      setSearchText('')
+    }
+  }
 
   return (
-    <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
-      <DialogContent
+    <Sheet open={searchOpen} onOpenChange={handleSearchOpenChange}>
+      <SheetContent
+        side='top'
         overlayClassName='bg-black/50 backdrop-blur-none supports-backdrop-filter:backdrop-blur-none motion-reduce:animate-none'
-        className={`${generalSans.className} rounded-none text-black motion-reduce:animate-none motion-reduce:transition-none`}
+        className={`${generalSans.className} max-h-svh gap-0 overflow-y-auto border-0 bg-white p-0 text-black shadow-none motion-reduce:animate-none motion-reduce:transition-none`}
       >
-        <DialogHeader>
-          <DialogTitle className='[font-family:inherit]'>Search 0210 Gold</DialogTitle>
-          <DialogDescription>Find a piece for your collection.</DialogDescription>
-        </DialogHeader>
+        <SheetTitle className='sr-only'>Search 0210 Gold</SheetTitle>
+        <SheetDescription className='sr-only'>Search jewellery or choose a product below.</SheetDescription>
 
-        <form
-          action='/shop'
-          className='flex flex-col gap-4'
-          onSubmit={() => setSearchOpen(false)}
-        >
-          <label htmlFor='store-search' className='text-sm'>Search jewellery</label>
+        <Form action='/shop' role='search' className='border-b border-gray-200'>
+          <div className='flex min-h-18 items-center gap-4 pl-6 pr-16'>
+            <Search aria-hidden='true' className='size-4 shrink-0' />
+            <label htmlFor='store-search' className='sr-only'>Search jewellery</label>
+            <Input
+              id='store-search'
+              name='q'
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+              placeholder='What are you looking for?'
+              maxLength={100}
+              className='h-16 min-w-0 rounded-none border-0 bg-transparent px-0 text-base font-medium shadow-none focus-visible:ring-0'
+            />
+            <SearchSubmit />
+          </div>
+        </Form>
 
-          <Input
-            id='store-search'
-            name='q'
-            placeholder='Search products'
-            maxLength={100}
-            required
-            className='rounded-none'
-          />
-
-          <Button type='submit' className='rounded-none bg-black text-white'>
-            Search
-          </Button>
-        </form>
-      </DialogContent>
-    </Dialog>
+        <StorefrontSearchResults searchText={searchText} enabled={searchOpen} />
+      </SheetContent>
+    </Sheet>
   )
 }

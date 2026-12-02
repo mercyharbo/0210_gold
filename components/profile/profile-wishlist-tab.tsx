@@ -5,7 +5,7 @@ import { ApiFeedback } from '@/components/ui/api-feedback'
 import { Button } from '@/components/ui/button'
 import { useAccountWishlist } from '@/hooks/use-account-endpoint'
 import { Heart } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/components/storefront/navigation-link'
 import { WishlistLoading } from './profile-loading'
 
 export function ProfileWishlistTab() {

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/storefront/navigation-link'
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'

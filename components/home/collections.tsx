@@ -4,7 +4,7 @@ import { useHomeCollections } from '@/hooks/use-home-endpoint'
 import { selectHomeCollections } from '@/lib/catalog/home-collections'
 import type { CatalogCategory } from '@/types/catalog'
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/storefront/navigation-link'
 import { ApiFeedback } from '@/components/ui/api-feedback'
 import { HomeCollectionsLoading } from './home-loading'
 

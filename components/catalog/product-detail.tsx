@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/storefront/navigation-link'
 import { useEffect } from 'react'
 import { ArrowUpRight, ChevronRight } from 'lucide-react'
 

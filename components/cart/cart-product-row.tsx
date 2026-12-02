@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/storefront/navigation-link'
 import { Minus, Plus } from 'lucide-react'
 
 import { formatNaira } from '@/components/index/shop/shop-data'

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/storefront/navigation-link'
 import { Clock, Mail, MapPin, Phone } from 'lucide-react'
 
 import { ApiFeedback } from '@/components/ui/api-feedback'

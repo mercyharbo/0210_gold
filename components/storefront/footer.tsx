@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/storefront/navigation-link'
 
 import { useStoreSettings } from '@/hooks/use-home-endpoint'
 import { analyticsMeasurementId } from '@/lib/analytics/config'
@@ -64,19 +64,19 @@ export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
 
           <Link href='/faq'>FAQ</Link>
           <Link href='/track-order'>Track Order</Link>
-          <Link href='/auth/preview/account'>My Account</Link>
+          <Link href='/profile'>My Account</Link>
         </nav>
 
         <div className='flex min-w-0 flex-col items-start gap-2'>
           <p className='pb-4 font-semibold'>Contact</p>
 
           {settings?.support_email && (
-            <a
+            <Link
               className='break-words'
               href={`mailto:${settings.support_email}`}
             >
               {settings.support_email}
-            </a>
+            </Link>
           )}
 
           {settings?.support_phone && <p>{settings.support_phone}</p>}
@@ -98,7 +98,10 @@ export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
         </div>
       </div>
 
-      <div className='flex flex-wrap items-center gap-4 text-xs'>
+      <nav
+        aria-label='Footer policies and preferences'
+        className='relative z-10 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_button]:min-h-11 [&_button]:cursor-pointer'
+      >
         <p>
           © {settings?.store_name || '0210 Gold'} {new Date().getFullYear()}.
           All Rights Reserved
@@ -126,11 +129,11 @@ export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
             Analytics preferences
           </button>
         )}
-      </div>
+      </nav>
 
       <p
         aria-hidden='true'
-        className='w-full whitespace-nowrap text-[18cqw] font-semibold leading-[.8] [text-align-last:justify]'
+        className='pointer-events-none w-full select-none whitespace-nowrap text-[18cqw] font-semibold leading-[.8] [text-align-last:justify]'
       >
         0210 GOLD
       </p>

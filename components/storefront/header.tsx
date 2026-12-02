@@ -1,7 +1,8 @@
 'use client'
 
 import { Heart, Menu, Search, ShoppingCart } from 'lucide-react'
-import Link from 'next/link'
+import { Suspense } from 'react'
+import Link from '@/components/storefront/navigation-link'
 
 import { Button } from '@/components/ui/button'
 import { Marquee } from '@/components/ui/marquee'
@@ -141,7 +142,10 @@ export function StorefrontHeader() {
       </div>
 
       <StorefrontMenu />
-      <StorefrontSearch />
+      
+      <Suspense fallback={null}>
+        <StorefrontSearch />
+      </Suspense>
     </header>
   )
 }

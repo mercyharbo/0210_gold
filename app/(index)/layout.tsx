@@ -1,15 +1,14 @@
 import '@/components/auth/account.css'
+import { Suspense } from 'react'
 import { HomeNewsletter } from '@/components/home/newsletter'
 import { StorefrontFooter } from '@/components/storefront/footer'
 import { StorefrontHeader } from '@/components/storefront/header'
-import { readStoreSettings } from '@/lib/catalog/home'
+import { StorefrontFooterSettings } from '@/components/storefront/footer-settings'
 import { generalSans } from '@/lib/fonts/storefront'
 
-export default async function IndexLayout({
+export default function IndexLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const settings = await readStoreSettings()
-
   return (
     <div
       className={`${generalSans.className} min-h-screen flex flex-col bg-white text-sm leading-[1.6] text-black
@@ -27,7 +26,9 @@ export default async function IndexLayout({
       <main id='storefront-content' className='min-w-0 flex-1'>
         {children}
       </main>
-      <StorefrontFooter initial={settings} />
+      <Suspense fallback={<StorefrontFooter />}>
+        <StorefrontFooterSettings />
+      </Suspense>
       <HomeNewsletter />
     </div>
   )

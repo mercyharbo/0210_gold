@@ -10,7 +10,7 @@ const keys = ['/api/account/wishlist?page=1&page_size=100', '/api/account/wishli
 const product = { id: 'backend-product-id', name: 'Gold ring' }
 const load = sourceLoader({
   react: { useRef: () => submitting },
-  'next/link': { default: 'a' },
+  '@/components/storefront/navigation-link': { default: 'a' },
   'lucide-react': { Heart: 'heart' },
   swr: { useSWRConfig: () => ({ mutate: async (matches) => {
     refreshedKeys.push(...keys.filter(matches))

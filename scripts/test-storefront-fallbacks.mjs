@@ -71,6 +71,7 @@ test('collection placeholders only replace missing initial data, not stale colle
   const load = sourceLoader({
     '@/hooks/use-home-endpoint': { useHomeCollections: () => ({ mutate: () => {}, ...state }) },
     '@/lib/catalog/home-collections': { selectHomeCollections: (categories) => categories },
+    '@/components/storefront/navigation-link': { default: 'a' },
     '@/components/ui/api-feedback': { ApiFeedback: Feedback },
     './home-loading': { HomeCollectionsLoading: CollectionsLoading },
   })
