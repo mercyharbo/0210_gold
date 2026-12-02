@@ -8,6 +8,7 @@ import { useCart } from '@/stores/hooks/use-cart'
 
 import { CartProductRow } from './cart-product-row'
 import { OrderSummary } from './order-summary'
+import { CartLoading } from './cart-loading'
 import { useEffect } from 'react'
 import { useStoreAnalytics } from '@/stores/hooks/use-store-analytics'
 import { trackEcommerce } from '@/lib/analytics/events'
@@ -24,7 +25,7 @@ export function CartContent() {
   }, [isHydrated, ready, items])
 
   if (!isHydrated) {
-    return <p role='status' className='px-6 py-10'>Loading...</p>
+    return <CartLoading />
   }
 
   return (

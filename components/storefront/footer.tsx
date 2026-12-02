@@ -3,10 +3,10 @@
 import Link from 'next/link'
 
 import { useStoreSettings } from '@/hooks/use-home-endpoint'
-import { useStoreFooter } from '@/stores/hooks/use-storefront-navigation'
-import type { CatalogSettings } from '@/types/catalog'
 import { analyticsMeasurementId } from '@/lib/analytics/config'
 import { useStoreAnalytics } from '@/stores/hooks/use-store-analytics'
+import { useStoreFooter } from '@/stores/hooks/use-storefront-navigation'
+import type { CatalogSettings } from '@/types/catalog'
 
 export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
   const { data } = useStoreSettings(initial)
@@ -18,7 +18,9 @@ export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
   function handleBackToTop() {
     window.scrollTo({
       top: 0,
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'instant'
+        : 'smooth',
     })
   }
 
@@ -27,11 +29,13 @@ export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
       <div className='grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[2.7fr_repeat(3,1fr)_1.25fr] md:gap-8'>
         <div className='col-span-full flex max-w-full flex-col items-start gap-3 md:col-span-1 md:max-w-[420px]'>
           <p className='text-base font-semibold'>
-            Gold jewellery for everyday wear and the occasions that stay with you.
+            Gold jewellery for everyday wear and the occasions that stay with
+            you.
           </p>
 
           <p className='max-w-[300px]'>
-            Receive updates on new collections, exclusive releases, and selected pieces before anyone else.
+            Receive updates on new collections, exclusive releases, and selected
+            pieces before anyone else.
           </p>
 
           <button
@@ -42,14 +46,20 @@ export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
           </button>
         </div>
 
-        <nav aria-label='Footer company navigation' className='flex min-w-0 flex-col items-start gap-2'>
+        <nav
+          aria-label='Footer company navigation'
+          className='flex min-w-0 flex-col items-start gap-2'
+        >
           <p className='pb-4 font-semibold'>Company</p>
 
           <Link href='/about'>About</Link>
           <Link href='/contact'>Contact Us</Link>
         </nav>
 
-        <nav aria-label='Footer service navigation' className='flex min-w-0 flex-col items-start gap-2'>
+        <nav
+          aria-label='Footer service navigation'
+          className='flex min-w-0 flex-col items-start gap-2'
+        >
           <p className='pb-4 font-semibold'>Service</p>
 
           <Link href='/faq'>FAQ</Link>
@@ -61,7 +71,10 @@ export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
           <p className='pb-4 font-semibold'>Contact</p>
 
           {settings?.support_email && (
-            <a className='break-words' href={`mailto:${settings.support_email}`}>
+            <a
+              className='break-words'
+              href={`mailto:${settings.support_email}`}
+            >
               {settings.support_email}
             </a>
           )}
@@ -86,11 +99,30 @@ export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
       </div>
 
       <div className='flex flex-wrap items-center gap-4 text-xs'>
-        <p>© {settings?.store_name || '0210 Gold'} {new Date().getFullYear()}. All Rights Reserved</p>
+        <p>
+          © {settings?.store_name || '0210 Gold'} {new Date().getFullYear()}.
+          All Rights Reserved
+        </p>
 
         <button onClick={handleBackToTop}>Back to Top</button>
+        <Link href='/terms-and-conditions' className='hover:text-[#e10600]'>
+          Terms and Conditions
+        </Link>
+        <Link href='/return-policy' className='hover:text-[#e10600]'>
+          Return Policy
+        </Link>
+        <Link href='/privacy-policy' className='hover:text-[#e10600]'>
+          Privacy Policy
+        </Link>
+        <Link href='/shipping-information' className='hover:text-[#e10600]'>
+          Shipping information
+        </Link>
         {analyticsMeasurementId() && (
-          <button type='button' onClick={openPreferences} className='underline underline-offset-4 hover:text-[#e10600]'>
+          <button
+            type='button'
+            onClick={openPreferences}
+            className='underline underline-offset-4 hover:text-[#e10600]'
+          >
             Analytics preferences
           </button>
         )}

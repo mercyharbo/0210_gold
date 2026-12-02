@@ -39,6 +39,22 @@ test('missing ID, disabled or malformed configuration produces no events', () =>
   assert.equal(calls.length, 0)
 })
 
+test('policy views stay consent-gated and unknown paths do not emit page views', () => {
+  for (const path of ['/terms-and-conditions', '/return-policy', '/privacy-policy', '/shipping-information']) {
+    window.location.pathname = path
+    consentState.choice = 'rejected'
+    assert.equal(events.trackPageView(), false)
+    consentState.choice = 'accepted'
+    assert.equal(events.trackPageView(), true)
+    assert.equal(calls.at(-1)[2].page_location, `https://shop.example${path}`)
+  }
+  const eventCount = calls.length
+  window.location.pathname = '/unknown-customer-supplied-path'
+  assert.equal(events.trackPageView(), false)
+  assert.equal(calls.length, eventCount)
+  assert.doesNotMatch(JSON.stringify(calls), /private@|secret|unknown-customer/)
+})
+
 test('no consent, rejection and a tag that is not ready cannot queue events', () => {
   for (const choice of [null, 'rejected']) {
     consentState.choice = choice

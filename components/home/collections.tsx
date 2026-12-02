@@ -5,6 +5,8 @@ import { selectHomeCollections } from '@/lib/catalog/home-collections'
 import type { CatalogCategory } from '@/types/catalog'
 import Image from 'next/image'
 import Link from 'next/link'
+import { ApiFeedback } from '@/components/ui/api-feedback'
+import { HomeCollectionsLoading } from './home-loading'
 
 export function HomeCollections({
   initial,
@@ -13,7 +15,7 @@ export function HomeCollections({
   initial?: CatalogCategory[]
   start: 0 | 2
 }) {
-  const { data, error, isLoading, mutate } = useHomeCollections(initial)
+  const { data, error, isLoading, isValidating, mutate } = useHomeCollections(initial)
   const categories = data?.data
 
   const featured = categories
@@ -28,6 +30,18 @@ export function HomeCollections({
       <h2 id={`${sectionId}-title`} className='sr-only'>
         Explore the collections
       </h2>
+
+      {error && (
+        <div className='px-6 py-6'>
+          <ApiFeedback error message={error.message} onRetry={() => { void mutate() }} isRetrying={isValidating} />
+        </div>
+      )}
+      {isLoading && !categories && (
+        <div role='status' aria-busy='true' aria-label='Loading featured collections'>
+          <span className='sr-only'>Loading featured collections...</span>
+          <HomeCollectionsLoading />
+        </div>
+      )}
 
       <div
         className='grid grid-cols-1 md:grid-cols-2 md:data-[count=1]:grid-cols-1'

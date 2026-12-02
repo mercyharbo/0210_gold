@@ -14,6 +14,10 @@ export function analyticsPage(pathname: string) {
     '/about': 'About',
     '/contact': 'Contact',
     '/faq': 'Frequently asked questions',
+    '/terms-and-conditions': 'Terms and Conditions',
+    '/return-policy': 'Return Policy',
+    '/privacy-policy': 'Privacy Policy',
+    '/shipping-information': 'Shipping information',
     '/cart': 'Your bag',
   }
 

@@ -14,7 +14,10 @@ export function HomeEditorial() {
         sizes='100vw'
         className='object-cover'
       />
-      <div className='pointer-events-none absolute inset-0 bg-black/18' />
+      <div
+        aria-hidden='true'
+        className='pointer-events-none absolute inset-0 bg-black/50'
+      />
       <div className='sticky top-0 flex h-svh flex-col items-start justify-end gap-4 px-6 py-16 motion-reduce:relative'>
         <h2
           id='editorial-title'

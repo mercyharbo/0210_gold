@@ -5,6 +5,8 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { useAccountPreferences } from '@/hooks/use-account-endpoint'
 import type { CatalogCategory } from '@/types/catalog'
 import { useForm, useWatch } from 'react-hook-form'
+import { ApiFeedback } from '@/components/ui/api-feedback'
+import { PreferencesLoading } from './profile-loading'
 
 interface ProfilePreferencesTabProps {
   categories?: CatalogCategory[]
@@ -21,9 +23,9 @@ export function ProfilePreferencesTab({
     data: preferencesData,
     isLoading: isPreferencesLoading,
     error: preferencesError,
+    isValidating,
+    mutate,
   } = useAccountPreferences()
-
-  console.log('preferencesData', preferencesData)
 
   const form = useForm<PreferencesFormValues>({
     defaultValues: {
@@ -44,6 +46,10 @@ export function ProfilePreferencesTab({
     form.setValue('categoryIds', nextIds, { shouldDirty: true })
   }
 
+  if (isPreferencesLoading && !preferencesData?.data) {
+    return <PreferencesLoading />
+  }
+
   return (
     <section
       aria-labelledby='preferences-heading'
@@ -57,6 +63,10 @@ export function ProfilePreferencesTab({
           Choose the jewellery collections you’re interested in.
         </p>
       </div>
+
+      {preferencesError && (
+        <ApiFeedback error message={preferencesError.message} onRetry={() => { void mutate() }} isRetrying={isValidating} />
+      )}
 
       <form
         onSubmit={form.handleSubmit(() => {})}

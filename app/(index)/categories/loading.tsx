@@ -2,7 +2,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 export default function CollectionsLoading() {
   return (
-    <section role='status' aria-label='Loading collections' className='flex w-full flex-col gap-10 pb-12 pt-10 md:gap-16'>
+    <section role='status' aria-busy='true' aria-label='Loading collections' className='flex w-full flex-col gap-10 pb-12 pt-10 md:gap-16'>
       <span className='sr-only'>Loading collections...</span>
 
       <div aria-hidden='true' className='flex flex-col gap-4 px-6'>

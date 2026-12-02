@@ -8,6 +8,8 @@ import { useAnalyticsImpression } from '@/hooks/use-analytics-impression'
 import { catalogAnalyticsItem } from '@/lib/analytics/items'
 import { trackEcommerce } from '@/lib/analytics/events'
 import type { AnalyticsList } from '@/types/analytics'
+import { ApiFeedback } from '@/components/ui/api-feedback'
+import { HomeProductGridLoading } from './product-section-loading'
 
 const sections = {
   arrivals: {
@@ -35,7 +37,7 @@ export function HomeProductSection({
   section: keyof typeof homeProductQueries
   initial?: CatalogPage
 }) {
-  const { data } = useHomeProducts(section, initial)
+  const { data, error, isLoading, isValidating, mutate } = useHomeProducts(section, initial)
   const products = data?.data
   const { id, title, empty } = sections[section]
   const list: AnalyticsList = `home_${section}`
@@ -56,6 +58,15 @@ export function HomeProductSection({
       >
         {title}
       </h2>
+      {error && (
+        <ApiFeedback error message={error.message} onRetry={() => { void mutate() }} isRetrying={isValidating} />
+      )}
+      {isLoading && !products && (
+        <div role='status' aria-busy='true' aria-label={`Loading ${title}`}>
+          <span className='sr-only'>Loading jewellery...</span>
+          <HomeProductGridLoading />
+        </div>
+      )}
       {!!products?.items.length && (
         <div ref={impressionRef} className='grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4'>
           {products.items.map((product) => (

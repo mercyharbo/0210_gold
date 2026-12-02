@@ -70,6 +70,11 @@ test('prelaunch sitemap is empty without fetching catalog; launch includes FAQ a
   process.env.SITE_INDEXABLE = 'true'
   const urls = (await sitemap()).map((route) => route.url)
   assert.ok(urls.includes('https://shop.example/faq'))
+  assert.ok(urls.includes('https://shop.example/terms-and-conditions'))
+  assert.ok(urls.includes('https://shop.example/return-policy'))
+  assert.ok(urls.includes('https://shop.example/privacy-policy'))
+  assert.ok(urls.includes('https://shop.example/shipping-information'))
+  assert.equal(urls.some((url) => /not-found|\/404/.test(url)), false)
   assert.ok(urls.includes('https://shop.example/products/gold-ring'))
   assert.equal(urls.some((url) => /profile|checkout|track-order/.test(url)), false)
   assert.equal(reads, 1)
@@ -103,4 +108,39 @@ test('root does not restrict zoom or inherit a homepage canonical', () => {
   const source = fs.readFileSync('app/layout.tsx', 'utf8')
   assert.doesNotMatch(source, /maximumScale|userScalable|UK jewellery|'GB'/)
   assert.match(source, /alternates: \{ canonical: null \}/)
+})
+
+test('both not-found boundaries override public indexing and inherited canonicals', () => {
+  const boundaryLoad = sourceLoader({
+    '@/components/storefront/not-found-content': {},
+    '@/lib/fonts/storefront': { generalSans: { className: 'general-sans' } },
+  })
+  for (const file of ['app/not-found.tsx', 'app/(index)/not-found.tsx']) {
+    const { metadata } = boundaryLoad(file)
+    assert.equal(metadata.robots.index, false)
+    assert.equal(metadata.robots.googleBot.index, false)
+    assert.equal(metadata.alternates.canonical, null)
+  }
+})
+
+test('missing product calls notFound; dependency failures remain errors rather than false 404s', async () => {
+  class CatalogReadError extends Error {
+    constructor(status) {
+      super('Catalog unavailable')
+      this.status = status
+    }
+  }
+  const missing = new Error('NEXT_NOT_FOUND')
+  let failure = new CatalogReadError(404)
+  const productLoad = sourceLoader({
+    'next/navigation': { notFound: () => { throw missing } },
+    '@/components/catalog/product-detail': {},
+    '@/lib/catalog/server': { CatalogReadError, readCatalog: async () => { throw failure } },
+  })
+  const route = productLoad('app/(index)/products/[slug]/page.tsx')
+  const props = { params: Promise.resolve({ slug: 'missing-piece' }) }
+  await assert.rejects(route.default(props), (error) => error === missing)
+  await assert.rejects(route.generateMetadata(props), (error) => error === missing)
+  failure = new CatalogReadError(503)
+  await assert.rejects(route.default(props), (error) => error === failure)
 })

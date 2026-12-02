@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { useAccountWishlist } from '@/hooks/use-account-endpoint'
 import { Heart } from 'lucide-react'
 import Link from 'next/link'
+import { WishlistLoading } from './profile-loading'
 
 export function ProfileWishlistTab() {
   const {
@@ -18,7 +19,9 @@ export function ProfileWishlistTab() {
 
   const savedItems = wishlistData?.data?.items ?? []
 
-  if (isWishlistLoading) return <p>Loading...</p>
+  if (isWishlistLoading && !wishlistData?.data) {
+    return <WishlistLoading />
+  }
 
   return (
     <section aria-labelledby='wishlist-heading' className='flex flex-col gap-6'>

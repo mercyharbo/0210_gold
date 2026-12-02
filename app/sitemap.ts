@@ -14,7 +14,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   if (getAuthProvider() === 'neon') {
-    const routes: MetadataRoute.Sitemap = ['/', '/shop', '/new-arrivals', '/categories', '/about', '/contact', '/faq'].map((path) => ({ url: `${siteUrl}${path}` }))
+    const routes: MetadataRoute.Sitemap = [
+      '/', '/shop', '/new-arrivals', '/categories', '/about', '/contact', '/faq',
+      '/terms-and-conditions', '/return-policy',
+      '/privacy-policy', '/shipping-information',
+    ].map((path) => ({ url: `${siteUrl}${path}` }))
     let page = 1
     let result: CatalogPage
     do {
@@ -25,6 +29,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return routes
   }
   const staticRoutes: MetadataRoute.Sitemap = [
+    { url: `${siteUrl}/terms-and-conditions` },
+    { url: `${siteUrl}/return-policy` },
+    { url: `${siteUrl}/privacy-policy` },
+    { url: `${siteUrl}/shipping-information` },
     { url: `${siteUrl}/new-arrivals`, changeFrequency: 'daily', priority: 0.9 },
     {
       url: `${siteUrl}`,

@@ -12,6 +12,8 @@ import { ProfilePreferencesTab } from './profile-preferences-tab'
 import { ProfileReviewsTab } from './profile-reviews-tab'
 import { ProfileSecurity } from './profile-tab-content'
 import { ProfileWishlistTab } from './profile-wishlist-tab'
+import { ProfileLoading } from './profile-loading'
+import { ApiFeedback } from '@/components/ui/api-feedback'
 
 const tabs = [
   { value: 'personal-info', label: 'Personal information' },
@@ -35,7 +37,7 @@ function isDesktopWidth() {
 }
 
 export function CustomerProfile() {
-  const { data, error, isLoading } = useAccountProfile()
+  const { data, error, isLoading, isValidating, mutate } = useAccountProfile()
   const isDesktop = useSyncExternalStore(subscribeToDesktopWidth, isDesktopWidth, () => false)
   const navigationRef = useRef<HTMLDivElement>(null)
   const requestedTab = useSearchParams().get('tab')
@@ -69,21 +71,23 @@ export function CustomerProfile() {
     }
   }, [selectedTab, isDesktop, isLoading, data?.data?.id])
 
-  if (isLoading) {
-    return (
-      <p role='status' className='px-6 py-12 text-sm'>
-        Loading...
-      </p>
-    )
+  if (isLoading && !data?.data) {
+    return <ProfileLoading />
   }
 
   const profile = data?.data
   
   if (!profile) {
     return (
-      <p role='alert' className='px-6 py-12 text-sm text-destructive'>
-        {error?.message || 'Your profile could not be loaded. Try again.'}
-      </p>
+      <section className='flex flex-col gap-6 px-6 py-12'>
+        <h1 className='text-3xl font-semibold'>My account</h1>
+        <ApiFeedback
+          error
+          message={error?.message || 'Your profile could not be loaded. Try again.'}
+          onRetry={() => { void mutate() }}
+          isRetrying={isValidating}
+        />
+      </section>
     )
   }
 
@@ -98,9 +102,7 @@ export function CustomerProfile() {
         </header>
 
         {error && (
-          <p role='alert' className='text-sm text-destructive'>
-            {error.message}
-          </p>
+          <ApiFeedback error message={error.message} onRetry={() => { void mutate() }} isRetrying={isValidating} />
         )}
 
         <Tabs

@@ -1,3 +1,5 @@
-export default function CheckoutLoading() {
-  return <p role='status' className='px-6 py-10'>Loading checkout...</p>
+import { CheckoutLoading } from '@/components/checkout/checkout-loading'
+
+export default function CheckoutRouteLoading() {
+  return <CheckoutLoading />
 }

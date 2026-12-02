@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { FormProvider, useForm } from 'react-hook-form'
 
 import { OrderSummary } from '@/components/cart/order-summary'
+import { CheckoutLoading } from '@/components/checkout/checkout-loading'
 import { CheckoutPaymentSelector } from '@/components/checkout/checkout-payment-selector'
 import { CheckoutShippingForm } from '@/components/checkout/checkout-shipping-form'
 import { checkoutDetailsSchema, type CheckoutDetails } from '@/lib/validations/checkout-details'
@@ -28,7 +29,7 @@ export function CheckoutForm() {
   })
 
   if (!isHydrated) {
-    return <p role='status' className='px-6 py-10'>Loading...</p>
+    return <CheckoutLoading />
   }
 
   return (

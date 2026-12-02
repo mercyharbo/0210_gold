@@ -1,0 +1,27 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+
+import { NotFoundContent } from '@/components/storefront/not-found-content'
+import { generalSans } from '@/lib/fonts/storefront'
+import { privateRobots } from '@/lib/seo'
+
+export const metadata: Metadata = {
+  title: 'Page not found',
+  robots: privateRobots,
+  alternates: { canonical: null },
+}
+
+export default function NotFound() {
+  return (
+    <div className={`${generalSans.className} flex min-h-svh flex-col bg-white text-black`}>
+      <header className='px-6 py-6'>
+        <Link href='/' aria-label='0210 Gold home' className='text-2xl font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e10600]'>
+          0210 Gold
+        </Link>
+      </header>
+      <main className='flex flex-1 items-center'>
+        <NotFoundContent />
+      </main>
+    </div>
+  )
+}
