@@ -58,8 +58,8 @@ export function CartProductRow({ item }: { item: CartItem }) {
               {product.name}
             </Link>
 
-            {selectedOptions && <p className='text-xs text-gray-600'>{selectedOptions}</p>}
-            <p className='text-sm text-gray-600'>{formatNaira(unitPrice)}</p>
+            {selectedOptions && <p className='wrap-anywhere text-xs text-gray-600'>{selectedOptions}</p>}
+            <p className='wrap-anywhere text-sm text-gray-600'>{formatNaira(unitPrice)}</p>
           </div>
 
           <Button
@@ -101,7 +101,7 @@ export function CartProductRow({ item }: { item: CartItem }) {
         </Button>
       </div>
 
-      <p className='justify-self-end text-sm font-medium'>{formatNaira(unitPrice * item.quantity)}</p>
+      <p className='min-w-0 justify-self-end wrap-anywhere text-right text-sm font-medium'>{formatNaira(unitPrice * item.quantity)}</p>
     </li>
   )
 }

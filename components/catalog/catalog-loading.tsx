@@ -17,11 +17,11 @@ export function CatalogLoading({ catalogPath }: { catalogPath: BrowsePath }) {
       <span className='sr-only'>Loading products...</span>
 
       <div aria-hidden='true' className='flex flex-col gap-4'>
-        <h1 className='text-[28px] font-semibold leading-[1.4] md:text-[34px]'>
+        <h1 className='text-2xl font-semibold leading-tight md:text-4xl'>
           {heading}
         </h1>
 
-        <p className='max-w-[520px] text-sm leading-[1.6]'>{description}</p>
+        <p className='max-w-130 text-sm'>{description}</p>
       </div>
 
       <div aria-hidden='true' className='flex min-w-0 flex-col gap-6'>

@@ -6,18 +6,10 @@ import { useEffect, useTransition } from 'react'
 import { HomeProductCard } from '@/components/home/product-card'
 import { ApiFeedback } from '@/components/ui/api-feedback'
 import { Button } from '@/components/ui/button'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { useCatalogProducts } from '@/hooks/use-catalog-endpoint'
 import { catalogPageCopy } from '@/lib/catalog/browse-copy'
 import {
   browseHref,
-  catalogSortOptions,
   clearBrowseFilters,
   type BrowsePath,
   type BrowseQuery,
@@ -31,6 +23,7 @@ import { catalogAnalyticsItem } from '@/lib/analytics/items'
 import { CatalogFilters } from './filters'
 import { CatalogPagination } from './pagination'
 import { CatalogProductsLoading } from './products-loading'
+import { CatalogSort } from './sort'
 
 export function CatalogBrowse({
   serverProductResults,
@@ -93,7 +86,7 @@ export function CatalogBrowse({
   return (
     <section className='flex w-full flex-col gap-12 px-6 pb-12 pt-10 md:gap-16'>
       <div className='flex flex-col gap-4'>
-        <h1 className='text-2xl font-semibold leading-1 md:text-4xl'>
+        <h1 className='text-2xl font-semibold leading-tight md:text-4xl'>
           {heading}
         </h1>
 
@@ -105,30 +98,13 @@ export function CatalogBrowse({
         aria-busy={isUpdatingProducts}
       >
         <div className='flex flex-wrap items-center justify-between gap-4'>
-          <Select
+          <CatalogSort
             value={query.sort}
             disabled={isUpdatingProducts}
             onValueChange={(sort) =>
               handleNavigateCatalog({ ...query, sort, page: '1' })
             }
-          >
-            <SelectTrigger
-              aria-label='Sort products'
-              className='gap-2 rounded-none border-0 px-0 text-base font-medium shadow-none focus-visible:ring-0'
-            >
-              <span>
-                Sorted by <SelectValue />
-              </span>
-            </SelectTrigger>
-
-            <SelectContent>
-              {catalogSortOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          />
 
           <CatalogFilters
             query={query}

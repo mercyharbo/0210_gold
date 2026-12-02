@@ -47,7 +47,7 @@ export function StorefrontHeader() {
       <div
         className={`relative grid h-14 grid-cols-[auto_1fr_auto] items-center gap-3 px-6
           transition-colors duration-300 motion-reduce:transition-none lg:h-14
-          lg:grid-cols-[1fr_auto_1fr] lg:gap-6 max-[390px]:gap-2 max-[390px]:px-4
+          lg:grid-cols-[1fr_auto_1fr] lg:gap-6 max-[390px]:gap-2 max-[390px]:px-3
           ${scrolled || menuOpen ? 'bg-background' : ''}`}
       >
         <nav aria-label='Main navigation' className='hidden items-center gap-6 lg:flex'>
@@ -95,12 +95,12 @@ export function StorefrontHeader() {
         <Link
           href='/'
           aria-label='0210 Gold home'
-          className='justify-self-start text-2xl font-semibold leading-none lg:justify-self-center max-[390px]:text-[22px]'
+          className='justify-self-start whitespace-nowrap text-2xl font-semibold leading-none lg:justify-self-center max-[390px]:text-xl'
         >
           0210 Gold
         </Link>
 
-        <nav aria-label='Shopping navigation' className='flex items-center justify-end gap-4 lg:gap-6 max-[390px]:gap-3'>
+        <nav aria-label='Shopping navigation' className='flex items-center justify-end gap-4 lg:gap-6 max-[390px]:gap-2'>
           <Link
             className='group inline-flex items-center gap-3 whitespace-nowrap
               text-base font-medium leading-none transition-colors duration-200 hover:text-foreground motion-reduce:transition-none
@@ -126,7 +126,7 @@ export function StorefrontHeader() {
           <StorefrontAccountMenu />
 
           <Link
-            className='group inline-flex items-center gap-3 whitespace-nowrap
+            className='group inline-flex items-center gap-3 whitespace-nowrap max-[390px]:gap-2
               text-base font-medium leading-none transition-colors duration-200 hover:text-foreground motion-reduce:transition-none
               [&>span]:hidden lg:[&>span]:inline-flex'
             href='/cart'
@@ -134,7 +134,7 @@ export function StorefrontHeader() {
           >
             <ShoppingCart className='size-[18px] stroke-[1.5] lg:hidden' />
             <NavLabel>Cart</NavLabel>
-            <b className='inline-grid size-5 place-items-center bg-primary text-xs font-normal text-primary-foreground'>
+            <b className='inline-grid h-5 min-w-5 shrink-0 place-items-center bg-primary px-1 text-xs font-normal text-primary-foreground'>
               {totalItems}
             </b>
           </Link>

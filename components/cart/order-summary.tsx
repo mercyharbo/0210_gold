@@ -38,11 +38,11 @@ export function OrderSummary({ context }: { context: 'cart' | 'checkout' }) {
                 <Link href={`/products/${item.product.slug}`} className='break-words text-sm font-medium hover:text-primary'>
                   {item.product.name}
                 </Link>
-                <p className='text-xs text-gray-600'>
+                <p className='wrap-anywhere text-xs text-gray-600'>
                   {[item.selectedKarat, item.selectedColor, item.selectedSize].filter(Boolean).join(' / ')}
                 </p>
                 <p className='text-xs text-gray-600'>Quantity: {item.quantity}</p>
-                <p className='text-sm'>{formatNaira((item.unitPrice ?? item.product.price ?? 0) * item.quantity)}</p>
+                <p className='wrap-anywhere text-sm'>{formatNaira((item.unitPrice ?? item.product.price ?? 0) * item.quantity)}</p>
               </div>
             </li>
           ))}
@@ -50,17 +50,17 @@ export function OrderSummary({ context }: { context: 'cart' | 'checkout' }) {
       )}
 
       <dl className='flex flex-col gap-4 text-sm'>
-        <div className='flex justify-between gap-4'>
+        <div className='flex flex-wrap items-start justify-between gap-x-4 gap-y-2'>
           <dt>Subtotal ({totalItems} {totalItems === 1 ? 'piece' : 'pieces'})</dt>
-          <dd>{formatNaira(subtotal)}</dd>
+          <dd className='min-w-0 wrap-anywhere text-right'>{formatNaira(subtotal)}</dd>
         </div>
-        <div className='flex justify-between gap-4'>
+        <div className='flex flex-wrap items-start justify-between gap-x-4 gap-y-2'>
           <dt className='text-gray-600'>Delivery</dt>
-          <dd className='text-right text-gray-600'>Calculated at checkout</dd>
+          <dd className='min-w-0 wrap-anywhere text-right text-gray-600'>Calculated at checkout</dd>
         </div>
-        <div className='flex justify-between gap-4 border-t border-gray-200 pt-5 text-base font-medium'>
+        <div className='flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-t border-gray-200 pt-5 text-base font-medium'>
           <dt>Estimated subtotal</dt>
-          <dd aria-live='polite'>{formatNaira(subtotal)}</dd>
+          <dd aria-live='polite' className='min-w-0 wrap-anywhere text-right'>{formatNaira(subtotal)}</dd>
         </div>
       </dl>
 

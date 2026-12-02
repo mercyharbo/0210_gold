@@ -13,8 +13,8 @@ export function ApiFeedback({ message, error = false, onRetry, isRetrying = fals
 
   return (
     <Alert role={error ? 'alert' : 'status'} variant={error ? 'destructive' : 'default'}>
-      <AlertDescription className='flex flex-col items-start gap-3'>
-        <p>{message}</p>
+      <AlertDescription className='flex min-w-0 flex-col items-start gap-3'>
+        <p className='max-w-full wrap-anywhere'>{message}</p>
 
         {onRetry && (
           <Button type='button' variant='outline' size='sm' disabled={isRetrying} onClick={onRetry}>

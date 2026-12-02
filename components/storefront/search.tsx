@@ -52,7 +52,7 @@ export function StorefrontSearch() {
               onChange={(event) => setSearchText(event.target.value)}
               placeholder='What are you looking for?'
               maxLength={100}
-              className='h-16 min-w-0 rounded-none border-0 bg-transparent px-0 text-base font-medium shadow-none focus-visible:ring-0'
+              className='h-16 min-w-0 rounded-none border-0 bg-transparent px-0 text-base font-medium shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary focus-visible:ring-0'
             />
             <SearchSubmit />
           </div>

@@ -13,10 +13,11 @@ export function SearchSubmit() {
     <>
       <Button
         type='submit'
+        tabIndex={-1}
         variant='ghost'
         disabled={pending}
         aria-busy={pending}
-        className='sr-only shrink-0 rounded-none text-sm focus:not-sr-only'
+        className='sr-only shrink-0 rounded-none text-sm'
       >
         {pending ? 'Searching…' : 'Search'}
       </Button>

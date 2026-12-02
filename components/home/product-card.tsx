@@ -160,7 +160,7 @@ export function HomeProductCard({
       </div>
       <div className='flex flex-col gap-1'>
         <Link href={`/products/${product.slug}`} onClick={handleSelectProduct}>
-          <h3 className='break-words text-sm font-semibold leading-1.5'>
+          <h3 className='break-words text-sm font-semibold leading-5'>
             {product.name}
           </h3>
         </Link>
