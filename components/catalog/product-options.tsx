@@ -35,8 +35,8 @@ export function ProductOptions({ product }: { product: CatalogProduct }) {
                   aria-pressed={isSelected}
                   onClick={() => select({ productId: product.id, [group.key]: value })}
                   className='h-11 min-w-12 rounded-none border-gray-300 px-4 capitalize
-                    hover:border-black hover:bg-gray-50 aria-pressed:border-black
-                    aria-pressed:bg-black aria-pressed:text-white'
+                    hover:border-foreground hover:bg-gray-50 aria-pressed:border-foreground
+                    aria-pressed:bg-secondary aria-pressed:text-primary-foreground'
                 >
                   {value}
                 </Button>

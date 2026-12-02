@@ -41,11 +41,11 @@ export function ProfileOrdersTab({ orders = [] }: ProfileOrdersTabProps) {
             return (
               <article
                 key={order.id}
-                className='flex flex-col gap-4 border border-gray-200 bg-white p-4 md:grid md:grid-cols-[minmax(0,1.4fr)_auto_auto_auto] md:items-center md:gap-6'
+                className='flex flex-col gap-4 border border-gray-200 bg-background p-4 md:grid md:grid-cols-[minmax(0,1.4fr)_auto_auto_auto] md:items-center md:gap-6'
               >
                 <div className='flex flex-col gap-1'>
                   <div className='flex flex-wrap items-center gap-2'>
-                    <h3 className='text-sm font-semibold text-black'>
+                    <h3 className='text-sm font-semibold text-foreground'>
                       Order {order.id}
                     </h3>
                     <span className='text-xs text-gray-600'>
@@ -64,7 +64,7 @@ export function ProfileOrdersTab({ orders = [] }: ProfileOrdersTabProps) {
                   />
                 </div>
 
-                <p className='text-sm font-semibold text-black'>
+                <p className='text-sm font-semibold text-foreground'>
                   {formatOrderNgn(order.total)}
                 </p>
 
@@ -81,14 +81,14 @@ export function ProfileOrdersTab({ orders = [] }: ProfileOrdersTabProps) {
           })}
         </div>
       ) : (
-        <div className='flex flex-col items-start gap-4 border border-gray-200 bg-white p-6 sm:p-8'>
+        <div className='flex flex-col items-start gap-4 border border-gray-200 bg-background p-6 sm:p-8'>
           <Package
             aria-hidden='true'
             strokeWidth={1.5}
-            className='size-6 text-[#e10600]'
+            className='size-6 text-primary'
           />
           <div className='flex flex-col gap-1'>
-            <h3 className='text-base font-semibold text-black'>
+            <h3 className='text-base font-semibold text-foreground'>
               You haven’t placed an order yet
             </h3>
             <p className='max-w-md text-sm text-gray-600'>

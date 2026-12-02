@@ -15,7 +15,7 @@ export function PaymentStatus() {
 
       <div className='grid gap-10 md:grid-cols-3 md:gap-12'>
         <section aria-labelledby='payment-result-heading' className='flex flex-col items-start gap-6 border-y border-gray-200 py-8 md:col-span-2'>
-          <CreditCard aria-hidden='true' className='size-8 text-[#e10600]' strokeWidth={1.5} />
+          <CreditCard aria-hidden='true' className='size-8 text-primary' strokeWidth={1.5} />
           <div className='flex flex-col gap-3' role='status'>
             <h2 id='payment-result-heading' className='text-2xl font-medium'>Payment not verified</h2>
             <p className='text-sm leading-6 text-gray-600'>
@@ -34,7 +34,7 @@ export function PaymentStatus() {
             </div>
           </dl>
           <div className='flex flex-col gap-3'>
-            <Button disabled aria-describedby='payment-check-unavailable' className='h-12 rounded-none bg-black px-6 text-white'>
+            <Button disabled aria-describedby='payment-check-unavailable' className='h-12 rounded-none bg-secondary px-6 text-primary-foreground'>
               Check payment status
             </Button>
             <p id='payment-check-unavailable' className='text-xs leading-5 text-gray-600'>
@@ -53,7 +53,7 @@ export function PaymentStatus() {
           <p className='text-sm leading-6 text-gray-600'>
             Never share your card PIN, password or verification code.
           </p>
-          <Link href='/contact' className='text-sm font-medium underline underline-offset-4 hover:text-[#e10600]'>
+          <Link href='/contact' className='text-sm font-medium underline underline-offset-4 hover:text-primary'>
             Get payment support
           </Link>
         </aside>

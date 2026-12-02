@@ -53,7 +53,7 @@ export function AboutIntroduction() {
         </p>
         <Link
           href='/categories'
-          className='inline-flex min-h-11 w-fit items-center gap-2 text-sm font-medium underline underline-offset-4 transition-colors hover:text-[#e10600] motion-reduce:transition-none'
+          className='inline-flex min-h-11 w-fit items-center gap-2 text-sm font-medium underline underline-offset-4 transition-colors hover:text-primary motion-reduce:transition-none'
         >
           Explore our collections
           <ArrowUpRight className='size-4' aria-hidden='true' />
@@ -102,7 +102,7 @@ export function AboutSupport() {
       <div className='flex flex-wrap items-center gap-5'>
         <Button
           asChild
-          className='h-12 rounded-none bg-black px-5 text-sm font-medium text-white transition-colors hover:bg-[#e10600] motion-reduce:transition-none'
+          className='h-12 rounded-none bg-secondary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary motion-reduce:transition-none'
         >
           <Link href='/shop'>
             Shop jewellery
@@ -111,7 +111,7 @@ export function AboutSupport() {
         </Button>
         <Link
           href='/contact'
-          className='inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 transition-colors hover:text-[#e10600] motion-reduce:transition-none'
+          className='inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 transition-colors hover:text-primary motion-reduce:transition-none'
         >
           Contact us
         </Link>

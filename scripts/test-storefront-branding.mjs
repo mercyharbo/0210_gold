@@ -61,8 +61,8 @@ test('profile tabs suppress only their shared decoration and retain scroll/focus
   assert.match(source, /scrollbar-hide/)
   assert.doesNotMatch(source, /scrollbar-width:thin/)
   for (const token of ['snap-x', 'snap-mandatory', 'overflow-x-auto', 'after:hidden',
-    'shadow-none', 'border-b-[#e10600]', 'lg:border-b-0', 'lg:border-l',
-    'lg:data-[state=active]:border-l-[#e10600]', 'focus-visible:ring-2']) {
+    'shadow-none', 'border-b-primary', 'lg:border-b-0', 'lg:border-l',
+    'lg:data-[state=active]:border-l-primary', 'focus-visible:ring-2']) {
     assert.ok(source.includes(token), token)
   }
 })

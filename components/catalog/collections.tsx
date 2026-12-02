@@ -37,11 +37,11 @@ export function CatalogCollections({ categories }: { categories: CatalogCategory
                       className='object-cover'
                     />
 
-                    <div aria-hidden='true' className='pointer-events-none absolute inset-0 bg-black/55' />
+                    <div aria-hidden='true' className='pointer-events-none absolute inset-0 bg-secondary/55' />
                   </>
                 )}
 
-                <div className={`relative flex w-full flex-col items-start gap-4 p-6 md:p-8 ${image ? 'text-white' : 'text-black'}`}>
+                <div className={`relative flex w-full flex-col items-start gap-4 p-6 md:p-8 ${image ? 'text-primary-foreground' : 'text-foreground'}`}>
                   <h2 className='max-w-full break-words text-[28px] font-semibold leading-snug md:text-[34px]'>
                     {category.name}
                   </h2>
@@ -54,8 +54,8 @@ export function CatalogCollections({ categories }: { categories: CatalogCategory
 
                   <Button
                     asChild
-                    className='h-11 rounded-none bg-white px-4 text-sm font-medium text-black
-                      hover:bg-[#e10600] hover:text-white motion-reduce:transition-none'
+                    className='h-11 rounded-none bg-background px-4 text-sm font-medium text-foreground
+                      hover:bg-primary hover:text-primary-foreground motion-reduce:transition-none'
                   >
                     <Link
                       href={`/shop?category=${encodeURIComponent(category.slug)}`}
@@ -74,7 +74,7 @@ export function CatalogCollections({ categories }: { categories: CatalogCategory
           <h2 className='text-xl font-medium'>No collections to explore yet</h2>
           <p className='text-sm text-gray-600'>Our collections will appear here when they are available.</p>
 
-          <Button asChild className='h-11 rounded-none bg-black px-5 text-white hover:bg-[#e10600]'>
+          <Button asChild className='h-11 rounded-none bg-secondary px-5 text-primary-foreground hover:bg-primary'>
             <Link href='/shop'>Explore the shop</Link>
           </Button>
         </div>

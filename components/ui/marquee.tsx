@@ -6,7 +6,7 @@ export function Marquee({ children, label }: { children: ReactNode; label: strin
       role='group'
       tabIndex={0}
       aria-label={`${label}. Hover or focus to pause scrolling.`}
-      className='group/marquee h-full overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white'
+      className='group/marquee h-full overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-foreground'
     >
       <div
         aria-hidden='true'

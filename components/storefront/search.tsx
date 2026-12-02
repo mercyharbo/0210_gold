@@ -35,8 +35,8 @@ export function StorefrontSearch() {
     <Sheet open={searchOpen} onOpenChange={handleSearchOpenChange}>
       <SheetContent
         side='top'
-        overlayClassName='bg-black/50 backdrop-blur-none supports-backdrop-filter:backdrop-blur-none motion-reduce:animate-none'
-        className={`${generalSans.className} max-h-svh gap-0 overflow-y-auto border-0 bg-white p-0 text-black shadow-none motion-reduce:animate-none motion-reduce:transition-none`}
+        overlayClassName='bg-secondary/50 backdrop-blur-none supports-backdrop-filter:backdrop-blur-none motion-reduce:animate-none'
+        className={`${generalSans.className} max-h-svh gap-0 overflow-y-auto border-0 bg-background p-0 text-foreground shadow-none motion-reduce:animate-none motion-reduce:transition-none`}
       >
         <SheetTitle className='sr-only'>Search 0210 Gold</SheetTitle>
         <SheetDescription className='sr-only'>Search jewellery or choose a product below.</SheetDescription>

@@ -1,7 +1,9 @@
+@reference '../../app/globals.css';
+
 /* Account surfaces inherit Meere's General Sans and neutral storefront palette. */
 .meere-account {
-  color: #000;
-  font-size: 14px;
+  color: var(--foreground);
+  @apply text-sm;
   line-height: 1.6;
 }
 
@@ -18,87 +20,87 @@
 }
 
 .meere-account [data-slot='field-label'] {
-  color: #000;
-  font-size: 14px;
+  color: var(--foreground);
+  @apply text-sm;
   font-weight: 500;
 }
 
 .meere-account [data-slot='input'] {
-  height: 48px;
+  @apply h-12;
   border: 1px solid transparent;
   border-radius: 0;
-  background: #eee;
-  color: #000;
-  font-size: 16px;
+  background: var(--surface);
+  color: var(--foreground);
+  @apply text-base;
   box-shadow: none;
 }
 
 .meere-account [data-slot='input']::placeholder {
-  color: #666;
+  color: var(--color-gray-600);
 }
 
 .meere-account [data-slot='input']:focus-visible {
-  border-color: #e10600;
-  outline: 1px solid #e10600;
+  border-color: var(--primary);
+  outline: 1px solid var(--primary);
   outline-offset: 2px;
 }
 
 .meere-account [data-slot='input'][aria-invalid='true'] {
-  border-color: #e10600;
+  border-color: var(--primary);
 }
 
 .meere-account [data-slot='input']:disabled {
-  color: #595959;
+  color: var(--muted-foreground);
   opacity: 1;
 }
 
 .meere-account [data-slot='select-trigger'] {
-  height: 48px;
-  border-color: #d1d5db;
+  @apply h-12;
+  border-color: var(--color-gray-300);
   border-radius: 0;
-  font-size: 14px;
+  @apply text-sm;
   box-shadow: none;
 }
 
 .meere-account [data-slot='field-description'],
 .meere-account .text-muted-foreground {
-  color: #595959;
+  color: var(--muted-foreground);
 }
 
 .meere-account [data-slot='button']:is([data-variant='default'], [data-variant='outline']) {
-  min-height: 48px;
+  @apply min-h-12;
   border-radius: 0;
-  font-size: 14px;
+  @apply text-sm;
   font-weight: 500;
   box-shadow: none;
   transition: background-color .2s ease, color .2s ease, border-color .2s ease;
 }
 
 .meere-account [data-slot='button'][data-variant='default'] {
-  background: #000;
-  color: #fff;
+  background: var(--foreground);
+  color: var(--background);
 }
 
 .meere-account [data-slot='button'][data-variant='default']:hover:not(:disabled) {
-  background: #e10600;
+  background: var(--primary);
 }
 
 .meere-account [data-slot='button'][data-variant='outline'] {
-  border-color: #d1d5db;
-  background: #fff;
-  color: #000;
+  border-color: var(--color-gray-300);
+  background: var(--background);
+  color: var(--foreground);
 }
 
 .meere-account [data-slot='button'][data-variant='outline']:hover:not(:disabled) {
-  border-color: #000;
-  background: #000;
-  color: #fff;
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
 }
 
 .meere-account [data-slot='button'].account-google-button:hover:not(:disabled) {
-  border-color: #9ca3af;
-  background: #f3f4f6;
-  color: #000;
+  border-color: var(--color-gray-400);
+  background: var(--color-gray-100);
+  color: var(--foreground);
 }
 
 .meere-account a:not([data-slot='button']) {
@@ -107,11 +109,11 @@
 }
 
 .meere-account a:not([data-slot='button']):hover {
-  color: #e10600;
+  color: var(--primary);
 }
 
 .meere-account :is(a, button):focus-visible {
-  outline: 2px solid #e10600;
+  outline: 2px solid var(--primary);
   outline-offset: 4px;
 }
 
@@ -119,8 +121,8 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  color: #595959;
-  font-size: 14px;
+  color: var(--muted-foreground);
+  @apply text-sm;
 }
 
 .account-divider::before,
@@ -128,7 +130,7 @@
   content: '';
   height: 1px;
   flex: 1;
-  background: #e5e7eb;
+  background: var(--color-gray-200);
 }
 
 .account-profile-section {

@@ -22,7 +22,7 @@ export function BulkActionsBar({
   return (
     <div className='flex flex-wrap items-center justify-between gap-3 py-2 font-sans text-xs animate-in fade-in duration-150'>
       <div className='flex items-center gap-2 font-medium text-foreground'>
-        <CheckSquare className='size-4 text-gold' />
+        <CheckSquare className='size-4 text-primary' />
         <span>
           <strong className='text-foreground font-bold'>{selectedCount}</strong> item(s) selected
         </span>

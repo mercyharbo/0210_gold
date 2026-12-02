@@ -73,7 +73,7 @@ export function CategoryImage({ onBusy, disabled }: { onBusy: (busy: boolean) =>
               <Image src={image.url} alt={image.alt || 'Category image preview'} width={80} height={80} className='size-16 shrink-0 rounded-md object-cover sm:size-20' />
               <Field className='min-w-0 flex-1' data-invalid={!!errors.images?.[0]?.alt}>
                 <FieldLabel htmlFor='image-alt'>Image description</FieldLabel>
-                <Input id='image-alt' className='h-10 rounded-md bg-white' {...register('images.0.alt')} aria-invalid={!!errors.images?.[0]?.alt} />
+                <Input id='image-alt' className='h-10 rounded-md bg-background' {...register('images.0.alt')} aria-invalid={!!errors.images?.[0]?.alt} />
                 <FieldError>{errors.images?.[0]?.alt?.message}</FieldError>
               </Field>
               <Button type='button' variant='ghost' size='icon-sm' aria-label='Remove image' onClick={() => setValue('images', [], { shouldDirty: true })}><Trash2 className='size-4' /></Button>

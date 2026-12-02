@@ -59,10 +59,10 @@ export function StorefrontSearchResults({ searchText, enabled }: {
                     )}
                   </div>
                   <div className='flex min-w-0 flex-col justify-between gap-4 py-1 text-sm'>
-                    <h3 className='break-words font-medium group-hover:text-[#e10600] [font-family:inherit]'>{product.name}</h3>
+                    <h3 className='break-words font-medium group-hover:text-primary [font-family:inherit]'>{product.name}</h3>
                     <div className='flex flex-col gap-2'>
                       <CatalogPriceLabel price={product.display_price} starting={product.pricing_type === 'starting_from'} />
-                      {product.stock === 0 && <p className='text-[#e10600]'>Out of stock</p>}
+                      {product.stock === 0 && <p className='text-primary'>Out of stock</p>}
                     </div>
                   </div>
                 </Link>

@@ -50,7 +50,7 @@ export function HomeCollections({
         {featured?.map((category) => (
           <article
             key={category.id}
-            className='relative min-h-svh bg-[#eee] text-white'
+            className='relative min-h-svh bg-surface text-primary-foreground'
           >
             {category.images[0] && (
               <Image
@@ -65,7 +65,7 @@ export function HomeCollections({
                 className='object-cover'
               />
             )}
-            <div className='pointer-events-none absolute inset-0 bg-black/18' />
+            <div className='pointer-events-none absolute inset-0 bg-secondary/18' />
             <div className='sticky top-[calc(100svh-132px)] flex flex-col items-start gap-4 p-6 motion-reduce:relative'>
               <h3 className='text-[28px] font-semibold leading-[1.4] md:text-[34px]'>
                 {category.name}
@@ -73,7 +73,7 @@ export function HomeCollections({
               <Link
                 href={`/shop?category=${encodeURIComponent(category.slug)}`}
                 aria-label={`Shop ${category.name}`}
-                className='inline-flex min-h-11 w-fit items-center justify-center gap-2.5 bg-white px-4 text-sm font-medium leading-relaxed text-black transition-colors duration-200 hover:bg-[#e10600] hover:text-white motion-reduce:transition-none'
+                className='inline-flex min-h-11 w-fit items-center justify-center gap-2.5 bg-background px-4 text-sm font-medium leading-relaxed text-foreground transition-colors duration-200 hover:bg-primary hover:text-primary-foreground motion-reduce:transition-none'
               >
                 Shop Items
               </Link>

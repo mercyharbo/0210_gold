@@ -62,9 +62,9 @@ export function ProfileAddressDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='max-h-[90vh] scrollbar-hide overflow-y-auto rounded-none bg-white text-black sm:max-w-xl'>
+      <DialogContent className='max-h-[90vh] scrollbar-hide overflow-y-auto rounded-none bg-background text-foreground sm:max-w-xl'>
         <DialogHeader className='gap-1.5 text-left'>
-          <DialogTitle className='text-xl font-semibold text-black'>
+          <DialogTitle className='text-xl font-semibold text-foreground'>
             {address ? 'Edit address' : 'Add address'}
           </DialogTitle>
           <DialogDescription className='text-sm text-gray-600'>
@@ -85,7 +85,7 @@ export function ProfileAddressDialog({
                   id='address-label'
                   placeholder='Home, Office'
                   aria-invalid={Boolean(errors.label)}
-                  className='h-11 rounded-none border-gray-300 bg-white'
+                  className='h-11 rounded-none border-gray-300 bg-background'
                   {...form.register('label')}
                 />
                 <FieldError errors={[errors.label]} />
@@ -102,7 +102,7 @@ export function ProfileAddressDialog({
                   id='address-recipient'
                   autoComplete='name'
                   aria-invalid={Boolean(errors.recipient_name)}
-                  className='h-11 rounded-none border-gray-300 bg-white'
+                  className='h-11 rounded-none border-gray-300 bg-background'
                   {...form.register('recipient_name')}
                 />
                 <FieldError errors={[errors.recipient_name]} />
@@ -117,7 +117,7 @@ export function ProfileAddressDialog({
                   type='tel'
                   autoComplete='tel'
                   aria-invalid={Boolean(errors.phone)}
-                  className='h-11 rounded-none border-gray-300 bg-white'
+                  className='h-11 rounded-none border-gray-300 bg-background'
                   {...form.register('phone')}
                 />
                 <FieldError errors={[errors.phone]} />
@@ -143,7 +143,7 @@ export function ProfileAddressDialog({
                 id='address-line-1'
                 autoComplete='address-line1'
                 aria-invalid={Boolean(errors.address_line_1)}
-                className='h-11 rounded-none border-gray-300 bg-white'
+                className='h-11 rounded-none border-gray-300 bg-background'
                 {...form.register('address_line_1')}
               />
               <FieldError errors={[errors.address_line_1]} />
@@ -160,7 +160,7 @@ export function ProfileAddressDialog({
                 id='address-line-2'
                 autoComplete='address-line2'
                 aria-invalid={Boolean(errors.address_line_2)}
-                className='h-11 rounded-none border-gray-300 bg-white'
+                className='h-11 rounded-none border-gray-300 bg-background'
                 {...form.register('address_line_2')}
               />
               <FieldError errors={[errors.address_line_2]} />
@@ -188,7 +188,7 @@ export function ProfileAddressDialog({
                         ref={field.ref}
                         onBlur={field.onBlur}
                         aria-invalid={Boolean(fieldState.error)}
-                        className='h-11 w-full rounded-none border-gray-300 bg-white data-[size=default]:h-11'
+                        className='h-11 w-full rounded-none border-gray-300 bg-background data-[size=default]:h-11'
                       >
                         <SelectValue placeholder='Choose a state' />
                       </SelectTrigger>
@@ -228,7 +228,7 @@ export function ProfileAddressDialog({
                         ref={field.ref}
                         onBlur={field.onBlur}
                         aria-invalid={Boolean(fieldState.error)}
-                        className='h-11 w-full rounded-none border-gray-300 bg-white data-[size=default]:h-11'
+                        className='h-11 w-full rounded-none border-gray-300 bg-background data-[size=default]:h-11'
                       >
                         <SelectValue placeholder='Choose a local government area' />
                       </SelectTrigger>
@@ -256,7 +256,7 @@ export function ProfileAddressDialog({
                 <Input
                   id='address-locality'
                   aria-invalid={Boolean(errors.locality)}
-                  className='h-11 rounded-none border-gray-300 bg-white'
+                  className='h-11 rounded-none border-gray-300 bg-background'
                   {...form.register('locality')}
                 />
                 <FieldError errors={[errors.locality]} />
@@ -273,7 +273,7 @@ export function ProfileAddressDialog({
                   id='address-postal-code'
                   autoComplete='postal-code'
                   aria-invalid={Boolean(errors.postal_code)}
-                  className='h-11 rounded-none border-gray-300 bg-white'
+                  className='h-11 rounded-none border-gray-300 bg-background'
                   {...form.register('postal_code')}
                 />
                 <FieldError errors={[errors.postal_code]} />
@@ -291,7 +291,7 @@ export function ProfileAddressDialog({
                 id='address-delivery-notes'
                 rows={2}
                 aria-invalid={Boolean(errors.delivery_notes)}
-                className='rounded-none border-gray-300 bg-white'
+                className='rounded-none border-gray-300 bg-background'
                 {...form.register('delivery_notes')}
               />
               <FieldError errors={[errors.delivery_notes]} />
@@ -303,7 +303,7 @@ export function ProfileAddressDialog({
               render={({ field }) => (
                 <label
                   htmlFor='address-is-default'
-                  className='flex cursor-pointer items-center gap-3 text-sm text-black'
+                  className='flex cursor-pointer items-center gap-3 text-sm text-foreground'
                 >
                   <Checkbox
                     id='address-is-default'
@@ -311,7 +311,7 @@ export function ProfileAddressDialog({
                     onCheckedChange={(checked) =>
                       field.onChange(checked === true)
                     }
-                    className='rounded-none border-gray-400 data-[state=checked]:border-black data-[state=checked]:bg-black data-[state=checked]:text-white'
+                    className='rounded-none border-gray-400 data-[state=checked]:border-foreground data-[state=checked]:bg-secondary data-[state=checked]:text-primary-foreground'
                   />
                   <span>Set as default delivery address</span>
                 </label>

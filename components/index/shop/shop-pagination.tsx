@@ -27,11 +27,11 @@ export function ShopPagination({
   const pages = Array.from({ length: totalPages }, (_, i) => i + 1)
 
   return (
-    <div className='flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-black/10 pt-6 mt-8 text-xs'>
+    <div className='flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-foreground/10 pt-6 mt-8 text-xs'>
       <p className='text-muted-foreground'>
-        Showing <span className='font-semibold text-black'>{startItem}</span> to{' '}
-        <span className='font-semibold text-black'>{endItem}</span> of{' '}
-        <span className='font-semibold text-black'>{totalItems}</span> items
+        Showing <span className='font-semibold text-foreground'>{startItem}</span> to{' '}
+        <span className='font-semibold text-foreground'>{endItem}</span> of{' '}
+        <span className='font-semibold text-foreground'>{totalItems}</span> items
       </p>
 
       <div className='flex items-center gap-1.5'>
@@ -40,7 +40,7 @@ export function ShopPagination({
           size='xs'
           disabled={currentPage === 1}
           onClick={() => onPageChange(currentPage - 1)}
-          className='h-8 px-2.5 rounded-none border-black/20 text-black hover:border-black cursor-pointer disabled:opacity-40'
+          className='h-8 px-2.5 rounded-none border-foreground/20 text-foreground hover:border-foreground cursor-pointer disabled:opacity-40'
         >
           <ChevronLeft className='size-3.5 mr-1' />
           Previous
@@ -53,8 +53,8 @@ export function ShopPagination({
               onClick={() => onPageChange(p)}
               className={`size-8 text-xs font-semibold transition-colors ${
                 currentPage === p
-                  ? 'bg-black text-white'
-                  : 'border border-black/10 bg-white text-black hover:border-black'
+                  ? 'bg-secondary text-primary-foreground'
+                  : 'border border-foreground/10 bg-background text-foreground hover:border-foreground'
               }`}
             >
               {p}
@@ -67,7 +67,7 @@ export function ShopPagination({
           size='xs'
           disabled={currentPage === totalPages}
           onClick={() => onPageChange(currentPage + 1)}
-          className='h-8 px-2.5 rounded-none border-black/20 text-black hover:border-black cursor-pointer disabled:opacity-40'
+          className='h-8 px-2.5 rounded-none border-foreground/20 text-foreground hover:border-foreground cursor-pointer disabled:opacity-40'
         >
           Next
           <ChevronRight className='size-3.5 ml-1' />

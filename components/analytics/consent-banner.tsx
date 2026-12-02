@@ -47,7 +47,7 @@ export function AnalyticsConsentBanner() {
     <section
       role='region'
       aria-labelledby='analytics-consent-heading'
-      className={`${generalSans.className} fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-xl flex-col gap-4 rounded-md border border-gray-200 bg-white p-5 text-black shadow-lg sm:p-6`}
+      className={`${generalSans.className} fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-xl flex-col gap-4 rounded-md border border-gray-200 bg-background p-5 text-foreground shadow-lg sm:p-6`}
     >
       <div className='flex flex-col gap-2'>
         <h2 id='analytics-consent-heading' className='font-[inherit] text-base font-medium'>Analytics preferences</h2>
@@ -61,14 +61,14 @@ export function AnalyticsConsentBanner() {
         <Button
           type='button'
           onClick={() => handleChooseAnalytics('accepted')}
-          className='h-11 rounded-none bg-black px-4 text-white hover:bg-[#e10600]'
+          className='h-11 rounded-none bg-secondary px-4 text-primary-foreground hover:bg-primary'
         >
           Accept analytics
         </Button>
         <Button
           type='button'
           onClick={() => handleChooseAnalytics('rejected')}
-          className='h-11 rounded-none bg-black px-4 text-white hover:bg-[#e10600]'
+          className='h-11 rounded-none bg-secondary px-4 text-primary-foreground hover:bg-primary'
         >
           Reject analytics
         </Button>

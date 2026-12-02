@@ -59,7 +59,7 @@ export function ProductsClient() {
     <section className='flex flex-col gap-6'>
       <div className='flex flex-wrap items-start justify-between gap-4'>
         <AdminPageHeader title='Products' description='Manage your catalog, pricing and product availability.' />
-        <Button asChild className='h-10 bg-black px-4 text-white hover:bg-gold'><Link href='/admin/products/new'><Plus className='size-4' />Add product</Link></Button>
+        <Button asChild className='h-10 bg-secondary px-4 text-primary-foreground hover:bg-primary'><Link href='/admin/products/new'><Plus className='size-4' />Add product</Link></Button>
       </div>
       {error && <p role='alert' className='text-sm text-red-700'>{error.message}</p>}
       <div className='flex flex-col gap-5'>

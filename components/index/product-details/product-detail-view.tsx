@@ -76,12 +76,12 @@ export function ProductDetailView({
   }
 
   return (
-    <div className='bg-white text-black'>
+    <div className='bg-background text-foreground'>
       <section>
         <div className='mx-auto w-full px-5 py-8 sm:px-8 lg:px-12 lg:py-12'>
           <Link
             href='/shop'
-            className='inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-black'
+            className='inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground'
           >
             <ArrowLeft className='size-4 stroke-[1.8]' />
             Back to shop
@@ -99,14 +99,14 @@ export function ProductDetailView({
 
               {/* Product Specifications */}
               <div className='flex flex-col gap-4 py-6'>
-                <h2 className='font-heading text-xl font-semibold text-black'>
+                <h2 className='font-heading text-xl font-semibold text-foreground'>
                   Specifications
                 </h2>
-                <ul className='overflow-hidden border border-black/10 text-sm leading-6 text-muted-foreground'>
+                <ul className='overflow-hidden border border-foreground/10 text-sm leading-6 text-muted-foreground'>
                   {product.details.map((detail) => (
                     <li
                       key={detail}
-                      className='border-b border-black/10 px-4 py-3 last:border-b-0'
+                      className='border-b border-foreground/10 px-4 py-3 last:border-b-0'
                     >
                       {detail}
                     </li>
@@ -116,9 +116,9 @@ export function ProductDetailView({
 
               {/* Dedicated Product Note / Pricing Notice */}
               {product.note ? (
-                <div className='mb-6 rounded-lg border border-gold/40 bg-gold/5 p-4 text-sm leading-relaxed text-black/80'>
-                  <div className='flex items-center gap-2 font-semibold text-gold pb-1.5'>
-                    <Info className='size-4 text-gold shrink-0' />
+                <div className='mb-6 rounded-lg border border-primary/40 bg-primary/5 p-4 text-sm leading-relaxed text-foreground/80'>
+                  <div className='flex items-center gap-2 font-semibold text-primary pb-1.5'>
+                    <Info className='size-4 text-primary shrink-0' />
                     <span>Important Note & Pricing Notice</span>
                   </div>
                   <p className='whitespace-pre-line text-xs font-normal text-muted-foreground'>
@@ -140,9 +140,9 @@ export function ProductDetailView({
 
       {/* Related Products */}
       {relatedProducts.length > 0 && (
-        <section className='border-t border-black/10 px-5 py-16 sm:px-8 lg:px-12 lg:py-24'>
+        <section className='border-t border-foreground/10 px-5 py-16 sm:px-8 lg:px-12 lg:py-24'>
           <div className='mx-auto max-w-7xl space-y-10 sm:space-y-14'>
-            <h2 className='text-center font-heading text-4xl font-bold sm:text-5xl text-black'>
+            <h2 className='text-center font-heading text-4xl font-bold sm:text-5xl text-foreground'>
               You may also like
             </h2>
             <div className='grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4'>
@@ -163,10 +163,10 @@ export function ProductDetailView({
                     />
                   </div>
                   <div className='flex flex-col gap-1 items-start text-left'>
-                    <h3 className='font-heading text-lg font-semibold text-black transition-opacity group-hover:opacity-65'>
+                    <h3 className='font-heading text-lg font-semibold text-foreground transition-opacity group-hover:opacity-65'>
                       {relatedProduct.name}
                     </h3>
-                    <p className='text-sm font-semibold text-black/70'>
+                    <p className='text-sm font-semibold text-foreground/70'>
                       {formatProductPrice(relatedProduct)}
                     </p>
                   </div>
@@ -179,12 +179,12 @@ export function ProductDetailView({
 
       {/* Fullscreen Gallery Modal */}
       <Dialog open={galleryOpen} onOpenChange={setGalleryOpen}>
-        <DialogContent className='relative flex h-full max-h-none w-full max-w-none flex-col justify-between overflow-y-auto rounded-none border-none bg-black/95 p-0 text-white'>
+        <DialogContent className='relative flex h-full max-h-none w-full max-w-none flex-col justify-between overflow-y-auto rounded-none border-none bg-secondary/95 p-0 text-primary-foreground'>
           <button
             type='button'
             aria-label='Close gallery'
             onClick={() => setGalleryOpen(false)}
-            className='absolute right-4 top-4 z-50 grid size-10 place-items-center bg-white/10 text-white backdrop-blur transition-colors hover:bg-white/20 cursor-pointer'
+            className='absolute right-4 top-4 z-50 grid size-10 place-items-center bg-background/10 text-primary-foreground backdrop-blur transition-colors hover:bg-background/20 cursor-pointer'
           >
             <X className='size-5' />
           </button>
@@ -203,7 +203,7 @@ export function ProductDetailView({
                   type='button'
                   aria-label='Previous image'
                   onClick={showPreviousImage}
-                  className='absolute left-4 top-1/2 grid size-10 -translate-y-1/2 place-items-center border border-white/20 bg-white/10 text-white backdrop-blur transition-colors hover:bg-white/20 cursor-pointer'
+                  className='absolute left-4 top-1/2 grid size-10 -translate-y-1/2 place-items-center border border-primary-foreground/20 bg-background/10 text-primary-foreground backdrop-blur transition-colors hover:bg-background/20 cursor-pointer'
                 >
                   <ChevronLeft className='size-5' />
                 </button>
@@ -211,7 +211,7 @@ export function ProductDetailView({
                   type='button'
                   aria-label='Next image'
                   onClick={showNextImage}
-                  className='absolute right-4 top-1/2 grid size-10 -translate-y-1/2 place-items-center border border-white/20 bg-white/10 text-white backdrop-blur transition-colors hover:bg-white/20 cursor-pointer'
+                  className='absolute right-4 top-1/2 grid size-10 -translate-y-1/2 place-items-center border border-primary-foreground/20 bg-background/10 text-primary-foreground backdrop-blur transition-colors hover:bg-background/20 cursor-pointer'
                 >
                   <ChevronRight className='size-5' />
                 </button>
@@ -219,7 +219,7 @@ export function ProductDetailView({
             ) : null}
           </div>
           {productImages.length > 1 ? (
-            <div className='flex gap-2 overflow-x-auto border-t border-white/10 p-3'>
+            <div className='flex gap-2 overflow-x-auto border-t border-primary-foreground/10 p-3'>
               {productImages.map((imageSrc, index) => (
                 <button
                   key={`${imageSrc}-${index}`}
@@ -228,8 +228,8 @@ export function ProductDetailView({
                   onClick={() => setActiveImageIndex(index)}
                   className={
                     activeImageIndex === index
-                      ? 'relative size-16 shrink-0 overflow-hidden border border-white bg-white/10 cursor-pointer'
-                      : 'relative size-16 shrink-0 overflow-hidden border border-white/20 bg-white/10 opacity-70 transition-opacity hover:opacity-100 cursor-pointer'
+                      ? 'relative size-16 shrink-0 overflow-hidden border border-primary-foreground bg-background/10 cursor-pointer'
+                      : 'relative size-16 shrink-0 overflow-hidden border border-primary-foreground/20 bg-background/10 opacity-70 transition-opacity hover:opacity-100 cursor-pointer'
                   }
                 >
                   <Image

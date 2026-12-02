@@ -30,8 +30,8 @@ export function ProductGallery({
             onClick={() => setActiveImageIndex(index)}
             className={
               activeImageIndex === index
-                ? 'relative aspect-square overflow-hidden border border-black bg-muted cursor-pointer'
-                : 'relative aspect-square overflow-hidden border border-black/10 bg-muted transition-colors hover:border-black cursor-pointer'
+                ? 'relative aspect-square overflow-hidden border border-foreground bg-muted cursor-pointer'
+                : 'relative aspect-square overflow-hidden border border-foreground/10 bg-muted transition-colors hover:border-foreground cursor-pointer'
             }
           >
             <Image
@@ -63,7 +63,7 @@ export function ProductGallery({
           unoptimized
           className='object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]'
         />
-        <span className='absolute bottom-4 right-4 inline-flex items-center gap-2 bg-black px-3 py-2 text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100'>
+        <span className='absolute bottom-4 right-4 inline-flex items-center gap-2 bg-secondary px-3 py-2 text-xs font-medium text-primary-foreground opacity-0 transition-opacity group-hover:opacity-100'>
           <Expand className='size-3.5' />
           View Gallery
         </span>
@@ -79,8 +79,8 @@ export function ProductGallery({
               onClick={() => setActiveImageIndex(index)}
               className={
                 activeImageIndex === index
-                  ? 'relative size-16 shrink-0 overflow-hidden border border-black bg-muted cursor-pointer'
-                  : 'relative size-16 shrink-0 overflow-hidden border border-black/10 bg-muted cursor-pointer'
+                  ? 'relative size-16 shrink-0 overflow-hidden border border-foreground bg-muted cursor-pointer'
+                  : 'relative size-16 shrink-0 overflow-hidden border border-foreground/10 bg-muted cursor-pointer'
               }
             >
               <Image

@@ -114,7 +114,7 @@ export function HomeProductCard({
 
   return (
     <article className='flex min-w-0 flex-col gap-2'>
-      <div className='relative aspect-7/10 bg-[#f0f0f0]'>
+      <div className='relative aspect-7/10 bg-surface-subtle'>
         <Link
           href={`/products/${product.slug}`}
           onClick={handleSelectProduct}
@@ -152,8 +152,8 @@ export function HomeProductCard({
               ? `Remove ${product.name} from wishlist`
               : `Save ${product.name} to wishlist`
           }
-          className='absolute left-2 top-2 size-9 rounded-none p-0 text-black
-            hover:text-[#e10600] aria-pressed:text-[#e10600] disabled:opacity-50'
+          className='absolute left-2 top-2 size-9 rounded-none p-0 text-foreground
+            hover:text-primary aria-pressed:text-primary disabled:opacity-50'
         >
           <Heart fill={isSaved ? 'currentColor' : 'none'} strokeWidth={1.5} />
         </Button>

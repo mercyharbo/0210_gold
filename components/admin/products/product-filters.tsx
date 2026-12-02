@@ -34,7 +34,7 @@ export function ProductFilters({ searchRef }: { searchRef: Ref<HTMLInputElement>
       <div className='relative w-full sm:max-w-xs'>
         <Search className='pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-gray-500' aria-hidden='true' />
         <Input ref={searchRef} aria-label='Search products' placeholder='Search products...' value={search}
-          onChange={(event) => setFilter('search', event.target.value)} className='h-10 rounded-md bg-white pl-9' />
+          onChange={(event) => setFilter('search', event.target.value)} className='h-10 rounded-md bg-background pl-9' />
       </div>
       <div className='grid gap-3 sm:grid-cols-2 xl:grid-cols-3'>
         <ProductFilterSelect name='category' label='Categories' options={(categories.data?.data ?? []).map((category) => ({ value: category.slug, label: category.name }))} />

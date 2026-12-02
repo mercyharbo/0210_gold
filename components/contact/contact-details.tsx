@@ -37,10 +37,10 @@ export function ContactDetails({ settings }: { settings?: CatalogSettings }) {
       <div className='grid gap-6 sm:grid-cols-2'>
         {contactMethods.map(({ title, detail, href, Icon }) => (
           <section key={title} className='flex min-w-0 flex-col items-start gap-3 border-t border-gray-200 py-5'>
-            <Icon aria-hidden='true' className='size-5 text-[#e10600]' strokeWidth={1.5} />
+            <Icon aria-hidden='true' className='size-5 text-primary' strokeWidth={1.5} />
             <h3 className='text-sm font-medium'>{title}</h3>
             {href ? (
-              <a href={href} className='break-words text-sm leading-relaxed underline underline-offset-4 hover:text-[#e10600]'>
+              <a href={href} className='break-words text-sm leading-relaxed underline underline-offset-4 hover:text-primary'>
                 {detail}
               </a>
             ) : (
@@ -55,7 +55,7 @@ export function ContactDetails({ settings }: { settings?: CatalogSettings }) {
           href={`https://wa.me/${phoneNumber.replace('+', '')}`}
           target='_blank'
           rel='noopener noreferrer'
-          className='w-fit text-sm font-medium underline underline-offset-4 hover:text-[#e10600]'
+          className='w-fit text-sm font-medium underline underline-offset-4 hover:text-primary'
         >
           Message on WhatsApp
         </a>
@@ -67,7 +67,7 @@ export function ContactDetails({ settings }: { settings?: CatalogSettings }) {
           Explore our answers to common questions about choosing jewellery,
           product details and order support.
         </p>
-        <Link href='/faq' className='text-sm font-medium underline underline-offset-4 hover:text-[#e10600]'>
+        <Link href='/faq' className='text-sm font-medium underline underline-offset-4 hover:text-primary'>
           Read the FAQs
         </Link>
       </div>

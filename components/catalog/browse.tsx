@@ -187,7 +187,7 @@ export function CatalogBrowse({
                 {(query.q || query.category) && (
                   <Button
                     variant='link'
-                    className='h-auto p-0 text-black'
+                    className='h-auto p-0 text-foreground'
                     onClick={() =>
                       handleNavigateCatalog(clearBrowseFilters(query))
                     }

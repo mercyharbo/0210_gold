@@ -53,12 +53,12 @@ export function ProfileAddressesTab({
           {addresses.map((address) => (
             <article
               key={address.id}
-              className='flex flex-col justify-between gap-4 border border-gray-200 bg-white p-5'
+              className='flex flex-col justify-between gap-4 border border-gray-200 bg-background p-5'
             >
               <div className='flex flex-col gap-2'>
                 <div className='flex flex-wrap items-center justify-between gap-2'>
                   <div className='flex flex-wrap items-center gap-2'>
-                    <h3 className='text-base font-semibold text-black'>
+                    <h3 className='text-base font-semibold text-foreground'>
                       {address.recipient_name}
                     </h3>
                     {address.label && (
@@ -68,7 +68,7 @@ export function ProfileAddressesTab({
                     )}
                   </div>
                   {address.is_default && (
-                    <span className='border border-black bg-black px-2 py-0.5 text-xs font-medium text-white'>
+                    <span className='border border-foreground bg-secondary px-2 py-0.5 text-xs font-medium text-primary-foreground'>
                       Default
                     </span>
                   )}
@@ -124,14 +124,14 @@ export function ProfileAddressesTab({
           ))}
         </div>
       ) : (
-        <div className='flex flex-col items-start gap-4 border border-gray-200 bg-white p-6 sm:p-8'>
+        <div className='flex flex-col items-start gap-4 border border-gray-200 bg-background p-6 sm:p-8'>
           <MapPin
             aria-hidden='true'
             strokeWidth={1.5}
-            className='size-6 text-[#e10600]'
+            className='size-6 text-primary'
           />
           <div className='flex flex-col gap-1'>
-            <h3 className='text-base font-semibold text-black'>
+            <h3 className='text-base font-semibold text-foreground'>
               No saved addresses yet
             </h3>
             <p className='max-w-md text-sm text-gray-600'>

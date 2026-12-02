@@ -74,7 +74,7 @@ export function CategoryForm({ category }: { category?: CatalogCategory }) {
             <AdminPageHeader title={category ? 'Edit category' : 'Add category'} description='Set up the details and appearance of your collection.' />
             <div className='flex shrink-0 items-center gap-3'>
               <Button type='button' variant='outline' disabled={busy} onClick={() => router.push('/admin/categories')} className='h-11 flex-1 rounded-md px-5 sm:flex-none'>Cancel</Button>
-              <Button type='submit' disabled={busy} aria-busy={busy} className='h-11 flex-1 rounded-md bg-black px-5 text-white hover:bg-gold sm:flex-none'>
+              <Button type='submit' disabled={busy} aria-busy={busy} className='h-11 flex-1 rounded-md bg-secondary px-5 text-primary-foreground hover:bg-primary sm:flex-none'>
                 {uploading ? 'Uploading...' : busy ? 'Saving...' : 'Save category'}
               </Button>
             </div>

@@ -38,7 +38,7 @@ export function CartContent() {
           </p>
         </div>
 
-        <Link href='/shop' className='text-sm font-medium underline underline-offset-4 hover:text-[#e10600]'>
+        <Link href='/shop' className='text-sm font-medium underline underline-offset-4 hover:text-primary'>
           Continue shopping
         </Link>
       </div>
@@ -75,7 +75,7 @@ export function CartContent() {
             </p>
           </div>
 
-          <Button asChild className='h-12 rounded-none bg-black px-6 text-white hover:bg-[#e10600]'>
+          <Button asChild className='h-12 rounded-none bg-secondary px-6 text-primary-foreground hover:bg-primary'>
             <Link href='/shop'>
               Explore the shop
               <ArrowRight data-icon='inline-end' />

@@ -35,7 +35,7 @@ export function CheckoutForm() {
   return (
     <section className='mx-auto flex w-full max-w-screen-2xl flex-col gap-10 px-6 py-10 md:gap-14 lg:px-12'>
       <div className='flex flex-col items-start gap-5'>
-        <Link href='/cart' className='inline-flex items-center gap-2 text-sm text-gray-600 hover:text-[#e10600]'>
+        <Link href='/cart' className='inline-flex items-center gap-2 text-sm text-gray-600 hover:text-primary'>
           <ArrowLeft className='size-4' />
           Back to bag
         </Link>
@@ -46,7 +46,7 @@ export function CheckoutForm() {
       {!items.length && (
         <p className='text-sm text-gray-600'>
           Your bag is empty.{' '}
-          <Link href='/shop' className='text-black underline underline-offset-4 hover:text-[#e10600]'>
+          <Link href='/shop' className='text-foreground underline underline-offset-4 hover:text-primary'>
             Explore the shop
           </Link>
           {' '}to choose your pieces.
@@ -63,7 +63,7 @@ export function CheckoutForm() {
           <div className='flex min-w-0 flex-col gap-10 lg:col-span-2'>
             <p className='text-sm text-gray-600'>
               Already have an account?{' '}
-              <Link href='/login' className='text-black underline underline-offset-4 hover:text-[#e10600]'>
+              <Link href='/login' className='text-foreground underline underline-offset-4 hover:text-primary'>
                 Sign in
               </Link>
             </p>

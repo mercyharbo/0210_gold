@@ -53,10 +53,10 @@ export function RevenueTrendChart({ data = fallbackData }: RevenueTrendChartProp
   }, [data, timeframe])
 
   return (
-    <div className='flex flex-col gap-4 bg-white border border-border p-6 rounded-lg font-sans'>
+    <div className='flex flex-col gap-4 bg-background border border-border p-6 rounded-lg font-sans'>
       <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4'>
         <div>
-          <span className='text-xs font-semibold text-gold block'>
+          <span className='text-xs font-semibold text-primary block'>
             Financial Analytics
           </span>
           <h3 className='font-sans text-base font-semibold text-foreground'>
@@ -72,19 +72,19 @@ export function RevenueTrendChart({ data = fallbackData }: RevenueTrendChartProp
           <TabsList className='bg-muted border border-border p-1 h-auto gap-1'>
             <TabsTrigger
               value='year'
-              className='text-xs font-semibold px-3 py-1 data-[state=active]:bg-black data-[state=active]:text-white rounded transition-colors'
+              className='text-xs font-semibold px-3 py-1 data-[state=active]:bg-secondary data-[state=active]:text-primary-foreground rounded transition-colors'
             >
               This Year
             </TabsTrigger>
             <TabsTrigger
               value='6months'
-              className='text-xs font-semibold px-3 py-1 data-[state=active]:bg-black data-[state=active]:text-white rounded transition-colors'
+              className='text-xs font-semibold px-3 py-1 data-[state=active]:bg-secondary data-[state=active]:text-primary-foreground rounded transition-colors'
             >
               6 Months
             </TabsTrigger>
             <TabsTrigger
               value='3months'
-              className='text-xs font-semibold px-3 py-1 data-[state=active]:bg-black data-[state=active]:text-white rounded transition-colors'
+              className='text-xs font-semibold px-3 py-1 data-[state=active]:bg-secondary data-[state=active]:text-primary-foreground rounded transition-colors'
             >
               3 Months
             </TabsTrigger>
@@ -98,25 +98,25 @@ export function RevenueTrendChart({ data = fallbackData }: RevenueTrendChartProp
           <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
             <defs>
               <linearGradient id='goldGradient' x1='0' y1='0' x2='0' y2='1'>
-                <stop offset='5%' stopColor='#D4AF37' stopOpacity={0.4} />
-                <stop offset='95%' stopColor='#D4AF37' stopOpacity={0.0} />
+                <stop offset='5%' stopColor='var(--chart-1)' stopOpacity={0.4} />
+                <stop offset='95%' stopColor='var(--chart-1)' stopOpacity={0.0} />
               </linearGradient>
             </defs>
 
-            <CartesianGrid strokeDasharray='3 3' vertical={false} stroke='#F1F5F9' />
+            <CartesianGrid strokeDasharray='3 3' vertical={false} stroke='var(--border)' />
 
             <XAxis
               dataKey='month'
               axisLine={false}
               tickLine={false}
-              tick={{ fontSize: 11, fill: '#64748B' }}
+              tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
             />
 
             <YAxis
               axisLine={false}
               tickLine={false}
               tickFormatter={(val) => `₦${(val / 1000).toFixed(0)}k`}
-              tick={{ fontSize: 11, fill: '#64748B' }}
+              tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
             />
 
             <Tooltip
@@ -124,11 +124,11 @@ export function RevenueTrendChart({ data = fallbackData }: RevenueTrendChartProp
                 if (active && payload && payload.length) {
                   const dataPoint = payload[0].payload as RevenuePoint
                   return (
-                    <div className='bg-black text-white p-3 border border-gold/40 rounded-md space-y-1 text-xs font-sans'>
-                      <p className='font-bold text-gold border-b border-white/10 pb-1'>
+                    <div className='bg-secondary text-primary-foreground p-3 border border-primary/40 rounded-md space-y-1 text-xs font-sans'>
+                      <p className='font-bold text-primary border-b border-primary-foreground/10 pb-1'>
                         {dataPoint.month}
                       </p>
-                      <p className='font-semibold text-white'>
+                      <p className='font-semibold text-primary-foreground'>
                         Revenue: {formatNaira(dataPoint.revenue)}
                       </p>
                       <p className='text-neutral-300'>
@@ -144,7 +144,7 @@ export function RevenueTrendChart({ data = fallbackData }: RevenueTrendChartProp
             <Area
               type='monotone'
               dataKey='revenue'
-              stroke='#D4AF37'
+              stroke='var(--chart-1)'
               strokeWidth={3}
               fillOpacity={1}
               fill='url(#goldGradient)'

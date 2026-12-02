@@ -261,7 +261,7 @@ export function ReviewsClient({ initialReviews }: ReviewsClientProps) {
               placeholder='Search customer, product, or comment...'
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className='w-full h-10 pl-9 pr-4 text-xs bg-white border border-border rounded-md outline-none focus:border-gold'
+              className='w-full h-10 pl-9 pr-4 text-xs bg-background border border-border rounded-md outline-none focus:border-primary'
             />
           </div>
 
@@ -271,12 +271,12 @@ export function ReviewsClient({ initialReviews }: ReviewsClientProps) {
               <Button
                 variant='outline'
                 size='sm'
-                className='h-10 px-3.5 gap-2 border-border bg-white hover:bg-neutral-100 text-xs font-semibold shrink-0 cursor-pointer relative'
+                className='h-10 px-3.5 gap-2 border-border bg-background hover:bg-neutral-100 text-xs font-semibold shrink-0 cursor-pointer relative'
               >
-                <SlidersHorizontal className='size-4 text-gold' />
+                <SlidersHorizontal className='size-4 text-primary' />
                 <span>Filters</span>
                 {activeFilterCount > 0 && (
-                  <span className='size-5 rounded-full bg-black text-white text-[10px] font-bold flex items-center justify-center ml-0.5'>
+                  <span className='size-5 rounded-full bg-secondary text-primary-foreground text-xs font-bold flex items-center justify-center ml-0.5'>
                     {activeFilterCount}
                   </span>
                 )}
@@ -284,9 +284,9 @@ export function ReviewsClient({ initialReviews }: ReviewsClientProps) {
             </SheetTrigger>
 
             {/* Sheet Filter Drawer Content */}
-            <SheetContent side='right' showCloseButton className='p-0 bg-white text-black max-w-md w-full font-sans flex flex-col justify-between'>
+            <SheetContent side='right' showCloseButton className='p-0 bg-background text-foreground max-w-md w-full font-sans flex flex-col justify-between'>
               <SheetHeader className='p-6 border-b border-border space-y-1 text-left'>
-                <div className='flex items-center gap-2 text-gold'>
+                <div className='flex items-center gap-2 text-primary'>
                   <Filter className='size-5' />
                   <SheetTitle className='text-lg font-bold text-foreground font-sans'>
                     Filter Reviews
@@ -300,7 +300,7 @@ export function ReviewsClient({ initialReviews }: ReviewsClientProps) {
               <div className='p-6 space-y-6 flex-1 overflow-y-auto text-xs'>
                 {/* Moderation Status Section */}
                 <div className='space-y-3'>
-                  <label className='font-bold uppercase text-muted-foreground text-[11px] block'>
+                  <label className='font-bold uppercase text-muted-foreground text-xs block'>
                     Moderation Status
                   </label>
                   <div className='flex flex-wrap gap-2'>
@@ -311,7 +311,7 @@ export function ReviewsClient({ initialReviews }: ReviewsClientProps) {
                         onClick={() => setSelectedStatus(st)}
                         className={`px-3.5 py-2 rounded-md border text-xs font-medium transition-colors cursor-pointer capitalize ${
                           selectedStatus === st
-                            ? 'bg-black text-white border-black'
+                            ? 'bg-secondary text-primary-foreground border-foreground'
                             : 'bg-neutral-50 text-neutral-700 border-border hover:bg-neutral-100'
                         }`}
                       >
@@ -323,7 +323,7 @@ export function ReviewsClient({ initialReviews }: ReviewsClientProps) {
 
                 {/* Rating Filter Section */}
                 <div className='space-y-3 pt-4 border-t border-border'>
-                  <label className='font-bold uppercase text-muted-foreground text-[11px] block'>
+                  <label className='font-bold uppercase text-muted-foreground text-xs block'>
                     Minimum Star Rating
                   </label>
                   <div className='flex flex-wrap gap-2'>
@@ -339,7 +339,7 @@ export function ReviewsClient({ initialReviews }: ReviewsClientProps) {
                         onClick={() => setMinRating(opt.value)}
                         className={`px-3.5 py-2 rounded-md border text-xs font-medium transition-colors cursor-pointer ${
                           minRating === opt.value
-                            ? 'bg-black text-white border-black'
+                            ? 'bg-secondary text-primary-foreground border-foreground'
                             : 'bg-neutral-50 text-neutral-700 border-border hover:bg-neutral-100'
                         }`}
                       >
@@ -351,7 +351,7 @@ export function ReviewsClient({ initialReviews }: ReviewsClientProps) {
 
                 {/* Sort Order Section */}
                 <div className='space-y-3 pt-4 border-t border-border'>
-                  <label className='font-bold uppercase text-muted-foreground text-[11px] block'>
+                  <label className='font-bold uppercase text-muted-foreground text-xs block'>
                     Sort Reviews By
                   </label>
                   <div className='grid grid-cols-2 gap-2'>
@@ -367,7 +367,7 @@ export function ReviewsClient({ initialReviews }: ReviewsClientProps) {
                         onClick={() => setSortBy(opt.key as any)}
                         className={`p-2.5 rounded-md border text-xs font-medium text-center transition-colors cursor-pointer ${
                           sortBy === opt.key
-                            ? 'bg-black text-white border-black'
+                            ? 'bg-secondary text-primary-foreground border-foreground'
                             : 'bg-neutral-50 text-neutral-700 border-border hover:bg-neutral-100'
                         }`}
                       >
@@ -385,7 +385,7 @@ export function ReviewsClient({ initialReviews }: ReviewsClientProps) {
                   variant='outline'
                   size='sm'
                   onClick={resetFilters}
-                  className='h-10 px-4 text-xs font-semibold gap-1.5 border-border bg-white cursor-pointer'
+                  className='h-10 px-4 text-xs font-semibold gap-1.5 border-border bg-background cursor-pointer'
                 >
                   <RotateCcw className='size-3.5 text-muted-foreground' />
                   Reset Filters
@@ -395,7 +395,7 @@ export function ReviewsClient({ initialReviews }: ReviewsClientProps) {
                   <Button
                     type='button'
                     size='sm'
-                    className='h-10 px-6 bg-black text-white hover:bg-gold hover:text-white text-xs font-semibold cursor-pointer'
+                    className='h-10 px-6 bg-secondary text-primary-foreground hover:bg-primary hover:text-primary-foreground text-xs font-semibold cursor-pointer'
                   >
                     Apply Filters
                   </Button>
@@ -418,7 +418,7 @@ export function ReviewsClient({ initialReviews }: ReviewsClientProps) {
           variant='outline'
           disabled={isPending}
           onClick={() => promptBulkStatus('Approved')}
-          className='h-8 border-border text-foreground bg-white hover:bg-neutral-100 text-xs font-semibold cursor-pointer'
+          className='h-8 border-border text-foreground bg-background hover:bg-neutral-100 text-xs font-semibold cursor-pointer'
         >
           {isPending && <Spinner className='size-3 mr-1' />}
           Approve Selected
@@ -430,7 +430,7 @@ export function ReviewsClient({ initialReviews }: ReviewsClientProps) {
           variant='outline'
           disabled={isPending}
           onClick={() => promptBulkStatus('Rejected')}
-          className='h-8 border-border text-foreground bg-white hover:bg-neutral-100 text-xs font-semibold cursor-pointer'
+          className='h-8 border-border text-foreground bg-background hover:bg-neutral-100 text-xs font-semibold cursor-pointer'
         >
           {isPending && <Spinner className='size-3 mr-1' />}
           Reject Selected
@@ -527,7 +527,7 @@ export function ReviewsClient({ initialReviews }: ReviewsClientProps) {
                               <MoreHorizontal className='size-4' />
                             </Button>
                           </DropdownMenuTrigger>
-                          <DropdownMenuContent align='end' className='w-40 bg-white text-black border border-border shadow-md rounded-md p-1 font-sans text-xs'>
+                          <DropdownMenuContent align='end' className='w-40 bg-background text-foreground border border-border shadow-md rounded-md p-1 font-sans text-xs'>
                             <DropdownMenuItem
                               onClick={() => handleSingleStatusUpdate(review.id, 'Approved')}
                               className='flex items-center gap-2 px-2.5 py-2 hover:bg-neutral-100 rounded cursor-pointer text-xs font-medium text-emerald-700'

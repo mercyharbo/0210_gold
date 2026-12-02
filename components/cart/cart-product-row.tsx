@@ -54,7 +54,7 @@ export function CartProductRow({ item }: { item: CartItem }) {
 
         <div className='flex min-w-0 flex-col items-start justify-between gap-4'>
           <div className='flex flex-col gap-2'>
-            <Link href={`/products/${product.slug}`} className='break-words text-sm font-medium hover:text-[#e10600]'>
+            <Link href={`/products/${product.slug}`} className='break-words text-sm font-medium hover:text-primary'>
               {product.name}
             </Link>
 
@@ -67,7 +67,7 @@ export function CartProductRow({ item }: { item: CartItem }) {
             variant='link'
             onClick={handleRemoveCartProduct}
             aria-label={`Remove ${product.name} from your bag`}
-            className='h-auto p-0 text-xs text-gray-600 underline underline-offset-4 hover:text-[#e10600]'
+            className='h-auto p-0 text-xs text-gray-600 underline underline-offset-4 hover:text-primary'
           >
             Remove
           </Button>

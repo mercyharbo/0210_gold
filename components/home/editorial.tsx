@@ -5,7 +5,7 @@ export function HomeEditorial() {
   return (
     <section
       aria-labelledby='editorial-title'
-      className='relative h-[120svh] bg-black text-white'
+      className='relative h-[120svh] bg-secondary text-primary-foreground'
     >
       <Image
         src='/images/featured-collections/jewellery-accessories.png'
@@ -16,7 +16,7 @@ export function HomeEditorial() {
       />
       <div
         aria-hidden='true'
-        className='pointer-events-none absolute inset-0 bg-black/50'
+        className='pointer-events-none absolute inset-0 bg-secondary/50'
       />
       <div className='sticky top-0 flex h-svh flex-col items-start justify-end gap-4 px-6 py-16 motion-reduce:relative'>
         <h2
@@ -31,7 +31,7 @@ export function HomeEditorial() {
         </p>
         <Link
           href='/shop'
-          className='inline-flex min-h-11 w-fit items-center justify-center gap-2.5 bg-white px-4 text-sm font-medium leading-[1.6] text-black transition-colors duration-200 hover:bg-[#e10600] hover:text-white motion-reduce:transition-none'
+          className='inline-flex min-h-11 w-fit items-center justify-center gap-2.5 bg-background px-4 text-sm font-medium leading-[1.6] text-foreground transition-colors duration-200 hover:bg-primary hover:text-primary-foreground motion-reduce:transition-none'
         >
           Shop Jewellery
         </Link>

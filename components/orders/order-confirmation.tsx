@@ -8,7 +8,7 @@ export function OrderConfirmation() {
   return (
     <section className='mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-12 md:gap-14 md:py-16'>
       <div className='flex max-w-2xl flex-col items-start gap-5'>
-        <ShoppingBag aria-hidden='true' className='size-8 text-[#e10600]' strokeWidth={1.5} />
+        <ShoppingBag aria-hidden='true' className='size-8 text-primary' strokeWidth={1.5} />
         <h1 className='text-[28px] font-semibold leading-snug md:text-[34px]'>
           Order confirmation
         </h1>
@@ -34,7 +34,7 @@ export function OrderConfirmation() {
       <OrderReceipt />
 
       <div className='flex flex-wrap gap-4'>
-        <Button asChild className='h-12 rounded-none bg-black px-6 text-white hover:bg-[#e10600]'>
+        <Button asChild className='h-12 rounded-none bg-secondary px-6 text-primary-foreground hover:bg-primary'>
           <Link href='/shop'>
             Continue shopping
             <ArrowRight data-icon='inline-end' />
@@ -47,7 +47,7 @@ export function OrderConfirmation() {
 
       <p className='text-sm text-gray-600'>
         A question about your order?{' '}
-        <Link href='/contact' className='text-black underline underline-offset-4 hover:text-[#e10600]'>
+        <Link href='/contact' className='text-foreground underline underline-offset-4 hover:text-primary'>
           Contact us
         </Link>
       </p>

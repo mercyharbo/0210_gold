@@ -35,7 +35,7 @@ export function OrderSummary({ context }: { context: 'cart' | 'checkout' }) {
               </div>
 
               <div className='flex min-w-0 flex-1 flex-col gap-2'>
-                <Link href={`/products/${item.product.slug}`} className='break-words text-sm font-medium hover:text-[#e10600]'>
+                <Link href={`/products/${item.product.slug}`} className='break-words text-sm font-medium hover:text-primary'>
                   {item.product.name}
                 </Link>
                 <p className='text-xs text-gray-600'>
@@ -69,7 +69,7 @@ export function OrderSummary({ context }: { context: 'cart' | 'checkout' }) {
       </p>
 
       {context === 'cart' ? (
-        <Button asChild className='h-12 rounded-none bg-black px-5 text-white hover:bg-[#e10600]'>
+        <Button asChild className='h-12 rounded-none bg-secondary px-5 text-primary-foreground hover:bg-primary'>
           <Link href='/checkout'>
             Continue to checkout
             <ArrowRight data-icon='inline-end' />
@@ -81,7 +81,7 @@ export function OrderSummary({ context }: { context: 'cart' | 'checkout' }) {
             type='button'
             disabled
             aria-describedby='checkout-unavailable'
-            className='h-12 w-full rounded-none bg-black text-white disabled:opacity-60'
+            className='h-12 w-full rounded-none bg-secondary text-primary-foreground disabled:opacity-60'
           >
             Continue to payment
             <ArrowRight data-icon='inline-end' />
@@ -92,7 +92,7 @@ export function OrderSummary({ context }: { context: 'cart' | 'checkout' }) {
         </div>
       )}
 
-      <Link href='/contact' className='text-sm underline underline-offset-4 hover:text-[#e10600]'>
+      <Link href='/contact' className='text-sm underline underline-offset-4 hover:text-primary'>
         Need help? Contact us
       </Link>
     </aside>

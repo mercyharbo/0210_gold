@@ -146,7 +146,7 @@ export function ShopContent({
         <div className='flex flex-col gap-8'>
           <div className='flex flex-col gap-4 md:flex-row md:items-end md:justify-between'>
             <div className='flex flex-col gap-2'>
-              <p className='text-xs font-semibold uppercase tracking-wider text-gold'>
+              <p className='text-xs font-semibold uppercase tracking-wider text-primary'>
                 Storefront Collection
               </p>
               <h2 className='font-heading text-4xl font-bold leading-tight sm:text-5xl'>
@@ -177,14 +177,14 @@ export function ShopContent({
           />
 
           {paginatedProducts.length === 0 ? (
-            <div className='py-16 text-center border border-black/10 p-8 space-y-3 bg-neutral-50'>
+            <div className='py-16 text-center border border-foreground/10 p-8 space-y-3 bg-neutral-50'>
               <h3 className='font-heading text-2xl font-bold'>No items match your filters</h3>
               <p className='text-xs text-muted-foreground max-w-md mx-auto'>
                 Try adjusting your price range, clearing search terms, or choosing a different category.
               </p>
               <button
                 onClick={handleResetFilters}
-                className='h-10 px-6 bg-black text-white text-xs font-semibold uppercase tracking-wider hover:bg-gold hover:text-white transition-colors'
+                className='h-10 px-6 bg-secondary text-primary-foreground text-xs font-semibold uppercase tracking-wider hover:bg-primary hover:text-primary-foreground transition-colors'
               >
                 Clear All Filters
               </button>

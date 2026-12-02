@@ -3,7 +3,7 @@ import Link from 'next/link'
 
 export function ShopHero() {
   return (
-    <section className='bg-muted text-black'>
+    <section className='bg-muted text-foreground'>
       <div className='mx-auto grid w-full gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-end lg:px-12 lg:py-24'>
         <div className='max-w-3xl'>
           <p className='text-sm font-medium uppercase text-muted-foreground'>
@@ -22,7 +22,7 @@ export function ShopHero() {
           <div className='flex flex-col gap-4 sm:flex-row sm:items-center'>
             <Link
               href='/categories'
-              className='inline-flex h-12 items-center justify-center gap-4 bg-black px-7 text-sm font-medium text-white transition-colors hover:bg-black/82'
+              className='inline-flex h-12 items-center justify-center gap-4 bg-secondary px-7 text-sm font-medium text-primary-foreground transition-colors hover:bg-secondary/82'
             >
               View categories
               <ArrowRight className='size-4 stroke-[1.8]' />

@@ -21,9 +21,9 @@ type CategorySalesChartProps = {
 }
 
 const fallbackCategoryData: CategorySalesItem[] = [
-  { name: 'Jewellery & Gold', value: 0, color: '#D4AF37' },
-  { name: 'Abaya & Modest', value: 0, color: '#10B981' },
-  { name: 'Bags & Accessories', value: 0, color: '#8B5CF6' },
+  { name: 'Jewellery & Gold', value: 0, color: 'var(--chart-1)' },
+  { name: 'Abaya & Modest', value: 0, color: 'var(--chart-2)' },
+  { name: 'Bags & Accessories', value: 0, color: 'var(--chart-3)' },
 ]
 
 export function CategorySalesChart({ data = fallbackCategoryData }: CategorySalesChartProps) {
@@ -38,9 +38,9 @@ export function CategorySalesChart({ data = fallbackCategoryData }: CategorySale
   const totalRevenue = chartData.reduce((acc, curr) => acc + curr.value, 0)
 
   return (
-    <div className='flex flex-col gap-4 bg-white border border-border p-6 rounded-lg font-sans h-full justify-between'>
+    <div className='flex flex-col gap-4 bg-background border border-border p-6 rounded-lg font-sans h-full justify-between'>
       <div className='border-b border-border pb-3'>
-        <span className='text-xs font-semibold text-gold block'>
+        <span className='text-xs font-semibold text-primary block'>
           Category Analytics
         </span>
         <h3 className='font-sans text-lg font-bold text-foreground'>
@@ -58,8 +58,8 @@ export function CategorySalesChart({ data = fallbackCategoryData }: CategorySale
                   const item = payload[0].payload as CategorySalesItem
                   const percent = totalRevenue > 0 ? ((item.value / totalRevenue) * 100).toFixed(1) : '0'
                   return (
-                    <div className='bg-black text-white p-3 border border-gold/40 rounded-md space-y-1 text-xs font-sans'>
-                      <p className='font-bold text-gold'>{item.name}</p>
+                    <div className='bg-secondary text-primary-foreground p-3 border border-primary/40 rounded-md space-y-1 text-xs font-sans'>
+                      <p className='font-bold text-primary'>{item.name}</p>
                       <p className='font-semibold'>{formatNaira(item.value)}</p>
                       <p className='text-neutral-400'>{percent}% of category total</p>
                     </div>
@@ -83,7 +83,7 @@ export function CategorySalesChart({ data = fallbackCategoryData }: CategorySale
 
         {/* Center Donut Text */}
         <div className='absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center font-sans px-2'>
-          <span className='text-[10px] uppercase text-muted-foreground font-semibold block'>
+          <span className='text-xs uppercase text-muted-foreground font-semibold block'>
             Total Sales
           </span>
           <span className='font-sans font-bold text-xs sm:text-sm text-foreground truncate max-w-[120px]'>

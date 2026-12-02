@@ -34,7 +34,7 @@ export function OrdersTable({ orders }: OrdersTableProps) {
   const [selectedOrder, setSelectedOrder] = useState<OrderRecord | null>(null)
 
   return (
-    <div className='overflow-x-auto bg-white text-black'>
+    <div className='overflow-x-auto bg-background text-foreground'>
       <table className='w-full text-left border-collapse text-sm'>
         <thead>
           <tr className='border-b border-border text-muted-foreground font-semibold'>
@@ -67,7 +67,7 @@ export function OrdersTable({ orders }: OrdersTableProps) {
                 <td className='py-3.5 px-4 font-mono font-semibold text-foreground'>
                   <Link
                     href={`/admin/orders/${order.id}`}
-                    className='hover:underline hover:text-gold'
+                    className='hover:underline hover:text-primary'
                   >
                     #{order.order_number}
                   </Link>
@@ -125,7 +125,7 @@ export function OrdersTable({ orders }: OrdersTableProps) {
                         <MoreHorizontal className='size-4' />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align='end' className='rounded-none bg-white text-black'>
+                    <DropdownMenuContent align='end' className='rounded-none bg-background text-foreground'>
                       <DropdownMenuItem asChild>
                         <Link
                           href={`/admin/orders/${order.id}`}
@@ -135,10 +135,10 @@ export function OrdersTable({ orders }: OrdersTableProps) {
                           View Details
                         </Link>
                       </DropdownMenuItem>
-                      <DropdownMenuSeparator className='bg-black/5' />
+                      <DropdownMenuSeparator className='bg-secondary/5' />
                       <DropdownMenuItem
                         onClick={() => setSelectedOrder(order)}
-                        className='flex items-center gap-2 cursor-pointer text-gold'
+                        className='flex items-center gap-2 cursor-pointer text-primary'
                       >
                         <Settings className='size-3.5' />
                         Update Status

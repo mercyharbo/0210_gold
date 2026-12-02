@@ -214,7 +214,7 @@ export function OrdersClient({ orders }: OrdersClientProps) {
               placeholder='Search order #, customer name, city...'
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className='w-full h-10 pl-9 pr-4 text-xs bg-white border border-border rounded-md outline-none focus:border-gold'
+              className='w-full h-10 pl-9 pr-4 text-xs bg-background border border-border rounded-md outline-none focus:border-primary'
             />
           </div>
 
@@ -224,12 +224,12 @@ export function OrdersClient({ orders }: OrdersClientProps) {
               <Button
                 variant='outline'
                 size='sm'
-                className='h-10 px-3.5 gap-2 border-border bg-white hover:bg-neutral-100 text-xs font-semibold shrink-0 cursor-pointer relative'
+                className='h-10 px-3.5 gap-2 border-border bg-background hover:bg-neutral-100 text-xs font-semibold shrink-0 cursor-pointer relative'
               >
-                <SlidersHorizontal className='size-4 text-gold' />
+                <SlidersHorizontal className='size-4 text-primary' />
                 <span>Filters</span>
                 {activeFilterCount > 0 && (
-                  <span className='size-5 rounded-full bg-black text-white text-[10px] font-bold flex items-center justify-center ml-0.5'>
+                  <span className='size-5 rounded-full bg-secondary text-primary-foreground text-xs font-bold flex items-center justify-center ml-0.5'>
                     {activeFilterCount}
                   </span>
                 )}
@@ -237,9 +237,9 @@ export function OrdersClient({ orders }: OrdersClientProps) {
             </SheetTrigger>
 
             {/* Filter Sheet Content */}
-            <SheetContent side='right' showCloseButton className='p-0 bg-white text-black max-w-md w-full font-sans flex flex-col justify-between'>
+            <SheetContent side='right' showCloseButton className='p-0 bg-background text-foreground max-w-md w-full font-sans flex flex-col justify-between'>
               <SheetHeader className='p-6 border-b border-border space-y-1 text-left'>
-                <div className='flex items-center gap-2 text-gold'>
+                <div className='flex items-center gap-2 text-primary'>
                   <Filter className='size-5' />
                   <SheetTitle className='text-lg font-bold text-foreground font-sans'>
                     Filter Orders
@@ -253,7 +253,7 @@ export function OrdersClient({ orders }: OrdersClientProps) {
               <div className='p-6 space-y-6 flex-1 overflow-y-auto text-xs'>
                 {/* Fulfillment Status Section */}
                 <div className='space-y-3'>
-                  <label className='font-bold uppercase text-muted-foreground text-[11px] block'>
+                  <label className='font-bold uppercase text-muted-foreground text-xs block'>
                     Fulfillment Status
                   </label>
                   <div className='flex flex-wrap gap-2'>
@@ -264,7 +264,7 @@ export function OrdersClient({ orders }: OrdersClientProps) {
                         onClick={() => setFulfillmentStatus(st)}
                         className={`px-3 py-1.5 rounded-md border text-xs font-medium transition-colors cursor-pointer capitalize ${
                           fulfillmentStatus === st
-                            ? 'bg-black text-white border-black'
+                            ? 'bg-secondary text-primary-foreground border-foreground'
                             : 'bg-neutral-50 text-neutral-700 border-border hover:bg-neutral-100'
                         }`}
                       >
@@ -276,7 +276,7 @@ export function OrdersClient({ orders }: OrdersClientProps) {
 
                 {/* Payment Status Section */}
                 <div className='space-y-3 pt-4 border-t border-border'>
-                  <label className='font-bold uppercase text-muted-foreground text-[11px] block'>
+                  <label className='font-bold uppercase text-muted-foreground text-xs block'>
                     Payment Status
                   </label>
                   <div className='flex flex-wrap gap-2'>
@@ -287,7 +287,7 @@ export function OrdersClient({ orders }: OrdersClientProps) {
                         onClick={() => setPaymentStatusFilter(pst)}
                         className={`px-3 py-1.5 rounded-md border text-xs font-medium transition-colors cursor-pointer capitalize ${
                           paymentStatusFilter === pst
-                            ? 'bg-black text-white border-black'
+                            ? 'bg-secondary text-primary-foreground border-foreground'
                             : 'bg-neutral-50 text-neutral-700 border-border hover:bg-neutral-100'
                         }`}
                       >
@@ -299,7 +299,7 @@ export function OrdersClient({ orders }: OrdersClientProps) {
 
                 {/* Sort Order Section */}
                 <div className='space-y-3 pt-4 border-t border-border'>
-                  <label className='font-bold uppercase text-muted-foreground text-[11px] block'>
+                  <label className='font-bold uppercase text-muted-foreground text-xs block'>
                     Sort Orders By
                   </label>
                   <div className='grid grid-cols-2 gap-2'>
@@ -315,7 +315,7 @@ export function OrdersClient({ orders }: OrdersClientProps) {
                         onClick={() => setSortBy(opt.key as any)}
                         className={`p-2.5 rounded-md border text-xs font-medium text-center transition-colors cursor-pointer ${
                           sortBy === opt.key
-                            ? 'bg-black text-white border-black'
+                            ? 'bg-secondary text-primary-foreground border-foreground'
                             : 'bg-neutral-50 text-neutral-700 border-border hover:bg-neutral-100'
                         }`}
                       >
@@ -333,7 +333,7 @@ export function OrdersClient({ orders }: OrdersClientProps) {
                   variant='outline'
                   size='sm'
                   onClick={resetFilters}
-                  className='h-10 px-4 text-xs font-semibold gap-1.5 border-border bg-white cursor-pointer'
+                  className='h-10 px-4 text-xs font-semibold gap-1.5 border-border bg-background cursor-pointer'
                 >
                   <RotateCcw className='size-3.5 text-muted-foreground' />
                   Reset Filters
@@ -343,7 +343,7 @@ export function OrdersClient({ orders }: OrdersClientProps) {
                   <Button
                     type='button'
                     size='sm'
-                    className='h-10 px-6 bg-black text-white hover:bg-gold hover:text-white text-xs font-semibold cursor-pointer'
+                    className='h-10 px-6 bg-secondary text-primary-foreground hover:bg-primary hover:text-primary-foreground text-xs font-semibold cursor-pointer'
                   >
                     Apply Filters
                   </Button>
@@ -365,7 +365,7 @@ export function OrdersClient({ orders }: OrdersClientProps) {
           variant='outline'
           disabled={isPending}
           onClick={() => promptBulkFulfillment('processing')}
-          className='h-8 border-border text-foreground bg-white hover:bg-neutral-100 text-xs font-semibold cursor-pointer'
+          className='h-8 border-border text-foreground bg-background hover:bg-neutral-100 text-xs font-semibold cursor-pointer'
         >
           {isPending && <Spinner className='size-3 mr-1' />}
           Set Processing
@@ -377,7 +377,7 @@ export function OrdersClient({ orders }: OrdersClientProps) {
           variant='outline'
           disabled={isPending}
           onClick={() => promptBulkFulfillment('shipped')}
-          className='h-8 border-border text-foreground bg-white hover:bg-neutral-100 text-xs font-semibold cursor-pointer'
+          className='h-8 border-border text-foreground bg-background hover:bg-neutral-100 text-xs font-semibold cursor-pointer'
         >
           {isPending && <Spinner className='size-3 mr-1' />}
           Set Shipped
@@ -389,7 +389,7 @@ export function OrdersClient({ orders }: OrdersClientProps) {
           variant='outline'
           disabled={isPending}
           onClick={() => promptBulkFulfillment('delivered')}
-          className='h-8 border-border text-foreground bg-white hover:bg-neutral-100 text-xs font-semibold cursor-pointer'
+          className='h-8 border-border text-foreground bg-background hover:bg-neutral-100 text-xs font-semibold cursor-pointer'
         >
           {isPending && <Spinner className='size-3 mr-1' />}
           Set Delivered
@@ -481,7 +481,7 @@ export function OrdersClient({ orders }: OrdersClientProps) {
                           asChild
                           variant='outline'
                           size='xs'
-                          className='h-8 gap-1 border-border bg-white hover:bg-muted'
+                          className='h-8 gap-1 border-border bg-background hover:bg-muted'
                         >
                           <Link href={`/admin/orders/${ord.id}`}>
                             Details

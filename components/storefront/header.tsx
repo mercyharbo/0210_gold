@@ -18,27 +18,27 @@ export function StorefrontHeader() {
 
   return (
     <header
-      className={`top-0 z-40 w-full ${home ? 'fixed bg-transparent' : 'sticky bg-white'}`}
+      className={`top-0 z-40 w-full ${home ? 'fixed bg-transparent' : 'sticky bg-background'}`}
     >
       <a
         href='#storefront-content'
-        className='sr-only focus:not-sr-only focus:block focus:bg-white focus:p-3'
+        className='sr-only focus:not-sr-only focus:block focus:bg-background focus:p-3'
       >
         Skip to content
       </a>
 
       <div
-        className='h-7 overflow-hidden bg-[#e10600] text-white'
+        className='h-7 overflow-hidden bg-primary text-primary-foreground'
         aria-label='Discover 0210 Gold jewellery'
       >
         <Marquee label='Discover 0210 Gold jewellery'>
           {[0, 1, 2, 3, 4, 5].map((item) => (
             <span
               key={item}
-              className='flex items-center gap-7 whitespace-nowrap pr-7 text-xs leading-[14px]'
+              className='flex items-center gap-7 whitespace-nowrap pr-7 text-xs leading-3.5'
             >
               Discover 0210 Gold jewellery
-              <i className='size-1 rounded-full bg-white' />
+              <i className='size-1 rounded-full bg-background' />
             </span>
           ))}
         </Marquee>
@@ -48,13 +48,13 @@ export function StorefrontHeader() {
         className={`relative grid h-14 grid-cols-[auto_1fr_auto] items-center gap-3 px-6
           transition-colors duration-300 motion-reduce:transition-none lg:h-14
           lg:grid-cols-[1fr_auto_1fr] lg:gap-6 max-[390px]:gap-2 max-[390px]:px-4
-          ${scrolled || menuOpen ? 'bg-white' : ''}`}
+          ${scrolled || menuOpen ? 'bg-background' : ''}`}
       >
         <nav aria-label='Main navigation' className='hidden items-center gap-6 lg:flex'>
 
           <button
             className='group inline-flex items-center gap-3 whitespace-nowrap
-              text-base font-medium leading-none transition-colors duration-200 hover:text-black motion-reduce:transition-none'
+              text-base font-medium leading-none transition-colors duration-200 hover:text-foreground motion-reduce:transition-none'
             aria-expanded={menuOpen}
             aria-controls='storefront-menu'
             onClick={() => setMenuOpen(!menuOpen)}
@@ -64,7 +64,7 @@ export function StorefrontHeader() {
 
           <Link
             className='group inline-flex items-center gap-3 whitespace-nowrap
-              text-base font-medium leading-none transition-colors duration-200 hover:text-black motion-reduce:transition-none'
+              text-base font-medium leading-none transition-colors duration-200 hover:text-foreground motion-reduce:transition-none'
             href='/new-arrivals'
           >
             <NavLabel>New Arrivals</NavLabel>
@@ -72,7 +72,7 @@ export function StorefrontHeader() {
 
           <Link
             className='group inline-flex items-center gap-3 whitespace-nowrap
-              text-base font-medium leading-none transition-colors duration-200 hover:text-black motion-reduce:transition-none'
+              text-base font-medium leading-none transition-colors duration-200 hover:text-foreground motion-reduce:transition-none'
             href='/categories'
           >
             <NavLabel>Collections</NavLabel>
@@ -103,7 +103,7 @@ export function StorefrontHeader() {
         <nav aria-label='Shopping navigation' className='flex items-center justify-end gap-4 lg:gap-6 max-[390px]:gap-3'>
           <Link
             className='group inline-flex items-center gap-3 whitespace-nowrap
-              text-base font-medium leading-none transition-colors duration-200 hover:text-black motion-reduce:transition-none
+              text-base font-medium leading-none transition-colors duration-200 hover:text-foreground motion-reduce:transition-none
               [&>span]:hidden lg:[&>span]:inline-flex'
             href='/profile?tab=wishlist'
             aria-label='Favorites'
@@ -114,7 +114,7 @@ export function StorefrontHeader() {
 
           <button
             className='group inline-flex items-center gap-3 whitespace-nowrap
-              text-base font-medium leading-none transition-colors duration-200 hover:text-black motion-reduce:transition-none
+              text-base font-medium leading-none transition-colors duration-200 hover:text-foreground motion-reduce:transition-none
               [&>span]:hidden lg:[&>span]:inline-flex'
             aria-label='Search'
             onClick={() => setSearchOpen(true)}
@@ -127,14 +127,14 @@ export function StorefrontHeader() {
 
           <Link
             className='group inline-flex items-center gap-3 whitespace-nowrap
-              text-base font-medium leading-none transition-colors duration-200 hover:text-black motion-reduce:transition-none
+              text-base font-medium leading-none transition-colors duration-200 hover:text-foreground motion-reduce:transition-none
               [&>span]:hidden lg:[&>span]:inline-flex'
             href='/cart'
             aria-label={`Cart, ${totalItems} items`}
           >
             <ShoppingCart className='size-[18px] stroke-[1.5] lg:hidden' />
             <NavLabel>Cart</NavLabel>
-            <b className='inline-grid size-5 place-items-center bg-[#ff0000] text-xs font-normal text-white'>
+            <b className='inline-grid size-5 place-items-center bg-primary text-xs font-normal text-primary-foreground'>
               {totalItems}
             </b>
           </Link>

@@ -51,6 +51,9 @@ Follow these rules strictly when building or editing the frontend.
 - Avoid long messy class names when a component can be split or simplified.
 - Group layout, spacing, typography, color, and state classes in a readable way.
 - Avoid arbitrary values like `mt-[37px]`, `text-[11px]`, or `w-[93%]` unless truly necessary. Prefer Tailwind’s default spacing, sizing, and color scale.
+- Define shared theme colors in `app/globals.css` through Tailwind v4 `@theme inline` variables. Use semantic utilities such as `bg-primary`, `text-primary`, `bg-secondary` and `text-foreground`; do not repeat brand hex colors in feature files. Keep external provider logo colors unchanged.
+- Use existing Tailwind typography, line-height, spacing and sizing presets whenever an equivalent exists. Keep arbitrary values only for requirements without a suitable preset, including approved fluid homepage typography.
+- Do not use the user's browser for verification unless explicitly requested; the user will handle visual checks.
 
 ## Responsiveness
 - Design mobile-first. Make every section look good on small screens before scaling up.

@@ -84,7 +84,7 @@ test('saved heart is red/filled and switches to DELETE; refreshed SWR data drive
   wishlistRead.data.data.items = [{ product_id: product.id }]
   const saved = button()
   assert.equal(saved.props['aria-pressed'], true)
-  assert.match(saved.props.className, /aria-pressed:text-\[#e10600\]/)
+  assert.match(saved.props.className, /aria-pressed:text-primary/)
   assert.equal(find(saved, 'heart').props.fill, 'currentColor')
   refresh = async () => { wishlistRead.data.data.items = [] }
   await saved.props.onClick()

@@ -36,7 +36,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
     : null
 
   return (
-    <div className='flex flex-col gap-5 border-b border-black/10 pb-8'>
+    <div className='flex flex-col gap-5 border-b border-foreground/10 pb-8'>
       {formattedLabel ? (
         <span
           className={`inline-flex w-fit px-3 py-1 text-xs font-medium ${getProductLabelClassName(
@@ -51,14 +51,14 @@ export function ProductInfo({ product }: ProductInfoProps) {
           {product.category}
         </p>
         <div className='flex flex-col gap-2.5'>
-          <h1 className='font-heading text-4xl font-bold leading-tight sm:text-5xl text-black'>
+          <h1 className='font-heading text-4xl font-bold leading-tight sm:text-5xl text-foreground'>
             {product.name}
           </h1>
 
           {/* Karat Badge positioned below product title */}
           {selectedKarat ? (
             <div className='flex items-center gap-2 pt-0.5'>
-              <span className='inline-flex rounded-full bg-gold px-3 py-0.5 text-xs font-semibold text-white uppercase tracking-wider'>
+              <span className='inline-flex rounded-full bg-primary px-3 py-0.5 text-xs font-semibold text-primary-foreground uppercase tracking-wider'>
                 {selectedKarat} Gold
               </span>
               <span className='text-xs font-medium text-muted-foreground'>
@@ -67,7 +67,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
             </div>
           ) : product.goldKarats && product.goldKarats.length > 0 ? (
             <div className='flex items-center gap-2 pt-0.5'>
-              <span className='inline-flex rounded-full bg-gold px-3 py-0.5 text-xs font-semibold text-white uppercase tracking-wider'>
+              <span className='inline-flex rounded-full bg-primary px-3 py-0.5 text-xs font-semibold text-primary-foreground uppercase tracking-wider'>
                 {product.goldKarats[0]} Gold
               </span>
               <span className='text-xs font-medium text-muted-foreground'>
@@ -77,7 +77,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
           ) : null}
 
           <div className='flex flex-col gap-1 pt-1'>
-            <p className='font-sans text-2xl font-bold sm:text-3xl text-black'>
+            <p className='font-sans text-2xl font-bold sm:text-3xl text-foreground'>
               {formatProductPrice(product, computedPrice)}
             </p>
           </div>
@@ -94,7 +94,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
           <button
             type='button'
             onClick={() => setDescriptionOpen(!descriptionOpen)}
-            className='w-fit border-b border-black text-sm font-medium text-black transition-opacity hover:opacity-65 cursor-pointer'
+            className='w-fit border-b border-foreground text-sm font-medium text-foreground transition-opacity hover:opacity-65 cursor-pointer'
           >
             {descriptionOpen ? 'Show less' : 'Read more'}
           </button>

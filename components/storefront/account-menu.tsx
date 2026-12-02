@@ -30,7 +30,7 @@ export function StorefrontAccountMenu() {
     return (
       <Link
         className='group inline-flex items-center gap-3 whitespace-nowrap
-              text-base font-medium leading-none transition-colors duration-200 hover:text-black motion-reduce:transition-none
+              text-base font-medium leading-none transition-colors duration-200 hover:text-foreground motion-reduce:transition-none
               [&>span]:hidden lg:[&>span]:inline-flex'
         href={guest ? '/login' : '/profile'}
         aria-label={guest ? 'Sign in' : 'Account'}
@@ -49,7 +49,7 @@ export function StorefrontAccountMenu() {
     <DropdownMenu key={pathname}>
       <DropdownMenuTrigger
         className='group inline-flex items-center gap-3 whitespace-nowrap
-              text-base font-medium leading-none transition-colors duration-200 hover:text-black motion-reduce:transition-none
+              text-base font-medium leading-none transition-colors duration-200 hover:text-foreground motion-reduce:transition-none
               [&>span]:hidden lg:[&>span]:inline-flex'
         aria-label={`Account for ${name}`}
       >

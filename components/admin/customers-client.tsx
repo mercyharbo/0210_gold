@@ -79,7 +79,7 @@ export function CustomersClient({ customers }: CustomersClientProps) {
   }
 
   return (
-    <div className='flex flex-col gap-6 bg-white text-black font-sans'>
+    <div className='flex flex-col gap-6 bg-background text-foreground font-sans'>
       {/* Top Metrics Cards */}
       <div className='grid gap-4 sm:grid-cols-3'>
         <AdminPlaceholderCard
@@ -113,15 +113,15 @@ export function CustomersClient({ customers }: CustomersClientProps) {
               placeholder='Search client name, email, location...'
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className='pl-9 h-9 text-xs rounded-none border-black/20 focus-visible:ring-gold'
+              className='pl-9 h-9 text-xs rounded-none border-foreground/20 focus-visible:ring-primary'
             />
           </div>
 
           {/* Table Container */}
-          <div className='overflow-x-auto border border-black/10'>
+          <div className='overflow-x-auto border border-foreground/10'>
             <table className='w-full text-left border-collapse text-xs'>
               <thead>
-                <tr className='border-b border-black/10 bg-neutral-100 font-semibold text-black uppercase tracking-wider'>
+                <tr className='border-b border-foreground/10 bg-neutral-100 font-semibold text-foreground uppercase tracking-wider'>
                   <th className='py-3 px-4'>Client Name</th>
                   <th className='py-3 px-4'>Email Address</th>
                   <th className='py-3 px-4'>Location</th>
@@ -130,7 +130,7 @@ export function CustomersClient({ customers }: CustomersClientProps) {
                   <th className='py-3 px-4 text-right'>Actions</th>
                 </tr>
               </thead>
-              <tbody className='divide-y divide-black/10'>
+              <tbody className='divide-y divide-foreground/10'>
                 {filteredCustomers.length === 0 ? (
                   <tr>
                     <td colSpan={6} className='py-8 text-center text-muted-foreground'>
@@ -140,11 +140,11 @@ export function CustomersClient({ customers }: CustomersClientProps) {
                 ) : (
                   filteredCustomers.map((customer) => (
                     <tr key={customer.id} className='hover:bg-neutral-50 transition-colors'>
-                      <td className='py-3.5 px-4 font-semibold text-black'>
+                      <td className='py-3.5 px-4 font-semibold text-foreground'>
                         <div className='flex flex-col'>
                           <Link
                             href={`/admin/customers/${customer.id}`}
-                            className='hover:underline hover:text-gold transition-colors font-medium text-sm'
+                            className='hover:underline hover:text-primary transition-colors font-medium text-sm'
                           >
                             {customer.name}
                           </Link>
@@ -161,13 +161,13 @@ export function CustomersClient({ customers }: CustomersClientProps) {
                         {customer.email}
                       </td>
                       <td className='py-3.5 px-4 text-neutral-600 flex items-center gap-1.5 pt-4'>
-                        <MapPin className='size-3 text-gold shrink-0' />
+                        <MapPin className='size-3 text-primary shrink-0' />
                         <span>{customer.location}</span>
                       </td>
-                      <td className='py-3.5 px-4 text-center font-mono font-bold text-black'>
+                      <td className='py-3.5 px-4 text-center font-mono font-bold text-foreground'>
                         {customer.ordersCount}
                       </td>
-                      <td className='py-3.5 px-4 text-right font-mono font-bold text-black'>
+                      <td className='py-3.5 px-4 text-right font-mono font-bold text-foreground'>
                         {formatNaira(customer.totalSpent)}
                       </td>
 
@@ -178,21 +178,21 @@ export function CustomersClient({ customers }: CustomersClientProps) {
                             <Button
                               variant='ghost'
                               size='icon-sm'
-                              className='cursor-pointer text-neutral-700 hover:text-black hover:bg-neutral-200/60 rounded-none'
+                              className='cursor-pointer text-neutral-700 hover:text-foreground hover:bg-neutral-200/60 rounded-none'
                             >
                               <MoreHorizontal className='size-4' />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent
                             align='end'
-                            className='w-48 bg-white text-black border border-black/10 shadow-lg rounded-none p-1 font-sans text-xs'
+                            className='w-48 bg-background text-foreground border border-foreground/10 shadow-lg rounded-none p-1 font-sans text-xs'
                           >
                             <DropdownMenuItem asChild>
                               <Link
                                 href={`/admin/customers/${customer.id}`}
                                 className='flex items-center gap-2 cursor-pointer py-2 px-2.5 hover:bg-neutral-100 font-medium'
                               >
-                                <Eye className='size-3.5 text-gold' />
+                                <Eye className='size-3.5 text-primary' />
                                 View Profile Details
                               </Link>
                             </DropdownMenuItem>
@@ -227,14 +227,14 @@ export function CustomersClient({ customers }: CustomersClientProps) {
                               </DropdownMenuItem>
                             )}
 
-                            <DropdownMenuSeparator className='my-1 border-t border-black/10' />
+                            <DropdownMenuSeparator className='my-1 border-t border-foreground/10' />
 
                             <DropdownMenuItem asChild>
                               <Link
                                 href={`/admin/orders?search=${encodeURIComponent(customer.email)}`}
-                                className='flex items-center gap-2 cursor-pointer py-2 px-2.5 hover:bg-neutral-100 font-medium text-black'
+                                className='flex items-center gap-2 cursor-pointer py-2 px-2.5 hover:bg-neutral-100 font-medium text-foreground'
                               >
-                                <ShoppingBag className='size-3.5 text-gold' />
+                                <ShoppingBag className='size-3.5 text-primary' />
                                 View Orders
                               </Link>
                             </DropdownMenuItem>

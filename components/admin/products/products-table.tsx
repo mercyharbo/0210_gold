@@ -37,7 +37,7 @@ export function ProductsTable({ products, disabled, onDelete }: {
                   ? <Image src={product.images[0].url} alt={product.images[0].alt} width={48} height={48} className='size-12 shrink-0 rounded-md border border-border object-cover' />
                   : <span className='flex size-12 shrink-0 items-center justify-center rounded-md bg-gray-100'><Package className='size-5 text-gray-400' aria-hidden='true' /></span>}
                 <div className='flex min-w-0 flex-col gap-1'>
-                  <Link href={`/admin/products/${encodeURIComponent(product.id)}`} className='break-words font-medium hover:text-gold hover:underline'>{product.name}</Link>
+                  <Link href={`/admin/products/${encodeURIComponent(product.id)}`} className='break-words font-medium hover:text-primary hover:underline'>{product.name}</Link>
                   <span className='break-all text-xs text-gray-600'>{product.slug}</span>
                 </div>
               </div>

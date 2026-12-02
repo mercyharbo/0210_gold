@@ -104,7 +104,7 @@ export function WishlistButton({ product }: { product: CatalogProduct }) {
         aria-busy={busy || (!isSignedIn && !readError)}
         aria-label={label}
         onClick={handleToggleWishlist}
-        className='size-12 rounded-none border-gray-300 aria-pressed:text-[#e10600]'
+        className='size-12 rounded-none border-gray-300 aria-pressed:text-primary'
       >
         <Heart className='size-5' fill={isSaved ? 'currentColor' : 'none'} strokeWidth={1.5} />
       </Button>

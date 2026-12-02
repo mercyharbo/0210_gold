@@ -51,13 +51,13 @@ export function CatalogFilters({ query, categories, categoriesLoadError, busy, o
       <SheetTrigger asChild>
         <Button variant='ghost' disabled={busy} className='gap-2 rounded-none px-0 text-base font-medium hover:bg-transparent'>
           Filter & Sort
-          {count > 0 && <span className='text-xs text-[#e10600]'>{count}</span>}
+          {count > 0 && <span className='text-xs text-primary'>{count}</span>}
         </Button>
       </SheetTrigger>
 
       <SheetContent
-        overlayClassName='bg-black/50 backdrop-blur-none supports-backdrop-filter:backdrop-blur-none motion-reduce:animate-none'
-        className={`${generalSans.className} gap-0 border-0 bg-white p-6 text-black shadow-none
+        overlayClassName='bg-secondary/50 backdrop-blur-none supports-backdrop-filter:backdrop-blur-none motion-reduce:animate-none'
+        className={`${generalSans.className} gap-0 border-0 bg-background p-6 text-foreground shadow-none
           data-[side=right]:w-full data-[side=right]:sm:max-w-none data-[side=right]:md:max-w-[480px]
           motion-reduce:animate-none motion-reduce:transition-none`}
       >
@@ -105,7 +105,7 @@ export function CatalogFilters({ query, categories, categoriesLoadError, busy, o
                         aria-pressed={field.value === category.slug}
                         onClick={() => field.onChange(category.slug)}
                         className={`h-auto min-h-9 max-w-full whitespace-normal break-words rounded-none px-2 py-1 text-left text-sm font-normal
-                          ${field.value === category.slug ? 'bg-black text-white hover:bg-black hover:text-white' : 'bg-gray-200 text-black hover:bg-gray-300'}`}
+                          ${field.value === category.slug ? 'bg-secondary text-primary-foreground hover:bg-secondary hover:text-primary-foreground' : 'bg-gray-200 text-foreground hover:bg-gray-300'}`}
                       >
                         {category.name}
                       </Button>
@@ -117,11 +117,11 @@ export function CatalogFilters({ query, categories, categoriesLoadError, busy, o
           </div>
 
           <div className='flex flex-col gap-2'>
-            <Button type='button' disabled={busy} onClick={handleClearFilters} className='h-11 rounded-none bg-black text-white hover:bg-[#e10600]'>
+            <Button type='button' disabled={busy} onClick={handleClearFilters} className='h-11 rounded-none bg-secondary text-primary-foreground hover:bg-primary'>
               Clear filters
             </Button>
 
-            <Button type='submit' disabled={busy} className='h-11 rounded-none bg-black text-white hover:bg-[#e10600]'>
+            <Button type='submit' disabled={busy} className='h-11 rounded-none bg-secondary text-primary-foreground hover:bg-primary'>
               Show results
             </Button>
           </div>

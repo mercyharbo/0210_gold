@@ -39,7 +39,7 @@ export function OrderTrackingProgress() {
             {index < deliverySteps.length - 1 && (
               <span aria-hidden='true' className='absolute bottom-0 left-5 top-10 border-l border-gray-200' />
             )}
-            <span className='relative flex size-10 shrink-0 items-center justify-center border border-gray-200 bg-white text-gray-500'>
+            <span className='relative flex size-10 shrink-0 items-center justify-center border border-gray-200 bg-background text-gray-500'>
               <Icon aria-hidden='true' className='size-5' strokeWidth={1.5} />
             </span>
             <div className='flex flex-col gap-2'>

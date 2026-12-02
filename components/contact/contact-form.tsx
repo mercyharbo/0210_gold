@@ -21,22 +21,22 @@ export function ContactForm() {
           <FieldGroup>
             <Field data-disabled>
               <FieldLabel htmlFor='contact-name'>Name</FieldLabel>
-              <Input id='contact-name' name='name' autoComplete='name' placeholder='Your name' className='h-12 rounded-none border-gray-200 bg-white' />
+              <Input id='contact-name' name='name' autoComplete='name' placeholder='Your name' className='h-12 rounded-none border-gray-200 bg-background' />
             </Field>
             <Field data-disabled>
               <FieldLabel htmlFor='contact-email'>Email address</FieldLabel>
-              <Input id='contact-email' name='email' type='email' autoComplete='email' placeholder='Your email address' className='h-12 rounded-none border-gray-200 bg-white' />
+              <Input id='contact-email' name='email' type='email' autoComplete='email' placeholder='Your email address' className='h-12 rounded-none border-gray-200 bg-background' />
             </Field>
             <Field data-disabled>
               <FieldLabel htmlFor='contact-subject'>Subject</FieldLabel>
-              <Input id='contact-subject' name='subject' placeholder='What would you like help with?' className='h-12 rounded-none border-gray-200 bg-white' />
+              <Input id='contact-subject' name='subject' placeholder='What would you like help with?' className='h-12 rounded-none border-gray-200 bg-background' />
             </Field>
             <Field data-disabled>
               <FieldLabel htmlFor='contact-message'>Message</FieldLabel>
-              <Textarea id='contact-message' name='message' rows={5} placeholder='Tell us a little more' className='min-h-36 resize-none rounded-none border-gray-200 bg-white' />
+              <Textarea id='contact-message' name='message' rows={5} placeholder='Tell us a little more' className='min-h-36 resize-none rounded-none border-gray-200 bg-background' />
             </Field>
           </FieldGroup>
-          <Button type='button' disabled className='h-12 w-fit rounded-none bg-black px-6 text-white'>
+          <Button type='button' disabled className='h-12 w-fit rounded-none bg-secondary px-6 text-primary-foreground'>
             Send message
           </Button>
         </fieldset>

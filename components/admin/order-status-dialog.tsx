@@ -55,7 +55,7 @@ export function OrderStatusDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className='rounded-none max-w-md bg-white border-black/10 text-black'>
+      <DialogContent className='rounded-none max-w-md bg-background border-foreground/10 text-foreground'>
         <DialogHeader>
           <DialogTitle className='text-xl font-bold'>Update Order Status</DialogTitle>
           <DialogDescription className='text-sm text-muted-foreground'>
@@ -105,13 +105,13 @@ export function OrderStatusDialog({
           </div>
         </div>
 
-        <DialogFooter className='gap-3 sm:gap-0 border-t border-black/5 pt-4'>
+        <DialogFooter className='gap-3 sm:gap-0 border-t border-foreground/5 pt-4'>
           <Button
             type='button'
             variant='outline'
             onClick={onClose}
             disabled={isPending}
-            className='rounded-none h-10 border-black/25 cursor-pointer'
+            className='rounded-none h-10 border-foreground/25 cursor-pointer'
           >
             Cancel
           </Button>
@@ -119,7 +119,7 @@ export function OrderStatusDialog({
             type='button'
             onClick={handleSave}
             disabled={isPending}
-            className='rounded-none h-10 bg-black text-white hover:bg-gold hover:text-white gap-2 cursor-pointer'
+            className='rounded-none h-10 bg-secondary text-primary-foreground hover:bg-primary hover:text-primary-foreground gap-2 cursor-pointer'
           >
             {isPending && <Spinner className='size-3.5 text-current' />}
             Save Changes

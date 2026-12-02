@@ -44,7 +44,7 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
       <nav aria-label='Breadcrumb' className='min-w-0'>
         <ol className='flex flex-wrap items-center gap-2 text-sm text-gray-600'>
           <li>
-            <Link href='/shop' className='transition-colors hover:text-[#e10600]'>
+            <Link href='/shop' className='transition-colors hover:text-primary'>
               Shop
             </Link>
           </li>
@@ -54,7 +54,7 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
           <li>
             <Link
               href={`/shop?category=${encodeURIComponent(product.category.slug)}`}
-              className='transition-colors hover:text-[#e10600]'
+              className='transition-colors hover:text-primary'
             >
               {product.category.name}
             </Link>
@@ -62,7 +62,7 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
           <li aria-hidden='true'>
             <ChevronRight className='size-3' />
           </li>
-          <li aria-current='page' className='break-words text-black'>
+          <li aria-current='page' className='break-words text-foreground'>
             {product.name}
           </li>
         </ol>
@@ -74,7 +74,7 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
         <div className='flex min-w-0 flex-col gap-7 lg:sticky lg:top-28'>
           <div className='flex flex-col gap-4'>
             {product.label && (
-              <p className='text-xs font-medium capitalize text-[#e10600]'>{product.label}</p>
+              <p className='text-xs font-medium capitalize text-primary'>{product.label}</p>
             )}
 
             <h1 className='break-words text-[28px] font-medium leading-tight md:text-[34px]'>
@@ -109,7 +109,7 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
 
           <div className='flex flex-col gap-4'>
             <p className='flex items-center gap-2 text-sm'>
-              <span className={`size-2 rounded-full ${product.stock > 0 ? 'bg-black' : 'bg-gray-400'}`} />
+              <span className={`size-2 rounded-full ${product.stock > 0 ? 'bg-secondary' : 'bg-gray-400'}`} />
               {product.stock > 0 ? 'In stock' : 'Out of stock'}
             </p>
 
@@ -118,7 +118,7 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
                 type='button'
                 disabled
                 aria-describedby='product-shopping-availability'
-                className='h-12 flex-1 rounded-none bg-black text-white hover:bg-[#e10600] disabled:opacity-60'
+                className='h-12 flex-1 rounded-none bg-secondary text-primary-foreground hover:bg-primary disabled:opacity-60'
               >
                 {product.stock > 0 ? 'Add to bag' : 'Out of stock'}
                 <ArrowUpRight data-icon='inline-end' />
@@ -135,7 +135,7 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
 
           <p className='text-sm text-gray-600'>
             Have a question about this piece?{' '}
-            <Link href='/contact' className='text-black underline underline-offset-4 hover:text-[#e10600]'>
+            <Link href='/contact' className='text-foreground underline underline-offset-4 hover:text-primary'>
               Contact us
             </Link>
           </p>

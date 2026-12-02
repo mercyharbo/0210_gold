@@ -46,7 +46,7 @@ export function ConfirmDialog({
         onCloseAutoFocus={onCloseAutoFocus}
         onEscapeKeyDown={(event) => { if (isPending) event.preventDefault() }}
         onInteractOutside={(event) => { if (isPending) event.preventDefault() }}
-        className='max-w-sm gap-3 rounded-md bg-white p-5 text-black sm:max-w-md'
+        className='max-w-sm gap-3 rounded-md bg-background p-5 text-foreground sm:max-w-md'
       >
         <DialogHeader className='gap-3 text-left'>
           <div className='flex items-center gap-2.5'>
@@ -55,7 +55,7 @@ export function ConfirmDialog({
                 <AlertTriangle className='size-5' />
               </div>
             ) : (
-              <div className='flex size-9 shrink-0 items-center justify-center rounded-md bg-gray-100 font-bold text-black'>
+              <div className='flex size-9 shrink-0 items-center justify-center rounded-md bg-gray-100 font-bold text-foreground'>
                 ?
               </div>
             )}

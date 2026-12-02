@@ -19,7 +19,7 @@ function getStatusStyles(status: string): string {
 
   switch (normalized) {
     case 'featured':
-      return 'bg-gold/10 text-gold border-gold/20'
+      return 'bg-primary/10 text-primary border-primary/20'
 
     case 'delivered':
     case 'approved':

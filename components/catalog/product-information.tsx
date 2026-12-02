@@ -35,9 +35,9 @@ export function ProductInformation({ product }: { product: CatalogProduct }) {
         <AccordionTrigger className='rounded-none py-5 text-sm'>Delivery & order support</AccordionTrigger>
         <AccordionContent className='h-auto pb-5 leading-7 text-gray-600'>
           For delivery information and help with your order,{' '}
-          <Link href='/faq' className='text-black hover:text-[#e10600]'>read our FAQs</Link>
+          <Link href='/faq' className='text-foreground hover:text-primary'>read our FAQs</Link>
           {' '}or{' '}
-          <Link href='/contact' className='text-black hover:text-[#e10600]'>contact 0210 Gold</Link>.
+          <Link href='/contact' className='text-foreground hover:text-primary'>contact 0210 Gold</Link>.
         </AccordionContent>
       </AccordionItem>
     </Accordion>

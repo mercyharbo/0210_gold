@@ -83,7 +83,7 @@ export function CategoriesClient() {
           title='Categories'
           description='Organize your products into collections.'
         />
-        <Button asChild className='h-10 bg-black px-4 text-white hover:bg-gold'>
+        <Button asChild className='h-10 bg-secondary px-4 text-primary-foreground hover:bg-primary'>
           <Link href='/admin/categories/new'>
             <Plus className='size-4' />
             Add category
@@ -109,7 +109,7 @@ export function CategoriesClient() {
             placeholder='Search categories...'
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            className='h-10 rounded-md bg-white pl-9'
+            className='h-10 rounded-md bg-background pl-9'
           />
         </div>
 
@@ -170,7 +170,7 @@ export function CategoriesClient() {
                         <div className='flex min-w-0 flex-col gap-1'>
                           <Link
                             href={`/admin/categories/${category.id}`}
-                            className='break-words font-medium hover:text-gold hover:underline'
+                            className='break-words font-medium hover:text-primary hover:underline'
                           >
                             {category.name}
                           </Link>

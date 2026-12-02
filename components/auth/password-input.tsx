@@ -35,7 +35,7 @@ export function PasswordInput({
         aria-pressed={visible}
         disabled={props.disabled}
         onClick={() => setVisible((current) => !current)}
-        className='absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center text-muted-foreground transition-colors hover:bg-black/5 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/25'
+        className='absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center text-muted-foreground transition-colors hover:bg-secondary/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/25'
       >
         <Icon className='size-4' strokeWidth={1.7} />
       </button>

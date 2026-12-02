@@ -35,11 +35,11 @@ export function PolicyArticle({ title, introduction, sections, relatedPolicy }: 
       <footer className='flex flex-col items-start gap-4 border-t border-gray-200 py-6'>
         <p className='text-sm leading-relaxed text-gray-600'>
           Have a question about this policy?{' '}
-          <Link href='/contact' className='text-black underline underline-offset-4 hover:text-[#e10600]'>
+          <Link href='/contact' className='text-foreground underline underline-offset-4 hover:text-primary'>
             Contact us
           </Link>.
         </p>
-        <Link href={relatedPolicy.href} className='text-sm font-medium underline underline-offset-4 hover:text-[#e10600]'>
+        <Link href={relatedPolicy.href} className='text-sm font-medium underline underline-offset-4 hover:text-primary'>
           {relatedPolicy.label}
         </Link>
       </footer>

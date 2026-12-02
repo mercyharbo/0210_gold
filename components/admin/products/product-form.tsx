@@ -80,7 +80,7 @@ export function ProductForm({ product, categories }: { product?: CatalogProduct;
             <AdminPageHeader title={product ? 'Edit product' : 'Add product'} description='Manage product details, images, pricing and availability.' />
             <div className='flex shrink-0 gap-3'>
               <Button type='button' variant='outline' disabled={busy} onClick={() => router.push('/admin/products')} className='h-11 flex-1 rounded-md px-5 sm:flex-none'>Cancel</Button>
-              <Button type='submit' disabled={busy || !categories.length} aria-busy={busy} className='h-11 flex-1 rounded-md bg-black px-5 text-white hover:bg-gold sm:flex-none'>
+              <Button type='submit' disabled={busy || !categories.length} aria-busy={busy} className='h-11 flex-1 rounded-md bg-secondary px-5 text-primary-foreground hover:bg-primary sm:flex-none'>
                 {uploading ? 'Uploading...' : busy ? 'Saving...' : 'Save product'}
               </Button>
             </div>

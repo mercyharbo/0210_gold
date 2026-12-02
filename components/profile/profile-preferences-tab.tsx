@@ -86,8 +86,8 @@ export function ProfilePreferencesTab({
                     htmlFor={checkboxId}
                     className={`flex cursor-pointer items-start gap-3 border p-4 transition-colors ${
                       isSelected
-                        ? 'border-black bg-gray-50'
-                        : 'border-gray-200 bg-white hover:border-gray-400'
+                        ? 'border-foreground bg-gray-50'
+                        : 'border-gray-200 bg-background hover:border-gray-400'
                     }`}
                   >
                     <Checkbox
@@ -96,10 +96,10 @@ export function ProfilePreferencesTab({
                       onCheckedChange={(checked) =>
                         toggleCategory(category.id, checked === true)
                       }
-                      className='rounded-none border-gray-400 data-[state=checked]:border-black data-[state=checked]:bg-black data-[state=checked]:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e10600]'
+                      className='rounded-none border-gray-400 data-[state=checked]:border-foreground data-[state=checked]:bg-secondary data-[state=checked]:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
                     />
                     <span className='flex flex-col gap-1'>
-                      <span className='text-sm font-medium text-black'>
+                      <span className='text-sm font-medium text-foreground'>
                         {category.name}
                       </span>
                       {category.description && (
@@ -114,7 +114,7 @@ export function ProfilePreferencesTab({
             </div>
           </fieldset>
         ) : (
-          <div className='border border-gray-200 bg-white p-6 sm:p-8'>
+          <div className='border border-gray-200 bg-background p-6 sm:p-8'>
             <p className='text-sm text-gray-600'>
               No collections are available to choose yet.
             </p>

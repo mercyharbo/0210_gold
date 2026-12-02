@@ -54,7 +54,7 @@ export function ProfileReviewDialog({ review, onClose }: { review: ProfileReview
                 <label
                   key={rating}
                   className='relative flex size-11 cursor-pointer items-center justify-center border border-gray-300
-                    hover:bg-gray-50 has-focus-visible:ring-2 has-focus-visible:ring-[#e10600] has-checked:border-black'
+                    hover:bg-gray-50 has-focus-visible:ring-2 has-focus-visible:ring-primary has-checked:border-foreground'
                 >
                   <input
                     type='radio'
@@ -89,7 +89,7 @@ export function ProfileReviewDialog({ review, onClose }: { review: ProfileReview
 
           <DialogFooter className='gap-3'>
             <Button type='button' variant='outline' onClick={onClose} className='rounded-none'>Cancel</Button>
-            <Button type='submit' disabled aria-describedby='review-save-unavailable' className='rounded-none bg-black text-white'>
+            <Button type='submit' disabled aria-describedby='review-save-unavailable' className='rounded-none bg-secondary text-primary-foreground'>
               Save changes
             </Button>
           </DialogFooter>

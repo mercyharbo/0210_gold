@@ -66,7 +66,7 @@ export function StorefrontMenu() {
       {menuOpen && (
         <button
           aria-label='Close navigation backdrop'
-          className='fixed inset-x-0 bottom-0 top-[84px] -z-10 bg-black/50 lg:top-[82px]'
+          className='fixed inset-x-0 bottom-0 top-[84px] -z-10 bg-secondary/50 lg:top-[82px]'
           onClick={reset}
         />
       )}
@@ -79,13 +79,13 @@ export function StorefrontMenu() {
         aria-label='Shop navigation'
         inert={!menuOpen}
         className={`fixed left-0 top-[84px] grid max-h-[calc(100svh-84px)] w-full grid-cols-2 gap-8
-          overflow-y-auto bg-white p-6 transition-[opacity,transform,visibility] duration-300 ease-[ease]
+          overflow-y-auto bg-background p-6 transition-[opacity,transform,visibility] duration-300 ease-[ease]
           motion-reduce:transition-none lg:absolute lg:top-[82px] lg:max-h-none
           lg:grid-cols-[1fr_1fr_1fr_1.1fr] lg:overflow-visible
           ${menuOpen ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-3 opacity-0'}`}
       >
         <button
-          className='absolute right-2 top-2 z-10 bg-white p-2'
+          className='absolute right-2 top-2 z-10 bg-background p-2'
           aria-label='Close navigation'
           onClick={reset}
         >
@@ -99,7 +99,7 @@ export function StorefrontMenu() {
         </nav>
 
         <nav aria-label='Category navigation' className='flex flex-col items-start gap-4 font-medium'>
-          <p className='text-xs text-[#e10600]'>Jewellery</p>
+          <p className='text-xs text-primary'>Jewellery</p>
 
           {categories.map((category) => (
             <Link
@@ -115,7 +115,7 @@ export function StorefrontMenu() {
         </nav>
 
         <nav aria-label='Company navigation' className='flex flex-col items-start gap-4 font-medium'>
-          <p className='text-xs text-[#e10600]'>0210 Gold</p>
+          <p className='text-xs text-primary'>0210 Gold</p>
 
           <Link href='/about' onClick={reset}>About</Link>
           <Link href='/contact' onClick={reset}>Contact Us</Link>

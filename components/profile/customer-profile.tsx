@@ -125,12 +125,12 @@ export function CustomerProfile() {
                 value={value}
                 className='h-11 min-h-11 w-auto flex-none shrink-0 snap-start justify-start whitespace-nowrap
                   rounded-none border-0 border-b border-transparent bg-transparent px-4 py-0 text-sm
-                  font-normal text-gray-600 shadow-none transition-colors hover:text-black after:hidden
-                  focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#e10600]
-                  data-[state=active]:border-b-[#e10600] data-[state=active]:bg-transparent
-                  data-[state=active]:font-medium data-[state=active]:text-black data-[state=active]:shadow-none
+                  font-normal text-gray-600 shadow-none transition-colors hover:text-foreground after:hidden
+                  focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary
+                  data-[state=active]:border-b-primary data-[state=active]:bg-transparent
+                  data-[state=active]:font-medium data-[state=active]:text-foreground data-[state=active]:shadow-none
                   motion-reduce:transition-none lg:w-full lg:border-b-0 lg:border-l
-                  lg:data-[state=active]:border-l-[#e10600]'
+                  lg:data-[state=active]:border-l-primary'
               >
                 {label}
               </TabsTrigger>

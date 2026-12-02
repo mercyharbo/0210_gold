@@ -169,12 +169,12 @@ export default function SignupPage() {
           <GoogleButton onClick={googleSubmit} disabled={busy} loading={googleRequest.loading} />
         </div>
       )}
-      <div className='flex flex-col gap-3 border-t border-black/10 pt-6 text-sm text-muted-foreground'>
+      <div className='flex flex-col gap-3 border-t border-foreground/10 pt-6 text-sm text-muted-foreground'>
         <p>
           Already have an account?{' '}
           <Link
             href='/login'
-            className='font-semibold text-black underline underline-offset-4'
+            className='font-semibold text-foreground underline underline-offset-4'
           >
             Sign in
           </Link>

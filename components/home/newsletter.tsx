@@ -20,9 +20,9 @@ export function HomeNewsletter({ autoOpen = true }: { autoOpen?: boolean }) {
   return (
     <Dialog open={newsletterOpen} onOpenChange={handleNewsletterOpenChange}>
       <DialogContent
-        overlayClassName='bg-black/80 backdrop-blur-none supports-backdrop-filter:backdrop-blur-none motion-reduce:animate-none'
+        overlayClassName='bg-secondary/80 backdrop-blur-none supports-backdrop-filter:backdrop-blur-none motion-reduce:animate-none'
         className={`${generalSans.className} grid w-[min(760px,calc(100vw-32px))] max-w-[760px]
-          grid-cols-1 gap-0 overflow-y-auto rounded-none border-0 p-0 text-black ring-0
+          grid-cols-1 gap-0 overflow-y-auto rounded-none border-0 p-0 text-foreground ring-0
           motion-reduce:animate-none motion-reduce:transition-none max-md:max-h-[calc(100svh-32px)]
           md:grid-cols-2 md:overflow-hidden sm:max-w-[760px]
           motion-reduce:[&_*]:animate-none motion-reduce:[&_*]:transition-none`}
@@ -59,7 +59,7 @@ export function HomeNewsletter({ autoOpen = true }: { autoOpen?: boolean }) {
               placeholder='Email'
               disabled
               aria-describedby='newsletter-status'
-              className='h-10 rounded-none border-0 bg-[#e6e6e6] px-3 text-black disabled:opacity-100'
+              className='h-10 rounded-none border-0 bg-surface-input px-3 text-foreground disabled:opacity-100'
             />
 
             <label htmlFor='newsletter-name' className='sr-only'>Name</label>
@@ -68,10 +68,10 @@ export function HomeNewsletter({ autoOpen = true }: { autoOpen?: boolean }) {
               id='newsletter-name'
               placeholder='Name'
               disabled
-              className='h-10 rounded-none border-0 bg-[#e6e6e6] px-3 text-black disabled:opacity-100'
+              className='h-10 rounded-none border-0 bg-surface-input px-3 text-foreground disabled:opacity-100'
             />
 
-            <Button disabled className='min-h-10 rounded-none bg-[#e10600] text-white disabled:opacity-50'>
+            <Button disabled className='min-h-10 rounded-none bg-primary text-primary-foreground disabled:opacity-50'>
               Join Now
             </Button>
 

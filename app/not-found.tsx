@@ -13,9 +13,9 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <div className={`${generalSans.className} flex min-h-svh flex-col bg-white text-black`}>
+    <div className={`${generalSans.className} flex min-h-svh flex-col bg-background text-foreground`}>
       <header className='px-6 py-6'>
-        <Link href='/' aria-label='0210 Gold home' className='text-2xl font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e10600]'>
+        <Link href='/' aria-label='0210 Gold home' className='text-2xl font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary'>
           0210 Gold
         </Link>
       </header>

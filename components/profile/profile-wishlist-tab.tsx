@@ -56,14 +56,14 @@ export function ProfileWishlistTab() {
           ))}
         </div>
       ) : (
-        <div className='flex flex-col items-start gap-4 border border-gray-200 bg-white p-6 sm:p-8'>
+        <div className='flex flex-col items-start gap-4 border border-gray-200 bg-background p-6 sm:p-8'>
           <Heart
             aria-hidden='true'
             strokeWidth={1.5}
-            className='size-6 text-[#e10600]'
+            className='size-6 text-primary'
           />
           <div className='flex flex-col gap-1'>
-            <h3 className='text-base font-semibold text-black'>
+            <h3 className='text-base font-semibold text-foreground'>
               Your wishlist is empty
             </h3>
             <p className='max-w-md text-sm text-gray-600'>

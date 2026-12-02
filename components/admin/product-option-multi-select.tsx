@@ -88,7 +88,7 @@ export function ProductOptionMultiSelect({
                   <span className="flex-1">{formatOptionLabel(option)}</span>
                   <Check
                     className={cn(
-                      'size-4 text-gold',
+                      'size-4 text-primary',
                       selected ? 'opacity-100' : 'opacity-0',
                     )}
                   />
@@ -104,7 +104,7 @@ export function ProductOptionMultiSelect({
           {selectedOptions.map((option) => (
             <span
               key={option}
-              className="rounded-md bg-gold px-2.5 py-1 text-sm font-medium text-white"
+              className="rounded-md bg-primary px-2.5 py-1 text-sm font-medium text-primary-foreground"
             >
               {formatOptionLabel(option)}
             </span>

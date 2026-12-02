@@ -69,7 +69,7 @@ export function AdminNotificationsPopover({ initialNotifications = [], initialUn
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon" className="relative" aria-label={`Notifications: ${unreadCount} unread`}>
           <Bell />
-          {unreadCount > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-gold px-1 text-xs text-white">{unreadCount > 99 ? '99+' : unreadCount}</span>}
+          {unreadCount > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-primary px-1 text-xs text-primary-foreground">{unreadCount > 99 ? '99+' : unreadCount}</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 max-w-full p-0">
@@ -85,7 +85,7 @@ export function AdminNotificationsPopover({ initialNotifications = [], initialUn
             <article key={item.id} className="flex min-w-0 flex-col gap-3 p-4">
               <div className="flex items-start justify-between gap-3">
                 <h3 className="text-sm font-semibold">{item.title}</h3>
-                {!item.is_read && <span className="text-xs text-gold">Unread</span>}
+                {!item.is_read && <span className="text-xs text-primary">Unread</span>}
               </div>
               <p className="break-words text-sm text-muted-foreground">{item.message}</p>
               <div className="flex flex-wrap items-center gap-2">

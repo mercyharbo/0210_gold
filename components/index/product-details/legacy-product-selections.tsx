@@ -19,7 +19,7 @@ function Choices({ label, values, selected, onSelect }: {
         {values.map((value) => (
           <button key={value} type='button' onClick={() => onSelect(value)}
             className={cn('h-10 min-w-14 rounded-none border px-3 text-sm font-medium transition-colors',
-              selected === value ? 'border-black bg-black text-white' : 'border-black/15 text-black hover:border-black')}>
+              selected === value ? 'border-foreground bg-secondary text-primary-foreground' : 'border-foreground/15 text-foreground hover:border-foreground')}>
             {value}
           </button>
         ))}

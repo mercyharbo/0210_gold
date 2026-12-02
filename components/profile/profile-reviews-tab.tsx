@@ -35,7 +35,7 @@ export function ProfileReviewsTab({ reviews = [] }: { reviews?: ProfileReview[] 
                 <div className='flex min-w-0 flex-col gap-2'>
                   <h3 className='break-words text-sm font-medium'>
                     {review.product ? (
-                      <Link href={`/products/${review.product.slug}`} className='hover:text-[#e10600]'>
+                      <Link href={`/products/${review.product.slug}`} className='hover:text-primary'>
                         {review.product.name}
                       </Link>
                     ) : 'Product review'}
@@ -72,7 +72,7 @@ export function ProfileReviewsTab({ reviews = [] }: { reviews?: ProfileReview[] 
         </div>
       ) : (
         <div className='flex flex-col items-start gap-4 border border-gray-200 p-6 sm:p-8'>
-          <MessageSquare aria-hidden='true' className='size-6 text-[#e10600]' strokeWidth={1.5} />
+          <MessageSquare aria-hidden='true' className='size-6 text-primary' strokeWidth={1.5} />
 
           <div className='flex flex-col gap-2'>
             <h3 className='text-base font-semibold'>You haven’t reviewed any pieces yet</h3>
@@ -81,7 +81,7 @@ export function ProfileReviewsTab({ reviews = [] }: { reviews?: ProfileReview[] 
             </p>
           </div>
 
-          <Button asChild className='h-11 rounded-none bg-black px-5 text-white hover:bg-[#e10600]'>
+          <Button asChild className='h-11 rounded-none bg-secondary px-5 text-primary-foreground hover:bg-primary'>
             <Link href='/shop'>Explore the shop</Link>
           </Button>
         </div>

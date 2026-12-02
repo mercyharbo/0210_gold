@@ -25,7 +25,7 @@ export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
   }
 
   return (
-    <footer className='@container flex flex-col gap-8 bg-white px-6 pt-16 text-black md:gap-10 md:pt-[106px]'>
+    <footer className='@container flex flex-col gap-8 bg-background px-6 pt-16 text-foreground md:gap-10 md:pt-[106px]'>
       <div className='grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[2.7fr_repeat(3,1fr)_1.25fr] md:gap-8'>
         <div className='col-span-full flex max-w-full flex-col items-start gap-3 md:col-span-1 md:max-w-[420px]'>
           <p className='text-base font-semibold'>
@@ -39,7 +39,7 @@ export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
           </p>
 
           <button
-            className='inline-flex min-h-11 w-fit items-center justify-center gap-2.5 bg-black px-4 text-sm font-medium leading-[1.6] text-white transition-colors duration-200 hover:bg-[#e10600] motion-reduce:transition-none'
+            className='inline-flex min-h-11 w-fit items-center justify-center gap-2.5 bg-secondary px-4 text-sm font-medium leading-[1.6] text-primary-foreground transition-colors duration-200 hover:bg-primary motion-reduce:transition-none'
             onClick={() => setNewsletterOpen(true)}
           >
             Join the newsletter
@@ -91,7 +91,7 @@ export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
 
           <Link
             href='/shop'
-            className='inline-flex min-h-11 w-fit items-center justify-center gap-2.5 bg-black px-4 text-sm font-medium leading-[1.6] text-white transition-colors duration-200 hover:bg-[#e10600] motion-reduce:transition-none'
+            className='inline-flex min-h-11 w-fit items-center justify-center gap-2.5 bg-secondary px-4 text-sm font-medium leading-[1.6] text-primary-foreground transition-colors duration-200 hover:bg-primary motion-reduce:transition-none'
           >
             Continue Shopping
           </Link>
@@ -108,23 +108,23 @@ export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
         </p>
 
         <button onClick={handleBackToTop}>Back to Top</button>
-        <Link href='/terms-and-conditions' className='hover:text-[#e10600]'>
+        <Link href='/terms-and-conditions' className='hover:text-primary'>
           Terms and Conditions
         </Link>
-        <Link href='/return-policy' className='hover:text-[#e10600]'>
+        <Link href='/return-policy' className='hover:text-primary'>
           Return Policy
         </Link>
-        <Link href='/privacy-policy' className='hover:text-[#e10600]'>
+        <Link href='/privacy-policy' className='hover:text-primary'>
           Privacy Policy
         </Link>
-        <Link href='/shipping-information' className='hover:text-[#e10600]'>
+        <Link href='/shipping-information' className='hover:text-primary'>
           Shipping information
         </Link>
         {analyticsMeasurementId() && (
           <button
             type='button'
             onClick={openPreferences}
-            className='underline underline-offset-4 hover:text-[#e10600]'
+            className='underline underline-offset-4 hover:text-primary'
           >
             Analytics preferences
           </button>

@@ -37,7 +37,7 @@ export function ToastProvider() {
               <ToastPrimitive.Description className='break-words leading-6'>{toast.text}</ToastPrimitive.Description>
             </div>
             <ToastPrimitive.Close asChild>
-              <Button type='button' variant='ghost' size='icon-xs' className='shrink-0 rounded-md text-current hover:bg-black/5 hover:text-current' aria-label='Dismiss notification'>
+              <Button type='button' variant='ghost' size='icon-xs' className='shrink-0 rounded-md text-current hover:bg-secondary/5 hover:text-current' aria-label='Dismiss notification'>
                 <X className='size-4' aria-hidden='true' />
               </Button>
             </ToastPrimitive.Close>

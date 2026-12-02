@@ -130,9 +130,9 @@ export default function ChangePasswordPage() {
           </Button>
         </form>
       )}
-      <div className='flex flex-col gap-3 border-t border-black/10 pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between'>
-        <Link href='/forgot-password' className='font-semibold text-black underline underline-offset-4'>Request another code</Link>
-        <Link href='/login' className='font-semibold text-black underline underline-offset-4'>Back to login</Link>
+      <div className='flex flex-col gap-3 border-t border-foreground/10 pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between'>
+        <Link href='/forgot-password' className='font-semibold text-foreground underline underline-offset-4'>Request another code</Link>
+        <Link href='/login' className='font-semibold text-foreground underline underline-offset-4'>Back to login</Link>
       </div>
     </div>
   )

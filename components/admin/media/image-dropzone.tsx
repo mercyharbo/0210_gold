@@ -28,9 +28,9 @@ export function ImageDropzone({ disabled, replacing, invalid, onSelect, inputId 
         aria-describedby={`${inputId}-help`}
         aria-invalid={invalid}
         className={cn(
-          'h-auto w-full gap-3 whitespace-normal rounded-md border border-dashed border-gray-300 bg-gray-50/50 text-sm font-normal hover:border-gold hover:bg-gold/5',
+          'h-auto w-full gap-3 whitespace-normal rounded-md border border-dashed border-gray-300 bg-gray-50/50 text-sm font-normal hover:border-primary hover:bg-primary/5',
           replacing ? 'min-h-20 px-4 py-4' : 'min-h-36 flex-col px-4 py-6',
-          dragging && !disabled && 'border-gold bg-gold/5',
+          dragging && !disabled && 'border-primary bg-primary/5',
         )}
         onClick={() => input.current?.click()}
         onDragOver={(event) => {
@@ -48,7 +48,7 @@ export function ImageDropzone({ disabled, replacing, invalid, onSelect, inputId 
         }}
       >
         <ImagePlus className={replacing ? 'size-5 text-gray-500' : 'size-6 text-gray-500'} aria-hidden='true' />
-        <span>Drop {replacing ? 'a replacement' : multiple ? 'your images' : 'your image'} here, or <span className='font-medium text-gold underline underline-offset-4'>browse files</span></span>
+        <span>Drop {replacing ? 'a replacement' : multiple ? 'your images' : 'your image'} here, or <span className='font-medium text-primary underline underline-offset-4'>browse files</span></span>
       </Button>
       <p id={`${inputId}-help`} className='text-xs text-gray-600'>{multiple ? 'Up to 8 JPEG, PNG, WebP or AVIF images, up to 5 MB each.' : 'One JPEG, PNG, WebP or AVIF image, up to 5 MB.'}</p>
       <Input

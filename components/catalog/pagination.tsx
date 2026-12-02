@@ -12,7 +12,7 @@ export function CatalogPagination({ productResults, isUpdatingProducts, onPageCh
     <nav aria-label='Product pages' className='flex flex-wrap items-center justify-between gap-4 pt-6 text-sm'>
       <Button
         variant='outline'
-        className='h-11 rounded-none border-black text-black'
+        className='h-11 rounded-none border-foreground text-foreground'
         disabled={currentPage <= 1 || isUpdatingProducts}
         onClick={() => onPageChange(currentPage - 1)}
       >
@@ -23,7 +23,7 @@ export function CatalogPagination({ productResults, isUpdatingProducts, onPageCh
 
       <Button
         variant='outline'
-        className='h-11 rounded-none border-black text-black'
+        className='h-11 rounded-none border-foreground text-foreground'
         disabled={currentPage * productsPerPage >= totalProducts || isUpdatingProducts}
         onClick={() => onPageChange(currentPage + 1)}
       >

@@ -45,6 +45,8 @@ test('idle navigation does not access document; pending feedback is a non-blocki
   assert.equal(portal.element.props.role, 'status')
   assert.match(portal.element.props.className, /pointer-events-none/)
   assert.match(JSON.stringify(portal), /motion-reduce:animate-none/)
+  assert.match(JSON.stringify(portal), /sr-only/)
+  assert.doesNotMatch(JSON.stringify(portal), /right-4|bg-\[#/)
 })
 
 test('search reads only while open and uses the existing public catalog query', () => {

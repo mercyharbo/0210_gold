@@ -56,12 +56,12 @@ export function getProductLabelClassName(label: string) {
   const normalizedLabel = label.toLowerCase()
 
   if (normalizedLabel === 'new in') {
-    return 'bg-destructive text-white'
+    return 'bg-destructive text-primary-foreground'
   }
 
   if (normalizedLabel === 'best seller') {
-    return 'bg-gold text-white'
+    return 'bg-primary text-primary-foreground'
   }
 
-  return 'bg-black text-white'
+  return 'bg-secondary text-primary-foreground'
 }

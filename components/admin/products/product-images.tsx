@@ -83,7 +83,7 @@ export function ProductImages({ disabled, onBusy }: { disabled: boolean; onBusy:
                 <Image src={field.url} alt={images[index]?.alt || `Product image ${index + 1} preview`} width={80} height={80} className='size-16 shrink-0 rounded-md object-cover sm:size-20' />
                 <Field className='min-w-0 flex-1' data-invalid={!!form.formState.errors.images?.[index]?.alt}>
                   <FieldLabel htmlFor={`product-image-alt-${index}`}>{index === 0 ? 'Primary image description' : `Image ${index + 1} description`}</FieldLabel>
-                  <Input id={`product-image-alt-${index}`} className='h-10 rounded-md bg-white' {...form.register(`images.${index}.alt`)} aria-invalid={!!form.formState.errors.images?.[index]?.alt} />
+                  <Input id={`product-image-alt-${index}`} className='h-10 rounded-md bg-background' {...form.register(`images.${index}.alt`)} aria-invalid={!!form.formState.errors.images?.[index]?.alt} />
                   <FieldError>{form.formState.errors.images?.[index]?.alt?.message}</FieldError>
                 </Field>
               </div>

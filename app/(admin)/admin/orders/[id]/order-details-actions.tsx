@@ -30,7 +30,7 @@ export function OrderDetailsActions({
 
   return (
     <div className='flex items-center gap-3'>
-      <Button asChild variant='outline' size='sm' className='h-9 rounded-none border-black/20'>
+      <Button asChild variant='outline' size='sm' className='h-9 rounded-none border-foreground/20'>
         <Link href='/admin/orders' className='flex items-center gap-2'>
           <ChevronLeft className='size-4' />
           Back
@@ -42,7 +42,7 @@ export function OrderDetailsActions({
           size='sm'
           variant='outline'
           onClick={() => printOrderWaybill(order)}
-          className='h-9 cursor-pointer gap-2 rounded-none border-black/30 px-4 text-xs font-semibold text-black hover:bg-gray-100'
+          className='h-9 cursor-pointer gap-2 rounded-none border-foreground/30 px-4 text-xs font-semibold text-foreground hover:bg-gray-100'
         >
           <Printer className='size-3.5' />
           Print Waybill
@@ -52,7 +52,7 @@ export function OrderDetailsActions({
       <Button
         size='sm'
         onClick={() => setIsStatusOpen(true)}
-        className='h-9 cursor-pointer rounded-none bg-black px-4 text-xs font-semibold text-white hover:bg-gold hover:text-white'
+        className='h-9 cursor-pointer rounded-none bg-secondary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary hover:text-primary-foreground'
       >
         Update Status
       </Button>

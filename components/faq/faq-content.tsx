@@ -65,7 +65,7 @@ export function FaqContent() {
           <Accordion type='single' collapsible className='border-t border-gray-200'>
             {questions.map(({ question, answer }, questionIndex) => (
               <AccordionItem key={question} value={`question-${questionIndex}`} className='border-gray-200'>
-                <AccordionTrigger className='py-5 text-base font-medium hover:text-[#e10600]'>
+                <AccordionTrigger className='py-5 text-base font-medium hover:text-primary'>
                   {question}
                 </AccordionTrigger>
                 <AccordionContent className='text-sm leading-relaxed text-gray-600'>
@@ -83,7 +83,7 @@ export function FaqContent() {
           Get in touch with the product link or order reference, and let us know how we can help.
         </p>
         <div className='flex flex-wrap gap-4'>
-          <Button asChild className='h-12 rounded-none bg-black px-6 text-white hover:bg-[#e10600]'>
+          <Button asChild className='h-12 rounded-none bg-secondary px-6 text-primary-foreground hover:bg-primary'>
             <Link href='/contact'>Contact us</Link>
           </Button>
           <Button asChild variant='outline' className='h-12 rounded-none px-6'>

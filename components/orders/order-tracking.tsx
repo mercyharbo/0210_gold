@@ -77,7 +77,7 @@ export function OrderTracking() {
               </Field>
             </FieldGroup>
 
-            <Button type='submit' aria-describedby='tracking-availability' className='h-12 w-full rounded-none bg-black px-6 text-white hover:bg-[#e10600] sm:w-fit'>
+            <Button type='submit' aria-describedby='tracking-availability' className='h-12 w-full rounded-none bg-secondary px-6 text-primary-foreground hover:bg-primary sm:w-fit'>
               <Search data-icon='inline-start' />
               Track order
             </Button>
@@ -92,7 +92,7 @@ export function OrderTracking() {
             <p className='text-sm leading-6 text-gray-600'>
               If you cannot find your reference or need help with a delivery, contact us.
             </p>
-            <Link href='/contact' className='w-fit text-sm font-medium underline underline-offset-4 hover:text-[#e10600]'>
+            <Link href='/contact' className='w-fit text-sm font-medium underline underline-offset-4 hover:text-primary'>
               Contact order support
             </Link>
           </div>
