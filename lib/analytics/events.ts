@@ -55,20 +55,26 @@ export function trackEcommerce(
   items: AnalyticsItem[],
   list?: AnalyticsList,
   viewKey?: string,
+  serverValue?: string | number,
+  checkout?: { checkout_type: 'guest' | 'signed_in'; transaction_id?: string },
 ) {
   if (!items.length) {
     return false
   }
 
   const measuredItems = items.slice(0, 200)
-  const priced = measuredItems.every((item) => item.price !== undefined)
-  const value = priced ? Math.round(measuredItems.reduce((total, item) =>
-    total + item.price! * item.quantity, 0) * 100) / 100 : undefined
+  const value =
+    serverValue !== undefined && Number.isFinite(Number(serverValue)) ? Number(serverValue) : undefined
 
-  return sendAnalyticsEvent(event, {
-    currency: 'NGN',
-    ...(value !== undefined ? { value } : {}),
-    items: measuredItems,
-    ...(list ? { item_list_id: list, item_list_name: list } : {}),
-  }, viewKey)
+  return sendAnalyticsEvent(
+    event,
+    {
+      currency: 'NGN',
+      ...checkout,
+      ...(value !== undefined ? { value } : {}),
+      items: measuredItems,
+      ...(list ? { item_list_id: list, item_list_name: list } : {}),
+    },
+    viewKey,
+  )
 }

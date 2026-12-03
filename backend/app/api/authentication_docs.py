@@ -38,7 +38,11 @@ def success_example(data: dict):
 
 
 def add_authentication_docs(schema: dict) -> dict:
+    schema["components"].setdefault("securitySchemes", {})["CheckoutGuest"] = {
+        "type": "apiKey", "in": "cookie", "name": "0210_checkout_guest",
+        "description": "HttpOnly same-browser guest checkout cookie; mutations also require CSRF."}
     cookie_responses = {
+        ("/v1/checkout/guest-session", "post"): "Sets the 30-day host-only HttpOnly 0210_checkout_guest cookie; Secure in production.",
         ("/v1/auth/csrf", "get"): "Sets the HttpOnly fmluxe_csrf cookie; return the JSON token in X-CSRF-Token.",
         ("/v1/auth/login", "post"): "Sets or rotates the host-only HttpOnly fmluxe_session cookie.",
         ("/v1/auth/logout", "post"): "Expires the fmluxe_session cookie. Fetch a fresh CSRF token afterward.",
@@ -49,11 +53,12 @@ def add_authentication_docs(schema: dict) -> dict:
             if not isinstance(operation, dict):
                 continue
             security = operation.get("security", [])
-            if method in {"post", "put", "patch", "delete"} and {"BackendSession": []} in security:
+            public_csrf = path in {"/v1/cart/quote", "/v1/checkout/guest-session"}
+            if method in {"post", "put", "patch", "delete"} and ({"BackendSession": []} in security or public_csrf):
                 parameters = operation.setdefault("parameters", [])
                 if not any(item.get("name", "").lower() == "x-csrf-token" for item in parameters):
-                    parameters.append({"name": "X-CSRF-Token", "in": "header", "required": False,
-                        "schema": {"type": "string"}, "description": "Required with BackendSession cookies; obtain from GET /v1/auth/csrf. Not required with bearer-only authentication."})
+                    parameters.append({"name": "X-CSRF-Token", "in": "header", "required": public_csrf,
+                        "schema": {"type": "string"}, "description": "Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication."})
             description = cookie_responses.get((path, method))
             if description:
                 operation["responses"]["200"].setdefault("headers", {})["Set-Cookie"] = {

@@ -12,8 +12,17 @@ export type AnalyticsItem = {
 
 export type AnalyticsList = 'home_arrivals' | 'home_necklaces' | 'home_featured' | 'shop' | 'new_arrivals'
 
-export type EcommerceEvent = 'view_item_list' | 'select_item' | 'view_item' |
-  'view_cart' | 'add_to_cart' | 'remove_from_cart'
+export type EcommerceEvent =
+  | 'view_item_list'
+  | 'select_item'
+  | 'view_item'
+  | 'view_cart'
+  | 'add_to_cart'
+  | 'remove_from_cart'
+  | 'begin_checkout'
+  | 'add_shipping_info'
+  | 'add_payment_info'
+  | 'purchase'
 
 declare global {
   interface Window {

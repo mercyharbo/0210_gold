@@ -1,5 +1,6 @@
 import type { CatalogProduct } from '@/types/catalog'
 import type { AnalyticsItem } from '@/types/analytics'
+import type { PricedCartLine } from '@/types/commerce'
 import type { CartItem } from '@/stores/hooks/use-cart'
 
 function numericPrice(value: unknown) {
@@ -23,14 +24,30 @@ export function catalogAnalyticsItem(product: CatalogProduct): AnalyticsItem {
   }
 }
 
-export function cartAnalyticsItem(item: CartItem, quantity = item.quantity): AnalyticsItem {
+export function cartAnalyticsItem(
+  item: CartItem,
+  quantity = item.quantity,
+  pricing?: PricedCartLine,
+): AnalyticsItem {
   return {
     item_id: item.product.id,
     item_name: item.product.name,
     item_brand: '0210 Gold',
     item_category: item.product.category,
-    price: numericPrice(item.unitPrice ?? item.product.price),
+    price: numericPrice(pricing?.unit_price),
     quantity,
-    item_variant: [item.selectedKarat, item.selectedColor, item.selectedSize].filter(Boolean).join(' / ') || undefined,
+    item_variant:
+      [item.selectedKarat, item.selectedColor, item.selectedSize].filter(Boolean).join(' / ') || undefined,
+  }
+}
+
+export function pricedAnalyticsItem(line: PricedCartLine): AnalyticsItem {
+  return {
+    item_id: line.product_id,
+    item_name: line.name,
+    item_brand: '0210 Gold',
+    price: numericPrice(line.unit_price),
+    quantity: line.quantity,
+    item_variant: [line.karat, line.color, line.size].filter(Boolean).join(' / ') || undefined,
   }
 }

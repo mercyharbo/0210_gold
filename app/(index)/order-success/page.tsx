@@ -10,6 +10,16 @@ export const metadata: Metadata = {
   alternates: { canonical: null },
 }
 
-export default function OrderConfirmationPage() {
-  return <OrderConfirmation />
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ order_id?: string | string[]; checkout_type?: string | string[] }>
+}) {
+  const params = await searchParams
+  const orderId = typeof params.order_id === 'string' ? params.order_id : null
+  const checkoutType = params.checkout_type === 'guest' ? 'guest' : 'signed_in'
+
+  return (
+    <OrderConfirmation key={orderId + ':' + checkoutType} orderId={orderId} checkoutType={checkoutType} />
+  )
 }

@@ -9,12 +9,9 @@ export async function neonProxy(request: NextRequest) {
   )
   if (legacy) {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
-      return Response.json(
-        { error: 'This feature is unavailable in the auth preview.' },
-        { status: 409 },
-      )
+      return Response.json({ error: 'This feature is unavailable in the auth preview.' }, { status: 409 })
     }
-    // These routes now render UI only; legacy order/payment submissions stay blocked.
+    // Commerce uses the FastAPI proxy; retired Next server-action submissions stay blocked.
     return NextResponse.next()
   }
   // The admin layout and FastAPI validate the backend session and role.

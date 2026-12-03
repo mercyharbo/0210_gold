@@ -2,10 +2,9 @@
 
 import Link from '@/components/storefront/navigation-link'
 import { useEffect } from 'react'
-import { ArrowUpRight, ChevronRight } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 
 import { ApiFeedback } from '@/components/ui/api-feedback'
-import { Button } from '@/components/ui/button'
 import { useCatalogPrice } from '@/hooks/use-catalog-endpoint'
 import { useStoreProduct } from '@/stores/hooks/use-store-product'
 import type { CatalogProduct } from '@/types/catalog'
@@ -14,7 +13,7 @@ import { CatalogPriceLabel } from './price'
 import { ProductGallery } from './product-gallery'
 import { ProductInformation } from './product-information'
 import { ProductOptions } from './product-options'
-import { WishlistButton } from './wishlist-button'
+import { ProductPurchaseControls } from './product-purchase-controls'
 import { useStoreAnalytics } from '@/stores/hooks/use-store-analytics'
 import { trackEcommerce } from '@/lib/analytics/events'
 import { catalogAnalyticsItem } from '@/lib/analytics/items'
@@ -30,7 +29,7 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
     }
   }, [product, ready])
 
-  // Retain the existing server-calculated price preview; no new API integration.
+  // FastAPI owns option prices; the purchase control validates the complete proposed bag.
   const { data, error, isValidating, mutate } = useCatalogPrice(product.slug, selectedKarat)
 
   useEffect(() => {
@@ -73,9 +72,7 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
 
         <div className='flex min-w-0 flex-col gap-7 lg:sticky lg:top-28'>
           <div className='flex flex-col gap-4'>
-            {product.label && (
-              <p className='text-xs font-medium capitalize text-primary'>{product.label}</p>
-            )}
+            {product.label && <p className='text-xs font-medium capitalize text-primary'>{product.label}</p>}
 
             <h1 className='break-words text-[28px] font-medium leading-tight md:text-[34px]'>
               {product.name}
@@ -99,37 +96,17 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
             />
 
             {product.description && (
-              <p className='whitespace-pre-line text-sm leading-7 text-gray-600'>
-                {product.description}
-              </p>
+              <p className='whitespace-pre-line text-sm leading-7 text-gray-600'>{product.description}</p>
             )}
           </div>
 
           <ProductOptions product={product} />
 
-          <div className='flex flex-col gap-4'>
-            <p className='flex items-center gap-2 text-sm'>
-              <span className={`size-2 rounded-full ${product.stock > 0 ? 'bg-secondary' : 'bg-gray-400'}`} />
-              {product.stock > 0 ? 'In stock' : 'Out of stock'}
-            </p>
-
-            <div className='flex flex-wrap gap-3'>
-              <Button
-                type='button'
-                disabled
-                aria-describedby='product-shopping-availability'
-                className='h-12 flex-1 rounded-none bg-secondary text-primary-foreground hover:bg-primary disabled:opacity-60'
-              >
-                {product.stock > 0 ? 'Add to bag' : 'Out of stock'}
-                <ArrowUpRight data-icon='inline-end' />
-              </Button>
-              <WishlistButton product={product} />
-            </div>
-
-            <p id='product-shopping-availability' className='text-xs leading-5 text-gray-600'>
-              Online checkout is currently unavailable.
-            </p>
-          </div>
+          <ProductPurchaseControls
+            product={product}
+            price={selectedKarat ? data?.data : (data?.data ?? product.display_price)}
+            pricePending={isValidating || Boolean(error)}
+          />
 
           <ProductInformation product={product} />
 

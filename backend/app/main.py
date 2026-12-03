@@ -55,7 +55,7 @@ def create_app() -> FastAPI:
     @app.middleware("http")
     async def private_auth_responses(request: Request, call_next):
         response = await call_next(request)
-        if request.url.path.startswith(settings.api_v1_prefix + "/auth/") or "fmluxe_session" in request.cookies:
+        if request.url.path.startswith(settings.api_v1_prefix + "/auth/") or "fmluxe_session" in request.cookies or "0210_checkout_guest" in request.cookies or request.url.path.startswith((settings.api_v1_prefix + "/orders", settings.api_v1_prefix + "/checkout", settings.api_v1_prefix + "/cart")):
             response.headers["Cache-Control"] = "no-store"
             response.headers["Referrer-Policy"] = "no-referrer"
         return response

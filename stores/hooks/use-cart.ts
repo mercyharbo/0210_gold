@@ -1,139 +1,165 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { useShallow } from 'zustand/react/shallow'
 
-import type { Product } from '@/components/index/shop/shop-data'
+import { matchingLine, validCartItem } from '@/lib/commerce/cart'
+import type { CartItem, CartProductSnapshot } from '@/types/cart'
+import type { PricedCartLine } from '@/types/commerce'
 
-export type CartItem = {
-  product: Product
-  quantity: number
-  selectedSize?: string
-  selectedColor?: string
-  selectedKarat?: string
-  unitPrice?: number
-}
+export type { CartItem } from '@/types/cart'
+
+const subscribeHydration = () => () => {}
+const clientHydrated = () => true
+const serverHydrated = () => false
 
 type CartState = {
   items: CartItem[]
+  invalidItems: number
+  completedOrders: string[]
   addItem: (
-    product: Product,
+    product: CartProductSnapshot,
     quantity: number,
     size?: string,
     color?: string,
     karat?: string,
-    unitPrice?: number
   ) => void
   removeItem: (productId: string, size?: string, color?: string, karat?: string) => void
-  updateQuantity: (
-    productId: string,
-    quantity: number,
-    size?: string,
-    color?: string,
-    karat?: string
-  ) => void
+  updateQuantity: (productId: string, quantity: number, size?: string, color?: string, karat?: string) => void
+  removePurchasedItems: (orderId: string, lines: PricedCartLine[]) => void
   clearCart: () => void
+}
+
+function sameSelection(item: CartItem, id: string, size?: string, color?: string, karat?: string) {
+  return (
+    item.product.id === id &&
+    item.selectedSize === size &&
+    item.selectedColor === color &&
+    item.selectedKarat === karat
+  )
 }
 
 export const useCartStore = create<CartState>()(
   persist(
     (set) => ({
       items: [],
-      addItem: (product, quantity, size, color, karat, unitPrice) =>
+      invalidItems: 0,
+      completedOrders: [],
+      addItem: (product, quantity, size, color, karat) =>
         set((state) => {
-          const effectivePrice = unitPrice ?? product.price ?? 0
-          const existingIndex = state.items.findIndex(
-            (item) =>
-              item.product.id === product.id &&
-              item.selectedSize === size &&
-              item.selectedColor === color &&
-              item.selectedKarat === karat
-          )
-
-          if (existingIndex > -1) {
-            const updatedItems = [...state.items]
-            updatedItems[existingIndex] = {
-              ...updatedItems[existingIndex],
-              quantity: updatedItems[existingIndex].quantity + quantity,
-              unitPrice: effectivePrice,
-            }
-            return { items: updatedItems }
+          const snapshot = {
+            id: product.id,
+            slug: product.slug,
+            name: product.name,
+            category: product.category,
+            imageSrc: product.imageSrc,
+            imageAlt: product.imageAlt,
           }
-
+          if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10000) return state
+          const existing = state.items.find((item) => sameSelection(item, product.id, size, color, karat))
           return {
-            items: [
-              ...state.items,
-              {
-                product,
-                quantity,
-                selectedSize: size,
-                selectedColor: color,
-                selectedKarat: karat,
-                unitPrice: effectivePrice,
-              },
-            ],
+            items: existing
+              ? state.items.map((item) =>
+                  item === existing ? { ...item, quantity: item.quantity + quantity } : item,
+                )
+              : [
+                  ...state.items,
+                  {
+                    product: snapshot,
+                    quantity,
+                    selectedSize: size,
+                    selectedColor: color,
+                    selectedKarat: karat,
+                  },
+                ],
           }
         }),
-      removeItem: (productId, size, color, karat) =>
+      removeItem: (id, size, color, karat) =>
         set((state) => ({
-          items: state.items.filter(
-            (item) =>
-              !(
-                item.product.id === productId &&
-                item.selectedSize === size &&
-                item.selectedColor === color &&
-                item.selectedKarat === karat
-              )
-          ),
+          items: state.items.filter((item) => !sameSelection(item, id, size, color, karat)),
         })),
-      updateQuantity: (productId, quantity, size, color, karat) =>
-        set((state) => ({
-          items: state.items.map((item) =>
-            item.product.id === productId &&
-            item.selectedSize === size &&
-            item.selectedColor === color &&
-            item.selectedKarat === karat
-              ? { ...item, quantity: Math.max(1, quantity) }
-              : item
-          ),
-        })),
-      clearCart: () => set({ items: [] }),
+      updateQuantity: (id, quantity, size, color, karat) =>
+        set((state) => {
+          if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10000) return state
+          return {
+            items: state.items.map((item) =>
+              sameSelection(item, id, size, color, karat) ? { ...item, quantity } : item,
+            ),
+          }
+        }),
+      removePurchasedItems: (orderId, lines) =>
+        set((state) => {
+          if (state.completedOrders.includes(orderId)) return state
+          return {
+            completedOrders: [...state.completedOrders, orderId].slice(-100),
+            items: state.items.flatMap((item) => {
+              const purchased = lines.find((line) => matchingLine(item, line))
+              const quantity = item.quantity - (purchased?.quantity || 0)
+              return quantity > 0 ? [{ ...item, quantity }] : []
+            }),
+          }
+        }),
+      clearCart: () => set({ items: [], invalidItems: 0 }),
     }),
     {
       name: 'fm-luxe-shopping-cart',
-    }
-  )
+      merge: (persisted: unknown, current) => {
+        const saved = persisted && typeof persisted === 'object' ? persisted : {}
+        const rawItems = 'items' in saved && Array.isArray(saved.items) ? saved.items : []
+        const items = rawItems.filter(validCartItem).map((item) => ({
+          product: {
+            id: item.product.id,
+            slug: item.product.slug,
+            name: item.product.name,
+            category: item.product.category,
+            imageSrc: item.product.imageSrc,
+            imageAlt: item.product.imageAlt,
+          },
+          quantity: item.quantity,
+          selectedSize: item.selectedSize,
+          selectedColor: item.selectedColor,
+          selectedKarat: item.selectedKarat,
+        }))
+        const completed =
+          'completedOrders' in saved && Array.isArray(saved.completedOrders) ? saved.completedOrders : []
+        return {
+          ...current,
+          items,
+          invalidItems: rawItems.length - items.length,
+          completedOrders: completed.filter((id): id is string => typeof id === 'string').slice(-100),
+        }
+      },
+      partialize: ({ items, completedOrders }) => ({ items, completedOrders }),
+    },
+  ),
 )
 
 export function useCart() {
-  const store = useCartStore()
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  const items = mounted ? store.items : []
-  const subtotal = mounted
-    ? store.items.reduce(
-        (total, item) => total + (item.unitPrice ?? item.product.price ?? 0) * item.quantity,
-        0
-      )
-    : 0
-  const totalItems = mounted
-    ? store.items.reduce((total, item) => total + item.quantity, 0)
-    : 0
+  const store = useCartStore(
+    useShallow((state) => ({
+      items: state.items,
+      invalidItems: state.invalidItems,
+      completedOrders: state.completedOrders,
+      addItem: state.addItem,
+      removeItem: state.removeItem,
+      updateQuantity: state.updateQuantity,
+      removePurchasedItems: state.removePurchasedItems,
+      clearCart: state.clearCart,
+    })),
+  )
+  const mounted = useSyncExternalStore(subscribeHydration, clientHydrated, serverHydrated)
 
   return {
-    items,
-    subtotal,
-    totalItems,
-    addItem: store.addItem,
-    removeItem: store.removeItem,
-    updateQuantity: store.updateQuantity,
-    clearCart: store.clearCart,
+    ...store,
+    items: mounted ? store.items : [],
+    totalItems: mounted ? store.items.reduce((total, item) => total + item.quantity, 0) : 0,
     isHydrated: mounted,
+    hasCompletedOrder,
   }
 }
 
+function hasCompletedOrder(orderId: string) {
+  return useCartStore.getState().completedOrders.includes(orderId)
+}

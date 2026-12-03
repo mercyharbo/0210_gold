@@ -11,19 +11,32 @@ type CheckoutTextFieldProps = {
   label: string
   autoComplete: string
   type?: 'text' | 'email' | 'tel'
+  readOnly?: boolean
 }
 
-export function CheckoutTextField({ name, label, autoComplete, type = 'text' }: CheckoutTextFieldProps) {
-  const { register, formState: { errors } } = useFormContext<CheckoutDetails>()
+export function CheckoutTextField({
+  name,
+  label,
+  autoComplete,
+  type = 'text',
+  readOnly = false,
+}: CheckoutTextFieldProps) {
+  const {
+    register,
+    formState: { errors },
+  } = useFormContext<CheckoutDetails>()
   const error = errors[name]
   const inputId = `checkout-${name}`
 
   return (
     <Field className='min-w-0 gap-2' data-invalid={Boolean(error)}>
-      <FieldLabel htmlFor={inputId} className='text-sm font-medium'>{label}</FieldLabel>
+      <FieldLabel htmlFor={inputId} className='text-sm font-medium'>
+        {label}
+      </FieldLabel>
       <Input
         id={inputId}
         type={type}
+        readOnly={readOnly}
         autoComplete={autoComplete}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${inputId}-error` : undefined}

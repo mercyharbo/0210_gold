@@ -27,7 +27,8 @@ async def payment_state(session, attempt_id):
     attempt = await session.get(PaymentAttempt, attempt_id)
     order = await session.get(Order, attempt.order_id)
     if order.status == "paid":
-        await emit(session, order.customer_id, f"order:{order.id}:paid", "payment", "Payment confirmed for your order.", order.id)
+        if order.customer_id:
+            await emit(session, order.customer_id, f"order:{order.id}:paid", "payment", "Payment confirmed for your order.", order.id)
         products = (await session.scalars(select(Product).join(Reservation, Reservation.product_id == Product.id)
             .where(Reservation.order_id == order.id, Product.stock == 0))).all()
         for product in products:

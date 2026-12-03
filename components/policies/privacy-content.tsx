@@ -20,13 +20,13 @@ const sections: PolicySection[] = [
     title: 'Why we use information',
     paragraphs: [
       'We use account information to identify you, provide the account features you request and respond to support enquiries. Where necessary, this processing supports a requested service or steps towards a purchase. Security and service administration may rely on legitimate interests, subject to your rights and interests, while records required by law rely on the applicable legal obligation.',
-      'Optional analytics relies on your consent. We do not treat acceptance of these policies or use of an account as consent to analytics. When order and delivery services are made available, information needed to carry out a purchase will be used for that purpose; the current checkout screen does not submit an order or take payment.',
+      'Optional analytics relies on your consent. We do not treat acceptance of these policies or use of an account as consent to analytics. Checkout can submit order, contact and delivery details to our backend and payment provider for the requested service. Payments currently use a sandbox testing environment; live payment acceptance has not been activated.',
     ],
   },
   {
     title: 'Cookies and information on your device',
     paragraphs: [
-      'Necessary cookies support sign-in sessions and security checks. The shopping bag stores selected product information and quantities locally in your browser, so it can be restored on that device. A session preference also remembers whether the newsletter prompt has been seen.',
+      'Necessary cookies support sign-in sessions and security checks. Guest checkout uses a 30-day HttpOnly cookie for order access in the same browser. The shopping bag stores selected product information and quantities locally. Session storage retains opaque checkout identifiers and retry keys, without your address or contact details. A local record helps avoid processing the same confirmed purchase twice. A session preference remembers whether the newsletter prompt has been seen.',
       'If analytics is configured and you accept it, Google Analytics can receive limited information about visits and product interactions. The site blocks its analytics scripts and events before acceptance. The website does not deliberately include account details, contact information, passwords, verification codes or raw search queries in analytics events.',
       'The analytics consent choice, version and expiry are stored locally for 180 days. This is the preference-storage lifetime, not a promise about Google’s analytics-data retention. You can accept or reject analytics in the banner and revisit Analytics preferences in the footer when analytics is available. Withdrawal clears accessible analytics cookies and reloads the page to stop the loaded tag.',
     ],
@@ -35,7 +35,7 @@ const sections: PolicySection[] = [
     title: 'Service providers and sharing',
     paragraphs: [
       'Services supporting hosting, the application database, authentication and optional analytics process information needed for their functions. These include our hosting infrastructure, Neon authentication/database services, Google for chosen sign-in and Google Analytics where consented and enabled. Their involvement depends on the feature you use and the current configuration.',
-      'Where order and delivery services are available, relevant order, payment-reference and delivery information may also need to be shared with payment and delivery providers to perform the service. Those website workflows are not active yet. Information may be disclosed when required by law or necessary to address fraud, security incidents or legal claims.',
+      'Relevant order, payment-reference and contact information is shared with the payment provider when sandbox checkout is used. Delivery booking is not activated. Where delivery services become available, relevant delivery information may be shared to perform that service. Information may be disclosed when required by law or necessary to address fraud, security incidents or legal claims.',
       'Providers may process information outside Nigeria. We do not promise that all information stays within Nigeria; applicable transfer and safeguarding requirements must be considered for the services used.',
     ],
   },

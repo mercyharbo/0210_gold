@@ -5,7 +5,7 @@ from app.services.orders import read_order
 from app.services.payment_effects import apply_event
 
 
-async def reconcile(session, identifier, actor_id):
+async def reconcile(session, identifier, actor_id, admin=True):
     attempt = await session.get(PaymentAttempt, identifier)
     if not attempt:
         reject("PAYMENT_NOT_FOUND", "Payment attempt was not found.", 404)
@@ -32,4 +32,4 @@ async def reconcile(session, identifier, actor_id):
         session.add(PaymentAudit(order_id=attempt.order_id, attempt_id=attempt.id,
                                 kind="reconciliation_pending", actor_id=actor_id))
     await session.commit()
-    return await read_order(session, attempt.order_id, admin=True)
+    return await read_order(session, attempt.order_id, admin=admin)

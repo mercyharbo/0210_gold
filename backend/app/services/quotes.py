@@ -41,10 +41,15 @@ async def price_cart(session, body: QuoteBody, products=None):
                       "unit_price": str(unit), "line_total": str(unit * line.quantity)})
     for identifier, quantity in quantities.items():
         if quantity > products[identifier].stock - await held_quantity(session, identifier):
-            reject("INSUFFICIENT_STOCK", "Some items no longer have enough stock.")
+            index = next(index for index, line in enumerate(body.items) if str(line.product_id) == identifier)
+            reject("INSUFFICIENT_STOCK", "Some items no longer have enough stock.", 409, f"items.{index}.quantity")
+    subtotal = sum((Decimal(line["line_total"]) for line in lines), Decimal(0))
+    if subtotal > Decimal("9999999999999999.99"):
+        reject("ORDER_TOTAL_TOO_LARGE", "Reduce the quantities in this order.", 422, "items")
+    if not hasattr(body, "shipping"):
+        return {"items": lines, "subtotal": format(subtotal, ".2f"), "currency": "NGN", "delivery": None, "total": None}, quantities
     row = await session.get(StoreSettings, 1)
     settings = SettingsBody.model_validate(row.values if row else {})
-    subtotal = sum((Decimal(line["line_total"]) for line in lines), Decimal(0))
     delivery = settings.local_shipping_fee
     if settings.free_shipping_threshold > 0 and subtotal >= settings.free_shipping_threshold:
         delivery = Decimal(0)
@@ -55,9 +60,11 @@ async def price_cart(session, body: QuoteBody, products=None):
 
 
 async def create_quote(session, customer_id, body):
+    from app.services.checkout_owner import CheckoutOwner
+    owner = customer_id if isinstance(customer_id, CheckoutOwner) else CheckoutOwner(customer_id, None)
     snapshot, _ = await price_cart(session, body)
-    quote = Quote(customer_id=customer_id, request=body.model_dump(mode="json"), snapshot=snapshot,
+    quote = Quote(customer_id=owner.customer_id, guest_session_id=owner.guest_session_id, request=body.model_dump(mode="json"), snapshot=snapshot,
                   expires_at=now() + timedelta(minutes=5))
     session.add(quote)
     await session.commit()
-    return QuoteData(id=quote.id, expires_at=quote.expires_at, **snapshot)
+    return QuoteData(id=quote.id, expires_at=quote.expires_at, checkout_type=owner.checkout_type, **snapshot)

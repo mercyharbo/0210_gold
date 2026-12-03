@@ -1,5 +1,9 @@
 # FM LUXE project baseline
 
+## 2026-12-02 checkout implementation update
+
+Server-priced cart, guest/customer checkout and Bachs sandbox return/status screens are now integrated. C01 has an implemented sandbox path; it is not production-ready evidence. Guest ownership, migration, recovery, consent-aware checkout events and limitations are documented in [checkout integration](checkout-integration.md). Earlier matrix rows below are historical. Live payments remain disabled; isolated PostgreSQL concurrency, actual sandbox webhook delivery, deployment configuration and visual verification remain pending. No migration, production transaction or deployment was performed.
+
 Recorded 1 December 2026 (Africa/Lagos), against HEAD `702dc71` and the current working tree. Existing uncommitted profile/UI edits were inspected as local work, preserved, and are not evidence of a production release.
 
 ## Implementation update — storefront SEO and analytics

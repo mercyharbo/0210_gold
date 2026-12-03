@@ -5,7 +5,7 @@ const sections: PolicySection[] = [
     title: 'Confirm your delivery details first',
     paragraphs: [
       'Contact us before ordering to confirm whether delivery is available to your destination, the applicable charge and the information needed to arrange it. Our address format supports Nigerian addresses, but this is not a promise of delivery to every location.',
-      'Online checkout and delivery tracking are not connected yet. A checkout screen or tracking form does not create an order, book a courier or confirm a delivery date.',
+      'Checkout currently supports sandbox orders and test payments. Live payment acceptance, courier booking and the separate tracking form are not activated. An order or a visible tracking form does not confirm a delivery date.',
     ],
   },
   {

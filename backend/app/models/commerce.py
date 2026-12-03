@@ -15,7 +15,9 @@ def new_id():
 class Quote(Base):
     __tablename__ = "commerce_quotes"
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
-    customer_id: Mapped[str] = mapped_column(ForeignKey("app_profiles.id", ondelete="RESTRICT"), index=True)
+    __table_args__ = (CheckConstraint("(customer_id IS NULL) <> (guest_session_id IS NULL)", name="quote_checkout_owner"),)
+    customer_id: Mapped[str | None] = mapped_column(ForeignKey("app_profiles.id", ondelete="RESTRICT"), index=True)
+    guest_session_id: Mapped[str | None] = mapped_column(ForeignKey("commerce_guest_sessions.id", ondelete="RESTRICT"), index=True)
     request: Mapped[dict] = mapped_column(JSON)
     snapshot: Mapped[dict] = mapped_column(JSON)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
@@ -26,12 +28,16 @@ class Order(Base):
     __tablename__ = "commerce_orders"
     __table_args__ = (
         UniqueConstraint("customer_id", "request_key"),
+        UniqueConstraint("guest_session_id", "request_key", name="order_guest_request_key"),
+        CheckConstraint("(customer_id IS NULL) <> (guest_session_id IS NULL)", name="order_checkout_owner"),
         CheckConstraint("subtotal >= 0 AND delivery >= 0 AND total > 0"),
         CheckConstraint("status IN ('awaiting_payment','paid','cancelled','expired','payment_review')"),
         CheckConstraint("fulfilment_status IN ('unfulfilled','processing','shipped','delivered')", name="order_fulfilment_status"),
     )
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
-    customer_id: Mapped[str] = mapped_column(ForeignKey("app_profiles.id", ondelete="RESTRICT"), index=True)
+    customer_id: Mapped[str | None] = mapped_column(ForeignKey("app_profiles.id", ondelete="RESTRICT"), index=True)
+    guest_session_id: Mapped[str | None] = mapped_column(ForeignKey("commerce_guest_sessions.id", ondelete="RESTRICT"), index=True)
+    last_verification_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     quote_id: Mapped[str] = mapped_column(ForeignKey("commerce_quotes.id", ondelete="RESTRICT"), unique=True)
     request_key: Mapped[str] = mapped_column(String(128))
     request_hash: Mapped[str] = mapped_column(String(64))
@@ -75,3 +81,12 @@ class Reservation(Base):
     quantity: Mapped[int] = mapped_column(Integer)
     status: Mapped[str] = mapped_column(String(12), default="held")
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class GuestCheckoutSession(Base):
+    __tablename__ = "commerce_guest_sessions"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    peer_hash: Mapped[str] = mapped_column(String(64), index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

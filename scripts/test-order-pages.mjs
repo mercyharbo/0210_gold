@@ -36,9 +36,9 @@ test('opening UI routes does not re-enable legacy order submissions', async () =
   }
 })
 
-test('order and payment pages remain excluded from analytics and launch indexing', () => {
+test('order and payment pages keep noindex and sanitize analytics routes', () => {
   for (const route of ['/order-success', '/payment-status', '/track-order']) {
-    assert.equal(analyticsPage(route), null)
+    assert.equal(Boolean(analyticsPage(route)), route !== '/track-order')
     assert.ok(privatePagePaths.includes(route))
   }
 })

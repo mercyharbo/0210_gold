@@ -30,7 +30,8 @@ async def transition(session, identifiers, body, actor_id):
             row.carrier, row.tracking_reference = body.carrier, body.tracking_reference
         session.add(FulfilmentTransition(order_id=row.id, status=body.status, actor_id=actor_id,
             carrier=row.carrier, tracking_reference=row.tracking_reference))
-        await emit(session, row.customer_id, f"order:{row.id}:fulfilment:{body.status}", "fulfilment",
-            f"Your order is now {body.status}.", row.id)
+        if row.customer_id:
+            await emit(session, row.customer_id, f"order:{row.id}:fulfilment:{body.status}", "fulfilment",
+                f"Your order is now {body.status}.", row.id)
     await session.commit()
     return [await order_data(session, row, admin=True) for row in rows]

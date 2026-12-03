@@ -15,8 +15,24 @@ export function useStates(country?: string) {
 }
 
 export function useCities(country?: string, state?: string) {
-  const endpoint = country && state
-    ? `/api/cities?country=${encodeURIComponent(country)}&state=${encodeURIComponent(state)}` : null
+  const endpoint =
+    country && state
+      ? `/api/cities?country=${encodeURIComponent(country)}&state=${encodeURIComponent(state)}`
+      : null
   const { data, error, isLoading } = useApiRead<CityOption[]>(endpoint)
   return { cities: data?.data ?? [], loading: Boolean(endpoint) && isLoading, error }
+}
+
+export function useNigeriaStates() {
+  return useApiRead<import('@/types/api-schema').components['schemas']['LocationOption'][]>(
+    '/api/locations/states',
+    { shouldRetryOnError: false },
+  )
+}
+
+export function useNigeriaLocalAreas(state: string) {
+  return useApiRead<import('@/types/api-schema').components['schemas']['LocationOption'][]>(
+    state ? '/api/locations/local-areas?state=' + encodeURIComponent(state) : null,
+    { shouldRetryOnError: false },
+  )
 }

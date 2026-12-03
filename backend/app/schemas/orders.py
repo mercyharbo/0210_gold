@@ -26,6 +26,7 @@ class AuditData(StrictBody):
 
 
 class OrderData(StrictBody):
+    checkout_type: Literal["guest", "signed_in"] = "signed_in"
     id: str
     status: OrderStatus
     review_reason: str | None
@@ -46,7 +47,7 @@ class OrderData(StrictBody):
 
 class AdminOrderData(OrderData):
     fulfilment_history: list[AdminTransitionData]
-    customer_id: str
+    customer_id: str | None
     customer_email: str
     audit: list[AuditData]
 

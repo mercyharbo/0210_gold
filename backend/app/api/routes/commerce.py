@@ -1,51 +1,77 @@
+"""Server-priced checkout with explicit customer or same-browser guest ownership."""
 from typing import Annotated
 from uuid import UUID
-from fastapi import APIRouter, Depends, Header
+from fastapi import APIRouter, Depends, Header, Query, Request, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.commerce_docs import RESPONSES
 from app.db.session import get_db_session
-from app.models.profile import Profile
-from app.schemas.checkout import OrderBody, QuoteBody, QuoteData
+from app.schemas.checkout import CartQuoteBody, CartQuoteData, CheckoutType, GuestSessionData, OrderBody, QuoteBody, QuoteData
 from app.schemas.orders import AttemptData, OrderData
 from app.schemas.envelope import ApiSuccess
-from app.services.identity import current_profile
+from app.services.checkout_owner import CheckoutOwner, checkout_owner_dependency, start_guest_session
+from app.services.checkout_verification import verify_owned_payment
 from app.services.orders import create_order, read_order, cancel_order
-from app.services.quotes import create_quote
+from app.services.quotes import create_quote, price_cart
 from app.services.payment_attempts import initiate
+from app.auth.cookies import validate_csrf
 
+SECURITY = {"security": [{"BackendSession": []}, {"HTTPBearer": []}, {"CheckoutGuest": []}]}
 router = APIRouter(tags=["checkout and orders"], responses={key: value for key, value in RESPONSES.items() if key not in (400, 413)})
 RequestKey = Annotated[str, Header(alias="Idempotency-Key", min_length=8, max_length=128,
-    pattern=r"^[A-Za-z0-9_.:-]+$", description="Opaque unique request key. Persist across retries. Reuse with different order input returns 409.")]
+    pattern=r"^[A-Za-z0-9_.:-]+$", description="Unique opaque request key. Retain across uncertain retries; conflicting input returns 409.")]
 Session = Annotated[AsyncSession, Depends(get_db_session)]
-Customer = Annotated[Profile, Depends(current_profile)]
+Owner = Annotated[CheckoutOwner, Depends(checkout_owner_dependency)]
+Mode = Annotated[CheckoutType, Query(description="Explicit owner type. Guests require the same-browser HttpOnly checkout cookie.")]
 
 
-@router.post("/checkout/quote", response_model=ApiSuccess[QuoteData], operation_id="createCheckoutQuote",
-             summary="Calculate a five-minute checkout quote", description="Verified customer only. JSON product IDs, whole quantities, selected options and Nigerian delivery details. Prices and shipping are calculated by FastAPI; no browser prices are accepted. NGN decimal amounts, not kobo. Does not reserve inventory.")
-async def quote(body: QuoteBody, session: Session, customer: Customer):
-    return ApiSuccess(status=200, data=await create_quote(session, customer.id, body))
+@router.post("/cart/quote", response_model=ApiSuccess[CartQuoteData], operation_id="priceShoppingCart",
+    summary="Price a shopping bag without shipping", description="Public, CSRF-protected JSON calculation. Accepts IDs, quantities and options only. Returns authoritative NGN lines/subtotal. Delivery and total are null, never guessed. No reservation or saved quote is created.")
+async def cart_quote(body: CartQuoteBody, request: Request, session: Session):
+    validate_csrf(request)
+    data, _ = await price_cart(session, body)
+    return ApiSuccess(status=200, data=data, message="Bag prices updated.")
 
 
-@router.post("/orders", status_code=201, response_model=ApiSuccess[OrderData], operation_id="createOrder",
-             summary="Create an order and reserve inventory", description="Verified quote owner only. Requires Idempotency-Key. Recalculates the quote; expired/changed quotes return 409. Locks product rows and reserves shared stock for 30 minutes atomically. Retry returns the same order, even after quote expiry. No payment is assumed.")
-async def order(body: OrderBody, session: Session, customer: Customer, request_key: RequestKey):
-    return ApiSuccess(status=201, data=await create_order(session, customer, body, request_key))
+@router.post("/checkout/guest-session", response_model=ApiSuccess[GuestSessionData], operation_id="startGuestCheckout",
+    summary="Start or reuse secure same-browser guest checkout", description="No body. CSRF required. Sets a 30-day HttpOnly, SameSite=Lax cookie (Secure in production); only its hash is stored. Response exposes expiry only. No account or email recovery is created. Losing the cookie loses access; contact support. Creation is limited to 60 per minute per network peer.")
+async def guest(request: Request, response: Response, session: Session):
+    return ApiSuccess(status=200, data=await start_guest_session(session, request, response), message="Guest checkout is ready.")
 
 
-@router.get("/orders/{identifier}", response_model=ApiSuccess[OrderData], operation_id="getOwnedOrder",
-            summary="Read your order and authoritative payment state", description="Verified owner only; another customer's UUID returns 404. No body. Expired unpaid holds are released on access. Snapshots preserve names/options/prices/address even if catalog products change. Redirect parameters never set status.")
-async def detail(identifier: UUID, session: Session, customer: Customer):
-    return ApiSuccess(status=200, data=await read_order(session, str(identifier), customer.id))
+@router.post("/checkout/quote", response_model=ApiSuccess[QuoteData], operation_id="createCheckoutQuote", openapi_extra=SECURITY,
+    summary="Calculate a five-minute checkout quote", description="Verified customer or explicit guest cookie owner. Guest email is required; signed-in email comes from the account. CSRF required. FastAPI calculates all NGN prices and delivery; browser amounts are forbidden. Quote does not reserve stock. Changing shipping or items requires a new quote.")
+async def quote(body: QuoteBody, request: Request, session: Session, owner: Owner):
+    return ApiSuccess(status=200, data=await create_quote(session, owner, body), message="Checkout quote is ready. Review the total before paying.")
 
 
-@router.post("/orders/{identifier}/cancel", response_model=ApiSuccess[OrderData], operation_id="cancelOwnedOrder",
-             summary="Cancel an unpaid order", description="Verified owner only. No body. Idempotent state transition; releases reservations once. Paid/payment-review orders return 409. A subsequent late provider payment is recorded for review rather than fulfilled.")
-async def cancel(identifier: UUID, session: Session, customer: Customer):
-    return ApiSuccess(status=200, data=await cancel_order(session, str(identifier), customer.id))
+@router.post("/orders", status_code=201, response_model=ApiSuccess[OrderData], operation_id="createOrder", openapi_extra=SECURITY,
+    summary="Create an order and reserve inventory", description="Quote owner only. CSRF and Idempotency-Key required. Recalculates prices and shipping; expired/changed quotes return 409 for renewed review. Reserves shared stock for 30 minutes. Same key recovers the original order, even after quote expiry. No payment is assumed.")
+async def order(body: OrderBody, request: Request, session: Session, request_key: RequestKey, owner: Owner):
+    return ApiSuccess(status=201, data=await create_order(session, owner, body, request_key), message="Order created. Complete sandbox payment before the reservation expires.")
 
 
-@router.post("/orders/{identifier}/payment-attempts", response_model=ApiSuccess[AttemptData], operation_id="initiateOrderPayment",
-             summary="Start or recover a Bachs sandbox checkout", description="Verified owner only. No body. Requires Idempotency-Key; retry an uncertain initiation with the original key. Only one unresolved session per order. Returns hosted URL when confirmed; 503 PAYMENT_OUTCOME_UNKNOWN means retry safely, never assume failure or payment. Amount includes configured delivery, with merchant-borne processing fees. Live keys are disabled in this phase.")
-async def payment(identifier: UUID, session: Session, customer: Customer, request_key: RequestKey):
-    return ApiSuccess(status=200, data=await initiate(session, str(identifier), customer, request_key))
+@router.get("/orders/{identifier}", response_model=ApiSuccess[OrderData], operation_id="getOwnedOrder", openapi_extra=SECURITY,
+    summary="Read an owned order and authoritative payment state", description="Owner only; another customer's or guest's identifier returns 404. Guest access requires the original browser cookie and checkout_type=guest. Releases expired unpaid holds on access. Immutable snapshots preserve agreed prices/address. Return URL parameters never establish payment success.")
+async def detail(identifier: UUID, request: Request, session: Session, owner: Owner, checkout_type: Mode = "signed_in"):
+    return ApiSuccess(status=200, data=await read_order(session, str(identifier), owner), message="Order details loaded.")
+
+
+@router.post("/orders/{identifier}/cancel", response_model=ApiSuccess[OrderData], operation_id="cancelOwnedOrder", openapi_extra=SECURITY,
+    summary="Cancel an unpaid owned order", description="No body. Owner cookie/auth and CSRF required. Idempotently releases reservations. Paid/review orders return 409. Late provider payments are recorded for review rather than automatically fulfilled.")
+async def cancel(identifier: UUID, request: Request, session: Session, owner: Owner, checkout_type: Mode = "signed_in"):
+    return ApiSuccess(status=200, data=await cancel_order(session, str(identifier), owner), message="Order cancellation processed.")
+
+
+@router.post("/orders/{identifier}/payment-attempts", response_model=ApiSuccess[AttemptData], operation_id="initiateOrderPayment", openapi_extra=SECURITY,
+    summary="Start or recover a Bachs sandbox checkout", description="No body. Owner, CSRF and Idempotency-Key required. One unresolved attempt per order. Retry unknown initiation with the original key. Returns an HTTPS Bachs hosted URL when confirmed. Gross server total includes delivery; fees are merchant-borne. Live credentials remain disabled.")
+async def payment(identifier: UUID, request: Request, session: Session, request_key: RequestKey, owner: Owner, checkout_type: Mode = "signed_in"):
+    attempt = await initiate(session, str(identifier), owner, request_key)
+    message = "Sandbox payment is ready." if attempt.status == "pending" else "Existing payment attempt loaded. Check the order status before retrying."
+    return ApiSuccess(status=200, data=attempt, message=message)
+
+
+@router.post("/orders/{identifier}/payment-verification", response_model=ApiSuccess[OrderData], operation_id="verifyOwnedPayment", openapi_extra=SECURITY,
+    summary="Verify an owned payment with Bachs", description="No body or browser status accepted. Owner and CSRF required. Fetches the known sandbox session server-side and checks reference, charge, amount and currency through existing reconciliation. Limited to one check per order per ten seconds. Returns public order data without administrator audit or customer identifiers.")
+async def verify(identifier: UUID, request: Request, session: Session, owner: Owner, checkout_type: Mode = "signed_in"):
+    return ApiSuccess(status=200, data=await verify_owned_payment(session, str(identifier), owner), message="Payment status checked.")

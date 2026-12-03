@@ -12,14 +12,16 @@ from app.schemas.operations import AdminTransitionData, TransitionData
 
 
 async def create_order(session, customer, body, request_key):
+    from app.services.checkout_owner import CheckoutOwner, owner_filter
+    owner = customer if isinstance(customer, CheckoutOwner) else CheckoutOwner(customer.id, None, customer.email)
     fingerprint = digest(body.model_dump(mode="json"))
-    await advisory(session, f"order:{customer.id}:{request_key}")
-    existing = await session.scalar(select(Order).where(Order.customer_id == customer.id, Order.request_key == request_key))
+    await advisory(session, f"order:{owner.checkout_type}:{owner.id}:{request_key}")
+    existing = await session.scalar(select(Order).where(owner_filter(Order, owner), Order.request_key == request_key))
     if existing:
         if existing.request_hash != fingerprint:
             reject("IDEMPOTENCY_CONFLICT", "This idempotency key was already used with a different request.")
         return await order_data(session, existing)
-    quote = await session.scalar(select(Quote).where(Quote.id == str(body.quote_id), Quote.customer_id == customer.id).with_for_update())
+    quote = await session.scalar(select(Quote).where(Quote.id == str(body.quote_id), owner_filter(Quote, owner)).with_for_update())
     if not quote:
         reject("QUOTE_NOT_FOUND", "Quote was not found.", 404)
     if await session.scalar(select(Order.id).where(Order.quote_id == quote.id)):
@@ -31,8 +33,8 @@ async def create_order(session, customer, body, request_key):
     snapshot, quantities = await price_cart(session, cart, products)
     if digest(snapshot) != digest(quote.snapshot):
         reject("QUOTE_CHANGED", "Prices or product details changed. Request and review a new quote.")
-    order = Order(customer_id=customer.id, quote_id=quote.id, request_key=request_key, request_hash=fingerprint,
-                  customer_email=customer.email, shipping=snapshot["shipping"], subtotal=snapshot["subtotal"],
+    order = Order(customer_id=owner.customer_id, guest_session_id=owner.guest_session_id, quote_id=quote.id, request_key=request_key, request_hash=fingerprint,
+                  customer_email=str(cart.email) if owner.guest_session_id else owner.email, shipping=snapshot["shipping"], subtotal=snapshot["subtotal"],
                   delivery=snapshot["delivery"], total=snapshot["total"], currency="NGN",
                   status="awaiting_payment", expires_at=now() + timedelta(minutes=30))
     session.add(order)
@@ -41,7 +43,7 @@ async def create_order(session, customer, body, request_key):
         session.add(OrderItem(order_id=order.id, product_id=line["product_id"], quantity=line["quantity"],
                               unit_price=line["unit_price"], snapshot=line, position=position))
     await reserve(session, order, quantities, products)
-    session.add(PaymentAudit(order_id=order.id, kind="order_created", actor_id=customer.id))
+    session.add(PaymentAudit(order_id=order.id, kind="order_created", actor_id=owner.customer_id))
     await session.commit()
     await session.refresh(order)
     return await order_data(session, order)
@@ -73,7 +75,7 @@ async def cancel_order(session, identifier, customer_id):
     if order.status == "awaiting_payment":
         await release_order(session, identifier)
         order.status = "cancelled"
-        session.add(PaymentAudit(order_id=identifier, kind="customer_cancelled", actor_id=customer_id))
+        session.add(PaymentAudit(order_id=identifier, kind="customer_cancelled", actor_id=customer_id if isinstance(customer_id, str) else customer_id.customer_id))
     await session.commit()
     return await order_data(session, order)
 
@@ -85,6 +87,7 @@ async def order_data(session, order, admin=False):
     attempts = (await session.scalars(select(PaymentAttempt).where(PaymentAttempt.order_id == order.id)
                                      .order_by(PaymentAttempt.created_at))).all()
     data = dict(id=order.id, status=order.status, review_reason=order.review_reason,
+                checkout_type="guest" if getattr(order, "guest_session_id", None) else "signed_in",
                 items=[item.snapshot for item in items], shipping=order.shipping,
                 subtotal=order.subtotal, delivery=order.delivery, total=order.total, currency=order.currency,
                 expires_at=order.expires_at, created_at=order.created_at,

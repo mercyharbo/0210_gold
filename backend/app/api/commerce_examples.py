@@ -8,11 +8,22 @@ LINE = {"product_id": ID, "name": "Gold pendant", "slug": "gold-pendant", "quant
         "size": None, "color": None, "karat": None, "unit_price": "120000.00", "line_total": "120000.00"}
 TOTALS = {"items": [LINE], "shipping": SHIPPING, "subtotal": "120000.00", "delivery": "5000.00", "total": "125000.00", "currency": "NGN"}
 ATTEMPT = {"id": ID, "status": "pending", "checkout_id": "chk_example", "checkout_url": "https://checkout.bachs.io/c/example", "expires_at": "2026-11-13T12:30:00Z"}
-ORDER = {**TOTALS, "id": ID, "status": "awaiting_payment", "review_reason": None,
+ORDER = {**TOTALS, "id": ID, "checkout_type": "signed_in", "status": "awaiting_payment", "review_reason": None,
          "expires_at": "2026-11-13T12:30:00Z", "created_at": "2026-11-13T12:00:00Z", "payment_attempts": [ATTEMPT],
          "fulfilment_status": "unfulfilled", "carrier": None, "tracking_reference": None, "fulfilment_history": []}
 EVENT = {"id": "evt_example", "type": "collection.succeeded", "organization_id": "acct_example", "created_at": "2026-11-13T12:05:00Z", "environment": "sandbox", "data": {
     "checkout_id": "chk_example", "reference": ID, "charge_id": "ch_example", "amount": "125000.00", "currency": "NGN", "status": "SUCCEEDED", "fee_bearer": "merchant"}}
+
+MESSAGES = {
+    "priceShoppingCart": "Bag prices updated.",
+    "startGuestCheckout": "Guest checkout is ready.",
+    "createCheckoutQuote": "Checkout quote is ready. Review the total before paying.",
+    "createOrder": "Order created. Complete sandbox payment before the reservation expires.",
+    "getOwnedOrder": "Order details loaded.",
+    "cancelOwnedOrder": "Order cancellation processed.",
+    "initiateOrderPayment": "Sandbox payment is ready.",
+    "verifyOwnedPayment": "Payment status checked.",
+}
 
 
 def add_commerce_examples(schema):
@@ -21,15 +32,20 @@ def add_commerce_examples(schema):
     schema["components"]["schemas"].update(definitions)
     schema["components"]["schemas"]["PaymentEvent"] = event_schema
     for path, methods in schema["paths"].items():
-        if not path.startswith(("/v1/orders", "/v1/checkout/", "/v1/admin/orders", "/v1/admin/payment-attempts/", "/v1/webhooks/")):
+        if not path.startswith(("/v1/orders", "/v1/cart/", "/v1/checkout/", "/v1/admin/orders", "/v1/admin/payment-attempts/", "/v1/webhooks/")):
             continue
         for method, operation in methods.items():
             body = None
             data = deepcopy(ORDER)
             status = "200"
-            if path.endswith("/quote"):
+            if path == "/v1/checkout/guest-session":
+                data = {"expires_at": "2026-12-31T12:00:00Z"}
+            elif path == "/v1/cart/quote":
+                body = {"items": QUOTE_BODY["items"]}
+                data = {"items": [LINE], "subtotal": "120000.00", "currency": "NGN", "delivery": None, "total": None}
+            elif path.endswith("/quote"):
                 body = QUOTE_BODY
-                data = {**TOTALS, "id": ID, "expires_at": "2026-11-13T12:05:00Z"}
+                data = {**TOTALS, "checkout_type": "signed_in", "id": ID, "expires_at": "2026-11-13T12:05:00Z"}
             elif path == "/v1/orders" and method == "post":
                 body, status = {"quote_id": ID}, "201"
             elif path.endswith("/payment-attempts"):
@@ -43,5 +59,5 @@ def add_commerce_examples(schema):
             if body is not None:
                 operation["requestBody"]["content"]["application/json"]["example"] = body
             operation["responses"][status]["content"]["application/json"]["example"] = {
-                "success": True, "status": int(status), "data": data, "message": None}
+                "success": True, "status": int(status), "data": data, "message": MESSAGES.get(operation.get("operationId"))}
     return schema

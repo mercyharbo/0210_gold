@@ -16,6 +16,7 @@ from app.models.catalog import Category, Product, StoreSettings
 from app.models.profile import Profile
 from app.services.commerce_common import now
 from app.services.identity import current_profile
+from app.services.checkout_owner import CheckoutOwner, checkout_owner_dependency
 
 SHIPPING = {"name": "Checkout QA", "phone": "+2348012345678", "address": "12 Example Street",
             "state": "Lagos", "local_area": "Ikeja"}
@@ -58,6 +59,10 @@ class CommerceHarness:
             return actor or self.customer
         app.dependency_overrides[get_db_session] = database
         app.dependency_overrides[current_profile] = identity
+        async def checkout_identity():
+            profile = actor or self.customer
+            return CheckoutOwner(profile.id, None, profile.email)
+        app.dependency_overrides[checkout_owner_dependency] = checkout_identity
 
     async def request(self, method, path, body=None, headers=None, raw=None):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:

@@ -183,3 +183,11 @@ AUTH_PROVIDER=supabase restores legacy authentication only; it does not restore
 the previous catalog pages. Roll back the release and environment together rather
 than mixing legacy commerce with Neon product IDs. Never downgrade a database
 containing live catalog records as part of an application rollback.
+
+## Website checkout integration
+
+See [checkout integration](../docs/checkout-integration.md) for the guest-cookie
+ownership contract, migration `0008_guest_checkout`, server-only pricing,
+idempotent Bachs sandbox recovery and the pending isolated-database checklist.
+Apply/review that migration before exercising guest checkout. Live credentials
+remain rejected; no production payment activation is included.

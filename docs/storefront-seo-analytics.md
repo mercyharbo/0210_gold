@@ -49,9 +49,9 @@ Owning components call the typed helpers in `lib/analytics/events.ts`. Reads rem
 | `view_cart` | Populated cart after hydration; one per cart visit, not every quantity update. |
 | `add_to_cart`, `remove_from_cart` | Existing successful cart quantity changes/removal, using only the changed quantity. Disabled product add buttons remain disabled. |
 
-All item IDs come from existing product/cart records. Money is numeric NGN; unavailable prices and derived totals are omitted rather than fabricated as zero. Cart values reflect the current local cart estimate, not accepted checkout totals. List/view tracking is browser measurement, not proof of a purchase.
+All item IDs come from existing product/cart records. Money is numeric NGN; unavailable prices and derived totals are omitted rather than fabricated as zero. Cart and checkout monetary values come from FastAPI quotes or immutable orders. Quantity-delta events omit calculated totals. List/view tracking is browser measurement, not proof of a purchase.
 
-No checkout, purchase or refund event is emitted. Later checkout must include guest and signed-in flows, preserve `checkout_type`, and emit verified/deduplicated purchases using backend transaction IDs. Ad blockers, rejected consent and unavailable scripts mean this measurement is necessarily incomplete.
+Sandbox checkout emits begin_checkout, add_shipping_info, add_payment_info and backend-confirmed purchase with checkout_type and the backend order ID as transaction_id. Browser completed-order storage prevents repeated cart removal/purchase emission on normal revisits; clearing storage can remove that local history. No refund event is emitted. Ad blockers, rejected consent and unavailable scripts mean this measurement is necessarily incomplete.
 
 ## Verification and handoff
 

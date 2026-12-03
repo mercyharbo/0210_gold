@@ -91,7 +91,7 @@ test('page payload strips query, fragment and referrer; private routes emit noth
   assert.equal(payload.page_location, 'https://shop.example/shop')
   assert.equal(payload.page_referrer, '')
   assert.doesNotMatch(JSON.stringify(calls), /private@|secret|token=/)
-  for (const path of ['/login', '/signup', '/profile', '/admin/products', '/auth/google/callback', '/checkout']) {
+  for (const path of ['/login', '/signup', '/profile', '/admin/products', '/auth/google/callback']) {
     window.location.pathname = path
     assert.equal(events.trackPageView(), false)
   }
@@ -118,10 +118,10 @@ test('view deduplication survives effect replay and repeated SWR data; navigatio
 test('money uses NGN and quantity deltas; unknown prices omit price and total', () => {
   events.trackEcommerce('add_to_cart', [item])
   assert.equal(calls[0][2].currency, 'NGN')
-  assert.equal(calls[0][2].value, 2501)
+  assert.equal(calls[0][2].value, undefined)
   assert.equal(calls[0][2].items[0].item_id, 'backend-product')
   events.trackEcommerce('remove_from_cart', [{ ...item, quantity: 1 }])
-  assert.equal(calls[1][2].value, 1250.5)
+  assert.equal(calls[1][2].value, undefined)
   const product = { id: 'server-id', name: 'Ring', category: { name: 'Gold' }, display_price: { available: false, amount: null } }
   const unknownPrice = items.catalogAnalyticsItem(product)
   assert.equal(unknownPrice.price, undefined)
@@ -131,7 +131,7 @@ test('money uses NGN and quantity deltas; unknown prices omit price and total', 
 })
 
 test('cart mapping retains the backend product ID, selected options and requested delta', () => {
-  const result = items.cartAnalyticsItem({ product: { id: 'real-id', name: 'Ring', category: 'Gold', price: 500 }, quantity: 4, unitPrice: 750, selectedKarat: '18k' }, 1)
+  const result = items.cartAnalyticsItem({ product: { id: 'real-id', name: 'Ring', category: 'Gold', price: 500 }, quantity: 4, unitPrice: 999, selectedKarat: '18k' }, 1, { unit_price: '750.00' })
   assert.equal(result.item_id, 'real-id')
   assert.equal(result.quantity, 1)
   assert.equal(result.price, 750)

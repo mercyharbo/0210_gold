@@ -1,56 +1,84 @@
+'use client'
+
 import Link from '@/components/storefront/navigation-link'
-import { ArrowRight, ShoppingBag } from 'lucide-react'
-
-import { Button } from '@/components/ui/button'
+import { useCheckoutOrder } from '@/hooks/use-commerce-endpoint'
+import { ApiFeedback } from '@/components/ui/api-feedback'
+import { ownedOrderHref } from '@/lib/commerce/recovery'
+import type { CheckoutType } from '@/types/commerce'
 import { OrderReceipt } from './order-receipt'
+import { OrderConfirmationLoading } from './order-confirmation-loading'
+import { VerifiedOrderEffects } from './verified-order-effects'
 
-export function OrderConfirmation() {
+export function OrderConfirmation({
+  orderId,
+  checkoutType,
+}: {
+  orderId: string | null
+  checkoutType: CheckoutType
+}) {
+  const { data, error, isLoading, isValidating, mutate } = useCheckoutOrder(orderId, checkoutType)
+  const order = data?.data
+
+  if (isLoading && !order) return <OrderConfirmationLoading />
+
   return (
     <section className='mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-12 md:gap-14 md:py-16'>
-      <div className='flex max-w-2xl flex-col items-start gap-5'>
-        <ShoppingBag aria-hidden='true' className='size-8 text-primary' strokeWidth={1.5} />
-        <h1 className='text-[28px] font-semibold leading-snug md:text-[34px]'>
-          Order confirmation
+      <div className='flex max-w-2xl flex-col gap-5'>
+        <h1 className='text-3xl font-semibold'>
+          {order?.status === 'paid' ? 'Payment confirmed' : 'Order confirmation'}
         </h1>
         <p className='text-base leading-7 text-gray-600'>
-          A place for every detail of your purchase. Your order summary and
-          delivery information will appear here once your order is confirmed.
-        </p>
-        <p role='status' className='text-sm leading-6 text-gray-600'>
-          No confirmed order is available. Online ordering is not connected yet;
-          this page does not confirm a purchase or payment.
+          {order?.status === 'paid'
+            ? 'Your sandbox payment has been verified by the server.'
+            : 'Returning from checkout does not confirm payment. Check the verified status below.'}
         </p>
       </div>
-
-      <dl className='grid gap-6 border-y border-gray-200 py-6 sm:grid-cols-3'>
-        {['Order number', 'Order date', 'Payment status'].map((label) => (
-          <div key={label} className='flex flex-col gap-2'>
-            <dt className='text-sm text-gray-600'>{label}</dt>
-            <dd className='text-sm font-medium'>Not available</dd>
-          </div>
-        ))}
-      </dl>
-
-      <OrderReceipt />
-
-      <div className='flex flex-wrap gap-4'>
-        <Button asChild className='h-12 rounded-none bg-secondary px-6 text-primary-foreground hover:bg-primary'>
-          <Link href='/shop'>
-            Continue shopping
-            <ArrowRight data-icon='inline-end' />
+      <ApiFeedback
+        error
+        message={error?.message}
+        onRetry={() => {
+          void mutate()
+        }}
+        isRetrying={isValidating}
+      />
+      {order ? (
+        <>
+          <VerifiedOrderEffects order={order} />
+          <dl className='grid gap-6 border-y border-gray-200 py-6 text-sm sm:grid-cols-3'>
+            <div className='flex min-w-0 flex-col gap-2'>
+              <dt>Order number</dt>
+              <dd className='wrap-anywhere'>{order.id}</dd>
+            </div>
+            <div className='flex flex-col gap-2'>
+              <dt>Order date</dt>
+              <dd>{new Date(order.created_at).toLocaleDateString('en-NG')}</dd>
+            </div>
+            <div className='flex flex-col gap-2'>
+              <dt>Payment status</dt>
+              <dd>{order.status.replaceAll('_', ' ')}</dd>
+            </div>
+          </dl>
+          <OrderReceipt order={order} />
+          <Link
+            href={ownedOrderHref('/payment-status', order.id, order.checkout_type)}
+            className='w-fit text-sm underline'
+          >
+            View payment status
           </Link>
-        </Button>
-        <Button asChild variant='outline' className='h-12 rounded-none px-6'>
-          <Link href='/track-order'>Track an order</Link>
-        </Button>
+        </>
+      ) : (
+        !error && <p>No order reference was provided. Open the return link from your checkout.</p>
+      )}
+      {checkoutType === 'guest' && (
+        <p className='text-sm text-gray-600'>
+          Guest access works in the original browser while its checkout cookie remains available. Contact
+          support if access is lost.
+        </p>
+      )}
+      <div className='flex flex-wrap gap-5 text-sm underline'>
+        <Link href='/shop'>Continue shopping</Link>
+        <Link href='/contact'>Contact support</Link>
       </div>
-
-      <p className='text-sm text-gray-600'>
-        A question about your order?{' '}
-        <Link href='/contact' className='text-foreground underline underline-offset-4 hover:text-primary'>
-          Contact us
-        </Link>
-      </p>
     </section>
   )
 }

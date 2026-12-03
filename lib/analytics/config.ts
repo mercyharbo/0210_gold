@@ -1,8 +1,7 @@
 export function analyticsMeasurementId() {
   const id = process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID || ''
 
-  return process.env.NEXT_PUBLIC_ANALYTICS_ENABLED === 'true' && /^G-[A-Z0-9]+$/.test(id)
-    ? id : null
+  return process.env.NEXT_PUBLIC_ANALYTICS_ENABLED === 'true' && /^G-[A-Z0-9]+$/.test(id) ? id : null
 }
 
 export function analyticsPage(pathname: string) {
@@ -19,6 +18,9 @@ export function analyticsPage(pathname: string) {
     '/privacy-policy': 'Privacy Policy',
     '/shipping-information': 'Shipping information',
     '/cart': 'Your bag',
+    '/checkout': 'Checkout',
+    '/payment-status': 'Payment status',
+    '/order-success': 'Order confirmation',
   }
 
   if (pages[pathname]) {

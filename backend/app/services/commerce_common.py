@@ -28,7 +28,8 @@ async def advisory(session, key):
 async def owned_order(session, identifier, customer_id=None, lock=False):
     query = select(Order).where(Order.id == identifier)
     if customer_id is not None:
-        query = query.where(Order.customer_id == customer_id)
+        from app.services.checkout_owner import owner_filter
+        query = query.where(owner_filter(Order, customer_id))
     if lock:
         query = query.with_for_update().execution_options(populate_existing=True)
     order = await session.scalar(query)

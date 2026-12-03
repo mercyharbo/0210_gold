@@ -1,4 +1,5 @@
 import math
+from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 from datetime import datetime
 from sqlalchemy import select
 from app.core.config import get_settings
@@ -11,7 +12,10 @@ from app.services.commerce_common import advisory, now, owned_order, reject
 
 async def initiate(session, identifier, customer, request_key):
     bachs_provider.configured()
-    order = await owned_order(session, identifier, customer.id, lock=True)
+    from app.services.checkout_owner import CheckoutOwner
+    owner = customer if isinstance(customer, CheckoutOwner) else customer.id
+    actor_id = customer.customer_id if isinstance(customer, CheckoutOwner) else customer.id
+    order = await owned_order(session, identifier, owner, lock=True)
     attempt = await session.scalar(select(PaymentAttempt).where(
         PaymentAttempt.order_id == identifier, PaymentAttempt.request_key == request_key))
     if not attempt:
@@ -28,12 +32,12 @@ async def initiate(session, identifier, customer, request_key):
                    "customer": {"email": order.customer_email, "name": order.shipping["name"],
                                 "phone_number": order.shipping["phone"]},
                    "reference": attempt_id, "metadata": {"order_id": order.id, "attempt_id": attempt_id},
-                   "success_url": settings.bachs_success_url, "cancel_url": settings.bachs_cancel_url,
+                   "success_url": return_url(settings.bachs_success_url, order), "cancel_url": return_url(settings.bachs_cancel_url, order),
                    "expires_in_minutes": minutes}
         attempt = PaymentAttempt(id=attempt_id, order_id=identifier, request_key=request_key,
                                  provider_request=payload, expires_at=order.expires_at, status="initiating")
         session.add(attempt)
-        session.add(PaymentAudit(order_id=identifier, attempt_id=attempt_id, kind="payment_initiated", actor_id=customer.id))
+        session.add(PaymentAudit(order_id=identifier, attempt_id=attempt_id, kind="payment_initiated", actor_id=actor_id))
     await session.commit()  # Durable before contacting Bachs; a lost response never loses the provider key.
     await advisory(session, f"payment-request:{attempt.id}")
     attempt = await session.scalar(select(PaymentAttempt).where(PaymentAttempt.id == attempt.id)
@@ -55,3 +59,10 @@ async def initiate(session, identifier, customer, request_key):
     attempt.status = "pending"
     await session.commit()
     return AttemptData.model_validate(attempt, from_attributes=True)
+
+
+def return_url(configured, order):
+    url = urlsplit(configured)
+    query = dict(parse_qsl(url.query))
+    query.update(order_id=order.id, checkout_type="guest" if getattr(order, "guest_session_id", None) else "signed_in")
+    return urlunsplit((url.scheme, url.netloc, url.path, urlencode(query), ""))
