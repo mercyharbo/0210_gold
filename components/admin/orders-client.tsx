@@ -153,8 +153,8 @@ export function OrdersClient({ orders }: OrdersClientProps) {
         toast(`Fulfillment status updated to ${status} for ${selectedIds.length} order(s).`, 'success')
         setSelectedIds([])
         setConfirmConfig((prev) => ({ ...prev, isOpen: false }))
-      } catch (err: any) {
-        toast(err.message || 'Failed to update orders.', 'error')
+      } catch (err: unknown) {
+        toast((err instanceof Error && err.message) || 'Failed to update orders.', 'error')
       }
     })
   }
@@ -177,8 +177,8 @@ export function OrdersClient({ orders }: OrdersClientProps) {
         toast(`Payment status updated to ${paymentStatus} for ${selectedIds.length} order(s).`, 'success')
         setSelectedIds([])
         setConfirmConfig((prev) => ({ ...prev, isOpen: false }))
-      } catch (err: any) {
-        toast(err.message || 'Failed to update order payment status.', 'error')
+      } catch (err: unknown) {
+        toast((err instanceof Error && err.message) || 'Failed to update order payment status.', 'error')
       }
     })
   }
@@ -303,16 +303,16 @@ export function OrdersClient({ orders }: OrdersClientProps) {
                     Sort Orders By
                   </label>
                   <div className='grid grid-cols-2 gap-2'>
-                    {[
+                    {([
                       { key: 'newest', label: 'Newest First' },
                       { key: 'oldest', label: 'Oldest First' },
                       { key: 'amount_high', label: 'Highest Amount' },
                       { key: 'amount_low', label: 'Lowest Amount' },
-                    ].map((opt) => (
+                    ] as const).map((opt) => (
                       <button
                         key={opt.key}
                         type='button'
-                        onClick={() => setSortBy(opt.key as any)}
+                        onClick={() => setSortBy(opt.key)}
                         className={`p-2.5 rounded-md border text-xs font-medium text-center transition-colors cursor-pointer ${
                           sortBy === opt.key
                             ? 'bg-black text-white border-black'

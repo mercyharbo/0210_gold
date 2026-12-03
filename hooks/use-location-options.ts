@@ -1,7 +1,7 @@
 'use client'
 
 import { useApiRead } from './use-api-read'
-import type { CityOption, CountryOption, StateOption } from '@/types/location'
+import type { CityOption, CountryOption, LocationOption, StateOption } from '@/types/location'
 
 export function useCountries() {
   const { data, error, isLoading } = useApiRead<CountryOption[]>('/api/countries')
@@ -19,4 +19,16 @@ export function useCities(country?: string, state?: string) {
     ? `/api/cities?country=${encodeURIComponent(country)}&state=${encodeURIComponent(state)}` : null
   const { data, error, isLoading } = useApiRead<CityOption[]>(endpoint)
   return { cities: data?.data ?? [], loading: Boolean(endpoint) && isLoading, error }
+}
+
+export function useNigerianStates(enabled: boolean) {
+  return useApiRead<LocationOption[]>(enabled ? '/api/locations/states' : null)
+}
+
+export function useLocalAreas(state: string, enabled: boolean) {
+  return useApiRead<LocationOption[]>(
+    enabled && state
+      ? `/api/locations/local-areas?state=${encodeURIComponent(state)}`
+      : null,
+  )
 }

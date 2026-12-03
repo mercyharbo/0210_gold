@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
@@ -106,13 +106,13 @@ export const useCartStore = create<CartState>()(
   )
 )
 
+// Hydration state never changes after mount, so there is nothing to subscribe to.
+const subscribeToHydration = () => () => {}
+
 export function useCart() {
   const store = useCartStore()
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
+  // False on the server and during hydration, so the saved cart cannot cause a mismatch.
+  const mounted = useSyncExternalStore(subscribeToHydration, () => true, () => false)
 
   const items = mounted ? store.items : []
   const subtotal = mounted

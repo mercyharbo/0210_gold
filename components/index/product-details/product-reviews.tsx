@@ -16,9 +16,8 @@ type ProductReviewsProps = {
 export function ProductReviews({
   productId,
   productSlug,
-  initialReviews,
+  initialReviews: reviews,
 }: ProductReviewsProps) {
-  const [reviews, setReviews] = useState<StorefrontReview[]>(initialReviews)
   const [isFormOpen, setIsFormOpen] = useState(false)
   
   // Form State

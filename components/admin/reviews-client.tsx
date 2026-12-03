@@ -154,7 +154,7 @@ export function ReviewsClient({ initialReviews }: ReviewsClientProps) {
           prev.map((r) => (r.id === reviewId ? { ...r, status: newStatus } : r))
         )
         toast(`Review marked as ${newStatus}.`, 'success')
-      } catch (err: any) {
+      } catch {
         toast('Failed to update review status.', 'error')
       }
     })
@@ -174,7 +174,7 @@ export function ReviewsClient({ initialReviews }: ReviewsClientProps) {
             setReviews((prev) => prev.filter((r) => r.id !== reviewId))
             toast('Review deleted successfully.', 'success')
             setConfirmConfig((prev) => ({ ...prev, isOpen: false }))
-          } catch (err: any) {
+          } catch {
             toast('Failed to delete review.', 'error')
           }
         })
@@ -197,7 +197,7 @@ export function ReviewsClient({ initialReviews }: ReviewsClientProps) {
             toast(`${selectedIds.length} review(s) deleted.`, 'success')
             setSelectedIds([])
             setConfirmConfig((prev) => ({ ...prev, isOpen: false }))
-          } catch (err: any) {
+          } catch {
             toast('Failed to delete selected reviews.', 'error')
           }
         })
@@ -222,7 +222,7 @@ export function ReviewsClient({ initialReviews }: ReviewsClientProps) {
             toast(`Status updated to ${status} for ${selectedIds.length} review(s).`, 'success')
             setSelectedIds([])
             setConfirmConfig((prev) => ({ ...prev, isOpen: false }))
-          } catch (err: any) {
+          } catch {
             toast('Failed to update review status.', 'error')
           }
         })
@@ -355,16 +355,16 @@ export function ReviewsClient({ initialReviews }: ReviewsClientProps) {
                     Sort Reviews By
                   </label>
                   <div className='grid grid-cols-2 gap-2'>
-                    {[
+                    {([
                       { key: 'newest', label: 'Newest First' },
                       { key: 'oldest', label: 'Oldest First' },
                       { key: 'rating_high', label: 'Highest Rating' },
                       { key: 'rating_low', label: 'Lowest Rating' },
-                    ].map((opt) => (
+                    ] as const).map((opt) => (
                       <button
                         key={opt.key}
                         type='button'
-                        onClick={() => setSortBy(opt.key as any)}
+                        onClick={() => setSortBy(opt.key)}
                         className={`p-2.5 rounded-md border text-xs font-medium text-center transition-colors cursor-pointer ${
                           sortBy === opt.key
                             ? 'bg-black text-white border-black'

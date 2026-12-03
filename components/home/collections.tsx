@@ -13,7 +13,7 @@ export function HomeCollections({
   initial?: CatalogCategory[]
   start: 0 | 2
 }) {
-  const { data, error, isLoading, mutate } = useHomeCollections(initial)
+  const { data, error } = useHomeCollections(initial)
   const categories = data?.data
 
   const featured = categories

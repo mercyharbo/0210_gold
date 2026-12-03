@@ -4,6 +4,46 @@
  */
 
 export interface paths {
+    "/v1/locations/states": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Nigerian states and FCT
+         * @description Public GET; no authentication or CSRF token. Alphabetically ordered options from the bundled Nigerian dataset. Use value unchanged in address.state. Country stays Nigeria; no external location service is called.
+         */
+        get: operations["listNigerianStates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/locations/local-areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List a state's local government areas
+         * @description Public GET; no authentication or CSRF token. Required state query is case-sensitive and must match a value from /v1/locations/states. Alphabetically ordered LGAs, not cities or towns. Use value in address.local_area; address.locality is separate optional free text. Missing, empty or unknown state returns 422 with query.state field errors.
+         */
+        get: operations["listNigerianLocalAreas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/health": {
         parameters: {
             query?: never;
@@ -1012,13 +1052,13 @@ export interface paths {
         };
         /**
          * List your saved addresses
-         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Default first, then oldest creation timestamp and ID. No body.
+         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Cookie-authenticated browser mutations require a trusted Origin, the CSRF cookie and X-CSRF-Token from GET /v1/auth/csrf. The frontend useApiRequest hook handles these automatically. Valid bearer authentication remains supported for API clients. Path identifier is an address UUID. Required fields cannot be cleared; optional fields may be null. No body; not paginated. Default first, then oldest creation timestamp and ID. An empty account returns data=[].
          */
         get: operations["listOwnedAddresses"];
         put?: never;
         /**
          * Save a Nigerian delivery address
-         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. JSON address fields use bundled Nigerian state/FCT and local government area values. First address becomes default automatically. is_default=true atomically replaces the current default. Saved addresses do not alter placed orders.
+         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Cookie-authenticated browser mutations require a trusted Origin, the CSRF cookie and X-CSRF-Token from GET /v1/auth/csrf. The frontend useApiRequest hook handles these automatically. Valid bearer authentication remains supported for API clients. Path identifier is an address UUID. Required fields cannot be cleared; optional fields may be null. JSON address fields use /v1/locations/states and /v1/locations/local-areas values. First address becomes default automatically. is_default=true atomically replaces the current default. Saved addresses do not alter placed orders.
          */
         post: operations["createOwnedAddress"];
         delete?: never;
@@ -1039,14 +1079,14 @@ export interface paths {
         post?: never;
         /**
          * Delete your saved address
-         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. No body. If default, selects the oldest remaining address with ID as tie-breaker; otherwise leaves default unchanged. Existing order snapshots are preserved.
+         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Cookie-authenticated browser mutations require a trusted Origin, the CSRF cookie and X-CSRF-Token from GET /v1/auth/csrf. The frontend useApiRequest hook handles these automatically. Valid bearer authentication remains supported for API clients. Path identifier is an address UUID. Required fields cannot be cleared; optional fields may be null. No body. If default, selects the oldest remaining address with ID as tie-breaker; otherwise leaves default unchanged. Existing order snapshots are preserved.
          */
         delete: operations["deleteOwnedAddress"];
         options?: never;
         head?: never;
         /**
          * Edit your saved address
-         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Partial JSON update; merged address is validated. Required fields cannot be null. Change defaults through the separate default endpoint; country remains Nigeria.
+         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Cookie-authenticated browser mutations require a trusted Origin, the CSRF cookie and X-CSRF-Token from GET /v1/auth/csrf. The frontend useApiRequest hook handles these automatically. Valid bearer authentication remains supported for API clients. Path identifier is an address UUID. Required fields cannot be cleared; optional fields may be null. Partial JSON update; omitted fields stay unchanged and merged address is validated. Send state and its local_area together when changing state. country and is_default are forbidden; use the separate default endpoint.
          */
         patch: operations["patchOwnedAddress"];
         trace?: never;
@@ -1061,7 +1101,7 @@ export interface paths {
         get?: never;
         /**
          * Choose your default address
-         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. No body. Idempotent and serialized per customer; at most one address is default, including concurrent calls.
+         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Cookie-authenticated browser mutations require a trusted Origin, the CSRF cookie and X-CSRF-Token from GET /v1/auth/csrf. The frontend useApiRequest hook handles these automatically. Valid bearer authentication remains supported for API clients. Path identifier is an address UUID. Required fields cannot be cleared; optional fields may be null. No body. Idempotent and serialized per customer; at most one address is default, including concurrent calls.
          */
         put: operations["setDefaultAddress"];
         post?: never;
@@ -1461,97 +1501,179 @@ export interface components {
         };
         /** AddressCreate */
         AddressCreate: {
-            /** Label */
+            /**
+             * Label
+             * @description Optional address label, for example Home. Null means no label.
+             */
             label?: string | null;
-            /** Recipient Name */
+            /**
+             * Recipient Name
+             * @description Required recipient name, 2–200 characters.
+             */
             recipient_name: string;
-            /** Phone */
+            /**
+             * Phone
+             * @description Required phone: optional + then 7–30 digits, spaces, parentheses or hyphens.
+             */
             phone: string;
-            /** Address Line 1 */
+            /**
+             * Address Line 1
+             * @description Required street/building address, 5–1000 characters.
+             */
             address_line_1: string;
-            /** Address Line 2 */
+            /**
+             * Address Line 2
+             * @description Optional additional address information; null means absent.
+             */
             address_line_2?: string | null;
             /**
              * Country
+             * @description Only Nigeria is supported. Cannot be changed through PATCH.
              * @default Nigeria
              * @constant
              */
             country: "Nigeria";
-            /** State */
+            /**
+             * State
+             * @description Exact value from GET /v1/locations/states.
+             */
             state: string;
             /**
              * Local Area
-             * @description Local government area, distinct from locality.
+             * @description Exact LGA from GET /v1/locations/local-areas for state; not a city/town.
              */
             local_area: string;
-            /** Locality */
+            /**
+             * Locality
+             * @description Optional city/town/neighbourhood free text, separate from the LGA.
+             */
             locality?: string | null;
-            /** Postal Code */
+            /**
+             * Postal Code
+             * @description Optional postal code; at most 20 characters. No postal-code lookup is performed.
+             */
             postal_code?: string | null;
-            /** Delivery Notes */
+            /**
+             * Delivery Notes
+             * @description Optional delivery instructions; at most 1000 characters.
+             */
             delivery_notes?: string | null;
             /**
              * Is Default
+             * @description Make this address default. The first saved address becomes default automatically, even if false.
              * @default false
              */
             is_default: boolean;
         };
         /** AddressData */
         AddressData: {
-            /** Label */
+            /**
+             * Label
+             * @description Optional address label, for example Home. Null means no label.
+             */
             label?: string | null;
-            /** Recipient Name */
+            /**
+             * Recipient Name
+             * @description Required recipient name, 2–200 characters.
+             */
             recipient_name: string;
-            /** Phone */
+            /**
+             * Phone
+             * @description Required phone: optional + then 7–30 digits, spaces, parentheses or hyphens.
+             */
             phone: string;
-            /** Address Line 1 */
+            /**
+             * Address Line 1
+             * @description Required street/building address, 5–1000 characters.
+             */
             address_line_1: string;
-            /** Address Line 2 */
+            /**
+             * Address Line 2
+             * @description Optional additional address information; null means absent.
+             */
             address_line_2?: string | null;
             /**
              * Country
+             * @description Only Nigeria is supported. Cannot be changed through PATCH.
              * @default Nigeria
              * @constant
              */
             country: "Nigeria";
-            /** State */
+            /**
+             * State
+             * @description Exact value from GET /v1/locations/states.
+             */
             state: string;
             /**
              * Local Area
-             * @description Local government area, distinct from locality.
+             * @description Exact LGA from GET /v1/locations/local-areas for state; not a city/town.
              */
             local_area: string;
-            /** Locality */
+            /**
+             * Locality
+             * @description Optional city/town/neighbourhood free text, separate from the LGA.
+             */
             locality?: string | null;
-            /** Postal Code */
+            /**
+             * Postal Code
+             * @description Optional postal code; at most 20 characters. No postal-code lookup is performed.
+             */
             postal_code?: string | null;
-            /** Delivery Notes */
+            /**
+             * Delivery Notes
+             * @description Optional delivery instructions; at most 1000 characters.
+             */
             delivery_notes?: string | null;
-            /** Id */
+            /**
+             * Id
+             * @description Server-owned address UUID, used in address endpoint paths.
+             */
             id: string;
-            /** Is Default */
+            /**
+             * Is Default
+             * @description Whether this is the customer's current default address.
+             */
             is_default: boolean;
             /**
              * Created At
              * Format: date-time
+             * @description Server-owned ISO 8601 creation timestamp.
              */
             created_at: string;
         };
-        /** AddressPatch */
+        /**
+         * AddressPatch
+         * @description Omitted fields stay unchanged; null clears only optional address fields.
+         */
         AddressPatch: {
             /** Label */
             label?: string | null;
-            /** Recipient Name */
+            /**
+             * Recipient Name
+             * @description Omit to keep the name; explicit null is rejected when the merged address is validated.
+             */
             recipient_name?: string | null;
-            /** Phone */
+            /**
+             * Phone
+             * @description Omit to keep the phone; explicit null is rejected on merged validation.
+             */
             phone?: string | null;
-            /** Address Line 1 */
+            /**
+             * Address Line 1
+             * @description Omit to keep the street address; explicit null is rejected on merged validation.
+             */
             address_line_1?: string | null;
             /** Address Line 2 */
             address_line_2?: string | null;
-            /** State */
+            /**
+             * State
+             * @description Omit to keep; null is rejected. Send the matching local_area when changing state.
+             */
             state?: string | null;
-            /** Local Area */
+            /**
+             * Local Area
+             * @description Omit to keep; null is rejected. The merged state/LGA pair must be valid.
+             */
             local_area?: string | null;
             /** Locality */
             locality?: string | null;
@@ -2286,6 +2408,21 @@ export interface components {
             /** Message */
             message?: string | null;
         };
+        /** ApiSuccess[list[LocationOption]] */
+        ApiSuccess_list_LocationOption__: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            /** Data */
+            data: components["schemas"]["LocationOption"][];
+            /** Message */
+            message?: string | null;
+        };
         /** ApiSuccess[list[RateData]] */
         ApiSuccess_list_RateData__: {
             /**
@@ -2743,6 +2880,21 @@ export interface components {
              * @description NGN decimal amount, e.g. 5000.50; never kobo.
              */
             line_total: string;
+        };
+        /** LocationOption */
+        LocationOption: {
+            /**
+             * Label
+             * @description Human-readable state/FCT or local government area name.
+             * @example Lagos
+             */
+            label: string;
+            /**
+             * Value
+             * @description Exact value accepted by the address API; do not rename or change case.
+             * @example Lagos
+             */
+            value: string;
         };
         /**
          * LoginBody
@@ -3799,6 +3951,137 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listNigerianStates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description State/FCT options. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "States retrieved successfully.",
+                     *       "data": [
+                     *         {
+                     *           "label": "Lagos",
+                     *           "value": "Lagos"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_list_LocationOption__"];
+                };
+            };
+            /** @description Unexpected error; a sanitized error envelope is returned. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    listNigerianLocalAreas: {
+        parameters: {
+            query: {
+                /** @description Required exact state/FCT value from GET /v1/locations/states. Nigeria only. */
+                state: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Local government area options. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Local government areas retrieved successfully.",
+                     *       "data": [
+                     *         {
+                     *           "label": "Ikeja",
+                     *           "value": "Ikeja"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_list_LocationOption__"];
+                };
+            };
+            /** @description Missing or invalid state query. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "The request contains invalid fields.",
+                     *         "fieldErrors": {
+                     *           "query.state": [
+                     *             "Value error, Choose a valid Nigerian state or FCT."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Unexpected error; a sanitized error envelope is returned. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     health_v1_health_get: {
         parameters: {
             query?: never;
@@ -13973,7 +14256,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Addresses retrieved successfully.",
                      *       "data": [
                      *         {
                      *           "label": "Home",
@@ -13997,7 +14280,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiSuccess_list_AddressData__"];
                 };
             };
-            /** @description A valid Neon bearer token is required. */
+            /** @description Missing, invalid or expired authentication. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -14009,14 +14292,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "A valid Neon bearer token is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Email verification or administrator access is required. */
+            /** @description Email verification or cookie origin/CSRF check failed. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -14027,15 +14310,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 403,
                      *       "error": {
-                     *         "code": "FORBIDDEN",
-                     *         "message": "Email verification or administrator access is required."
+                     *         "code": "EMAIL_NOT_VERIFIED",
+                     *         "message": "Verify your email before continuing."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The requested resource was not found or does not belong to this customer. */
+            /** @description Address missing or owned by a different customer. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -14046,15 +14329,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 404,
                      *       "error": {
-                     *         "code": "ORDER_NOT_FOUND",
-                     *         "message": "The requested resource was not found or does not belong to this customer."
+                     *         "code": "ADDRESS_NOT_FOUND",
+                     *         "message": "Address was not found."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Quote, stock, idempotency key or order state conflicts with the request. */
+            /** @description The verified identity has no application profile. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -14065,15 +14348,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 409,
                      *       "error": {
-                     *         "code": "ORDER_CONFLICT",
-                     *         "message": "Quote, stock, idempotency key or order state conflicts with the request."
+                     *         "code": "PROFILE_NOT_INITIALIZED",
+                     *         "message": "Initialize your profile to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Invalid fields; see error.fieldErrors. */
+            /** @description Invalid payload/path; merged PATCH validation may use INVALID_ADDRESS. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -14085,10 +14368,10 @@ export interface operations {
                      *       "status": 422,
                      *       "error": {
                      *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; see error.fieldErrors.",
+                     *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "items.0.quantity": [
-                     *             "Quantity must be a positive whole number."
+                     *           "local_area": [
+                     *             "Value error, Choose a local government area belonging to the selected state."
                      *           ]
                      *         }
                      *       }
@@ -14097,7 +14380,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The request could not be completed. */
+            /** @description Unexpected error; details are not exposed. */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -14116,7 +14399,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Database or payment provider is unavailable or not configured. */
+            /** @description Authentication or database dependency unavailable. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -14127,8 +14410,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *         "code": "AUTH_UNAVAILABLE",
+                     *         "message": "Authentication is temporarily unavailable."
                      *       }
                      *     }
                      */
@@ -14141,7 +14424,9 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Required with BackendSession cookies; obtain from GET /v1/auth/csrf. Not required with bearer-only authentication. */
+                /** @description Required trusted application origin for cookie-authenticated mutations; forwarded by the frontend proxy. */
+                Origin?: string;
+                /** @description Required with cookie authentication: token from GET /v1/auth/csrf and its cookie. useApiRequest supplies it. */
                 "X-CSRF-Token"?: string;
             };
             path?: never;
@@ -14161,7 +14446,8 @@ export interface operations {
                  *       "local_area": "Ikeja",
                  *       "locality": null,
                  *       "postal_code": null,
-                 *       "delivery_notes": null
+                 *       "delivery_notes": null,
+                 *       "is_default": false
                  *     }
                  */
                 "application/json": components["schemas"]["AddressCreate"];
@@ -14178,7 +14464,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 201,
-                     *       "message": null,
+                     *       "message": "Address saved successfully.",
                      *       "data": {
                      *         "label": "Home",
                      *         "recipient_name": "Ada James",
@@ -14200,7 +14486,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiSuccess_AddressData_"];
                 };
             };
-            /** @description A valid Neon bearer token is required. */
+            /** @description Missing, invalid or expired authentication. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -14212,14 +14498,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "A valid Neon bearer token is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Email verification or administrator access is required. */
+            /** @description Email verification or cookie origin/CSRF check failed. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -14230,15 +14516,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 403,
                      *       "error": {
-                     *         "code": "FORBIDDEN",
-                     *         "message": "Email verification or administrator access is required."
+                     *         "code": "EMAIL_NOT_VERIFIED",
+                     *         "message": "Verify your email before continuing."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The requested resource was not found or does not belong to this customer. */
+            /** @description Address missing or owned by a different customer. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -14249,15 +14535,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 404,
                      *       "error": {
-                     *         "code": "ORDER_NOT_FOUND",
-                     *         "message": "The requested resource was not found or does not belong to this customer."
+                     *         "code": "ADDRESS_NOT_FOUND",
+                     *         "message": "Address was not found."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Quote, stock, idempotency key or order state conflicts with the request. */
+            /** @description The verified identity has no application profile. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -14268,15 +14554,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 409,
                      *       "error": {
-                     *         "code": "ORDER_CONFLICT",
-                     *         "message": "Quote, stock, idempotency key or order state conflicts with the request."
+                     *         "code": "PROFILE_NOT_INITIALIZED",
+                     *         "message": "Initialize your profile to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Invalid fields; see error.fieldErrors. */
+            /** @description Invalid payload/path; merged PATCH validation may use INVALID_ADDRESS. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -14288,10 +14574,10 @@ export interface operations {
                      *       "status": 422,
                      *       "error": {
                      *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; see error.fieldErrors.",
+                     *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "items.0.quantity": [
-                     *             "Quantity must be a positive whole number."
+                     *           "local_area": [
+                     *             "Value error, Choose a local government area belonging to the selected state."
                      *           ]
                      *         }
                      *       }
@@ -14300,7 +14586,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The request could not be completed. */
+            /** @description Unexpected error; details are not exposed. */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -14319,7 +14605,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Database or payment provider is unavailable or not configured. */
+            /** @description Authentication or database dependency unavailable. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -14330,8 +14616,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *         "code": "AUTH_UNAVAILABLE",
+                     *         "message": "Authentication is temporarily unavailable."
                      *       }
                      *     }
                      */
@@ -14344,7 +14630,9 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Required with BackendSession cookies; obtain from GET /v1/auth/csrf. Not required with bearer-only authentication. */
+                /** @description Required trusted application origin for cookie-authenticated mutations; forwarded by the frontend proxy. */
+                Origin?: string;
+                /** @description Required with cookie authentication: token from GET /v1/auth/csrf and its cookie. useApiRequest supplies it. */
                 "X-CSRF-Token"?: string;
             };
             path: {
@@ -14364,7 +14652,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Address deleted successfully.",
                      *       "data": {
                      *         "deleted": true
                      *       }
@@ -14373,7 +14661,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiSuccess_Deleted_"];
                 };
             };
-            /** @description A valid Neon bearer token is required. */
+            /** @description Missing, invalid or expired authentication. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -14385,14 +14673,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "A valid Neon bearer token is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Email verification or administrator access is required. */
+            /** @description Email verification or cookie origin/CSRF check failed. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -14403,15 +14691,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 403,
                      *       "error": {
-                     *         "code": "FORBIDDEN",
-                     *         "message": "Email verification or administrator access is required."
+                     *         "code": "EMAIL_NOT_VERIFIED",
+                     *         "message": "Verify your email before continuing."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The requested resource was not found or does not belong to this customer. */
+            /** @description Address missing or owned by a different customer. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -14422,15 +14710,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 404,
                      *       "error": {
-                     *         "code": "ORDER_NOT_FOUND",
-                     *         "message": "The requested resource was not found or does not belong to this customer."
+                     *         "code": "ADDRESS_NOT_FOUND",
+                     *         "message": "Address was not found."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Quote, stock, idempotency key or order state conflicts with the request. */
+            /** @description The verified identity has no application profile. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -14441,15 +14729,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 409,
                      *       "error": {
-                     *         "code": "ORDER_CONFLICT",
-                     *         "message": "Quote, stock, idempotency key or order state conflicts with the request."
+                     *         "code": "PROFILE_NOT_INITIALIZED",
+                     *         "message": "Initialize your profile to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Invalid fields; see error.fieldErrors. */
+            /** @description Invalid payload/path; merged PATCH validation may use INVALID_ADDRESS. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -14461,10 +14749,10 @@ export interface operations {
                      *       "status": 422,
                      *       "error": {
                      *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; see error.fieldErrors.",
+                     *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "items.0.quantity": [
-                     *             "Quantity must be a positive whole number."
+                     *           "local_area": [
+                     *             "Value error, Choose a local government area belonging to the selected state."
                      *           ]
                      *         }
                      *       }
@@ -14473,7 +14761,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The request could not be completed. */
+            /** @description Unexpected error; details are not exposed. */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -14492,7 +14780,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Database or payment provider is unavailable or not configured. */
+            /** @description Authentication or database dependency unavailable. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -14503,8 +14791,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *         "code": "AUTH_UNAVAILABLE",
+                     *         "message": "Authentication is temporarily unavailable."
                      *       }
                      *     }
                      */
@@ -14517,7 +14805,9 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Required with BackendSession cookies; obtain from GET /v1/auth/csrf. Not required with bearer-only authentication. */
+                /** @description Required trusted application origin for cookie-authenticated mutations; forwarded by the frontend proxy. */
+                Origin?: string;
+                /** @description Required with cookie authentication: token from GET /v1/auth/csrf and its cookie. useApiRequest supplies it. */
                 "X-CSRF-Token"?: string;
             };
             path: {
@@ -14546,12 +14836,12 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Address updated successfully.",
                      *       "data": {
                      *         "label": "Home",
                      *         "recipient_name": "Ada James",
                      *         "phone": "+2348012345678",
-                     *         "address_line_1": "12 Example Street",
+                     *         "address_line_1": "14 Example Street",
                      *         "address_line_2": null,
                      *         "country": "Nigeria",
                      *         "state": "Lagos",
@@ -14568,7 +14858,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiSuccess_AddressData_"];
                 };
             };
-            /** @description A valid Neon bearer token is required. */
+            /** @description Missing, invalid or expired authentication. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -14580,14 +14870,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "A valid Neon bearer token is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Email verification or administrator access is required. */
+            /** @description Email verification or cookie origin/CSRF check failed. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -14598,15 +14888,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 403,
                      *       "error": {
-                     *         "code": "FORBIDDEN",
-                     *         "message": "Email verification or administrator access is required."
+                     *         "code": "EMAIL_NOT_VERIFIED",
+                     *         "message": "Verify your email before continuing."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The requested resource was not found or does not belong to this customer. */
+            /** @description Address missing or owned by a different customer. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -14617,15 +14907,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 404,
                      *       "error": {
-                     *         "code": "ORDER_NOT_FOUND",
-                     *         "message": "The requested resource was not found or does not belong to this customer."
+                     *         "code": "ADDRESS_NOT_FOUND",
+                     *         "message": "Address was not found."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Quote, stock, idempotency key or order state conflicts with the request. */
+            /** @description The verified identity has no application profile. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -14636,15 +14926,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 409,
                      *       "error": {
-                     *         "code": "ORDER_CONFLICT",
-                     *         "message": "Quote, stock, idempotency key or order state conflicts with the request."
+                     *         "code": "PROFILE_NOT_INITIALIZED",
+                     *         "message": "Initialize your profile to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Invalid fields; see error.fieldErrors. */
+            /** @description Invalid payload/path; merged PATCH validation may use INVALID_ADDRESS. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -14656,10 +14946,10 @@ export interface operations {
                      *       "status": 422,
                      *       "error": {
                      *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; see error.fieldErrors.",
+                     *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "items.0.quantity": [
-                     *             "Quantity must be a positive whole number."
+                     *           "local_area": [
+                     *             "Value error, Choose a local government area belonging to the selected state."
                      *           ]
                      *         }
                      *       }
@@ -14668,7 +14958,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The request could not be completed. */
+            /** @description Unexpected error; details are not exposed. */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -14687,7 +14977,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Database or payment provider is unavailable or not configured. */
+            /** @description Authentication or database dependency unavailable. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -14698,8 +14988,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *         "code": "AUTH_UNAVAILABLE",
+                     *         "message": "Authentication is temporarily unavailable."
                      *       }
                      *     }
                      */
@@ -14712,7 +15002,9 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Required with BackendSession cookies; obtain from GET /v1/auth/csrf. Not required with bearer-only authentication. */
+                /** @description Required trusted application origin for cookie-authenticated mutations; forwarded by the frontend proxy. */
+                Origin?: string;
+                /** @description Required with cookie authentication: token from GET /v1/auth/csrf and its cookie. useApiRequest supplies it. */
                 "X-CSRF-Token"?: string;
             };
             path: {
@@ -14732,7 +15024,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Default address updated successfully.",
                      *       "data": {
                      *         "label": "Home",
                      *         "recipient_name": "Ada James",
@@ -14754,7 +15046,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiSuccess_AddressData_"];
                 };
             };
-            /** @description A valid Neon bearer token is required. */
+            /** @description Missing, invalid or expired authentication. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -14766,14 +15058,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "A valid Neon bearer token is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Email verification or administrator access is required. */
+            /** @description Email verification or cookie origin/CSRF check failed. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -14784,15 +15076,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 403,
                      *       "error": {
-                     *         "code": "FORBIDDEN",
-                     *         "message": "Email verification or administrator access is required."
+                     *         "code": "EMAIL_NOT_VERIFIED",
+                     *         "message": "Verify your email before continuing."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The requested resource was not found or does not belong to this customer. */
+            /** @description Address missing or owned by a different customer. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -14803,15 +15095,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 404,
                      *       "error": {
-                     *         "code": "ORDER_NOT_FOUND",
-                     *         "message": "The requested resource was not found or does not belong to this customer."
+                     *         "code": "ADDRESS_NOT_FOUND",
+                     *         "message": "Address was not found."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Quote, stock, idempotency key or order state conflicts with the request. */
+            /** @description The verified identity has no application profile. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -14822,15 +15114,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 409,
                      *       "error": {
-                     *         "code": "ORDER_CONFLICT",
-                     *         "message": "Quote, stock, idempotency key or order state conflicts with the request."
+                     *         "code": "PROFILE_NOT_INITIALIZED",
+                     *         "message": "Initialize your profile to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Invalid fields; see error.fieldErrors. */
+            /** @description Invalid payload/path; merged PATCH validation may use INVALID_ADDRESS. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -14842,10 +15134,10 @@ export interface operations {
                      *       "status": 422,
                      *       "error": {
                      *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; see error.fieldErrors.",
+                     *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "items.0.quantity": [
-                     *             "Quantity must be a positive whole number."
+                     *           "local_area": [
+                     *             "Value error, Choose a local government area belonging to the selected state."
                      *           ]
                      *         }
                      *       }
@@ -14854,7 +15146,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The request could not be completed. */
+            /** @description Unexpected error; details are not exposed. */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -14873,7 +15165,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Database or payment provider is unavailable or not configured. */
+            /** @description Authentication or database dependency unavailable. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -14884,8 +15176,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *         "code": "AUTH_UNAVAILABLE",
+                     *         "message": "Authentication is temporarily unavailable."
                      *       }
                      *     }
                      */

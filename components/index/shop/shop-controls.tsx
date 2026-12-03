@@ -12,12 +12,8 @@ type ShopControlsProps = {
   maxPrice: string
   onMinPriceChange: (val: string) => void
   onMaxPriceChange: (val: string) => void
-  selectedMaterial: string
-  onMaterialChange: (val: string) => void
   onResetFilters: () => void
 }
-
-const materials = ['All Materials', '18k Gold', '22k Gold', 'Sterling Silver', 'Luxury Fashion']
 
 export function ShopControls({
   activeCategory,
@@ -31,8 +27,6 @@ export function ShopControls({
   maxPrice,
   onMinPriceChange,
   onMaxPriceChange,
-  selectedMaterial,
-  onMaterialChange,
   onResetFilters,
 }: ShopControlsProps) {
   const hasActiveFilters =
@@ -40,8 +34,7 @@ export function ShopControls({
     query !== '' ||
     sort !== 'featured' ||
     minPrice !== '' ||
-    maxPrice !== '' ||
-    selectedMaterial !== 'All Materials'
+    maxPrice !== ''
 
   return (
     <div className='space-y-5 border-y border-black/10 py-5'>

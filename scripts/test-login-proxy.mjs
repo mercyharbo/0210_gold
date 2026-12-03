@@ -13,12 +13,12 @@ function load(file) {
   const source = ts.transpileModule(fs.readFileSync(resolved, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText
-  const module = { exports: {} }
+  const compiledModule = { exports: {} }
   const localRequire = (name) => name === 'server-only' ? {} : name.startsWith('@/') ? load(`${name.slice(2)}.ts`) :
     name.startsWith('.') ? load(path.resolve(path.dirname(resolved), `${name}.ts`)) : require(name)
-  new Function('require', 'module', 'exports', source)(localRequire, module, module.exports)
-  loaded.set(resolved, module.exports)
-  return module.exports
+  new Function('require', 'module', 'exports', source)(localRequire, compiledModule, compiledModule.exports)
+  loaded.set(resolved, compiledModule.exports)
+  return compiledModule.exports
 }
 const { getBackendPath, proxyBackendRequest } = load('lib/api/backend-proxy.ts')
 const { loginDestination, verifiedSessionRole } = load('lib/auth/login-destination.ts')

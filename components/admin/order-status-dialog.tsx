@@ -47,8 +47,8 @@ export function OrderStatusDialog({
         await updateOrderStatusAction(orderId, status, paymentStatus)
         toast(`Order #${orderNumber} updated successfully.`, 'success')
         onClose()
-      } catch (err: any) {
-        setError(err.message || 'Failed to update order status.')
+      } catch (err: unknown) {
+        setError((err instanceof Error && err.message) || 'Failed to update order status.')
       }
     })
   }

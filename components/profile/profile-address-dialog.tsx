@@ -1,5 +1,6 @@
 'use client'
 
+import { ApiFeedback } from '@/components/ui/api-feedback'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -21,37 +22,80 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { NIGERIA_STATES } from '@/lib/data/nigeria-states'
+import { useApiRequest } from '@/hooks/use-api-request'
+import { useLocalAreas, useNigerianStates } from '@/hooks/use-location-options'
+import { ApiError } from '@/lib/api/client'
 import {
   accountAddressSchema,
+  changedAddressFields,
+  createAddressPayload,
   defaultAddressFormValues,
   type AccountAddress,
   type AccountAddressFormValues,
 } from '@/lib/validations/account-address'
+import { useToast } from '@/stores/hooks/use-toast'
+import type { AddressCreate, AddressPatch } from '@/types/account'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
+
+// Visual order, used to focus the first invalid field.
+const fieldOrder = [
+  'label',
+  'recipient_name',
+  'phone',
+  'address_line_1',
+  'address_line_2',
+  'state',
+  'local_area',
+  'locality',
+  'postal_code',
+  'delivery_notes',
+] as const
+
+const requiredFields = [
+  'recipient_name',
+  'phone',
+  'address_line_1',
+  'state',
+  'local_area',
+] as const
 
 interface ProfileAddressDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   address?: AccountAddress | null
+  onSaved: () => Promise<void>
 }
 
 export function ProfileAddressDialog({
   open,
   onOpenChange,
   address,
+  onSaved,
 }: ProfileAddressDialogProps) {
+  const { toast } = useToast()
+  const { execute, loading } = useApiRequest<
+    AccountAddress,
+    AddressCreate | AddressPatch
+  >()
   const form = useForm<AccountAddressFormValues>({
     resolver: zodResolver(accountAddressSchema),
     defaultValues: defaultAddressFormValues(address),
+    shouldFocusError: false,
   })
 
   const selectedState = useWatch({ control: form.control, name: 'state' })
-  // The bundled dataset calls these entries “cities”; they are local government areas.
-  const localAreas =
-    NIGERIA_STATES.find((entry) => entry.state === selectedState)?.cities ?? []
+  const requiredValues = useWatch({
+    control: form.control,
+    name: requiredFields,
+  })
+  // Styling only: Save stays clickable so missing fields can be explained.
+  const requiredFieldsFilled = requiredValues.every((value) => value?.trim())
+  const statesRead = useNigerianStates(open)
+  const areasRead = useLocalAreas(selectedState, open)
+  const states = statesRead.data?.data ?? []
+  const localAreas = areasRead.data?.data ?? []
   const { errors } = form.formState
 
   useEffect(() => {
@@ -60,9 +104,97 @@ export function ProfileAddressDialog({
     }
   }, [open, address, form])
 
+  function focusFirstInvalid(invalidFields: object) {
+    const firstInvalid = fieldOrder.find((name) => name in invalidFields)
+    if (firstInvalid) form.setFocus(firstInvalid)
+  }
+
+  function handleInvalidFields(invalidFields: object) {
+    focusFirstInvalid(invalidFields)
+    toast('Check the highlighted fields.', 'failure')
+  }
+
+  function handleCreateAddress(values: AccountAddressFormValues) {
+    return execute('post', '/account/addresses', createAddressPayload(values))
+  }
+
+  function handleUpdateAddress(id: string, changes: AddressPatch) {
+    return execute('patch', `/account/addresses/${id}`, changes)
+  }
+
+  async function onSubmit(values: AccountAddressFormValues) {
+    if (loading) return
+
+    // Check only lists that loaded; the backend still validates the state/LGA pair.
+    if (
+      statesRead.data?.data &&
+      !states.some((option) => option.value === values.state)
+    ) {
+      form.setError('state', { message: 'Choose a state or FCT from the list.' })
+      handleInvalidFields({ state: true })
+      return
+    }
+
+    if (
+      areasRead.data?.data &&
+      !localAreas.some((option) => option.value === values.local_area)
+    ) {
+      form.setError('local_area', {
+        message: 'Choose a local government area in the selected state.',
+      })
+      handleInvalidFields({ local_area: true })
+      return
+    }
+
+    const changes = address ? changedAddressFields(values, address) : null
+
+    if (changes && !Object.keys(changes).length) {
+      toast('There are no changes to save.', 'info')
+      return
+    }
+
+    try {
+      const response =
+        address && changes
+          ? await handleUpdateAddress(address.id, changes)
+          : await handleCreateAddress(values)
+
+      toast(response.message || 'Address saved.', 'success')
+    } catch (failure: unknown) {
+      if (failure instanceof ApiError && failure.fieldErrors) {
+        for (const name of fieldOrder) {
+          const message = failure.fieldErrors[name]?.[0]
+          if (message) form.setError(name, { message })
+        }
+
+        focusFirstInvalid(failure.fieldErrors)
+      }
+
+      toast(
+        failure instanceof Error
+          ? failure.message
+          : 'Unable to save this address. Try again.',
+        'failure',
+      )
+      return
+    }
+
+    form.reset(defaultAddressFormValues())
+    onOpenChange(false)
+    await onSaved()
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='max-h-[90vh] scrollbar-hide overflow-y-auto rounded-none bg-white text-black sm:max-w-xl'>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!loading) onOpenChange(nextOpen)
+      }}
+    >
+      <DialogContent
+        showCloseButton={!loading}
+        className='max-h-[90vh] scrollbar-hide overflow-y-auto rounded-none bg-white text-black sm:max-w-xl'
+      >
         <DialogHeader className='gap-1.5 text-left'>
           <DialogTitle className='text-xl font-semibold text-black'>
             {address ? 'Edit address' : 'Add address'}
@@ -73,7 +205,7 @@ export function ProfileAddressDialog({
         </DialogHeader>
 
         <form
-          onSubmit={form.handleSubmit(() => {})}
+          onSubmit={form.handleSubmit(onSubmit, handleInvalidFields)}
           noValidate
           className='flex flex-col gap-5'
         >
@@ -86,6 +218,7 @@ export function ProfileAddressDialog({
                   placeholder='Home, Office'
                   aria-invalid={Boolean(errors.label)}
                   className='h-11 rounded-none border-gray-300 bg-white'
+                  readOnly={loading}
                   {...form.register('label')}
                 />
                 <FieldError errors={[errors.label]} />
@@ -103,6 +236,7 @@ export function ProfileAddressDialog({
                   autoComplete='name'
                   aria-invalid={Boolean(errors.recipient_name)}
                   className='h-11 rounded-none border-gray-300 bg-white'
+                  readOnly={loading}
                   {...form.register('recipient_name')}
                 />
                 <FieldError errors={[errors.recipient_name]} />
@@ -118,6 +252,7 @@ export function ProfileAddressDialog({
                   autoComplete='tel'
                   aria-invalid={Boolean(errors.phone)}
                   className='h-11 rounded-none border-gray-300 bg-white'
+                  readOnly={loading}
                   {...form.register('phone')}
                 />
                 <FieldError errors={[errors.phone]} />
@@ -144,6 +279,7 @@ export function ProfileAddressDialog({
                 autoComplete='address-line1'
                 aria-invalid={Boolean(errors.address_line_1)}
                 className='h-11 rounded-none border-gray-300 bg-white'
+                readOnly={loading}
                 {...form.register('address_line_1')}
               />
               <FieldError errors={[errors.address_line_1]} />
@@ -161,6 +297,7 @@ export function ProfileAddressDialog({
                 autoComplete='address-line2'
                 aria-invalid={Boolean(errors.address_line_2)}
                 className='h-11 rounded-none border-gray-300 bg-white'
+                readOnly={loading}
                 {...form.register('address_line_2')}
               />
               <FieldError errors={[errors.address_line_2]} />
@@ -178,9 +315,16 @@ export function ProfileAddressDialog({
                     <FieldLabel htmlFor='address-state'>State / FCT</FieldLabel>
                     <Select
                       value={field.value}
+                      disabled={!statesRead.data?.data}
                       onValueChange={(value) => {
+                        // Radix can emit an empty value while its options load.
+                        if (loading || !value || value === field.value) return
+
                         field.onChange(value)
-                        form.setValue('local_area', '', { shouldDirty: true })
+                        form.setValue('local_area', '', {
+                          shouldDirty: true,
+                          shouldValidate: form.formState.isSubmitted,
+                        })
                       }}
                     >
                       <SelectTrigger
@@ -190,19 +334,35 @@ export function ProfileAddressDialog({
                         aria-invalid={Boolean(fieldState.error)}
                         className='h-11 w-full rounded-none border-gray-300 bg-white data-[size=default]:h-11'
                       >
-                        <SelectValue placeholder='Choose a state' />
+                        <SelectValue placeholder='Choose a state'>
+                          {field.value}
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         <SelectGroup>
-                          {NIGERIA_STATES.map((entry) => (
-                            <SelectItem key={entry.state} value={entry.state}>
-                              {entry.state}
+                          {states.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
                             </SelectItem>
                           ))}
                         </SelectGroup>
                       </SelectContent>
                     </Select>
                     <FieldError errors={[fieldState.error]} />
+
+                    {statesRead.isLoading && !statesRead.error && (
+                      <p role='status' className='text-xs text-gray-600'>
+                        Loading states...
+                      </p>
+                    )}
+                    {statesRead.error && (
+                      <ApiFeedback
+                        error
+                        message={statesRead.error.message}
+                        onRetry={() => void statesRead.mutate()}
+                        isRetrying={statesRead.isValidating}
+                      />
+                    )}
                   </Field>
                 )}
               />
@@ -220,8 +380,10 @@ export function ProfileAddressDialog({
                     </FieldLabel>
                     <Select
                       value={field.value}
-                      onValueChange={field.onChange}
-                      disabled={!selectedState}
+                      onValueChange={(value) => {
+                        if (!loading && value) field.onChange(value)
+                      }}
+                      disabled={!selectedState || !areasRead.data?.data}
                     >
                       <SelectTrigger
                         id='address-local-area'
@@ -230,19 +392,35 @@ export function ProfileAddressDialog({
                         aria-invalid={Boolean(fieldState.error)}
                         className='h-11 w-full rounded-none border-gray-300 bg-white data-[size=default]:h-11'
                       >
-                        <SelectValue placeholder='Choose a local government area' />
+                        <SelectValue placeholder='Choose a local government area'>
+                          {field.value}
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         <SelectGroup>
-                          {localAreas.map((area) => (
-                            <SelectItem key={area} value={area}>
-                              {area}
+                          {localAreas.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
                             </SelectItem>
                           ))}
                         </SelectGroup>
                       </SelectContent>
                     </Select>
                     <FieldError errors={[fieldState.error]} />
+
+                    {areasRead.isLoading && !areasRead.error && (
+                      <p role='status' className='text-xs text-gray-600'>
+                        Loading local government areas...
+                      </p>
+                    )}
+                    {areasRead.error && (
+                      <ApiFeedback
+                        error
+                        message={areasRead.error.message}
+                        onRetry={() => void areasRead.mutate()}
+                        isRetrying={areasRead.isValidating}
+                      />
+                    )}
                   </Field>
                 )}
               />
@@ -257,6 +435,7 @@ export function ProfileAddressDialog({
                   id='address-locality'
                   aria-invalid={Boolean(errors.locality)}
                   className='h-11 rounded-none border-gray-300 bg-white'
+                  readOnly={loading}
                   {...form.register('locality')}
                 />
                 <FieldError errors={[errors.locality]} />
@@ -274,6 +453,7 @@ export function ProfileAddressDialog({
                   autoComplete='postal-code'
                   aria-invalid={Boolean(errors.postal_code)}
                   className='h-11 rounded-none border-gray-300 bg-white'
+                  readOnly={loading}
                   {...form.register('postal_code')}
                 />
                 <FieldError errors={[errors.postal_code]} />
@@ -292,6 +472,7 @@ export function ProfileAddressDialog({
                 rows={2}
                 aria-invalid={Boolean(errors.delivery_notes)}
                 className='rounded-none border-gray-300 bg-white'
+                readOnly={loading}
                 {...form.register('delivery_notes')}
               />
               <FieldError errors={[errors.delivery_notes]} />
@@ -301,40 +482,61 @@ export function ProfileAddressDialog({
               control={form.control}
               name='is_default'
               render={({ field }) => (
-                <label
-                  htmlFor='address-is-default'
-                  className='flex cursor-pointer items-center gap-3 text-sm text-black'
-                >
-                  <Checkbox
-                    id='address-is-default'
-                    checked={field.value}
-                    onCheckedChange={(checked) =>
-                      field.onChange(checked === true)
-                    }
-                    className='rounded-none border-gray-400 data-[state=checked]:border-black data-[state=checked]:bg-black data-[state=checked]:text-white'
-                  />
-                  <span>Set as default delivery address</span>
-                </label>
+                <div className='flex flex-col gap-2'>
+                  <label
+                    htmlFor='address-is-default'
+                    className='flex cursor-pointer items-center gap-3 text-sm text-black has-disabled:cursor-not-allowed'
+                  >
+                    <Checkbox
+                      id='address-is-default'
+                      ref={field.ref}
+                      checked={field.value}
+                      disabled={Boolean(address)}
+                      aria-describedby={
+                        address ? 'address-is-default-help' : undefined
+                      }
+                      onCheckedChange={(checked) => {
+                        if (!loading) field.onChange(checked === true)
+                      }}
+                      className='rounded-none border-gray-400 data-[state=checked]:border-black data-[state=checked]:bg-black data-[state=checked]:text-white'
+                    />
+                    <span>Set as default delivery address</span>
+                  </label>
+                  {address && (
+                    <p
+                      id='address-is-default-help'
+                      className='text-xs text-gray-600'
+                    >
+                      To change your default, use “Set as default” on an address
+                      card.
+                    </p>
+                  )}
+                </div>
               )}
             />
           </FieldGroup>
-
-          <p className='text-xs text-gray-600'>
-            Saving addresses is currently unavailable while account services are
-            being connected.
-          </p>
 
           <DialogFooter className='gap-2 bg-transparent sm:justify-end'>
             <Button
               type='button'
               variant='outline'
+              disabled={loading}
               onClick={() => onOpenChange(false)}
               className='rounded-none border-gray-300'
             >
               Cancel
             </Button>
-            <Button type='submit' disabled className='rounded-none'>
-              Save address
+            <Button
+              type='submit'
+              // disabled={loading}
+              aria-busy={loading}
+              className={
+                requiredFieldsFilled
+                  ? 'rounded-none bg-black text-white hover:bg-gray-800'
+                  : 'rounded-none bg-gray-200 text-gray-700 hover:bg-gray-300'
+              }
+            >
+              {loading ? 'Saving...' : 'Save address'}
             </Button>
           </DialogFooter>
         </form>

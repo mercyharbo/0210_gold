@@ -1,5 +1,6 @@
 'use client'
 
+import { ApiFeedback } from '@/components/ui/api-feedback'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useAccountPreferences } from '@/hooks/use-account-endpoint'
@@ -21,9 +22,9 @@ export function ProfilePreferencesTab({
     data: preferencesData,
     isLoading: isPreferencesLoading,
     error: preferencesError,
+    isValidating: isPreferencesValidating,
+    mutate: refreshPreferences,
   } = useAccountPreferences()
-
-  console.log('preferencesData', preferencesData)
 
   const form = useForm<PreferencesFormValues>({
     defaultValues: {
@@ -58,69 +59,86 @@ export function ProfilePreferencesTab({
         </p>
       </div>
 
-      <form
-        onSubmit={form.handleSubmit(() => {})}
-        className='flex flex-col gap-6'
-      >
-        {categories.length > 0 ? (
-          <fieldset className='flex flex-col gap-3'>
-            <legend className='sr-only'>Jewellery collections</legend>
-            <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
-              {categories.map((category) => {
-                const isSelected = selectedIds.includes(category.id)
-                const checkboxId = `preference-category-${category.id}`
+      {isPreferencesLoading && !preferencesError && (
+        <p role='status' className='text-sm text-gray-600'>
+          Loading preferences...
+        </p>
+      )}
 
-                return (
-                  <label
-                    key={category.id}
-                    htmlFor={checkboxId}
-                    className={`flex cursor-pointer items-start gap-3 border p-4 transition-colors ${
-                      isSelected
-                        ? 'border-black bg-gray-50'
-                        : 'border-gray-200 bg-white hover:border-gray-400'
-                    }`}
-                  >
-                    <Checkbox
-                      id={checkboxId}
-                      checked={isSelected}
-                      onCheckedChange={(checked) =>
-                        toggleCategory(category.id, checked === true)
-                      }
-                      className='rounded-none border-gray-400 data-[state=checked]:border-black data-[state=checked]:bg-black data-[state=checked]:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e10600]'
-                    />
-                    <span className='flex flex-col gap-1'>
-                      <span className='text-sm font-medium text-black'>
-                        {category.name}
-                      </span>
-                      {category.description && (
-                        <span className='text-xs text-gray-600'>
-                          {category.description}
+      {preferencesError && (
+        <ApiFeedback
+          error
+          message={preferencesError.message}
+          onRetry={() => void refreshPreferences()}
+          isRetrying={isPreferencesValidating}
+        />
+      )}
+
+      {preferencesData && (
+        <form
+          onSubmit={form.handleSubmit(() => {})}
+          className='flex flex-col gap-6'
+        >
+          {categories.length > 0 ? (
+            <fieldset className='flex flex-col gap-3'>
+              <legend className='sr-only'>Jewellery collections</legend>
+              <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+                {categories.map((category) => {
+                  const isSelected = selectedIds.includes(category.id)
+                  const checkboxId = `preference-category-${category.id}`
+
+                  return (
+                    <label
+                      key={category.id}
+                      htmlFor={checkboxId}
+                      className={`flex cursor-pointer items-start gap-3 border p-4 transition-colors ${
+                        isSelected
+                          ? 'border-black bg-gray-50'
+                          : 'border-gray-200 bg-white hover:border-gray-400'
+                      }`}
+                    >
+                      <Checkbox
+                        id={checkboxId}
+                        checked={isSelected}
+                        onCheckedChange={(checked) =>
+                          toggleCategory(category.id, checked === true)
+                        }
+                        className='rounded-none border-gray-400 data-[state=checked]:border-black data-[state=checked]:bg-black data-[state=checked]:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e10600]'
+                      />
+                      <span className='flex flex-col gap-1'>
+                        <span className='text-sm font-medium text-black'>
+                          {category.name}
                         </span>
-                      )}
-                    </span>
-                  </label>
-                )
-              })}
+                        {category.description && (
+                          <span className='text-xs text-gray-600'>
+                            {category.description}
+                          </span>
+                        )}
+                      </span>
+                    </label>
+                  )
+                })}
+              </div>
+            </fieldset>
+          ) : (
+            <div className='border border-gray-200 bg-white p-6 sm:p-8'>
+              <p className='text-sm text-gray-600'>
+                No collections are available to choose yet.
+              </p>
             </div>
-          </fieldset>
-        ) : (
-          <div className='border border-gray-200 bg-white p-6 sm:p-8'>
-            <p className='text-sm text-gray-600'>
-              No collections are available to choose yet.
+          )}
+
+          <div className='flex flex-col items-start gap-3'>
+            <Button type='submit' disabled>
+              Save preferences
+            </Button>
+            <p className='text-xs text-gray-600'>
+              Saving preferences is currently unavailable while account services
+              are being connected.
             </p>
           </div>
-        )}
-
-        <div className='flex flex-col items-start gap-3'>
-          <Button type='submit' disabled>
-            Save preferences
-          </Button>
-          <p className='text-xs text-gray-600'>
-            Saving preferences is currently unavailable while account services
-            are being connected.
-          </p>
-        </div>
-      </form>
+        </form>
+      )}
     </section>
   )
 }

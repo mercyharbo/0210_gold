@@ -1,5 +1,3 @@
-import { getRequiredSupabaseServerEnv } from '@/lib/supabase/server-env'
-
 export type PaystackInitializeParams = {
   email: string
   amountInNaira: number

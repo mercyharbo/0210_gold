@@ -5,7 +5,10 @@ import { revalidatePath } from 'next/cache'
 import { requireAdmin } from '@/lib/auth/session'
 import { createSupabaseAdminClient } from '@/lib/supabase/server'
 
-async function revalidateReviewPaths(supabase: any, reviewIds: string[]) {
+async function revalidateReviewPaths(
+  supabase: ReturnType<typeof createSupabaseAdminClient>,
+  reviewIds: string[],
+) {
   try {
     const { data: reviews } = await supabase
       .from('reviews')
@@ -14,7 +17,7 @@ async function revalidateReviewPaths(supabase: any, reviewIds: string[]) {
 
     if (reviews && reviews.length > 0) {
       const productIds = Array.from(
-        new Set(reviews.map((r: any) => r.product_id).filter(Boolean))
+        new Set(reviews.map((r) => r.product_id).filter(Boolean))
       )
       if (productIds.length > 0) {
         const { data: products } = await supabase
@@ -22,7 +25,7 @@ async function revalidateReviewPaths(supabase: any, reviewIds: string[]) {
           .select('slug')
           .in('id', productIds)
 
-        products?.forEach((p: any) => {
+        products?.forEach((p) => {
           if (p.slug) {
             revalidatePath(`/products/${p.slug}`)
           }

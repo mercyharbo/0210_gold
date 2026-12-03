@@ -108,6 +108,11 @@ export function getStorefrontCategories(products: StorefrontProduct[]) {
   ]
 }
 
+type WishlistRow = {
+  id: string
+  product: AdminProductListItem | null
+}
+
 export async function getStorefrontWishlist(userId: string) {
   const supabase = await createSupabaseServerClient()
   const { data, error } = await supabase
@@ -123,16 +128,16 @@ export async function getStorefrontWishlist(userId: string) {
       )
     `)
     .eq('user_id', userId)
+    .returns<WishlistRow[]>()
 
   if (error) {
     console.error('Failed to load wishlist:', error)
     return []
   }
 
-  return (data ?? [])
-    .filter((item: any) => item.product !== null)
-    .map((item: any) => ({
-      wishlistId: item.id,
-      product: mapStorefrontProduct(item.product)
-    }))
+  return (data ?? []).flatMap((item) =>
+    item.product === null
+      ? []
+      : [{ wishlistId: item.id, product: mapStorefrontProduct(item.product) }],
+  )
 }

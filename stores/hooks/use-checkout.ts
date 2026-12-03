@@ -2,6 +2,8 @@
 
 import { create } from 'zustand'
 
+import type { NigeriaState } from '@/lib/data/nigeria-states'
+
 export type PaymentMethod = 'paystack' | 'bank_transfer'
 
 type CheckoutState = {
@@ -16,7 +18,7 @@ type CheckoutState = {
   selectedAddressId: string
   validationError: string | null
   showPassword: boolean
-  statesList: any[]
+  statesList: NigeriaState[]
   paymentMethod: PaymentMethod
 
   setCustomerName: (val: string) => void
@@ -30,7 +32,7 @@ type CheckoutState = {
   setSelectedAddressId: (val: string) => void
   setValidationError: (val: string | null) => void
   setShowPassword: (val: boolean) => void
-  setStatesList: (val: any[]) => void
+  setStatesList: (val: NigeriaState[]) => void
   setPaymentMethod: (val: PaymentMethod) => void
   resetForm: () => void
 }

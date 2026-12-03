@@ -116,3 +116,38 @@ Record meaningful outcomes, not every command. Keep credentials, customer inform
 - Replaced only public/images/hero-ceo-editorial.jpg with the final quality-90 export (1672x941, 117615 bytes). Native PNG remains outside public assets; originals and older shared editorial assets are preserved. Updated docs/homepage-editorial-image.md with the final prompt, master path and current presentation. Native output remains below requested 2K; exact likeness is subject to owner judgment.
 - Existing Contact and FAQ work was left untouched. No API, header, state-store, indexing or analytics change was introduced. Nineteen existing storefront-state, SEO and analytics regressions passed; TypeScript and whitespace checks passed. No browser/UI tests, repeat production build, deployment, commit or push were performed. Device crops, rendered contrast and scroll motion remain unverified in a browser.
 - Scoped hero ESLint also passed.
+
+## 2026-12-02 — Profile address CRUD integration
+
+- Scope: uncommitted frontend work on `feature/profile-addresses` from `2a03277`, following `docs/junior-address-integration.md`. No backend, checkout, proxy, dependency, analytics or indexing change.
+- Regenerated `types/api-schema.d.ts` from the repository's FastAPI application. Its paths and component schemas matched the deployed OpenAPI document. `LocationOption` now comes from the generated schema.
+- Added focused state/FCT, local government area and address reads. The address dialog owns POST/PATCH; the addresses tab owns DELETE and default PUT, and refreshes the shared address key separately from each confirmed write. Extracted `profile-address-card.tsx` to keep the tab below 200 lines; the dialog stays in one file as requested.
+- Aligned form limits with the backend. Blank optional text is sent as null; PATCH sends changed fields only and never country or is_default. State/LGA are checked against each option list that loaded; FastAPI remains authoritative.
+- Checks: scoped ESLint had no errors (two existing warnings in `profile-preferences-tab.tsx`). The production build passed, including TypeScript. Standalone `tsc` reported only a stale generated `.next/dev` reference to a removed auth route. Thirty-nine existing frontend regressions passed, as did the existing backend location and address contract tests. A temporary script confirmed the payload builders' output is accepted by the backend Pydantic models. Public location reads were observed on a local backend.
+- Not verified: browser, keyboard and visual behaviour; authenticated add/edit/delete/default requests; cross-customer ownership; and deployed behaviour. No address was created or changed.
+- Next: run the guide's acceptance checklist with a disposable verified account once the owner approves browser testing.
+
+## 2026-12-03 — Address save button disabled by location reads
+
+- Scope: uncommitted fix in `components/profile/profile-address-dialog.tsx`. Save was disabled whenever a selected state's option lists were pending or failed, including edits that did not change location. It is now disabled only while saving, and saved state/LGA values stay visible while lists load. Both fields remain required.
+- Evidence: reproduced and rechecked by running the dialog in a temporary simulated DOM with mocked requests, outside the repository. A Render cold start was observed at about 44 seconds against the proxy's 30-second limit; this is a likely trigger, not a confirmed cause of the reported browser behaviour.
+- Not verified: real browser behaviour and authenticated saves. New addresses still need both location lists to load.
+
+## 2026-12-03 — Address form validation feedback and phone cleanup
+
+- Scope: uncommitted changes to the address dialog and `lib/validations/account-address.ts`. Client-side validation failures now also show a short toast. Phone values drop invisible formatting characters and normalize whitespace before validation; the accepted pattern is unchanged.
+- Audit evidence: Render accepted the `http://localhost:4000` origin and rejected `http://127.0.0.1:4000`, `http://localhost:3000` and `https://fm-luxe.vercel.app` on the CSRF read. Address create/edit services worked on a temporary in-memory database without PostgreSQL locking or the partial unique index.
+- Not verified: the cause of the reported save failure, authenticated saves against Render, and browser behaviour.
+- Follow-up: Save address is black once every required field has a value and gray before that. It remains a clickable submit button in both states; no click handler was added because the form's submit handler owns the request.
+
+## 2026-12-03 — Repository lint errors
+
+- Scope: uncommitted, owner-requested fix for 21 existing ESLint errors in admin orders/reviews, legacy product/review reads, cart/checkout stores and two test scripts. Replaced `any` with specific types or `unknown` guards, renamed test-local `module` variables, and moved the cart's hydration flag to `useSyncExternalStore`. No intended behaviour, request, checkout flow or payment change.
+- Checks: `pnpm lint` reports 0 errors and 8 existing unused-variable warnings; TypeScript and 56 existing frontend regressions passed.
+- Not verified: cart persistence after refresh and the affected admin screens in a browser.
+
+## 2026-12-03 — Remaining lint warnings
+
+- Scope: uncommitted fix for eight unused-variable warnings. The preferences tab now shows its read's loading and error states, with retry, and no longer logs preference data. Unused names were removed from homepage collections, legacy product reviews and the Paystack helper. The legacy shop material filter, which had no control to change it, was removed.
+- Checks: `pnpm lint` reported no errors or warnings; TypeScript, 63 existing frontend regressions and the production build passed.
+- Not verified: browser behaviour. Preference selection and saving remain unconnected.

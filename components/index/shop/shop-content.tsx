@@ -47,7 +47,6 @@ export function ShopContent({
   const [sort, setSort] = useState(getInitialSort(initialSort))
   const [minPrice, setMinPrice] = useState('')
   const [maxPrice, setMaxPrice] = useState('')
-  const [selectedMaterial, setSelectedMaterial] = useState('All Materials')
   const [currentPage, setCurrentPage] = useState(1)
 
   const handleCategoryChange = (cat: string) => {
@@ -75,18 +74,12 @@ export function ShopContent({
     setCurrentPage(1)
   }
 
-  const handleMaterialChange = (val: string) => {
-    setSelectedMaterial(val)
-    setCurrentPage(1)
-  }
-
   const handleResetFilters = () => {
     setActiveCategory('All')
     setQuery('')
     setSort('featured')
     setMinPrice('')
     setMaxPrice('')
-    setSelectedMaterial('All Materials')
     setCurrentPage(1)
   }
 
@@ -109,14 +102,7 @@ export function ShopContent({
       const price = product.price ?? 0
       const matchesPrice = price >= minP && price <= maxP
 
-      const matchesMaterial =
-        selectedMaterial === 'All Materials' ||
-        [product.name, product.category, product.label ?? '']
-          .join(' ')
-          .toLowerCase()
-          .includes(selectedMaterial.toLowerCase().replace('luxury ', ''))
-
-      return matchesCategory && matchesQuery && matchesPrice && matchesMaterial
+      return matchesCategory && matchesQuery && matchesPrice
     })
 
     return [...nextProducts].sort((first, second) => {
@@ -131,7 +117,7 @@ export function ShopContent({
 
       return 0
     })
-  }, [activeCategory, maxPrice, minPrice, products, query, selectedMaterial, sort])
+  }, [activeCategory, maxPrice, minPrice, products, query, sort])
 
   // Pagination calculation
   const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE)
@@ -171,8 +157,6 @@ export function ShopContent({
             maxPrice={maxPrice}
             onMinPriceChange={handleMinPriceChange}
             onMaxPriceChange={handleMaxPriceChange}
-            selectedMaterial={selectedMaterial}
-            onMaterialChange={handleMaterialChange}
             onResetFilters={handleResetFilters}
           />
 

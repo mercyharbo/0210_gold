@@ -5,12 +5,12 @@ import test from 'node:test'
 import ts from 'typescript'
 
 const require = createRequire(import.meta.url)
-const module = { exports: {} }
+const compiledModule = { exports: {} }
 const compiled = ts.transpileModule(fs.readFileSync('stores/hooks/use-toast.ts', 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText
-new Function('require', 'module', 'exports', compiled)(require, module, module.exports)
-const store = module.exports.useToastStore
+new Function('require', 'module', 'exports', compiled)(require, compiledModule, compiledModule.exports)
+const store = compiledModule.exports.useToastStore
 
 test('toast variants normalize legacy errors and have an explicit reset', () => {
   store.getState().reset()
