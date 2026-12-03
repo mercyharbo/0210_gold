@@ -1,6 +1,6 @@
 from uuid import UUID
 from fastapi import APIRouter
-from app.api.account_docs import Customer, Session, ERRORS, PRIVATE, PageNumber, PageSize, PROFILE_UPDATE_EXAMPLE
+from app.api.account_docs import Customer, Session, ERRORS, PRIVATE, PageNumber, PageSize, PROFILE_UPDATE_EXAMPLE, ACCOUNT_MESSAGES
 from app.schemas.account import AddressCreate, AddressData, AddressPatch, Page, PreferencesBody, ProfilePatch, WishlistData
 from app.schemas.auth import ProfileData
 from app.schemas.catalog import Deleted
@@ -31,15 +31,24 @@ async def update_profile(body: ProfilePatch, session: Session, customer: Custome
 
 
 @router.get("/category-preferences", response_model=ApiSuccess[PreferencesBody], operation_id="getCategoryPreferences",
-    summary="Read preferred categories", description=PRIVATE + "Returns category UUIDs, sorted by ID.")
+    summary="Read preferred categories", description=PRIVATE +
+        "Returns only active selected category UUIDs, sorted by ID. Match category_ids against GET /v1/catalog/categories "
+        "for names, slugs, descriptions, types, images and ordering. Inactive selections remain stored but hidden; "
+        "reactivation makes them visible again if membership was not replaced. This GET never deletes preferences.")
 async def preferences(session: Session, customer: Customer):
-    return ApiSuccess(status=200, data=await account.preferences(session, customer.id))
+    return ApiSuccess(status=200, data=await account.preferences(session, customer.id),
+        message=ACCOUNT_MESSAGES["getCategoryPreferences"])
 
 
 @router.put("/category-preferences", response_model=ApiSuccess[PreferencesBody], operation_id="replaceCategoryPreferences",
-    summary="Replace preferred categories", description=PRIVATE + "Complete, atomic replacement. Up to 100 unique active category UUIDs; an empty list clears preferences.")
+    summary="Replace preferred categories", description=PRIVATE +
+        "Complete, atomic replacement. category_ids is required: up to 100 unique active category UUIDs. "
+        "An explicit empty list clears all saved selections, including hidden inactive memberships; omitted or null "
+        "category_ids is rejected. Cookie requests require trusted Origin and X-CSRF-Token, supplied by useApiRequest. "
+        "Returns active selected IDs; use GET /v1/catalog/categories for the full available category records.")
 async def update_preferences(body: PreferencesBody, session: Session, customer: Customer):
-    return ApiSuccess(status=200, data=await account.replace_preferences(session, customer.id, body))
+    return ApiSuccess(status=200, data=await account.replace_preferences(session, customer.id, body),
+        message=ACCOUNT_MESSAGES["replaceCategoryPreferences"])
 
 
 @router.get("/addresses", response_model=ApiSuccess[list[AddressData]], operation_id="listOwnedAddresses",

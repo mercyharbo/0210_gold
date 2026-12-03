@@ -1,7 +1,7 @@
 from uuid import UUID
 from fastapi import APIRouter, Query
 from sqlalchemy import or_, select
-from app.api.account_docs import Admin, Customer, Session, ERRORS, PRIVATE, ADMIN, PageNumber, PageSize
+from app.api.account_docs import Admin, Customer, Session, ERRORS, PRIVATE, ADMIN, PageNumber, PageSize, ACCOUNT_MESSAGES
 from app.models.commerce import Order
 from app.models.profile import Profile
 from app.schemas.account import CustomerData, Page
@@ -16,7 +16,11 @@ router = APIRouter(tags=["customer and fulfilment operations"], responses=ERRORS
 
 
 @router.get("/orders", response_model=ApiSuccess[Page[OrderData]], operation_id="listOwnedOrderHistory",
-    summary="Read your order history", description=PRIVATE + "Newest first. Optional payment/order status filter. Includes immutable snapshots and fulfilment history; never another customer's orders.")
+    summary="Read your order history", description=PRIVATE +
+        "Account orders only; guest purchases are not attached by matching email. Newest first with ID tie-breaker. "
+        "Optional payment/order status filter, including effective expiry. Includes immutable snapshots, NGN monetary "
+        "strings and fulfilment history; never another customer's orders or administrator audit. Reads release expired "
+        "unpaid holds. Empty results return items=[] and total=0. One-based pagination, page_size at most 100.")
 async def orders(session: Session, customer: Customer, page: PageNumber = 1, page_size: PageSize = 24, status: OrderStatus | None = None):
     from sqlalchemy import case
     from app.services.commerce_common import now
@@ -25,7 +29,8 @@ async def orders(session: Session, customer: Customer, page: PageNumber = 1, pag
         effective = case(((Order.status == "awaiting_payment") & (Order.expires_at <= now()), "expired"), else_=Order.status)
         query = query.where(effective == status)
     rows, meta = await page_rows(session, query.order_by(Order.created_at.desc(), Order.id), page, page_size)
-    return ApiSuccess(status=200, data={**meta, "items": [await read_order(session, row.id, customer.id) for row in rows]})
+    return ApiSuccess(status=200, data={**meta, "items": [await read_order(session, row.id, customer.id) for row in rows]},
+        message=ACCOUNT_MESSAGES["listOwnedOrderHistory"])
 
 
 @router.get("/admin/customers", response_model=ApiSuccess[Page[CustomerData]], operation_id="listAdminCustomers",

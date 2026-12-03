@@ -880,7 +880,7 @@ export interface paths {
         };
         /**
          * Read your order history
-         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Newest first. Optional payment/order status filter. Includes immutable snapshots and fulfilment history; never another customer's orders.
+         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Account orders only; guest purchases are not attached by matching email. Newest first with ID tie-breaker. Optional payment/order status filter, including effective expiry. Includes immutable snapshots, NGN monetary strings and fulfilment history; never another customer's orders or administrator audit. Reads release expired unpaid holds. Empty results return items=[] and total=0. One-based pagination, page_size at most 100.
          */
         get: operations["listOwnedOrderHistory"];
         put?: never;
@@ -1088,12 +1088,12 @@ export interface paths {
         };
         /**
          * Read preferred categories
-         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Returns category UUIDs, sorted by ID.
+         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Returns only active selected category UUIDs, sorted by ID. Match category_ids against GET /v1/catalog/categories for names, slugs, descriptions, types, images and ordering. Inactive selections remain stored but hidden; reactivation makes them visible again if membership was not replaced. This GET never deletes preferences.
          */
         get: operations["getCategoryPreferences"];
         /**
          * Replace preferred categories
-         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Complete, atomic replacement. Up to 100 unique active category UUIDs; an empty list clears preferences.
+         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Complete, atomic replacement. category_ids is required: up to 100 unique active category UUIDs. An explicit empty list clears all saved selections, including hidden inactive memberships; omitted or null category_ids is rejected. Cookie requests require trusted Origin and X-CSRF-Token, supplied by useApiRequest. Returns active selected IDs; use GET /v1/catalog/categories for the full available category records.
          */
         put: operations["replaceCategoryPreferences"];
         post?: never;
@@ -3251,9 +3251,9 @@ export interface components {
         PreferencesBody: {
             /**
              * Category Ids
-             * @description Complete replacement of category preferences; duplicates are rejected.
+             * @description Required complete replacement of preferences. Up to 100 unique active category UUIDs; an explicit empty list clears selections.
              */
-            category_ids?: string[];
+            category_ids: string[];
         };
         /** PriceData */
         PriceData: {
@@ -12250,7 +12250,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Order history loaded.",
                      *       "data": {
                      *         "items": [
                      *           {
@@ -14937,7 +14937,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Shopping preferences loaded.",
                      *       "data": {
                      *         "category_ids": [
                      *           "00000000-0000-4000-8000-000000000001"
@@ -15111,7 +15111,9 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                /** @description Required trusted application origin for cookie-authenticated writes. */
+                Origin?: string;
+                /** @description Required with cookie authentication; useApiRequest obtains and attaches it automatically. */
                 "X-CSRF-Token"?: string;
             };
             path?: never;
@@ -15140,7 +15142,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Shopping preferences saved.",
                      *       "data": {
                      *         "category_ids": [
                      *           "00000000-0000-4000-8000-000000000001"
@@ -15233,22 +15235,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 422,
-                     *       "error": {
-                     *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; see error.fieldErrors.",
-                     *         "fieldErrors": {
-                     *           "items.0.quantity": [
-                     *             "Quantity must be a positive whole number."
-                     *           ]
-                     *         }
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
+                    "application/json": unknown;
                 };
             };
             /** @description Too many requests. Please wait before trying again. */

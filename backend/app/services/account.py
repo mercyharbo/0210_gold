@@ -22,8 +22,10 @@ async def patch_profile(session, profile, body):
 
 
 async def preferences(session, customer_id):
-    ids = (await session.scalars(select(CategoryPreference.category_id).where(
-        CategoryPreference.profile_id == customer_id).order_by(CategoryPreference.category_id))).all()
+    ids = (await session.scalars(select(CategoryPreference.category_id).join(
+        Category, Category.id == CategoryPreference.category_id).where(
+        CategoryPreference.profile_id == customer_id, Category.is_active.is_(True))
+        .order_by(CategoryPreference.category_id))).all()
     return {"category_ids": ids}
 
 

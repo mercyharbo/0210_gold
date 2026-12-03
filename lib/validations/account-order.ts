@@ -1,0 +1,45 @@
+import { z } from 'zod'
+import type { AccountOrder, AccountOrderPage } from '@/types/account'
+
+const money = z.string().regex(/^\d+(\.\d{1,2})?$/)
+const nullableText = z.string().nullable()
+const fulfilmentStatus = z.enum(['unfulfilled', 'processing', 'shipped', 'delivered'])
+
+export const accountOrderSchema = z.object({
+  id: z.string().min(1),
+  checkout_type: z.enum(['guest', 'signed_in']),
+  status: z.enum(['awaiting_payment', 'paid', 'cancelled', 'expired', 'payment_review']),
+  review_reason: nullableText,
+  items: z.array(z.object({
+    product_id: z.string(), name: z.string(), slug: z.string(),
+    quantity: z.number().int().positive(), size: nullableText, color: nullableText,
+    karat: nullableText, unit_price: money, line_total: money,
+  })),
+  shipping: z.object({
+    name: z.string(), phone: z.string(), address: z.string(), country: z.literal('Nigeria'),
+    state: z.string(), local_area: z.string(), locality: nullableText.optional(),
+  }),
+  subtotal: money,
+  delivery: money,
+  total: money,
+  currency: z.literal('NGN'),
+  expires_at: z.string(),
+  created_at: z.string(),
+  payment_attempts: z.array(z.object({
+    id: z.string(), status: z.enum(['initiating', 'pending', 'unknown', 'succeeded', 'failed', 'expired']),
+    checkout_id: nullableText, checkout_url: nullableText, expires_at: z.string(),
+  })),
+  fulfilment_status: fulfilmentStatus,
+  carrier: nullableText,
+  tracking_reference: nullableText,
+  fulfilment_history: z.array(z.object({
+    status: fulfilmentStatus, carrier: nullableText, tracking_reference: nullableText, created_at: z.string(),
+  })),
+}) satisfies z.ZodType<AccountOrder>
+
+export const accountOrderPageSchema = z.object({
+  items: z.array(accountOrderSchema),
+  total: z.number().int().nonnegative(),
+  page: z.number().int().positive(),
+  page_size: z.number().int().positive().max(100),
+}) satisfies z.ZodType<AccountOrderPage>

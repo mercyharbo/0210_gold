@@ -14,6 +14,11 @@ PageSize = Annotated[int, Query(ge=1, le=100, description="Items per page; maxim
 ERRORS = {key: value for key, value in RESPONSES.items() if key not in (400, 413)}
 
 PRIVATE = "Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. "
+ACCOUNT_MESSAGES = {
+    "getCategoryPreferences": "Shopping preferences loaded.",
+    "replaceCategoryPreferences": "Shopping preferences saved.",
+    "listOwnedOrderHistory": "Order history loaded.",
+}
 ADMIN = "Requires a verified Neon identity and database-owned admin or super_admin role. "
 
 PROFILE_UPDATE_EXAMPLE = {

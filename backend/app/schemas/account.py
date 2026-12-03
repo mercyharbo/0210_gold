@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Generic, Literal, TypeVar
 from uuid import UUID
-from pydantic import Field, ValidationInfo, field_validator, model_validator
+from pydantic import Field, ValidationInfo, field_validator
 from app.schemas.auth import ProfileData
 from app.schemas.checkout import StrictBody
 from app.schemas.catalog import PriceData
@@ -29,14 +29,15 @@ class ProfilePatch(StrictBody):
 
 
 class PreferencesBody(StrictBody):
-    category_ids: list[UUID] = Field(default_factory=list, max_length=100,
-        description="Complete replacement of category preferences; duplicates are rejected.")
+    category_ids: list[UUID] = Field(max_length=100,
+        description="Required complete replacement of preferences. Up to 100 unique active category UUIDs; an explicit empty list clears selections.")
 
-    @model_validator(mode="after")
-    def unique(self):
-        if len(self.category_ids) != len(set(self.category_ids)):
+    @field_validator("category_ids")
+    @classmethod
+    def unique(cls, values):
+        if len(values) != len(set(values)):
             raise ValueError("Category IDs must be unique.")
-        return self
+        return values
 
 
 class AddressBody(StrictBody):

@@ -175,6 +175,19 @@ test('address dialog location reads are conditional while checkout defaults rema
   await assert.rejects(reads.at(-1).fetcher('/api/account/addresses'), ApiError)
 })
 
+test('order history has paginated keys and owned details remain conditional and validated', async (t) => {
+  load('hooks/use-account-endpoint.ts').useAccountOrders(2)
+  assert.equal(reads.at(-1).key, '/api/orders?page=2&page_size=24')
+  assert.equal(reads.at(-1).options.shouldRetryOnError, false)
+  const commerce = load('hooks/use-commerce-endpoint.ts')
+  commerce.useCheckoutOrder(null, 'signed_in')
+  assert.equal(reads.at(-1).key, null)
+  commerce.useCheckoutOrder('order/id', 'signed_in')
+  assert.equal(reads.at(-1).key, '/api/orders/order%2Fid?checkout_type=signed_in')
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ success: true, status: 200, data: { id: 'malformed' } }))
+  await assert.rejects(reads.at(-1).fetcher(reads.at(-1).key), ApiError)
+})
+
 
 test('homepage preloads match every SWR key and preserve failed reads as unavailable', async (t) => {
   const previousOrigin = process.env.BACKEND_URL

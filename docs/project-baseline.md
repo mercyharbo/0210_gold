@@ -1,5 +1,9 @@
 # FM LUXE project baseline
 
+## 2026-12-03 account orders and preferences update
+
+My orders now reads the account-owned paginated history and refreshes selected details independently through the existing owned-order endpoint. It displays saved NGN amounts and delivery updates with no payment/cancellation mutation controls or account analytics. Preferences retain selected IDs plus the public full category list; backend writes require an explicit replacement list, reads expose active memberships only, and the frontend handoff is in [junior preferences integration](junior-preferences-integration.md). The preferences form remains unconnected. Automated mocked checks and local source verification are recorded in the journal; visual, deployed and live database concurrency behavior remain unverified. Historical matrix rows below are not a current integration status.
+
 ## 2026-12-02 checkout implementation update
 
 Server-priced cart, guest/customer checkout and Bachs sandbox return/status screens are now integrated. C01 has an implemented sandbox path; it is not production-ready evidence. Guest ownership, migration, recovery, consent-aware checkout events and limitations are documented in [checkout integration](checkout-integration.md). Earlier matrix rows below are historical. Live payments remain disabled; isolated PostgreSQL concurrency, actual sandbox webhook delivery, deployment configuration and visual verification remain pending. No migration, production transaction or deployment was performed.

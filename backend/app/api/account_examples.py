@@ -1,6 +1,6 @@
 from copy import deepcopy
 from app.api.commerce_examples import ID, ORDER
-from app.api.account_docs import PROFILE_UPDATE_EXAMPLE
+from app.api.account_docs import PROFILE_UPDATE_EXAMPLE, ACCOUNT_MESSAGES
 from app.api.address_docs import ADDRESS_MESSAGES
 
 PROFILE = {"id": "identity_example", "email": "ada@example.com", "name": "Ada James", "first_name": "Ada",
@@ -67,7 +67,23 @@ def add_account_examples(schema):
                 operation["requestBody"]["content"]["application/json"]["example"] = deepcopy(body)
             status = "201" if identifier == "createOwnedAddress" else "200"
             operation["responses"][status]["content"]["application/json"]["example"] = {
-                "success": True, "status": int(status), "message": ADDRESS_MESSAGES.get(identifier), "data": deepcopy(data)}
+                "success": True, "status": int(status),
+                "message": ACCOUNT_MESSAGES.get(identifier, ADDRESS_MESSAGES.get(identifier)), "data": deepcopy(data)}
+            if identifier == "replaceCategoryPreferences":
+                operation["responses"]["422"]["content"]["application/json"] = {"examples": {
+                    "required": {"value": {"success": False, "status": 422, "error": {
+                        "code": "VALIDATION_ERROR", "message": "The request contains invalid fields.",
+                        "fieldErrors": {"category_ids": ["Field required"]}}}},
+                    "inactive": {"value": {"success": False, "status": 422, "error": {
+                        "code": "INVALID_CATEGORY", "message": "Choose active, existing categories.",
+                        "fieldErrors": {"category_ids": ["Choose active, existing categories."]}}}},
+                }}
+                operation.setdefault("parameters", []).extend([
+                    {"name": "Origin", "in": "header", "required": False, "schema": {"type": "string"},
+                     "description": "Required trusted application origin for cookie-authenticated writes."},
+                    {"name": "X-CSRF-Token", "in": "header", "required": False, "schema": {"type": "string"},
+                     "description": "Required with cookie authentication; useApiRequest obtains and attaches it automatically."},
+                ])
             if identifier in ADDRESS_MESSAGES and identifier != "listOwnedAddresses":
                 operation.setdefault("parameters", []).extend([
                     {"name": "Origin", "in": "header", "required": False, "schema": {"type": "string"},
