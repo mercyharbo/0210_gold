@@ -23,16 +23,16 @@ export function useCities(country?: string, state?: string) {
   return { cities: data?.data ?? [], loading: Boolean(endpoint) && isLoading, error }
 }
 
-export function useNigeriaStates() {
+export function useNigeriaStates(enabled = true) {
   return useApiRead<import('@/types/api-schema').components['schemas']['LocationOption'][]>(
-    '/api/locations/states',
+    enabled ? '/api/locations/states' : null,
     { shouldRetryOnError: false },
   )
 }
 
-export function useNigeriaLocalAreas(state: string) {
+export function useNigeriaLocalAreas(state: string, enabled = true) {
   return useApiRead<import('@/types/api-schema').components['schemas']['LocationOption'][]>(
-    state ? '/api/locations/local-areas?state=' + encodeURIComponent(state) : null,
+    enabled && state ? '/api/locations/local-areas?state=' + encodeURIComponent(state) : null,
     { shouldRetryOnError: false },
   )
 }

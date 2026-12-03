@@ -1,24 +1,33 @@
 'use client'
 
 import { ConfirmDialog } from '@/components/admin/confirm-dialog'
+import { ApiFeedback } from '@/components/ui/api-feedback'
 import { Button } from '@/components/ui/button'
+import {
+  accountAddressesKey,
+  useAccountAddresses,
+} from '@/hooks/use-account-endpoint'
+import { useApiRequest } from '@/hooks/use-api-request'
 import type { AccountAddress } from '@/lib/validations/account-address'
+import { useToast } from '@/stores/hooks/use-toast'
 import { MapPin, Plus } from 'lucide-react'
 import { useState } from 'react'
+import { useSWRConfig } from 'swr'
+import { ProfileAddressCard } from './profile-address-card'
 import { ProfileAddressDialog } from './profile-address-dialog'
 
-interface ProfileAddressesTabProps {
-  addresses?: AccountAddress[]
-}
-
-export function ProfileAddressesTab({
-  addresses = [],
-}: ProfileAddressesTabProps) {
+export function ProfileAddressesTab() {
+  const { toast } = useToast()
+  const { cache } = useSWRConfig()
+  const { data, error, isLoading, isValidating, mutate } = useAccountAddresses()
+  const { execute, loading } = useApiRequest()
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingAddress, setEditingAddress] = useState<AccountAddress | null>(
     null,
   )
   const [deleteTarget, setDeleteTarget] = useState<AccountAddress | null>(null)
+
+  const addresses = data?.data
 
   function openAddDialog() {
     setEditingAddress(null)
@@ -28,6 +37,66 @@ export function ProfileAddressesTab({
   function openEditDialog(address: AccountAddress) {
     setEditingAddress(address)
     setDialogOpen(true)
+  }
+
+  // Runs only after a confirmed write; a refresh failure never repeats that write.
+  async function refreshAddresses() {
+    try {
+      await mutate()
+      // SWR records GET failures in its cache instead of always rejecting mutate().
+      const refreshError = cache.get(accountAddressesKey)?.error
+      if (refreshError) {
+        throw refreshError
+      }
+    } catch {
+      toast(
+        'Your change was saved, but refreshing your addresses failed. Refresh the page to see the latest.',
+        'warning',
+      )
+    }
+  }
+
+  async function handleSetDefault(address: AccountAddress) {
+    if (loading || address.is_default) {
+      return
+    }
+
+    try {
+      const response = await execute(
+        'put', `/account/addresses/${address.id}/default`,
+      )
+      toast(response.message || 'Default address updated.', 'success')
+    } catch (failure: unknown) {
+      toast(
+        failure instanceof Error ? failure.message : 'Unable to set the default address.',
+        'failure',
+      )
+      return
+    }
+
+    await refreshAddresses()
+  }
+
+  async function handleDeleteAddress() {
+    if (loading || !deleteTarget) {
+      return
+    }
+
+    try {
+      const response = await execute(
+        'delete', `/account/addresses/${deleteTarget.id}`,
+      )
+      toast(response.message || 'Address deleted.', 'success')
+    } catch (failure: unknown) {
+      toast(
+        failure instanceof Error ? failure.message : 'Unable to delete this address.',
+        'failure',
+      )
+      return
+    }
+
+    setDeleteTarget(null)
+    await refreshAddresses()
   }
 
   return (
@@ -42,96 +111,51 @@ export function ProfileAddressesTab({
           </p>
         </div>
 
-        <Button type='button' onClick={openAddDialog}>
+        <Button type='button' disabled={loading} onClick={openAddDialog}>
           <Plus aria-hidden='true' className='size-4' />
           <span>Add address</span>
         </Button>
       </div>
 
-      {addresses.length > 0 ? (
+      {isLoading && !error && (
+        <p role='status' className='text-sm'>
+          Loading addresses...
+        </p>
+      )}
+
+      {error && (
+        <ApiFeedback
+          error
+          message={error.message}
+          onRetry={() => void mutate()}
+          isRetrying={isValidating}
+        />
+      )}
+
+      {addresses && addresses.length > 0 && (
         <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
           {addresses.map((address) => (
-            <article
+            <ProfileAddressCard
               key={address.id}
-              className='flex flex-col justify-between gap-4 border border-gray-200 bg-background p-5'
-            >
-              <div className='flex flex-col gap-2'>
-                <div className='flex flex-wrap items-center justify-between gap-2'>
-                  <div className='flex flex-wrap items-center gap-2'>
-                    <h3 className='text-base font-semibold text-foreground'>
-                      {address.recipient_name}
-                    </h3>
-                    {address.label && (
-                      <span className='border border-gray-300 px-2 py-0.5 text-xs text-gray-700'>
-                        {address.label}
-                      </span>
-                    )}
-                  </div>
-                  {address.is_default && (
-                    <span className='border border-foreground bg-secondary px-2 py-0.5 text-xs font-medium text-primary-foreground'>
-                      Default
-                    </span>
-                  )}
-                </div>
-
-                <div className='flex flex-col gap-0.5 text-sm text-gray-700'>
-                  <p>{address.address_line_1}</p>
-                  {address.address_line_2 && <p>{address.address_line_2}</p>}
-                  <p>
-                    {[address.locality, address.local_area, address.state]
-                      .filter(Boolean)
-                      .join(', ')}
-                  </p>
-                  <p>
-                    {[address.country, address.postal_code]
-                      .filter(Boolean)
-                      .join(' ')}
-                  </p>
-                  <p>{address.phone}</p>
-                  {address.delivery_notes && (
-                    <p className='text-xs'>
-                      Note: {address.delivery_notes}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className='flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4'>
-                <Button
-                  type='button'
-                  variant='outline'
-                  size='sm'
-                  onClick={() => openEditDialog(address)}
-                >
-                  Edit
-                </Button>
-                {!address.is_default && (
-                  <Button type='button' variant='outline' size='sm' disabled>
-                    Set as default
-                  </Button>
-                )}
-                <Button
-                  type='button'
-                  variant='outline'
-                  size='sm'
-                  disabled
-                  onClick={() => setDeleteTarget(address)}
-                >
-                  Delete
-                </Button>
-              </div>
-            </article>
+              address={address}
+              busy={loading}
+              onEdit={() => openEditDialog(address)}
+              onSetDefault={() => handleSetDefault(address)}
+              onDelete={() => setDeleteTarget(address)}
+            />
           ))}
         </div>
-      ) : (
-        <div className='flex flex-col items-start gap-4 border border-gray-200 bg-background p-6 sm:p-8'>
+      )}
+
+      {!error && addresses?.length === 0 && (
+        <div className='flex flex-col items-start gap-4 border border-gray-200 bg-white p-6 sm:p-8'>
           <MapPin
             aria-hidden='true'
             strokeWidth={1.5}
             className='size-6 text-primary'
           />
           <div className='flex flex-col gap-1'>
-            <h3 className='text-base font-semibold text-foreground'>
+            <h3 className='text-base font-semibold text-black'>
               No saved addresses yet
             </h3>
             <p className='max-w-md text-sm'>
@@ -139,7 +163,7 @@ export function ProfileAddressesTab({
               ready.
             </p>
           </div>
-          <Button type='button' onClick={openAddDialog}>
+          <Button type='button' disabled={loading} onClick={openAddDialog}>
             Add address
           </Button>
         </div>
@@ -149,6 +173,7 @@ export function ProfileAddressesTab({
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         address={editingAddress}
+        onSaved={refreshAddresses}
       />
 
       <ConfirmDialog
@@ -157,9 +182,10 @@ export function ProfileAddressesTab({
           if (!open) setDeleteTarget(null)
         }}
         title='Delete address'
-        description='Deleting saved addresses is currently unavailable while account services are being connected.'
+        description='This address will be removed from your account. Orders you have already placed are not affected.'
         confirmText='Delete'
-        onConfirm={() => setDeleteTarget(null)}
+        isPending={loading}
+        onConfirm={handleDeleteAddress}
       />
     </section>
   )

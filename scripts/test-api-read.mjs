@@ -157,6 +157,24 @@ test('location adapters retain their public shapes, conditional reads and encode
   assert.equal(locations.useStates().loading, false)
 })
 
+test('address dialog location reads are conditional while checkout defaults remain enabled', async (t) => {
+  const locations = load('hooks/use-location-options.ts')
+  locations.useNigeriaStates(false)
+  assert.equal(reads.at(-1).key, null)
+  locations.useNigeriaStates()
+  assert.equal(reads.at(-1).key, '/api/locations/states')
+  locations.useNigeriaLocalAreas('Akwa Ibom', false)
+  assert.equal(reads.at(-1).key, null)
+  locations.useNigeriaLocalAreas('Akwa Ibom')
+  assert.equal(reads.at(-1).key, '/api/locations/local-areas?state=Akwa%20Ibom')
+  locations.useNigeriaLocalAreas('')
+  assert.equal(reads.at(-1).key, null)
+  load('hooks/use-account-endpoint.ts').useAccountAddresses()
+  assert.equal(reads.at(-1).key, '/api/account/addresses')
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ success: true, status: 200, data: { items: [] } }))
+  await assert.rejects(reads.at(-1).fetcher('/api/account/addresses'), ApiError)
+})
+
 
 test('homepage preloads match every SWR key and preserve failed reads as unavailable', async (t) => {
   const previousOrigin = process.env.BACKEND_URL
