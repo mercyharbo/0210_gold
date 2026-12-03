@@ -53,14 +53,6 @@ const fieldOrder = [
   'delivery_notes',
 ] as const
 
-const requiredFields = [
-  'recipient_name',
-  'phone',
-  'address_line_1',
-  'state',
-  'local_area',
-] as const
-
 interface ProfileAddressDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -86,12 +78,6 @@ export function ProfileAddressDialog({
   })
 
   const selectedState = useWatch({ control: form.control, name: 'state' })
-  const requiredValues = useWatch({
-    control: form.control,
-    name: requiredFields,
-  })
-  // Styling only: Save stays clickable so missing fields can be explained.
-  const requiredFieldsFilled = requiredValues.every((value) => value?.trim())
   const statesRead = useNigerianStates(open)
   const areasRead = useLocalAreas(selectedState, open)
   const states = statesRead.data?.data ?? []
@@ -528,13 +514,9 @@ export function ProfileAddressDialog({
             </Button>
             <Button
               type='submit'
-              // disabled={loading}
+              disabled={loading}
               aria-busy={loading}
-              className={
-                requiredFieldsFilled
-                  ? 'rounded-none bg-black text-white hover:bg-gray-800'
-                  : 'rounded-none bg-gray-200 text-gray-700 hover:bg-gray-300'
-              }
+              className='rounded-none'
             >
               {loading ? 'Saving...' : 'Save address'}
             </Button>
