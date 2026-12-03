@@ -7,7 +7,7 @@ export function AdminUnavailable({ title }: { title: string }) {
       <AdminPageHeader title={title} />
       <Card>
         <CardHeader><CardTitle>Not available yet</CardTitle></CardHeader>
-        <CardContent className='text-sm text-gray-600'>
+        <CardContent className='text-sm'>
           This section will be available when its backend API is connected.
         </CardContent>
       </Card>

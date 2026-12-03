@@ -1,6 +1,7 @@
 'use client'
 
 import { Controller, useFormContext, useWatch } from 'react-hook-form'
+import Link from '@/components/storefront/navigation-link'
 
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -31,6 +32,16 @@ export function CheckoutShippingForm({ signedIn = false }: { signedIn?: boolean 
         <h2 id='checkout-contact-heading' className='text-xl font-medium'>
           Contact information
         </h2>
+
+        {!signedIn && (
+          <p className='text-sm'>
+            Continue as a guest. Keep this browser’s cookies for order access, or{' '}
+            <Link href='/login' className='underline'>
+              sign in
+            </Link>
+            .
+          </p>
+        )}
 
         <FieldGroup className='grid gap-5 sm:grid-cols-2'>
           <CheckoutTextField name='recipient_name' label='Full name' autoComplete='shipping name' />

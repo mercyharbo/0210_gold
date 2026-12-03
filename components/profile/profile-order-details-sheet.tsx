@@ -67,18 +67,18 @@ export function ProfileOrderDetailsSheet({
               <SheetTitle className='text-xl font-semibold text-foreground'>
                 Order {order.id}
               </SheetTitle>
-              <SheetDescription className='text-sm text-gray-600'>
+              <SheetDescription className='text-sm'>
                 Placed on {formatOrderDate(order.created_at)}
               </SheetDescription>
             </SheetHeader>
 
             <div className='flex flex-wrap gap-3 border-y border-gray-200 py-4'>
               <div className='flex items-center gap-2'>
-                <span className='text-xs text-gray-600'>Payment:</span>
+                <span className='text-xs'>Payment:</span>
                 <StatusBadge status={order.status.replaceAll('_', ' ')} />
               </div>
               <div className='flex items-center gap-2'>
-                <span className='text-xs text-gray-600'>Fulfilment:</span>
+                <span className='text-xs'>Fulfilment:</span>
                 <StatusBadge
                   status={order.fulfilment_status.replaceAll('_', ' ')}
                 />
@@ -141,9 +141,9 @@ export function ProfileOrderDetailsSheet({
                       <div className='flex flex-col gap-1'>
                         <p className='font-medium text-foreground'>{item.name}</p>
                         {options && (
-                          <p className='text-xs text-gray-600'>{options}</p>
+                          <p className='text-xs'>{options}</p>
                         )}
-                        <p className='text-xs text-gray-600'>
+                        <p className='text-xs'>
                           Qty {item.quantity} × {formatOrderNgn(item.unit_price)}
                         </p>
                       </div>
@@ -167,16 +167,16 @@ export function ProfileOrderDetailsSheet({
                   {order.shipping.local_area}, {order.shipping.state},{' '}
                   {order.shipping.country}
                 </p>
-                <p className='text-gray-600'>{order.shipping.phone}</p>
+                <p>{order.shipping.phone}</p>
               </div>
             </section>
 
             <section aria-label='Order totals' className='flex flex-col gap-2 border-t border-gray-200 pt-4 text-sm'>
-              <div className='flex justify-between text-gray-600'>
+              <div className='flex justify-between'>
                 <span>Subtotal</span>
                 <span>{formatOrderNgn(order.subtotal)}</span>
               </div>
-              <div className='flex justify-between text-gray-600'>
+              <div className='flex justify-between'>
                 <span>Delivery</span>
                 <span>{formatOrderNgn(order.delivery)}</span>
               </div>

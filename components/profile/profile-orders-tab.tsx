@@ -25,7 +25,7 @@ export function ProfileOrdersTab({ orders = [] }: ProfileOrdersTabProps) {
         <h2 id='orders-heading' className='account-section-title'>
           My orders
         </h2>
-        <p className='text-sm text-gray-600'>
+        <p className='text-sm'>
           Track your purchases, payment status, and delivery progress.
         </p>
       </div>
@@ -48,11 +48,11 @@ export function ProfileOrdersTab({ orders = [] }: ProfileOrdersTabProps) {
                     <h3 className='text-sm font-semibold text-foreground'>
                       Order {order.id}
                     </h3>
-                    <span className='text-xs text-gray-600'>
+                    <span className='text-xs'>
                       {formatOrderDate(order.created_at)}
                     </span>
                   </div>
-                  <p className='text-xs text-gray-600'>
+                  <p className='text-xs'>
                     {itemCount} {itemCount === 1 ? 'item' : 'items'}
                   </p>
                 </div>
@@ -91,7 +91,7 @@ export function ProfileOrdersTab({ orders = [] }: ProfileOrdersTabProps) {
             <h3 className='text-base font-semibold text-foreground'>
               You haven’t placed an order yet
             </h3>
-            <p className='max-w-md text-sm text-gray-600'>
+            <p className='max-w-md text-sm'>
               When you place an order, your items, payment status, and delivery
               progress will appear here.
             </p>

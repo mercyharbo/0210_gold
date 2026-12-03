@@ -35,7 +35,7 @@ export function getErrorDetails(response: Response, payload: unknown) {
   if (!isErrorPayload(payload)) {
     return {
       code: response.status === 0 ? 'NETWORK_ERROR' : 'REQUEST_FAILED',
-      message: response.statusText || 'The request could not be completed.',
+      message: 'We couldn’t complete this request. Please try again.',
     }
   }
 
@@ -52,7 +52,7 @@ export function getErrorDetails(response: Response, payload: unknown) {
     message:
       typeof payload.error === 'string'
         ? payload.error
-        : (payload.message ?? response.statusText ?? 'The request failed.'),
+        : (payload.message ?? 'We couldn’t complete this request. Please try again.'),
   }
 }
 

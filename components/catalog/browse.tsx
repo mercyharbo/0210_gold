@@ -156,7 +156,7 @@ export function CatalogBrowse({
             {!productResults.items.length && (
               <div className='flex flex-col items-start gap-4 py-12'>
                 <h2 className='text-xl font-medium'>No pieces to show yet</h2>
-                <p className='text-sm text-gray-600'>
+                <p className='text-sm'>
                   Try another search or visit again as our collection grows.
                 </p>
 

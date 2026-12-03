@@ -8,7 +8,7 @@ export function ContactForm() {
     <section aria-labelledby='contact-form-heading' className='flex flex-col gap-6 bg-gray-50 p-6 md:p-8'>
       <div className='flex flex-col gap-3'>
         <h2 id='contact-form-heading' className='text-2xl font-medium'>Send us a message</h2>
-        <p id='contact-form-unavailable' className='text-sm leading-relaxed text-gray-600'>
+        <p id='contact-form-unavailable' className='text-sm leading-relaxed'>
           Our contact form is not available yet. Please use the contact details
           on this page to reach us directly.
         </p>

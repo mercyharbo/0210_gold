@@ -8,9 +8,9 @@ from app.services.payment_effects import apply_event
 async def reconcile(session, identifier, actor_id, admin=True):
     attempt = await session.get(PaymentAttempt, identifier)
     if not attempt:
-        reject("PAYMENT_NOT_FOUND", "Payment attempt was not found.", 404)
+        reject("PAYMENT_NOT_FOUND", "Payment was not found.", 404)
     if not attempt.checkout_id:
-        reject("PAYMENT_OUTCOME_UNKNOWN", "Retry the original payment initiation with its original idempotency key first.")
+        reject("PAYMENT_OUTCOME_UNKNOWN", "We couldn’t confirm this payment yet. Please don’t pay again. Contact support with your order reference.")
     provider = await bachs_provider.retrieve_session(attempt.checkout_id)
     if provider.get("checkout_id") != attempt.checkout_id or provider.get("reference") != attempt.id:
         reject("PROVIDER_REFERENCE_MISMATCH", "Bachs returned an unexpected payment reference.")

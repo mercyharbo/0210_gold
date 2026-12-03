@@ -113,7 +113,7 @@ export function ProductPurchaseControls({
         <WishlistButton product={product} />
       </div>
       {!selectionReady && (
-        <p className='text-xs text-gray-600'>Select each available option before adding this piece.</p>
+        <p className='text-xs'>Select each available option before adding this piece.</p>
       )}
       <ApiFeedback error message={error?.message} />
     </div>

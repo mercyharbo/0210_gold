@@ -40,7 +40,7 @@ export function ProductPricingFields() {
             { value: 'fixed', label: 'Exact price' },
             ...(goldPricing ? [{ value: 'starting_from', label: 'Starting from' }] : []),
           ]} />
-          {goldPricing && <p className='text-xs text-gray-600'>The server calculates weight × the selected karat rate + making charge. Publication requires valid rates for every selected karat.</p>}
+          {goldPricing && <p className='text-xs'>The server calculates weight × the selected karat rate + making charge. Publication requires valid rates for every selected karat.</p>}
         </FieldGroup>
       </CardContent>
     </Card>

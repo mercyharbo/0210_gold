@@ -30,7 +30,7 @@ const storySections = [
 
 export function AboutIntroduction() {
   return (
-    <section aria-labelledby='about-heading' className='flex flex-col gap-5 pb-5 '>
+    <section aria-labelledby='about-heading' className='flex flex-col gap-5 pb-5'>
       <Image
         src='/images/about/ceo-studio-landscape.jpg'
         alt='0210 Gold’s CEO in three studio poses, wearing a red gown with gold necklaces, earrings, bracelets and rings'
@@ -45,7 +45,7 @@ export function AboutIntroduction() {
         <h1 id='about-heading' className='text-2xl font-semibold leading-snug md:text-4xl'>
           About 0210 Gold
         </h1>
-        <p className='text-base leading-7 text-gray-600'>
+        <p className='text-base leading-7'>
           0210 Gold is a place to find jewellery that feels like you. Explore
           pieces for daily wear, occasions worth dressing for, and gifts chosen
           with someone in mind. We want browsing to feel considered and personal,
@@ -66,7 +66,7 @@ export function AboutIntroduction() {
 
 export function AboutStory() {
   return (
-    <div className='mx-auto flex w-full max-w-6xl flex-col gap-5 px-5 py-5 '>
+    <div className='mx-auto flex w-full max-w-6xl flex-col gap-5 px-5 py-5'>
       {storySections.map(({ title, paragraphs }, index) => (
         <section
           key={title}
@@ -77,7 +77,7 @@ export function AboutStory() {
             {title}
           </h2>
           {paragraphs.map((paragraph) => (
-            <p key={paragraph} className='text-base leading-7 text-gray-600'>
+            <p key={paragraph} className='text-base leading-7'>
               {paragraph}
             </p>
           ))}
@@ -93,7 +93,7 @@ export function AboutSupport() {
       <h2 id='about-support-heading' className='text-[28px] font-semibold leading-snug md:text-[34px]'>
         A little help with your choice
       </h2>
-      <p className='text-base leading-7 text-gray-600'>
+      <p className='text-base leading-7'>
         Questions are part of choosing well. Contact our team for clarification
         about a product, delivery information or support with an existing order.
         Include the product name or link when asking about a piece, so we can

@@ -1,62 +1,82 @@
 'use client'
 
-import { useRef, useState } from 'react'
-import Link from '@/components/storefront/navigation-link'
-import { Button } from '@/components/ui/button'
-import { ApiFeedback } from '@/components/ui/api-feedback'
+import { useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useSWRConfig } from 'swr'
+
 import { useApiRequest } from '@/hooks/use-api-request'
-import { useCheckoutOrder } from '@/hooks/use-commerce-endpoint'
+import { checkoutOrderKey, useCheckoutOrder } from '@/hooks/use-commerce-endpoint'
 import { ApiError } from '@/lib/api/client'
-import { formatServerMoney } from '@/lib/commerce/money'
 import {
-  clearRejectedQuote,
   createCheckoutRecovery,
-  paymentDestination,
-  ownedOrderHref,
+  clearRejectedQuote,
   readCheckoutRecovery,
   saveCheckoutRecovery,
-  type CheckoutRecovery,
+  paymentDestination,
 } from '@/lib/commerce/recovery'
+import { latestPayment, recoveryConflict } from '@/lib/commerce/checkout-state'
 import { trackEcommerce } from '@/lib/analytics/events'
 import { pricedAnalyticsItem } from '@/lib/analytics/items'
+import type { BachsPaymentSession } from '@/types/bachs'
 import type { CheckoutOrder, CheckoutQuote, CreateOrderBody, PaymentAttempt } from '@/types/commerce'
+import { BachsPaymentModal } from './bachs-payment-modal'
+import { CheckoutPaymentControls } from './checkout-payment-controls'
 
 export function CheckoutPayment({
   quote,
   cartSignature,
+  detailsHash = '',
   existingOrder,
   disabled = false,
+  onValidate,
+  onQuoteRejected,
+  children,
 }: {
   quote?: CheckoutQuote
   cartSignature: string
+  detailsHash?: string
   existingOrder?: CheckoutOrder
   disabled?: boolean
+  onValidate?: () => Promise<boolean>
+  onQuoteRejected?: (message: string) => void
+  children?: (controls: ReactNode, busy: boolean, order?: CheckoutOrder) => ReactNode
 }) {
   const [recovery, setRecovery] = useState(readCheckoutRecovery)
   const [feedback, setFeedback] = useState<string>()
-  const [rejectedQuote, setRejectedQuote] = useState('')
+  const [preparing, setPreparing] = useState(false)
+  const [modal, setModal] = useState<BachsPaymentSession>()
   const pending = useRef(false)
   const orderRequest = useApiRequest<CheckoutOrder, CreateOrderBody>()
   const paymentRequest = useApiRequest<PaymentAttempt>()
   const recoveredRead = useCheckoutOrder(recovery?.orderId || null, recovery?.checkoutType || 'guest')
-  const knownOrder = existingOrder || recoveredRead.data?.data
-  const busy = orderRequest.loading || paymentRequest.loading
-  const source = knownOrder || (quote?.id !== rejectedQuote ? quote : undefined)
+  const { mutate } = useSWRConfig()
+  const order = existingOrder || (!recoveredRead.error ? recoveredRead.data?.data : undefined)
+  const conflict = !existingOrder && recoveryConflict(recovery, cartSignature, detailsHash)
+  const recoverOnly = Boolean(recovery && !recovery.orderId && (conflict || !quote))
+  const blocked = Boolean(
+    (!existingOrder && recoveredRead.error) ||
+    (order && order.status !== 'awaiting_payment') ||
+    (conflict && recovery?.orderId),
+  )
+  const busy = preparing || Boolean(modal)
+  const resuming = Boolean(order && recovery?.orderId === order.id && !conflict)
 
-  async function handleStartPayment() {
-    if (pending.current || disabled || (!source && !recovery)) return
-    if (knownOrder && knownOrder.status !== 'awaiting_payment') return
+  async function handleStartPayment(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (pending.current || blocked || (disabled && !recoverOnly && !resuming)) return
     pending.current = true
+    setPreparing(true)
     setFeedback(undefined)
+    let record = recovery
     try {
-      let record: CheckoutRecovery =
-        existingOrder && recovery?.orderId !== existingOrder.id
+      if (!recoverOnly && onValidate && !(await onValidate())) return
+      record =
+        existingOrder && record?.orderId !== existingOrder.id
           ? createCheckoutRecovery(existingOrder, cartSignature)
-          : recovery || createCheckoutRecovery(quote!, cartSignature)
-      // Persist identifiers and keys before any request that may create durable state.
+          : record || createCheckoutRecovery(quote!, cartSignature)
+      if (!record.detailsHash && !record.orderId && !recovery) record = { ...record, detailsHash }
       saveCheckoutRecovery(record)
       setRecovery(record)
-      let order = knownOrder
+      let acceptedOrder = order
       if (!record.orderId) {
         const response = await orderRequest.execute(
           'post',
@@ -67,27 +87,18 @@ export function CheckoutPayment({
           },
           { headers: { 'Idempotency-Key': record.orderKey } },
         )
-        if (!response.data) throw new Error('Order creation could not be confirmed. Resume this attempt.')
-        order = response.data
-        record = { ...record, orderId: order.id }
+        if (!response.data)
+          throw new Error('Your order could not be confirmed. Please recover this checkout.')
+        acceptedOrder = response.data
+        record = { ...record, orderId: acceptedOrder.id }
         saveCheckoutRecovery(record)
         setRecovery(record)
+        if (recoverOnly) {
+          await mutate(checkoutOrderKey(record.orderId!, record.checkoutType), response, false)
+          return
+        }
       }
-      const latest = knownOrder?.payment_attempts.at(-1)
-      if (latest?.status === 'pending' && latest.checkout_url) {
-        const destination = paymentDestination(latest.checkout_url)
-        if (order)
-          trackEcommerce(
-            'add_payment_info',
-            order.items.map(pricedAnalyticsItem),
-            undefined,
-            'payment:' + latest.id,
-            order.total,
-            { checkout_type: record.checkoutType },
-          )
-        window.location.assign(destination.href)
-        return
-      }
+      const latest = latestPayment(acceptedOrder)
       if (
         latest &&
         ['failed', 'expired'].includes(latest.status) &&
@@ -97,30 +108,40 @@ export function CheckoutPayment({
         saveCheckoutRecovery(record)
         setRecovery(record)
       }
-      const response = await paymentRequest.execute(
-        'post',
-        `/orders/${encodeURIComponent(record.orderId!)}/payment-attempts?checkout_type=${record.checkoutType}`,
-        undefined,
-        { headers: { 'Idempotency-Key': record.paymentKey } },
-      )
-      const attempt = response.data
+      let attempt = latest?.status === 'pending' && latest.checkout_url ? latest : undefined
+      if (!attempt) {
+        const response = await paymentRequest.execute(
+          'post',
+          `/orders/${encodeURIComponent(record.orderId!)}/payment-attempts?checkout_type=${record.checkoutType}`,
+          undefined,
+          { headers: { 'Idempotency-Key': record.paymentKey } },
+        )
+        attempt = response.data || undefined
+      }
       if (!attempt?.checkout_url || attempt.status !== 'pending') {
-        setFeedback(response.message || 'Check the existing payment status before trying again.')
+        setFeedback('Check your existing payment before trying again.')
+        await mutate(checkoutOrderKey(record.orderId!, record.checkoutType))
         return
       }
-      const destination = paymentDestination(attempt.checkout_url)
-      if (order || quote)
+      paymentDestination(attempt.checkout_url)
+      if (acceptedOrder)
         trackEcommerce(
           'add_payment_info',
-          (order || quote)!.items.map(pricedAnalyticsItem),
+          acceptedOrder.items.map(pricedAnalyticsItem),
           undefined,
           'payment:' + attempt.id,
-          (order || quote)!.total,
+          acceptedOrder.total,
           { checkout_type: record.checkoutType },
         )
-      window.location.assign(destination.href)
+      setModal({
+        checkoutUrl: attempt.checkout_url,
+        orderId: record.orderId!,
+        checkoutType: record.checkoutType,
+      })
     } catch (failure) {
-      if (failure instanceof Error) setFeedback(failure.message)
+      const message =
+        failure instanceof Error ? failure.message : 'Payment could not be prepared. Please try again.'
+      setFeedback(message)
       const saved = readCheckoutRecovery()
       if (
         failure instanceof ApiError &&
@@ -129,63 +150,49 @@ export function CheckoutPayment({
         !saved.orderId
       ) {
         clearRejectedQuote(saved.quoteId)
-        setRejectedQuote(saved.quoteId)
         setRecovery(null)
+        onQuoteRejected?.(message)
+      }
+      if (record?.orderId) {
+        try {
+          await mutate(checkoutOrderKey(record.orderId, record.checkoutType))
+        } catch {
+          /* Preserve the original server message; retry remains available. */
+        }
       }
     } finally {
       pending.current = false
+      setPreparing(false)
     }
   }
 
-  if (!source && !recovery && !feedback) return null
+  const controls = modal ? (
+    <BachsPaymentModal session={modal} onClosed={() => setModal(undefined)} />
+  ) : (
+    <CheckoutPaymentControls
+      busy={preparing}
+      disabled={blocked || (disabled && !recoverOnly && !resuming) || (!quote && !recovery && !existingOrder)}
+      recovery={recovery}
+      conflict={conflict}
+      recoverOnly={recoverOnly}
+      order={order}
+      feedback={feedback || (!existingOrder ? recoveredRead.error?.message : undefined)}
+      statusPage={Boolean(existingOrder)}
+      onCancelled={(message) => {
+        setRecovery(null)
+        onQuoteRejected?.(message)
+      }}
+    />
+  )
 
   return (
-    <div className='flex flex-col gap-3'>
-      <p className='text-xs text-gray-600'>
-        Bachs sandbox checkout only. This is not live payment activation.
-      </p>
-      {recovery && (
-        <p className='text-sm'>
-          Resume the existing checkout with its original details and request keys. Later changes to your bag
-          or address are not included.
-        </p>
-      )}
-      <Button
-        type='button'
-        disabled={
-          busy ||
-          disabled ||
-          (!source && !recovery) ||
-          Boolean(knownOrder && knownOrder.status !== 'awaiting_payment')
-        }
-        onClick={() => {
-          void handleStartPayment()
-        }}
-        className='h-12 rounded-none bg-secondary text-secondary-foreground hover:bg-primary'
-      >
-        {busy
-          ? 'Preparing payment…'
-          : recovery || existingOrder
-            ? 'Resume sandbox payment'
-            : `Pay ${formatServerMoney(quote?.total)} in sandbox`}
-      </Button>
-      <ApiFeedback
-        error
-        message={
-          feedback ||
-          orderRequest.error?.message ||
-          paymentRequest.error?.message ||
-          recoveredRead.error?.message
-        }
-      />
-      {recovery?.orderId && (
-        <Link
-          className='text-sm underline underline-offset-4'
-          href={ownedOrderHref('/payment-status', recovery.orderId, recovery.checkoutType)}
-        >
-          View existing payment status
-        </Link>
-      )}
-    </div>
+    <form
+      onSubmit={(event) => {
+        void handleStartPayment(event)
+      }}
+      noValidate
+    >
+      {children ? children(controls, busy, !conflict ? order : undefined) : controls}
+    </form>
   )
 }

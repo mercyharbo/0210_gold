@@ -15,7 +15,7 @@ export function ProductSettingsFields() {
           <ProductInput name='stock' label='Stock shared across all options' />
           <ProductSelect name='status' label='Status' options={['draft', 'active', 'archived'].map((value) => ({ value, label: value.charAt(0).toUpperCase() + value.slice(1) }))} />
           <ProductSelect name='label' label='Product label' placeholder='No label' options={productLabelOptions.map((value) => ({ value, label: value.charAt(0).toUpperCase() + value.slice(1) }))} />
-          <p className='text-xs text-gray-600'>Use Featured to include this product in homepage featured sections. Active products require an active category, a purchase price and an image.</p>
+          <p className='text-xs'>Use Featured to include this product in homepage featured sections. Active products require an active category, a purchase price and an image.</p>
         </FieldGroup>
       </CardContent>
     </Card>

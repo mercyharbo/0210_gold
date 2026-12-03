@@ -26,7 +26,7 @@ export function AboutGallery() {
         <h2 id='about-editorial-heading' className='text-2xl font-semibold leading-snug md:text-[28px]'>
           A closer look at personal style
         </h2>
-        <p className='text-sm leading-6 text-gray-600'>
+        <p className='text-sm leading-6'>
           Studio portraits exploring gold jewellery through different poses and details.
         </p>
       </div>

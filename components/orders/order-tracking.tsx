@@ -36,7 +36,7 @@ export function OrderTracking() {
     <section className='mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-12 md:gap-14 md:py-16'>
       <div className='flex max-w-2xl flex-col gap-4'>
         <h1 className='text-[28px] font-semibold leading-snug md:text-[34px]'>Track your order</h1>
-        <p className='text-base leading-7 text-gray-600'>
+        <p className='text-base leading-7'>
           Keep the details of your purchase close. Use your order reference and
           the email address entered at checkout to look up your order.
         </p>
@@ -81,7 +81,7 @@ export function OrderTracking() {
               <Search data-icon='inline-start' />
               Track order
             </Button>
-            <p id='tracking-availability' className='text-sm leading-6 text-gray-600'>
+            <p id='tracking-availability' className='text-sm leading-6'>
               Online tracking is not connected yet. This form will not send your
               details or retrieve an order.
             </p>
@@ -89,7 +89,7 @@ export function OrderTracking() {
 
           <div className='flex w-full flex-col gap-3 border-t border-gray-200 py-6'>
             <h2 className='text-base font-medium'>Need a hand?</h2>
-            <p className='text-sm leading-6 text-gray-600'>
+            <p className='text-sm leading-6'>
               If you cannot find your reference or need help with a delivery, contact us.
             </p>
             <Link href='/contact' className='w-fit text-sm font-medium underline underline-offset-4 hover:text-primary'>

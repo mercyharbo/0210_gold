@@ -85,7 +85,7 @@ export function ProductForm({ product, categories }: { product?: CatalogProduct;
               </Button>
             </div>
           </div>
-          {product?.pricing_type === 'price_on_request' && <p role='alert' className='text-sm text-gray-600'>Choose supported pricing before saving or publishing this legacy draft.</p>}
+          {product?.pricing_type === 'price_on_request' && <p role='alert' className='text-sm'>Choose supported pricing before saving or publishing this legacy draft.</p>}
           <fieldset disabled={busy} className='grid min-w-0 items-start gap-6 lg:grid-cols-3'>
             <div className='flex min-w-0 flex-col gap-6 lg:col-span-2'>
               <ProductGeneralFields categories={categories} autoSlug={!product} />

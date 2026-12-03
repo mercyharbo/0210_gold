@@ -19,7 +19,7 @@ export function ContactDetails({ settings }: { settings?: CatalogSettings }) {
     <div className='flex min-w-0 flex-col gap-8'>
       <div className='flex flex-col gap-3'>
         <h2 className='text-2xl font-medium'>Get in touch</h2>
-        <p className='text-sm leading-relaxed text-gray-600'>
+        <p className='text-sm leading-relaxed'>
           For product enquiries, send the product link and the details you would
           like to check. For order support, include your order reference.
         </p>
@@ -44,7 +44,7 @@ export function ContactDetails({ settings }: { settings?: CatalogSettings }) {
                 {detail}
               </a>
             ) : (
-              <p className='whitespace-pre-line break-words text-sm leading-relaxed text-gray-600'>{detail}</p>
+              <p className='whitespace-pre-line break-words text-sm leading-relaxed'>{detail}</p>
             )}
           </section>
         ))}
@@ -63,7 +63,7 @@ export function ContactDetails({ settings }: { settings?: CatalogSettings }) {
 
       <div className='flex flex-col items-start gap-3 border-t border-gray-200 py-6'>
         <h2 className='text-xl font-medium'>A quick answer might be here.</h2>
-        <p className='text-sm leading-relaxed text-gray-600'>
+        <p className='text-sm leading-relaxed'>
           Explore our answers to common questions about choosing jewellery,
           product details and order support.
         </p>

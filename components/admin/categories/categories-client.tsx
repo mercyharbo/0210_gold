@@ -137,7 +137,7 @@ export function CategoriesClient() {
                           aria-hidden='true'
                         />
                         <p className='font-medium'>No categories found.</p>
-                        <p className='text-sm text-gray-600'>
+                        <p className='text-sm'>
                           {query
                             ? 'Try another name or slug.'
                             : 'Add your first category to organize your products.'}
@@ -174,16 +174,16 @@ export function CategoriesClient() {
                           >
                             {category.name}
                           </Link>
-                          <span className='break-all text-xs text-gray-600'>
+                          <span className='break-all text-xs'>
                             {category.slug}
                           </span>
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className='px-4 text-gray-600'>
+                    <TableCell className='px-4'>
                       {category.category_type}
                     </TableCell>
-                    <TableCell className='px-4 tabular-nums text-gray-600'>
+                    <TableCell className='px-4 tabular-nums'>
                       {category.sort_order}
                     </TableCell>
                     <TableCell className='px-4'>
@@ -211,13 +211,13 @@ export function CategoriesClient() {
               </TableBody>
             </Table>
 
-            <p className='border-t border-border px-5 py-4 text-xs text-gray-600'>
+            <p className='border-t border-border px-5 py-4 text-xs'>
               {rows.length} {rows.length === 1 ? 'category' : 'categories'}
               {query ? ' matching your search' : ''}
             </p>
           </>
         ) : (
-          <p className='p-5 text-sm text-gray-600'>
+          <p className='p-5 text-sm'>
             Categories could not be loaded. Please refresh to try again.
           </p>
         )}

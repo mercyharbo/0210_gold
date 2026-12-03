@@ -50,7 +50,7 @@ export function ImageDropzone({ disabled, replacing, invalid, onSelect, inputId 
         <ImagePlus className={replacing ? 'size-5 text-gray-500' : 'size-6 text-gray-500'} aria-hidden='true' />
         <span>Drop {replacing ? 'a replacement' : multiple ? 'your images' : 'your image'} here, or <span className='font-medium text-primary underline underline-offset-4'>browse files</span></span>
       </Button>
-      <p id={`${inputId}-help`} className='text-xs text-gray-600'>{multiple ? 'Up to 8 JPEG, PNG, WebP or AVIF images, up to 5 MB each.' : 'One JPEG, PNG, WebP or AVIF image, up to 5 MB.'}</p>
+      <p id={`${inputId}-help`} className='text-xs'>{multiple ? 'Up to 8 JPEG, PNG, WebP or AVIF images, up to 5 MB each.' : 'One JPEG, PNG, WebP or AVIF image, up to 5 MB.'}</p>
       <Input
         id={inputId}
         ref={input}

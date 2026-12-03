@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Header, Query, Request, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.commerce_docs import RESPONSES
+from app.api.commerce_docs import RESPONSES, PAYMENT_START_FAILURE, CANCELLATION_CONFLICT
 from app.db.session import get_db_session
 from app.schemas.checkout import CartQuoteBody, CartQuoteData, CheckoutType, GuestSessionData, OrderBody, QuoteBody, QuoteData
 from app.schemas.orders import AttemptData, OrderData
@@ -57,14 +57,14 @@ async def detail(identifier: UUID, request: Request, session: Session, owner: Ow
     return ApiSuccess(status=200, data=await read_order(session, str(identifier), owner), message="Order details loaded.")
 
 
-@router.post("/orders/{identifier}/cancel", response_model=ApiSuccess[OrderData], operation_id="cancelOwnedOrder", openapi_extra=SECURITY,
-    summary="Cancel an unpaid owned order", description="No body. Owner cookie/auth and CSRF required. Idempotently releases reservations. Paid/review orders return 409. Late provider payments are recorded for review rather than automatically fulfilled.")
+@router.post("/orders/{identifier}/cancel", response_model=ApiSuccess[OrderData], operation_id="cancelOwnedOrder", openapi_extra=SECURITY, responses={409: CANCELLATION_CONFLICT},
+    summary="Cancel an owned order before payment starts", description="No body. Owner cookie/auth and CSRF required. Rechecks order and payment activity under locks. Cancellation is allowed only before any attempt, or when every initiation definitively failed without a checkout session. Pending, initiating, unknown, successful, session-bearing and review states return 409 without releasing stock. Cancelled/expired orders remain idempotent. Verified late provider payments remain subject to review rather than automatically fulfilled.")
 async def cancel(identifier: UUID, request: Request, session: Session, owner: Owner, checkout_type: Mode = "signed_in"):
     return ApiSuccess(status=200, data=await cancel_order(session, str(identifier), owner), message="Order cancellation processed.")
 
 
-@router.post("/orders/{identifier}/payment-attempts", response_model=ApiSuccess[AttemptData], operation_id="initiateOrderPayment", openapi_extra=SECURITY,
-    summary="Start or recover a Bachs sandbox checkout", description="No body. Owner, CSRF and Idempotency-Key required. One unresolved attempt per order. Retry unknown initiation with the original key. Returns an HTTPS Bachs hosted URL when confirmed. Gross server total includes delivery; fees are merchant-borne. Live credentials remain disabled.")
+@router.post("/orders/{identifier}/payment-attempts", response_model=ApiSuccess[AttemptData], operation_id="initiateOrderPayment", openapi_extra=SECURITY, responses={503: PAYMENT_START_FAILURE},
+    summary="Start or recover a Bachs sandbox checkout", description="No body. Owner, CSRF and Idempotency-Key required. One unresolved attempt per order: if a browser key is lost, an owned unresolved attempt is recovered with its original persisted provider key, never duplicated. Confirmed failed/expired attempts require a new request key. Returns an HTTPS Bachs session URL for the official modal or hosted page. Return URLs must be public HTTPS; localhost is rejected before contacting Bachs. Gross server total includes delivery; fees are merchant-borne. Live credentials remain disabled.")
 async def payment(identifier: UUID, request: Request, session: Session, request_key: RequestKey, owner: Owner, checkout_type: Mode = "signed_in"):
     attempt = await initiate(session, str(identifier), owner, request_key)
     message = "Sandbox payment is ready." if attempt.status == "pending" else "Existing payment attempt loaded. Check the order status before retrying."

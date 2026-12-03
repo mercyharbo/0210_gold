@@ -26,7 +26,7 @@ export function ProductsTable({ products, disabled, onDelete }: {
           <div className='flex flex-col items-center gap-3'>
             <Package className='size-7 text-gray-400' aria-hidden='true' />
             <p className='font-medium'>No products found.</p>
-            <p className='text-sm text-gray-600'>Add a product or adjust your filters.</p>
+            <p className='text-sm'>Add a product or adjust your filters.</p>
           </div>
         </TableCell></TableRow>}
         {products.map((product) => (
@@ -38,13 +38,13 @@ export function ProductsTable({ products, disabled, onDelete }: {
                   : <span className='flex size-12 shrink-0 items-center justify-center rounded-md bg-gray-100'><Package className='size-5 text-gray-400' aria-hidden='true' /></span>}
                 <div className='flex min-w-0 flex-col gap-1'>
                   <Link href={`/admin/products/${encodeURIComponent(product.id)}`} className='break-words font-medium hover:text-primary hover:underline'>{product.name}</Link>
-                  <span className='break-all text-xs text-gray-600'>{product.slug}</span>
+                  <span className='break-all text-xs'>{product.slug}</span>
                 </div>
               </div>
             </TableCell>
-            <TableCell className='px-4 text-gray-600'>{product.category.name}</TableCell>
+            <TableCell className='px-4'>{product.category.name}</TableCell>
             <TableCell className='px-4'><CatalogPriceLabel price={product.display_price} starting={product.pricing_type === 'starting_from'} /></TableCell>
-            <TableCell className='px-4 tabular-nums text-gray-600'>{product.stock}</TableCell>
+            <TableCell className='px-4 tabular-nums'>{product.stock}</TableCell>
             <TableCell className='px-4'><StatusBadge status={product.status ?? 'draft'} /></TableCell>
             <TableCell className='px-4'>{product.label ? <StatusBadge status={product.label} /> : <span className='text-gray-500'>None</span>}</TableCell>
             <TableCell className='px-5 text-right'><ProductActions product={product} disabled={disabled} onDelete={onDelete} /></TableCell>

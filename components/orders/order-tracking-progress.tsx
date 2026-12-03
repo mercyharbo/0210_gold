@@ -28,7 +28,7 @@ export function OrderTrackingProgress() {
     <section aria-labelledby='delivery-progress-heading' className='flex flex-col gap-6'>
       <div className='flex flex-col gap-2'>
         <h2 id='delivery-progress-heading' className='text-xl font-medium'>From order to delivery</h2>
-        <p className='text-sm leading-6 text-gray-600'>
+        <p className='text-sm leading-6'>
           A guide to the stages you may see. No stage is active until your order is retrieved.
         </p>
       </div>
@@ -44,7 +44,7 @@ export function OrderTrackingProgress() {
             </span>
             <div className='flex flex-col gap-2'>
               <h3 className='text-sm font-medium'>{title}</h3>
-              <p className='text-sm leading-6 text-gray-600'>{description}</p>
+              <p className='text-sm leading-6'>{description}</p>
             </div>
           </li>
         ))}

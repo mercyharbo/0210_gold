@@ -75,7 +75,7 @@ export function HomeNewsletter({ autoOpen = true }: { autoOpen?: boolean }) {
               Join Now
             </Button>
 
-            <p id='newsletter-status' className='text-xs text-gray-600'>
+            <p id='newsletter-status' className='text-xs'>
               Newsletter signup coming soon.
             </p>
           </div>

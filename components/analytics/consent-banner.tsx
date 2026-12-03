@@ -51,7 +51,7 @@ export function AnalyticsConsentBanner() {
     >
       <div className='flex flex-col gap-2'>
         <h2 id='analytics-consent-heading' className='font-[inherit] text-base font-medium'>Analytics preferences</h2>
-        <p className='text-sm leading-6 text-gray-600'>
+        <p className='text-sm leading-6'>
           May we use Google Analytics to understand how our shop is used? It is optional.
           You can change your choice using Analytics preferences in the footer.
         </p>

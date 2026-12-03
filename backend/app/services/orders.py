@@ -69,9 +69,14 @@ async def cancel_order(session, identifier, customer_id):
     await owned_order(session, identifier, customer_id)
     await lock_order_inventory(session, identifier)
     order = await owned_order(session, identifier, customer_id, lock=True)
-    await expire_order(session, order)
     if order.status in ("paid", "payment_review"):
         reject("ORDER_NOT_CANCELLABLE", "A paid order or payment under review cannot be cancelled here.")
+    if order.status == "awaiting_payment":
+        attempts = (await session.scalars(select(PaymentAttempt).where(
+            PaymentAttempt.order_id == identifier).with_for_update())).all()
+        if any(attempt.status != "failed" or attempt.checkout_id or attempt.checkout_url for attempt in attempts):
+            reject("PAYMENT_CONFIRMATION_PENDING", "Your payment may already be in progress. Please wait or contact support before changing this order.")
+    await expire_order(session, order)
     if order.status == "awaiting_payment":
         await release_order(session, identifier)
         order.status = "cancelled"

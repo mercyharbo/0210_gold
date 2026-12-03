@@ -64,18 +64,20 @@ export function CartContent() {
       <div className='flex flex-wrap items-end justify-between gap-5'>
         <div className='flex flex-col gap-3'>
           <h1 className='text-2xl font-semibold leading-snug md:text-4xl'>Your bag</h1>
-          <p className='text-sm text-gray-600'>{totalItems} pieces in your bag</p>
+          <p className='text-sm'>{totalItems} pieces in your bag</p>
         </div>
         <Link href='/shop' className='text-sm font-medium underline underline-offset-4 hover:text-primary'>
           Continue shopping
         </Link>
       </div>
+
       {invalidItems > 0 && (
         <ApiFeedback
           error
           message='Some saved bag entries could not be restored. Re-select those pieces from the shop.'
         />
       )}
+
       <ApiFeedback
         error
         message={pricingInput.error || (requestedKey === inputKey ? error?.message : undefined)}
@@ -84,18 +86,19 @@ export function CartContent() {
         }}
         isRetrying={loading}
       />
+
       {items.length ? (
         <div className='grid min-w-0 gap-10 lg:grid-cols-3 lg:items-start lg:gap-12'>
           <div className='min-w-0 lg:col-span-2'>
             <div
               aria-hidden='true'
-              className='hidden grid-cols-4 gap-4 border-b border-gray-200 pb-4 text-sm text-gray-600 md:grid'
+              className='hidden grid-cols-4 gap-4 border-b border-gray-300 pb-4 text-sm md:grid'
             >
               <span className='col-span-2'>Product</span>
-              <span className='text-center'>Quantity</span>
-              <span className='text-right'>Total</span>
+              <span>Quantity</span>
+              <span>Total</span>
             </div>
-            <ul aria-label='Products in your bag' className='divide-y divide-gray-200'>
+            <ul aria-label='Products in your bag' className='divide-y divide-gray-300'>
               {items.map((item, index) => (
                 <CartProductRow
                   key={JSON.stringify([
@@ -120,7 +123,7 @@ export function CartContent() {
         <div className='flex flex-col items-center gap-6 py-16 text-center'>
           <ShoppingBag className='size-10 text-gray-500' />
           <h2 className='text-xl font-medium'>Your bag is empty</h2>
-          <p className='text-sm text-gray-600'>Explore our jewellery and find your next piece.</p>
+          <p className='text-sm'>Explore our jewellery and find your next piece.</p>
           <Button asChild className='h-12 rounded-none bg-secondary text-secondary-foreground'>
             <Link href='/shop'>Explore the shop</Link>
           </Button>

@@ -75,7 +75,7 @@ export function HomeProductSection({
         </div>
       )}
       {products && !products.items.length && (
-        <p className='px-6 py-8 text-sm text-gray-600'>{empty}</p>
+        <p className='px-6 py-8 text-sm'>{empty}</p>
       )}
     </section>
   )

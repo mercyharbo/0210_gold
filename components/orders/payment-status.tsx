@@ -1,17 +1,15 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from '@/components/storefront/navigation-link'
-import { Button } from '@/components/ui/button'
 import { ApiFeedback } from '@/components/ui/api-feedback'
-import { ConfirmDialog } from '@/components/admin/confirm-dialog'
-import { CheckoutPayment } from '@/components/checkout/checkout-payment'
 import { useCheckoutOrder } from '@/hooks/use-commerce-endpoint'
 import { useApiRequest } from '@/hooks/use-api-request'
-import { PaymentStatusDetails } from './payment-status-details'
-import { ownedOrderHref } from '@/lib/commerce/recovery'
+import { confirmationOrder } from '@/lib/commerce/payment-status'
 import { useToast } from '@/stores/hooks/use-toast'
 import type { CheckoutOrder, CheckoutType } from '@/types/commerce'
+import { PaymentStatusDetails } from './payment-status-details'
+import { PaymentStatusActions } from './payment-status-actions'
 import { PaymentStatusLoading } from './payment-status-loading'
 import { VerifiedOrderEffects } from './verified-order-effects'
 
@@ -23,163 +21,95 @@ export function PaymentStatus({
   checkoutType: CheckoutType
 }) {
   const [polling, setPolling] = useState(true)
-  const [cancelOpen, setCancelOpen] = useState(false)
+  const pending = useRef(false)
+  const automaticallyChecked = useRef(false)
   const { data, error, isLoading, isValidating, mutate } = useCheckoutOrder(orderId, checkoutType, polling)
-  const { execute, error: writeError, loading } = useApiRequest<CheckoutOrder>()
+  const { execute, response, error: writeError, loading } = useApiRequest<CheckoutOrder>()
   const { toast } = useToast()
-  const order = data?.data
+  const order = confirmationOrder(data?.data, response?.data)
+  const knownSession = Boolean(order?.payment_attempts.at(-1)?.checkout_id)
 
   useEffect(() => {
     const timeout = window.setTimeout(() => setPolling(false), 60000)
     return () => window.clearTimeout(timeout)
   }, [])
 
-  async function handleVerifyPayment() {
-    if (!order || loading) return
-    try {
-      const response = await execute(
-        'post',
-        '/orders/' + encodeURIComponent(order.id) + '/payment-verification?checkout_type=' + checkoutType,
-      )
-      if (response.message) toast(response.message, 'success')
+  const handleVerifyPayment = useCallback(
+    async (automatic = false) => {
+      if (!orderId || pending.current) return
+      pending.current = true
       try {
-        await mutate(response, false)
-      } catch {
-        toast(
-          'The server checked this payment, but refreshing the screen failed. Refresh the page.',
-          'warning',
+        const result = await execute(
+          'post',
+          `/orders/${encodeURIComponent(orderId)}/payment-verification?checkout_type=${checkoutType}`,
         )
-      }
-    } catch {
-      // Shared request feedback preserves the server message.
-    }
-  }
-
-  async function handleCancelOrder() {
-    if (!order || loading) return
-    try {
-      const response = await execute(
-        'post',
-        '/orders/' + encodeURIComponent(order.id) + '/cancel?checkout_type=' + checkoutType,
-      )
-      setCancelOpen(false)
-      if (response.message) toast(response.message, 'success')
-      try {
-        await mutate(response, false)
+        try {
+          await mutate((cached) => ({ ...result, data: confirmationOrder(cached?.data, result.data) }), false)
+        } catch {
+          if (!automatic)
+            toast(
+              'Your payment was checked, but these details could not refresh. Please check again.',
+              'warning',
+            )
+        }
       } catch {
-        toast('Cancellation was processed, but refreshing the screen failed. Refresh the page.', 'warning')
+        // Preserve the service message without suggesting a second payment.
+      } finally {
+        pending.current = false
       }
-    } catch {
-      // Keep confirmation open when cancellation fails.
-    }
-  }
+    },
+    [orderId, checkoutType, execute, mutate, toast],
+  )
+
+  useEffect(() => {
+    if (!polling || order?.status !== 'awaiting_payment' || !knownSession || automaticallyChecked.current)
+      return
+    const timeout = window.setTimeout(() => {
+      automaticallyChecked.current = true
+      void handleVerifyPayment(true)
+    }, 12000)
+    return () => window.clearTimeout(timeout)
+  }, [polling, order?.status, knownSession, handleVerifyPayment])
 
   if (isLoading && !order) return <PaymentStatusLoading />
 
   return (
-    <section className='mx-auto flex w-full max-w-5xl flex-col gap-10 px-6 py-12 md:gap-14 md:py-16'>
+    <section className='mx-auto flex w-full max-w-2xl flex-col gap-8 px-6 py-12 md:py-16'>
       <h1 className='text-3xl font-semibold'>Payment status</h1>
-      <ApiFeedback
-        error
-        message={error?.message}
-        onRetry={() => {
-          void mutate()
-        }}
-        isRetrying={isValidating}
-      />
       {order ? (
-        <>
+        <article
+          aria-labelledby='payment-result-heading'
+          className='flex min-w-0 flex-col gap-6 border border-border p-6 sm:p-8'
+        >
           <VerifiedOrderEffects order={order} />
-          <div className='grid gap-10 md:grid-cols-3 md:gap-12'>
-            <section
-              aria-labelledby='payment-result-heading'
-              className='flex min-w-0 flex-col gap-6 border-y border-gray-200 py-8 md:col-span-2'
-            >
-              <PaymentStatusDetails order={order} />
-              {order.status === 'awaiting_payment' && (
-                <>
-                  <p className='text-xs text-gray-600'>
-                    {polling
-                      ? 'Checking server status periodically for up to one minute.'
-                      : 'Automatic checks have stopped. You can check again below.'}
-                  </p>
-                  <CheckoutPayment existingOrder={order} cartSignature='' disabled={loading} />
-                  <Button
-                    type='button'
-                    disabled={loading}
-                    onClick={() => {
-                      void handleVerifyPayment()
-                    }}
-                    className='h-12 rounded-none'
-                  >
-                    {loading ? 'Checking…' : 'Check payment status'}
-                  </Button>
-                  <Button
-                    type='button'
-                    variant='outline'
-                    disabled={loading}
-                    onClick={() => setCancelOpen(true)}
-                  >
-                    Cancel unpaid order
-                  </Button>
-                </>
-              )}
-              {order.status === 'payment_review' && (
-                <Button
-                  type='button'
-                  variant='outline'
-                  disabled={loading}
-                  onClick={() => {
-                    void handleVerifyPayment()
-                  }}
-                >
-                  Check with Bachs again
-                </Button>
-              )}
-              <ApiFeedback error message={writeError?.message} />
-            </section>
-            <aside className='flex min-w-0 flex-col gap-5 bg-gray-50 p-6'>
-              <h2 className='text-xl font-medium'>Before you try again</h2>
-              <p className='text-sm leading-6'>
-                If an outcome is unclear, keep your order reference and check this payment before attempting
-                another. Never share your PIN, password or verification codes.
-              </p>
-              {checkoutType === 'guest' && (
-                <p className='text-sm'>
-                  Guest order access requires the original browser cookie. Contact support if it is lost.
-                </p>
-              )}
-              <Link href='/contact' className='text-sm underline'>
-                Get payment support
-              </Link>
-            </aside>
-          </div>
-          <Link
-            href={ownedOrderHref('/order-success', order.id, order.checkout_type)}
-            className='text-sm underline'
-          >
-            View order details
-          </Link>
-          <ConfirmDialog
-            isOpen={cancelOpen}
-            onOpenChange={setCancelOpen}
-            title='Cancel this unpaid order?'
-            description='The server will check the payment state before releasing the reservation.'
-            confirmText='Cancel order'
-            isPending={loading}
-            onConfirm={() => {
-              void handleCancelOrder()
+          <PaymentStatusDetails order={order} polling={polling} />
+          {order.status !== 'paid' && <ApiFeedback message={error?.message || writeError?.message} />}
+          <PaymentStatusActions
+            order={order}
+            polling={polling}
+            checking={loading || isValidating}
+            onCheck={() => {
+              void handleVerifyPayment()
             }}
           />
-        </>
+          <p className='text-xs'>Sandbox payment · Testing only</p>
+        </article>
       ) : (
-        !error && <p>No order reference was provided. Open your checkout return link.</p>
+        <div className='flex flex-col items-start gap-5'>
+          <ApiFeedback
+            error
+            message={error?.message}
+            onRetry={() => {
+              void mutate()
+            }}
+            isRetrying={isValidating}
+          />
+          {!error && <p className='text-sm'>Open the payment link for your order to check its status.</p>}
+          <Link href='/contact' className='text-sm underline'>
+            Contact payment support
+          </Link>
+        </div>
       )}
-      <div className='flex flex-wrap gap-5 text-sm underline'>
-        <Link href='/cart'>Return to bag</Link>
-        <Link href='/shop'>Continue shopping</Link>
-        <Link href='/contact'>Contact support</Link>
-      </div>
     </section>
   )
 }

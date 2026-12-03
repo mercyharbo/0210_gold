@@ -1,8 +1,9 @@
 """The only network boundary for Bachs. No fallback payments or frontend credentials."""
 from urllib.parse import urlsplit
-from bachs import AsyncBachs, BachsApiError, BachsError, webhooks, BachsWebhookError
+from bachs import AsyncBachs, BachsError, webhooks, BachsWebhookError
 from app.core.config import get_settings
 from app.services.commerce_common import reject
+from app.services.bachs_failures import ProviderFailure, provider_failure, validate_return_urls
 
 
 def configured():
@@ -20,23 +21,18 @@ def client():
     return AsyncBachs(api_key=settings.bachs_api_key, environment="sandbox", timeout=20, max_retries=0)
 
 
-class ProviderFailure(Exception):
-    def __init__(self, unknown):
-        self.unknown = unknown
-
-
 async def create_session(payload, request_key):
+    validate_return_urls(payload)
     try:
         async with client() as provider:
             result = await provider.checkout_sessions.create(**payload, idempotency_key=request_key)
             data = result.to_dict()
             host = urlsplit(data["checkout_url"])
-            if host.scheme != "https" or not (host.hostname == "checkout.bachs.io" or
-                (host.hostname or "").endswith(".bachs.io")):
+            if host.scheme != "https" or host.hostname not in {"checkout.bachs.io", "sandbox-checkout.bachs.io"} or host.username or host.password or host.port not in (None, 443):
                 raise ProviderFailure(True)
             return data
     except BachsError as error:
-        raise ProviderFailure(getattr(error, "outcome_unknown", not isinstance(error, BachsApiError))) from None
+        raise provider_failure(error) from None
 
 
 async def retrieve_session(checkout_id):

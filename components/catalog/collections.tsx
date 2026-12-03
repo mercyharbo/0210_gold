@@ -72,7 +72,7 @@ export function CatalogCollections({ categories }: { categories: CatalogCategory
       ) : (
         <div className='flex flex-col items-start gap-4 px-6 py-12'>
           <h2 className='text-xl font-medium'>No collections to explore yet</h2>
-          <p className='text-sm text-gray-600'>Our collections will appear here when they are available.</p>
+          <p className='text-sm'>Our collections will appear here when they are available.</p>
 
           <Button asChild className='h-11 rounded-none bg-secondary px-5 text-primary-foreground hover:bg-primary'>
             <Link href='/shop'>Explore the shop</Link>

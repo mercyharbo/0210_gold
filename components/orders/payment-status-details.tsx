@@ -1,48 +1,48 @@
+import { CircleCheck, CircleX, Clock3, TriangleAlert } from 'lucide-react'
 import { formatServerMoney } from '@/lib/commerce/money'
+import { paymentPresentation } from '@/lib/commerce/payment-status'
 import type { CheckoutOrder } from '@/types/commerce'
 
-const statusCopy = {
-  awaiting_payment: [
-    'Payment pending',
-    'The server has not confirmed payment. Check the existing attempt before starting another.',
-  ],
-  paid: ['Payment confirmed', 'Your sandbox payment has been verified by the backend.'],
-  cancelled: [
-    'Order cancelled',
-    'This unpaid order was cancelled. A provider return does not reverse cancellation.',
-  ],
-  expired: [
-    'Order expired',
-    'The unpaid stock reservation expired. Return to your bag and request a fresh quote.',
-  ],
-  payment_review: [
-    'Payment needs review',
-    'Contact support with your order reference. Do not start another payment for this order.',
-  ],
-} as const
+export function PaymentStatusDetails({
+  order,
+  polling = false,
+}: {
+  order: CheckoutOrder
+  polling?: boolean
+}) {
+  const status = paymentPresentation(order, polling)
+  const Icon =
+    status.kind === 'paid'
+      ? CircleCheck
+      : status.kind === 'pending'
+        ? Clock3
+        : status.kind === 'review'
+          ? TriangleAlert
+          : CircleX
 
-export function PaymentStatusDetails({ order }: { order: CheckoutOrder }) {
-  const copy = statusCopy[order.status]
   return (
     <>
-      <div role='status' className='flex flex-col gap-3'>
-        <h2 id='payment-result-heading' className='text-2xl font-medium'>
-          {copy[0]}
+      <div role='status' aria-live='polite' aria-atomic='true' className='flex flex-col gap-4'>
+        <Icon
+          aria-hidden='true'
+          className={`size-10 ${status.tone === 'success' ? 'text-success' : status.tone === 'warning' ? 'text-warning' : 'text-destructive'}`}
+        />
+        <h2
+          id='payment-result-heading'
+          className={`text-2xl font-semibold leading-tight ${status.tone === 'success' ? 'text-success' : status.tone === 'warning' ? 'text-warning' : 'text-destructive'}`}
+        >
+          {status.title}
         </h2>
-        <p className='text-sm leading-6 text-gray-600'>{copy[1]}</p>
+        <p className='text-sm leading-6'>{status.message}</p>
       </div>
-      <dl className='flex flex-col gap-4 text-sm'>
-        <div className='flex flex-wrap justify-between gap-3'>
-          <dt>Order reference</dt>
-          <dd className='wrap-anywhere'>{order.id}</dd>
+      <dl className='flex flex-col gap-5 border-y border-border py-6 text-sm'>
+        <div className='flex flex-col gap-2 sm:flex-row sm:justify-between sm:gap-5'>
+          <dt className='font-medium'>Order reference</dt>
+          <dd className='min-w-0 wrap-anywhere'>{order.id}</dd>
         </div>
         <div className='flex flex-wrap justify-between gap-3'>
-          <dt>Amount</dt>
-          <dd>{formatServerMoney(order.total)}</dd>
-        </div>
-        <div className='flex flex-wrap justify-between gap-3'>
-          <dt>Reservation expires</dt>
-          <dd>{new Date(order.expires_at).toLocaleString('en-NG')}</dd>
+          <dt className='font-medium'>Amount</dt>
+          <dd className='min-w-0 wrap-anywhere text-lg font-semibold'>{formatServerMoney(order.total)}</dd>
         </div>
       </dl>
     </>

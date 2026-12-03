@@ -1,5 +1,3 @@
-import { CreditCard } from 'lucide-react'
-
 import { Field, FieldLabel } from '@/components/ui/field'
 
 export function CheckoutPaymentSelector() {
@@ -12,26 +10,24 @@ export function CheckoutPaymentSelector() {
         Payment
       </h2>
 
-      <Field className='flex-row items-center gap-4 border border-gray-200 p-5'>
+      <Field orientation='horizontal' className='gap-4 border border-gray-200 p-5'>
         <input
           id='checkout-bachs'
           name='payment-method'
           type='radio'
           checked
           readOnly
-          className='size-4 accent-primary'
+          className='size-4 shrink-0 accent-primary'
         />
 
-        <div className='flex flex-1 flex-col gap-1'>
+        <div className='flex min-w-0 flex-1 flex-col gap-1'>
           <FieldLabel htmlFor='checkout-bachs'>Bachs checkout</FieldLabel>
-          <p className='text-xs leading-5 text-gray-600'>Payment options will be provided by Bachs.</p>
+          <p className='text-xs leading-5'>Payment options will be provided by Bachs.</p>
         </div>
-
-        <CreditCard className='size-5 shrink-0 text-gray-600' strokeWidth={1.5} />
       </Field>
 
-      <p className='text-sm leading-6 text-gray-600'>
-        Bachs sandbox payments only. Review the server total before continuing to hosted checkout.
+      <p className='text-sm leading-6'>
+        Sandbox testing only. Review your total before opening secure Bachs checkout.
       </p>
     </section>
   )

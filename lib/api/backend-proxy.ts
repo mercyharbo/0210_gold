@@ -52,7 +52,7 @@ export async function proxyBackendRequest(request: Request, method: ApiMethod, b
     if (!['http:', 'https:'].includes(backend.protocol)) throw new Error('Invalid protocol')
   } catch {
     return callback ? googleFailure(request, 'service_unavailable') :
-      unavailable('BACKEND_NOT_CONFIGURED', 'Backend service is not configured.')
+      unavailable('BACKEND_NOT_CONFIGURED', 'This service is temporarily unavailable. Please contact support.')
   }
   const incoming = new URL(request.url)
   const writes = methodsWithBody.has(method)
@@ -93,6 +93,6 @@ export async function proxyBackendRequest(request: Request, method: ApiMethod, b
     return new Response(upstream.body, { status: upstream.status, headers: responseHeaders })
   } catch {
     return callback ? googleFailure(request, 'service_unavailable') :
-      unavailable('BACKEND_UNAVAILABLE', 'Backend service is unavailable.')
+      unavailable('BACKEND_UNAVAILABLE', 'This service is temporarily unavailable. Please try again.')
   }
 }

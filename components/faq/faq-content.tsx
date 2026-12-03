@@ -53,7 +53,7 @@ export function FaqContent() {
       />
       <div className='flex max-w-2xl flex-col gap-5'>
         <h1 className='text-3xl font-semibold leading-tight md:text-4xl'>Frequently asked questions</h1>
-        <p className='text-base leading-relaxed text-gray-600'>
+        <p className='text-base leading-relaxed'>
           A little clarity before you choose. Find answers about our collection,
           the details to look for and getting help when you need it.
         </p>
@@ -68,7 +68,7 @@ export function FaqContent() {
                 <AccordionTrigger className='py-5 text-base font-medium hover:text-primary'>
                   {question}
                 </AccordionTrigger>
-                <AccordionContent className='text-sm leading-relaxed text-gray-600'>
+                <AccordionContent className='text-sm leading-relaxed'>
                   {answer}
                 </AccordionContent>
               </AccordionItem>
@@ -79,7 +79,7 @@ export function FaqContent() {
 
       <div className='flex flex-col items-start gap-5 border-t border-gray-200 py-8'>
         <h2 className='text-2xl font-medium'>Still have a question?</h2>
-        <p className='text-sm leading-relaxed text-gray-600'>
+        <p className='text-sm leading-relaxed'>
           Get in touch with the product link or order reference, and let us know how we can help.
         </p>
         <div className='flex flex-wrap gap-4'>

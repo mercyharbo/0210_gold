@@ -81,11 +81,11 @@ export function ProfileReviewDialog({ review, onClose }: { review: ProfileReview
               className='rounded-none border-gray-300 bg-gray-50'
               {...register('comment')}
             />
-            <p id='review-comment-count' className='text-xs text-gray-600'>{comment.length} / 2,000 characters</p>
+            <p id='review-comment-count' className='text-xs'>{comment.length} / 2,000 characters</p>
             <FieldError id='review-comment-error' errors={[errors.comment]} />
           </Field>
 
-          <p id='review-save-unavailable' className='text-sm text-gray-600'>Saving review changes is currently unavailable.</p>
+          <p id='review-save-unavailable' className='text-sm'>Saving review changes is currently unavailable.</p>
 
           <DialogFooter className='gap-3'>
             <Button type='button' variant='outline' onClick={onClose} className='rounded-none'>Cancel</Button>

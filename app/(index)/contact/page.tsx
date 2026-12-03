@@ -16,7 +16,7 @@ export default async function ContactPage() {
     <section className='mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 py-12 md:gap-16 md:py-16'>
       <div className='flex max-w-2xl flex-col gap-5'>
         <h1 className='text-3xl font-semibold leading-tight md:text-4xl'>Let’s talk.</h1>
-        <p className='text-base leading-relaxed text-gray-600'>
+        <p className='text-base leading-relaxed'>
           A question about a piece, a detail you want to check, or an order you
           need help with? We’re here to help you find the right information.
         </p>

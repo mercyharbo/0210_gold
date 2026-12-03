@@ -19,7 +19,7 @@ def get_engine() -> AsyncEngine:
     if not database_url:
         raise AppError(
             code="DATABASE_NOT_CONFIGURED",
-            message="The database connection is not configured.",
+            message="This service is temporarily unavailable. Please contact support.",
             status_code=503,
         )
 

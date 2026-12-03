@@ -48,7 +48,7 @@ export function CartProductRow({
   }
 
   return (
-    <li className='grid min-w-0 grid-cols-2 gap-5 py-6 md:grid-cols-4 md:items-center'>
+    <li className='grid min-w-0 grid-cols-2 items-start gap-5 py-6 md:grid-cols-4'>
       <div className='col-span-2 flex min-w-0 gap-4'>
         <Link
           href={`/products/${product.slug}`}
@@ -69,13 +69,13 @@ export function CartProductRow({
           <div className='flex flex-col gap-2'>
             <Link
               href={`/products/${product.slug}`}
-              className='break-words text-sm font-medium hover:text-primary'
+              className='break-words text-sm font-semibold hover:text-primary'
             >
               {product.name}
             </Link>
 
-            {selectedOptions && <p className='wrap-anywhere text-xs text-gray-600'>{selectedOptions}</p>}
-            <p className='wrap-anywhere text-sm text-gray-600'>{formatServerMoney(pricing?.unit_price)}</p>
+            {selectedOptions && <p className='wrap-anywhere text-xs font-medium text-gray-700 capitalize'>{selectedOptions}</p>}
+            <p className='wrap-anywhere text-sm text-gray-800 font-medium'>{formatServerMoney(pricing?.unit_price)}</p>
           </div>
 
           <Button
@@ -83,14 +83,14 @@ export function CartProductRow({
             variant='link'
             onClick={handleRemoveCartProduct}
             aria-label={`Remove ${product.name} from your bag`}
-            className='h-auto p-0 text-xs text-gray-600 underline underline-offset-4 hover:text-primary'
+            className='h-auto p-0 text-xs text-black underline underline-offset-4 hover:text-primary'
           >
             Remove
           </Button>
         </div>
       </div>
 
-      <div className='flex w-fit items-center border border-gray-300 md:justify-self-center'>
+      <div className='flex w-fit items-center border border-gray-300'>
         <Button
           type='button'
           variant='ghost'
@@ -127,7 +127,7 @@ export function CartProductRow({
           {fieldError}
         </p>
       )}
-      <p className='min-w-0 justify-self-end wrap-anywhere text-right text-sm font-medium'>
+      <p className='min-w-0 justify-self-start wrap-anywhere text-sm font-medium'>
         {formatServerMoney(pricing?.line_total)}
       </p>
     </li>

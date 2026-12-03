@@ -19,3 +19,27 @@ RESPONSES = {
 }
 RESPONSES[422]["content"]["application/json"]["example"]["error"]["fieldErrors"] = {
     "items.0.quantity": ["Quantity must be a positive whole number."]}
+
+CANCELLATION_CONFLICT = {"model": ApiFailure,
+    "description": "Only an owned awaiting-payment order with no payment activity, or exclusively definitively failed initiations without checkout sessions, can be cancelled. Payment state is rechecked under order and payment locks.",
+    "content": {"application/json": {"examples": {
+        code: {"value": {"success": False, "status": 409, "error": {"code": code, "message": message}}}
+        for code, message in [
+            ("ORDER_NOT_CANCELLABLE", "A paid order or payment under review cannot be cancelled here."),
+            ("PAYMENT_CONFIRMATION_PENDING", "Your payment may already be in progress. Please wait or contact support before changing this order."),
+        ]
+    }}}}
+
+PAYMENT_START_FAILURE = {"model": ApiFailure,
+    "description": "Payment provider or configuration failure. Unknown outcomes retain the original attempt and provider idempotency key. Provider details are sanitized; raw bodies and credentials are never returned.",
+    "content": {"application/json": {"examples": {
+        code: {"value": {"success": False, "status": 503, "error": {"code": code, "message": message}}}
+        for code, message in [
+            ("PAYMENT_RETURN_URL_INVALID", "Payment return URLs must use a public HTTPS website. Localhost is not supported by Bachs."),
+            ("PAYMENT_PROVIDER_AUTH_FAILED", "Payment checkout is unavailable because the provider could not authorize this store. Contact support."),
+            ("PAYMENT_PROVIDER_RATE_LIMITED", "The payment provider is busy. Please wait a moment before trying again."),
+            ("PAYMENT_PROVIDER_CONFIG_INVALID", "Payment checkout is not configured correctly. Please contact support."),
+            ("PAYMENT_OUTCOME_UNKNOWN", "We could not confirm whether payment checkout started. Please continue this payment to check."),
+            ("PAYMENT_START_FAILED", "Payment checkout is temporarily unavailable. Please try again or contact support."),
+        ]
+    }}}}

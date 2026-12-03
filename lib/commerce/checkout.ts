@@ -3,6 +3,26 @@ import type { CartItem } from '@/types/cart'
 import type { CheckoutQuoteBody, CheckoutType } from '@/types/commerce'
 import { cartLines } from './cart'
 
+export function checkoutDraft(
+  items: CartItem[],
+  details: CheckoutDetails | undefined,
+  checkoutType: CheckoutType,
+) {
+  try {
+    return {
+      cartSignature: JSON.stringify(cartLines(items)),
+      body: details && items.length ? checkoutQuoteBody(items, details, checkoutType) : undefined,
+      error: undefined,
+    }
+  } catch (failure) {
+    return {
+      cartSignature: '',
+      body: undefined,
+      error: failure instanceof Error ? failure.message : 'Re-select your bag items.',
+    }
+  }
+}
+
 export function checkoutQuoteBody(
   items: CartItem[],
   values: Partial<CheckoutDetails>,

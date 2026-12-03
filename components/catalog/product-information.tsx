@@ -16,7 +16,7 @@ export function ProductInformation({ product }: { product: CatalogProduct }) {
       {hasDetails && (
         <AccordionItem value='details' className='border-gray-200'>
           <AccordionTrigger className='rounded-none py-5 text-sm'>Product details</AccordionTrigger>
-          <AccordionContent className='flex h-auto flex-col gap-3 pb-5 text-gray-600'>
+          <AccordionContent className='flex h-auto flex-col gap-3 pb-5'>
             {!!product.details?.length && (
               <ul className='flex list-disc flex-col gap-2 pl-4'>
                 {product.details.map((detail, index) => (
@@ -33,7 +33,7 @@ export function ProductInformation({ product }: { product: CatalogProduct }) {
 
       <AccordionItem value='delivery' className='border-gray-200'>
         <AccordionTrigger className='rounded-none py-5 text-sm'>Delivery & order support</AccordionTrigger>
-        <AccordionContent className='h-auto pb-5 leading-7 text-gray-600'>
+        <AccordionContent className='h-auto pb-5 leading-7'>
           For delivery information and help with your order,{' '}
           <Link href='/faq' className='text-foreground hover:text-primary'>read our FAQs</Link>
           {' '}or{' '}

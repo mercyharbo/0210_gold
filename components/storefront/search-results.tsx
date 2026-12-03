@@ -27,7 +27,7 @@ export function StorefrontSearchResults({ searchText, enabled }: {
       </h2>
 
       {pending ? (
-        <p role='status' className='text-sm text-gray-600'>Searching…</p>
+        <p role='status' className='text-sm'>Searching…</p>
       ) : (
         <>
           <ApiFeedback
@@ -38,7 +38,7 @@ export function StorefrontSearchResults({ searchText, enabled }: {
           />
 
           {products?.length === 0 && !error && (
-            <p role='status' className='text-sm text-gray-600'>
+            <p role='status' className='text-sm'>
               No jewellery found. Try another search.
             </p>
           )}

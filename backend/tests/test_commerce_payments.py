@@ -6,6 +6,7 @@ from uuid import uuid4
 
 import pytest
 from app.models.catalog import Product
+from app.models.commerce import Order
 from app.services import bachs_provider
 from commerce_harness import fake_checkout
 
@@ -91,10 +92,12 @@ def test_mismatched_payment_needs_review(commerce, changes, reason):
     assert commerce.call('GET', f"orders/{order['id']}")['data']['status'] == 'payment_review'
 
 
-def test_late_payment_after_cancellation_does_not_consume_stock(commerce):
+def test_started_payment_cannot_be_cancelled_and_historical_cancellation_remains_safe(commerce):
     product = commerce.product(stock=1)
     order, attempt = start(commerce, commerce.order(product))
-    commerce.call('POST', f"orders/{order['id']}/cancel")
+    commerce.call('POST', f"orders/{order['id']}/cancel", status=409)
+    # Old releases allowed this state; keep late-payment protection for historical rows.
+    commerce.edit(Order, order['id'], status='cancelled')
     assert deliver(commerce, event(attempt, order['total']))['data']['outcome'] == 'PAYMENT_AFTER_STOCK_RELEASE'
     assert commerce.value(Product, product, 'stock') == 1
 

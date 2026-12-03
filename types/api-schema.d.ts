@@ -925,8 +925,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Cancel an unpaid owned order
-         * @description No body. Owner cookie/auth and CSRF required. Idempotently releases reservations. Paid/review orders return 409. Late provider payments are recorded for review rather than automatically fulfilled.
+         * Cancel an owned order before payment starts
+         * @description No body. Owner cookie/auth and CSRF required. Rechecks order and payment activity under locks. Cancellation is allowed only before any attempt, or when every initiation definitively failed without a checkout session. Pending, initiating, unknown, successful, session-bearing and review states return 409 without releasing stock. Cancelled/expired orders remain idempotent. Verified late provider payments remain subject to review rather than automatically fulfilled.
          */
         post: operations["cancelOwnedOrder"];
         delete?: never;
@@ -946,7 +946,7 @@ export interface paths {
         put?: never;
         /**
          * Start or recover a Bachs sandbox checkout
-         * @description No body. Owner, CSRF and Idempotency-Key required. One unresolved attempt per order. Retry unknown initiation with the original key. Returns an HTTPS Bachs hosted URL when confirmed. Gross server total includes delivery; fees are merchant-borne. Live credentials remain disabled.
+         * @description No body. Owner, CSRF and Idempotency-Key required. One unresolved attempt per order: if a browser key is lost, an owned unresolved attempt is recovered with its original persisted provider key, never duplicated. Confirmed failed/expired attempts require a new request key. Returns an HTTPS Bachs session URL for the official modal or hosted page. Return URLs must be public HTTPS; localhost is rejected before contacting Bachs. Gross server total includes delivery; fees are merchant-borne. Live credentials remain disabled.
          */
         post: operations["initiateOrderPayment"];
         delete?: never;
@@ -13002,19 +13002,11 @@ export interface operations {
                      *         "currency": "NGN",
                      *         "id": "00000000-0000-4000-8000-000000000001",
                      *         "checkout_type": "signed_in",
-                     *         "status": "awaiting_payment",
+                     *         "status": "cancelled",
                      *         "review_reason": null,
                      *         "expires_at": "2026-11-13T12:30:00Z",
                      *         "created_at": "2026-11-13T12:00:00Z",
-                     *         "payment_attempts": [
-                     *           {
-                     *             "id": "00000000-0000-4000-8000-000000000001",
-                     *             "status": "pending",
-                     *             "checkout_id": "chk_example",
-                     *             "checkout_url": "https://checkout.bachs.io/c/example",
-                     *             "expires_at": "2026-11-13T12:30:00Z"
-                     *           }
-                     *         ],
+                     *         "payment_attempts": [],
                      *         "fulfilment_status": "unfulfilled",
                      *         "carrier": null,
                      *         "tracking_reference": null,
@@ -13083,22 +13075,12 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Quote, stock, idempotency key or order state conflicts with the request. */
+            /** @description Only an owned awaiting-payment order with no payment activity, or exclusively definitively failed initiations without checkout sessions, can be cancelled. Payment state is rechecked under order and payment locks. */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 409,
-                     *       "error": {
-                     *         "code": "ORDER_CONFLICT",
-                     *         "message": "Quote, stock, idempotency key or order state conflicts with the request."
-                     *       }
-                     *     }
-                     */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
@@ -13365,22 +13347,12 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Database or payment provider is unavailable or not configured. */
+            /** @description Payment provider or configuration failure. Unknown outcomes retain the original attempt and provider idempotency key. Provider details are sanitized; raw bodies and credentials are never returned. */
             503: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 503,
-                     *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "Database or payment provider is unavailable or not configured."
-                     *       }
-                     *     }
-                     */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };

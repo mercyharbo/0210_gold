@@ -27,10 +27,10 @@ export function OrderConfirmation({
         <h1 className='text-3xl font-semibold'>
           {order?.status === 'paid' ? 'Payment confirmed' : 'Order confirmation'}
         </h1>
-        <p className='text-base leading-7 text-gray-600'>
+        <p className='text-base leading-7'>
           {order?.status === 'paid'
-            ? 'Your sandbox payment has been verified by the server.'
-            : 'Returning from checkout does not confirm payment. Check the verified status below.'}
+            ? 'Thank you—your payment was successful.'
+            : 'Your payment is not confirmed yet. View payment status for updates. Please don’t pay again if you have already tried.'}
         </p>
       </div>
       <ApiFeedback
@@ -70,7 +70,7 @@ export function OrderConfirmation({
         !error && <p>No order reference was provided. Open the return link from your checkout.</p>
       )}
       {checkoutType === 'guest' && (
-        <p className='text-sm text-gray-600'>
+        <p className='text-sm'>
           Guest access works in the original browser while its checkout cookie remains available. Contact
           support if access is lost.
         </p>

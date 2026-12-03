@@ -154,7 +154,7 @@ export async function apiFetcher<TData>(url: string, schema?: ZodType<TData>): P
   if (!schema) return response
   const parsed = schema.safeParse(response.data)
   if (!parsed.success) {
-    throw new ApiError({ status: 502, code: 'INVALID_API_RESPONSE', message: 'The server returned invalid data. Please try again.' })
+    throw new ApiError({ status: 502, code: 'INVALID_API_RESPONSE', message: 'We couldn’t load these details. Please try again.' })
   }
   return { ...response, data: parsed.data }
 }

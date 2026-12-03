@@ -9,7 +9,7 @@ export function NotFoundContent() {
       <h1 id='not-found-heading' className='text-3xl font-semibold leading-tight [font-family:inherit] md:text-4xl'>
         We couldn’t find that page.
       </h1>
-      <p className='max-w-lg text-base leading-relaxed text-gray-600'>
+      <p className='max-w-lg text-base leading-relaxed'>
         We couldn’t find the page you’re looking for. The link may have changed,
         or the page may no longer be available.
       </p>

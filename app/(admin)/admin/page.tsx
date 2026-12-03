@@ -9,7 +9,7 @@ export default function Page() {
         {['Sales overview', 'Orders', 'Customers', 'Inventory'].map((title) => (
           <Card key={title}>
             <CardHeader><CardTitle>{title}</CardTitle></CardHeader>
-            <CardContent className='text-sm text-gray-600'>
+            <CardContent className='text-sm'>
               Not available until this sectionâ€™s API is connected.
             </CardContent>
           </Card>

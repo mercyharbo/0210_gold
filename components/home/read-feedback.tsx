@@ -9,11 +9,11 @@ export function ReadFeedback({ loading, error, hasData, retry }: {
   retry: () => void
 }) {
   if (error) return (
-    <div role="status" className="flex flex-wrap items-center gap-3 py-4 text-sm text-gray-600">
+    <div role="status" className="flex flex-wrap items-center gap-3 py-4 text-sm">
       <p>{error instanceof Error ? error.message : hasData ? 'Updates are temporarily unavailable.' : 'This collection is temporarily unavailable.'}</p>
       <Button variant="outline" size="sm" onClick={retry}>Try again</Button>
     </div>
   )
   if (!loading || hasData) return null
-  return <p role='status' className='text-sm text-gray-600'>Loading...</p>
+  return <p role='status' className='text-sm'>Loading...</p>
 }

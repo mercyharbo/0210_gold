@@ -10,6 +10,7 @@ export type CheckoutRecovery = {
   paymentKey: string
   lastTerminalAttempt?: string
   cartSignature: string
+  detailsHash?: string
 }
 
 export function createCheckoutRecovery(
@@ -84,7 +85,8 @@ export function paymentDestination(checkoutUrl: string) {
     destination.protocol !== 'https:' ||
     destination.username ||
     destination.password ||
-    !(destination.hostname === 'checkout.bachs.io' || destination.hostname.endsWith('.bachs.io'))
+    !['checkout.bachs.io', 'sandbox-checkout.bachs.io'].includes(destination.hostname) ||
+    (destination.port !== '' && destination.port !== '443')
   ) {
     throw new Error('The payment destination could not be verified. Contact support.')
   }

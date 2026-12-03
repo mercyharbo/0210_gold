@@ -41,7 +41,7 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
   return (
     <section className='mx-auto flex w-full max-w-screen-2xl flex-col gap-8 px-5 py-8 sm:px-8 lg:gap-10 lg:px-12 lg:py-12'>
       <nav aria-label='Breadcrumb' className='min-w-0'>
-        <ol className='flex flex-wrap items-center gap-2 text-sm text-gray-600'>
+        <ol className='flex flex-wrap items-center gap-2 text-sm'>
           <li>
             <Link href='/shop' className='transition-colors hover:text-primary'>
               Shop
@@ -85,7 +85,7 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
                   starting={product.pricing_type === 'starting_from' && !selectedKarat}
                 />
               </p>
-              {isValidating && <p className='text-xs text-gray-600'>Updating price...</p>}
+              {isValidating && <p className='text-xs'>Updating price...</p>}
             </div>
 
             <ApiFeedback
@@ -96,7 +96,7 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
             />
 
             {product.description && (
-              <p className='whitespace-pre-line text-sm leading-7 text-gray-600'>{product.description}</p>
+              <p className='whitespace-pre-line text-sm leading-7'>{product.description}</p>
             )}
           </div>
 
@@ -110,7 +110,7 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
 
           <ProductInformation product={product} />
 
-          <p className='text-sm text-gray-600'>
+          <p className='text-sm'>
             Have a question about this piece?{' '}
             <Link href='/contact' className='text-foreground underline underline-offset-4 hover:text-primary'>
               Contact us

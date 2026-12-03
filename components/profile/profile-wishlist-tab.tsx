@@ -29,7 +29,7 @@ export function ProfileWishlistTab() {
         <h2 id='wishlist-heading' className='account-section-title'>
           Saved wishlist
         </h2>
-        <p className='text-sm text-gray-600'>
+        <p className='text-sm'>
           Pieces you have saved for later.
         </p>
       </div>
@@ -66,7 +66,7 @@ export function ProfileWishlistTab() {
             <h3 className='text-base font-semibold text-foreground'>
               Your wishlist is empty
             </h3>
-            <p className='max-w-md text-sm text-gray-600'>
+            <p className='max-w-md text-sm'>
               Save pieces you love while browsing and they will appear here for
               easy access.
             </p>

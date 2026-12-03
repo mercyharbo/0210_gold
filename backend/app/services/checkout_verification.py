@@ -16,7 +16,7 @@ async def verify_owned_payment(session, identifier, owner):
     attempt = await session.scalar(select(PaymentAttempt).where(PaymentAttempt.order_id == order.id)
         .order_by(PaymentAttempt.created_at.desc()).limit(1))
     if not attempt:
-        reject("PAYMENT_NOT_FOUND", "No payment attempt exists for this order.", 404)
+        reject("PAYMENT_NOT_FOUND", "No payment was found for this order.", 404)
     order.last_verification_at = now()
     await session.commit()
     return await reconcile(session, attempt.id, owner.customer_id, admin=False)

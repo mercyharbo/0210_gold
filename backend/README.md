@@ -191,3 +191,10 @@ ownership contract, migration `0008_guest_checkout`, server-only pricing,
 idempotent Bachs sandbox recovery and the pending isolated-database checklist.
 Apply/review that migration before exercising guest checkout. Live credentials
 remain rejected; no production payment activation is included.
+
+Bachs return URLs must be public HTTPS URLs. Localhost callbacks fail validation.
+Use the official overlay for local testing, with the approved public return URLs;
+hosted returns must be tested on the matching public frontend because cookies do
+not cross between localhost and Vercel. Restart the backend after changing its
+local Bachs callback configuration. Provider failures now log only safe status,
+code and request-ID diagnostics and return documented, sanitized messages.

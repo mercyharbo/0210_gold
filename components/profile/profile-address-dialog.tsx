@@ -67,7 +67,7 @@ export function ProfileAddressDialog({
           <DialogTitle className='text-xl font-semibold text-foreground'>
             {address ? 'Edit address' : 'Add address'}
           </DialogTitle>
-          <DialogDescription className='text-sm text-gray-600'>
+          <DialogDescription className='text-sm'>
             Enter a Nigerian delivery address for your account.
           </DialogDescription>
         </DialogHeader>
@@ -319,7 +319,7 @@ export function ProfileAddressDialog({
             />
           </FieldGroup>
 
-          <p className='text-xs text-gray-600'>
+          <p className='text-xs'>
             Saving addresses is currently unavailable while account services are
             being connected.
           </p>

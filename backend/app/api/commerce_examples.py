@@ -48,6 +48,9 @@ def add_commerce_examples(schema):
                 data = {**TOTALS, "checkout_type": "signed_in", "id": ID, "expires_at": "2026-11-13T12:05:00Z"}
             elif path == "/v1/orders" and method == "post":
                 body, status = {"quote_id": ID}, "201"
+            elif path.endswith("/cancel"):
+                data["status"] = "cancelled"
+                data["payment_attempts"] = []
             elif path.endswith("/payment-attempts"):
                 data = ATTEMPT
             elif path.startswith("/v1/admin/"):

@@ -37,7 +37,7 @@ export function ProfileAddressesTab({
           <h2 id='addresses-heading' className='account-section-title'>
             Manage addresses
           </h2>
-          <p className='text-sm text-gray-600'>
+          <p className='text-sm'>
             Save Nigerian delivery addresses for faster checkout.
           </p>
         </div>
@@ -87,9 +87,9 @@ export function ProfileAddressesTab({
                       .filter(Boolean)
                       .join(' ')}
                   </p>
-                  <p className='text-gray-600'>{address.phone}</p>
+                  <p>{address.phone}</p>
                   {address.delivery_notes && (
-                    <p className='text-xs text-gray-600'>
+                    <p className='text-xs'>
                       Note: {address.delivery_notes}
                     </p>
                   )}
@@ -134,7 +134,7 @@ export function ProfileAddressesTab({
             <h3 className='text-base font-semibold text-foreground'>
               No saved addresses yet
             </h3>
-            <p className='max-w-md text-sm text-gray-600'>
+            <p className='max-w-md text-sm'>
               Add a delivery address to keep your Nigerian shipping details
               ready.
             </p>

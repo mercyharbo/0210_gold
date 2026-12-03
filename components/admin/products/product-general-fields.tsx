@@ -34,7 +34,7 @@ export function ProductGeneralFields({ categories, autoSlug }: { categories: Cat
             }))} />
           </div>
           <ProductInput name='description' label='Description' multiline />
-          {!categories.length && <p className='text-sm text-gray-600'>Create a category before saving a product.</p>}
+          {!categories.length && <p className='text-sm'>Create a category before saving a product.</p>}
         </FieldGroup>
       </CardContent>
     </Card>

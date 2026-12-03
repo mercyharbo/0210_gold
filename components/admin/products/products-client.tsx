@@ -64,11 +64,11 @@ export function ProductsClient() {
       {error && <p role='alert' className='text-sm text-red-700'>{error.message}</p>}
       <div className='flex flex-col gap-5'>
         <ProductFilters searchRef={searchInput} />
-        {isValidating && products && <p role='status' className='text-sm text-gray-600'>Updating products...</p>}
+        {isValidating && products && <p role='status' className='text-sm'>Updating products...</p>}
         {products ? (
           <>
             <ProductsTable products={products.items} disabled={loading || isLoading} onDelete={(product, trigger) => { deleteTrigger.current = trigger; setDeleting(product) }} />
-            <div className='flex flex-wrap items-center justify-between gap-4 border-t border-border px-5 py-4 text-xs text-gray-600'>
+            <div className='flex flex-wrap items-center justify-between gap-4 border-t border-border px-5 py-4 text-xs'>
               <span>{products.total} {products.total === 1 ? 'product' : 'products'}</span>
               <div className='flex items-center gap-3'>
                 <Button variant='outline' size='sm' disabled={filters.page === 1 || isValidating} onClick={() => setPage(filters.page - 1)}>Previous</Button>
@@ -77,7 +77,7 @@ export function ProductsClient() {
               </div>
             </div>
           </>
-        ) : !error && <p className='text-sm text-gray-600'>Products could not be loaded. Please refresh.</p>}
+        ) : !error && <p className='text-sm'>Products could not be loaded. Please refresh.</p>}
       </div>
       <ConfirmDialog isOpen={!!deleting} onOpenChange={(open) => { if (!open && !loading) setDeleting(null) }}
         title='Delete product?' description={`Delete "${deleting?.name ?? ''}"? Historical orders keep their product snapshots.`}

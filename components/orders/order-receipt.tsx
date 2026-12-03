@@ -16,7 +16,7 @@ export function OrderReceipt({ order }: { order: CheckoutOrder }) {
               <Link href={'/products/' + line.slug} className='wrap-anywhere font-medium hover:text-primary'>
                 {line.name}
               </Link>
-              <p className='wrap-anywhere text-gray-600'>
+              <p className='wrap-anywhere'>
                 {[line.karat, line.color, line.size].filter(Boolean).join(' / ')}
               </p>
               <p>Quantity: {line.quantity}</p>

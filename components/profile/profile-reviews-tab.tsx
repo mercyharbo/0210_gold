@@ -18,14 +18,14 @@ export function ProfileReviewsTab({ reviews = [] }: { reviews?: ProfileReview[] 
     <section aria-labelledby='reviews-heading' className='flex flex-col gap-6'>
       <div className='flex flex-col gap-2'>
         <h2 id='reviews-heading' className='text-xl font-medium'>My reviews</h2>
-        <p className='text-sm leading-6 text-gray-600'>
+        <p className='text-sm leading-6'>
           Share your experience with pieces you have purchased. New and edited reviews are published after approval.
         </p>
       </div>
 
       {reviews.length > 0 ? (
         <div className='flex flex-col gap-5'>
-          <p id='review-actions-unavailable' className='text-sm text-gray-600'>
+          <p id='review-actions-unavailable' className='text-sm'>
             Saving changes and deleting reviews are currently unavailable.
           </p>
 
@@ -41,7 +41,7 @@ export function ProfileReviewsTab({ reviews = [] }: { reviews?: ProfileReview[] 
                     ) : 'Product review'}
                   </h3>
 
-                  <time dateTime={review.created_at} className='text-xs text-gray-600'>
+                  <time dateTime={review.created_at} className='text-xs'>
                     {new Date(review.created_at).toLocaleDateString('en-NG', {
                       day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Lagos',
                     })}
@@ -57,7 +57,7 @@ export function ProfileReviewsTab({ reviews = [] }: { reviews?: ProfileReview[] 
                 ))}
               </div>
 
-              <p className='whitespace-pre-line break-words text-sm leading-7 text-gray-600'>{review.comment}</p>
+              <p className='whitespace-pre-line break-words text-sm leading-7'>{review.comment}</p>
 
               <div className='flex flex-wrap gap-3'>
                 <Button type='button' variant='outline' onClick={() => setEditingReviewId(review.id)} className='rounded-none'>
@@ -76,7 +76,7 @@ export function ProfileReviewsTab({ reviews = [] }: { reviews?: ProfileReview[] 
 
           <div className='flex flex-col gap-2'>
             <h3 className='text-base font-semibold'>You haven’t reviewed any pieces yet</h3>
-            <p className='max-w-md text-sm leading-6 text-gray-600'>
+            <p className='max-w-md text-sm leading-6'>
               Reviews are available for pieces from paid orders. Once you have written a review, you’ll find it here.
             </p>
           </div>

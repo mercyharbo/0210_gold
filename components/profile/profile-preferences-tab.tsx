@@ -59,7 +59,7 @@ export function ProfilePreferencesTab({
         <h2 id='preferences-heading' className='account-section-title'>
           Shopping preferences
         </h2>
-        <p className='text-sm text-gray-600'>
+        <p className='text-sm'>
           Choose the jewellery collections you’re interested in.
         </p>
       </div>
@@ -103,7 +103,7 @@ export function ProfilePreferencesTab({
                         {category.name}
                       </span>
                       {category.description && (
-                        <span className='text-xs text-gray-600'>
+                        <span className='text-xs'>
                           {category.description}
                         </span>
                       )}
@@ -115,7 +115,7 @@ export function ProfilePreferencesTab({
           </fieldset>
         ) : (
           <div className='border border-gray-200 bg-background p-6 sm:p-8'>
-            <p className='text-sm text-gray-600'>
+            <p className='text-sm'>
               No collections are available to choose yet.
             </p>
           </div>
@@ -125,7 +125,7 @@ export function ProfilePreferencesTab({
           <Button type='submit' disabled>
             Save preferences
           </Button>
-          <p className='text-xs text-gray-600'>
+          <p className='text-xs'>
             Saving preferences is currently unavailable while account services
             are being connected.
           </p>
