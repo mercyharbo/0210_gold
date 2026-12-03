@@ -10,6 +10,18 @@ export const metadata: Metadata = {
   alternates: { canonical: null },
 }
 
-export default function TrackOrderPage() {
-  return <OrderTracking />
+export default async function TrackOrderPage({ searchParams }: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const query = await searchParams
+  const reference = typeof query.order_id === 'string' ? query.order_id : ''
+  const checkoutType = query.checkout_type === 'guest' ? 'guest' : 'signed_in'
+
+  return (
+    <OrderTracking
+      key={`${reference}:${checkoutType}`}
+      initialReference={reference}
+      initialCheckoutType={checkoutType}
+    />
+  )
 }

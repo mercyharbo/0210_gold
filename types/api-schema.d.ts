@@ -1245,13 +1245,13 @@ export interface paths {
         get?: never;
         /**
          * Create or edit your purchased-product review
-         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Requires a paid order containing this product (403 PURCHASE_REQUIRED otherwise). JSON rating 1–5 and comment 1–2000 characters. One review per customer/product. New or edited content returns to pending moderation. An identical retry preserves its current moderation state.
+         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Account authentication only; a guest checkout cookie is insufficient. Requires a paid account-owned order containing this product (403 PURCHASE_REQUIRED otherwise). Path uses product UUID, not review ID or slug. JSON integer rating 1–5 and trimmed comment 1–2000 characters; do not send customer name or email. Cookie writes require trusted Origin and X-CSRF-Token, supplied by useApiRequest. One review per customer/product. New or edited content returns to pending moderation. An identical retry preserves its current moderation state; inspect the returned status.
          */
         put: operations["writePurchasedProductReview"];
         post?: never;
         /**
          * Delete your product review
-         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. No body. Idempotent; cannot remove another customer's review.
+         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Account authentication only; no guest writes. Path uses product UUID, not review ID. No body. Idempotent, including when no owned review exists; cannot remove another customer's review. Cookie writes require trusted Origin and X-CSRF-Token.
          */
         delete: operations["deleteOwnedProductReview"];
         options?: never;
@@ -16961,7 +16961,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Your reviews loaded.",
                      *       "data": {
                      *         "items": [
                      *           {
@@ -17147,7 +17147,9 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                /** @description Required trusted origin with cookie authentication. */
+                Origin?: string;
+                /** @description Required with cookie authentication; supplied automatically by useApiRequest. */
                 "X-CSRF-Token"?: string;
             };
             path: {
@@ -17177,7 +17179,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Your review has been saved.",
                      *       "data": {
                      *         "rating": 5,
                      *         "comment": "The pendant matches the description and arrived safely.",
@@ -17212,7 +17214,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Email verification or administrator access is required. */
+            /** @description A verified account with a paid account-owned order containing this product is required. Guest purchases do not grant review eligibility. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -17223,8 +17225,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 403,
                      *       "error": {
-                     *         "code": "FORBIDDEN",
-                     *         "message": "Email verification or administrator access is required."
+                     *         "code": "PURCHASE_REQUIRED",
+                     *         "message": "A paid order containing this product is required."
                      *       }
                      *     }
                      */
@@ -17269,7 +17271,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Invalid fields; see error.fieldErrors. */
+            /** @description Invalid review rating or comment; see inline field errors. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -17281,10 +17283,10 @@ export interface operations {
                      *       "status": 422,
                      *       "error": {
                      *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; see error.fieldErrors.",
+                     *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "items.0.quantity": [
-                     *             "Quantity must be a positive whole number."
+                     *           "rating": [
+                     *             "Input should be greater than or equal to 1"
                      *           ]
                      *         }
                      *       }
@@ -17356,7 +17358,9 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                /** @description Required trusted origin with cookie authentication. */
+                Origin?: string;
+                /** @description Required with cookie authentication; supplied automatically by useApiRequest. */
                 "X-CSRF-Token"?: string;
             };
             path: {
@@ -17376,7 +17380,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Review removed.",
                      *       "data": {
                      *         "deleted": true
                      *       }
@@ -17570,7 +17574,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Product reviews loaded.",
                      *       "data": {
                      *         "items": [
                      *           {

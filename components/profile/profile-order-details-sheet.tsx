@@ -1,5 +1,7 @@
 'use client'
 
+import { RefreshCw } from 'lucide-react'
+
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { ApiFeedback } from '@/components/ui/api-feedback'
 import { Button } from '@/components/ui/button'
@@ -43,10 +45,15 @@ export function ProfileOrderDetailsSheet({ orderId, onOpenChange }: {
                 type='button'
                 variant='outline'
                 size='sm'
-                className='self-start'
+                className='self-start gap-2 rounded-none'
                 disabled={isValidating}
+                aria-busy={isValidating}
                 onClick={() => void mutate()}
               >
+                <RefreshCw
+                  aria-hidden='true'
+                  className={`size-4 ${isValidating ? 'animate-spin motion-reduce:animate-none' : ''}`}
+                />
                 {isValidating ? 'Refreshing...' : 'Refresh order'}
               </Button>
               <ProfileOrderDetails order={order} />

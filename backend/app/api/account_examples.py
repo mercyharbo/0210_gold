@@ -2,6 +2,7 @@ from copy import deepcopy
 from app.api.commerce_examples import ID, ORDER
 from app.api.account_docs import PROFILE_UPDATE_EXAMPLE, ACCOUNT_MESSAGES
 from app.api.address_docs import ADDRESS_MESSAGES
+from app.api.review_docs import REVIEW_MESSAGES
 
 PROFILE = {"id": "identity_example", "email": "ada@example.com", "name": "Ada James", "first_name": "Ada",
     "last_name": "James", "phone": "+2348012345678", "role": "customer",
@@ -68,7 +69,15 @@ def add_account_examples(schema):
             status = "201" if identifier == "createOwnedAddress" else "200"
             operation["responses"][status]["content"]["application/json"]["example"] = {
                 "success": True, "status": int(status),
-                "message": ACCOUNT_MESSAGES.get(identifier, ADDRESS_MESSAGES.get(identifier)), "data": deepcopy(data)}
+                "message": REVIEW_MESSAGES.get(identifier, ACCOUNT_MESSAGES.get(identifier, ADDRESS_MESSAGES.get(identifier))),
+                "data": deepcopy(data)}
+            if identifier in {"writePurchasedProductReview", "deleteOwnedProductReview"}:
+                operation.setdefault("parameters", []).extend([
+                    {"name": "Origin", "in": "header", "required": False, "schema": {"type": "string"},
+                     "description": "Required trusted origin with cookie authentication."},
+                    {"name": "X-CSRF-Token", "in": "header", "required": False, "schema": {"type": "string"},
+                     "description": "Required with cookie authentication; supplied automatically by useApiRequest."},
+                ])
             if identifier == "replaceCategoryPreferences":
                 operation["responses"]["422"]["content"]["application/json"] = {"examples": {
                     "required": {"value": {"success": False, "status": 422, "error": {

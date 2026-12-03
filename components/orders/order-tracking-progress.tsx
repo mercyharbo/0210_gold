@@ -1,54 +1,47 @@
-import { ClipboardList, Package, Truck, MapPin } from 'lucide-react'
+import { formatOrderDate, fulfilmentLabels } from '@/lib/commerce/account-orders'
+import type { AccountOrder } from '@/types/account'
 
-const deliverySteps = [
-  {
-    title: 'Order placed',
-    description: 'Your order has been accepted and its details recorded.',
-    Icon: ClipboardList,
-  },
-  {
-    title: 'Preparing your order',
-    description: 'Your pieces are being prepared for dispatch.',
-    Icon: Package,
-  },
-  {
-    title: 'Dispatched',
-    description: 'Your order has been handed over for delivery.',
-    Icon: Truck,
-  },
-  {
-    title: 'Delivered',
-    description: 'Delivery has been recorded for your order.',
-    Icon: MapPin,
-  },
-]
+const stages: AccountOrder['fulfilment_status'][] = ['unfulfilled', 'processing', 'shipped', 'delivered']
 
-export function OrderTrackingProgress() {
+export function OrderTrackingProgress({ order }: { order: AccountOrder }) {
+  if (order.status !== 'paid') {
+    return null
+  }
+
+  const currentIndex = stages.indexOf(order.fulfilment_status)
+
   return (
-    <section aria-labelledby='delivery-progress-heading' className='flex flex-col gap-6'>
-      <div className='flex flex-col gap-2'>
-        <h2 id='delivery-progress-heading' className='text-xl font-medium'>From order to delivery</h2>
-        <p className='text-sm leading-6'>
-          A guide to the stages you may see. No stage is active until your order is retrieved.
-        </p>
-      </div>
-
-      <ol className='flex flex-col'>
-        {deliverySteps.map(({ title, description, Icon }, index) => (
-          <li key={title} className='relative flex gap-5 py-5 first:pt-0 last:pb-0'>
-            {index < deliverySteps.length - 1 && (
-              <span aria-hidden='true' className='absolute bottom-0 left-5 top-10 border-l border-gray-200' />
-            )}
-            <span className='relative flex size-10 shrink-0 items-center justify-center border border-gray-200 bg-background text-gray-500'>
-              <Icon aria-hidden='true' className='size-5' strokeWidth={1.5} />
-            </span>
-            <div className='flex flex-col gap-2'>
-              <h3 className='text-sm font-medium'>{title}</h3>
-              <p className='text-sm leading-6'>{description}</p>
-            </div>
+    <section aria-label='Delivery progress' className='flex min-w-0 flex-col gap-3'>
+      <h3 className='text-sm font-semibold'>Delivery progress</h3>
+      <ol className='grid min-w-0 grid-cols-2 gap-2'>
+        {stages.map((stage, index) => (
+          <li
+            key={stage}
+            aria-current={index === currentIndex ? 'step' : undefined}
+            className={`min-w-0 wrap-anywhere border px-3 py-2 text-xs leading-5 ${index === currentIndex
+              ? 'border-foreground bg-secondary font-medium text-primary-foreground'
+              : index < currentIndex ? 'border-gray-400 bg-gray-50' : 'border-gray-200'}`}
+          >
+            {fulfilmentLabels[stage]}
           </li>
         ))}
       </ol>
+      {(order.carrier || order.tracking_reference) && (
+        <div className='flex flex-col gap-1 border border-gray-200 bg-gray-50 p-3 text-xs wrap-anywhere'>
+          {order.carrier && <p>Carrier: {order.carrier}</p>}
+          {order.tracking_reference && <p>Tracking reference: {order.tracking_reference}</p>}
+        </div>
+      )}
+      {order.fulfilment_history.length > 0 && (
+        <ol aria-label='Delivery updates' className='flex flex-col gap-2 text-xs'>
+          {order.fulfilment_history.map((event, index) => (
+            <li key={`${event.created_at}-${index}`} className='flex flex-wrap justify-between gap-2'>
+              <span>{fulfilmentLabels[event.status]}</span>
+              <time dateTime={event.created_at}>{formatOrderDate(event.created_at)}</time>
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   )
 }

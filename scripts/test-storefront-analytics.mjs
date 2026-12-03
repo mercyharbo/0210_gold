@@ -91,7 +91,7 @@ test('page payload strips query, fragment and referrer; private routes emit noth
   assert.equal(payload.page_location, 'https://shop.example/shop')
   assert.equal(payload.page_referrer, '')
   assert.doesNotMatch(JSON.stringify(calls), /private@|secret|token=/)
-  for (const path of ['/login', '/signup', '/profile', '/admin/products', '/auth/google/callback']) {
+  for (const path of ['/login', '/signup', '/profile', '/track-order', '/admin/products', '/auth/google/callback']) {
     window.location.pathname = path
     assert.equal(events.trackPageView(), false)
   }

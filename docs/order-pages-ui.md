@@ -1,5 +1,11 @@
 # Order pages: UI handoff
 
+## 2026-12-03 integration update
+
+The presentation-only snapshot below is historical. Checkout confirmation/status now use authoritative owned-order reads, and `/track-order` now uses `useCheckoutOrder` with an explicit account/guest owner type. Email lookup is removed. A valid opaque order UUID and checkout type may be passed in an owned-order link; no email or cookie secret is placed in the URL. Tracking requires account authentication or the original guest cookie and never falls back between owners. Tracking does not start/verify payments, cancel orders or emit purchase events. Paid orders share the same recorded delivery progress as profile. No live courier lookup, guest email recovery, production payment or deployment was added. See the development journal and `checkout-integration.md` for checks and remaining limitations.
+
+## Historical UI-only snapshot
+
 These screens are presentation only. No order is created, retrieved or updated, and no payment is verified.
 
 | Route | Component | Current behavior |

@@ -1,5 +1,20 @@
 import { Skeleton } from '@/components/ui/skeleton'
 
+export function OrderTrackingResultLoading() {
+  return (
+    <div role='status' aria-busy='true' className='flex flex-col gap-6'>
+      <span className='sr-only'>Loading your delivery updates...</span>
+      <div aria-hidden='true' className='flex flex-col gap-4'>
+        <Skeleton className='h-7 w-4/5 rounded-none motion-reduce:animate-none' />
+        <Skeleton className='h-4 w-1/2 rounded-none motion-reduce:animate-none' />
+        <div className='grid grid-cols-2 gap-2'>
+          {[0, 1, 2, 3].map((step) => <Skeleton key={step} className='h-16 rounded-none motion-reduce:animate-none' />)}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function OrderTrackingLoading() {
   return (
     <section role='status' aria-busy='true' aria-label='Loading order tracking' className='mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-12 md:gap-14 md:py-16'>

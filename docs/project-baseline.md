@@ -1,5 +1,9 @@
 # FM LUXE project baseline
 
+## 2026-12-03 tracking and review handoff update
+
+Order tracking now consumes the existing securely owned account/guest order read and recorded fulfilment updates; it is not a live courier integration. Product review list/form presentation is attached to the active product page but deliberately has no review requests or enabled submission. Backend review messages/examples and purchase-rule checks are prepared for the junior's product/profile integration in [the reviews handoff](junior-reviews-integration.md). Live deployment, visual behavior and database concurrency remain unverified; see the journal for focused mocked checks.
+
 ## 2026-12-03 account orders and preferences update
 
 My orders now reads the account-owned paginated history and refreshes selected details independently through the existing owned-order endpoint. It displays saved NGN amounts and delivery updates with no payment/cancellation mutation controls or account analytics. Preferences retain selected IDs plus the public full category list; backend writes require an explicit replacement list, reads expose active memberships only, and the frontend handoff is in [junior preferences integration](junior-preferences-integration.md). The preferences form remains unconnected. Automated mocked checks and local source verification are recorded in the journal; visual, deployed and live database concurrency behavior remain unverified. Historical matrix rows below are not a current integration status.

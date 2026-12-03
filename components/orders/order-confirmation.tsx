@@ -59,6 +59,11 @@ export function OrderConfirmation({
             </div>
           </dl>
           <OrderReceipt order={order} />
+          {order.status === 'paid' && (
+            <Link href={ownedOrderHref('/track-order', order.id, order.checkout_type)} className='w-fit text-sm underline'>
+              Track delivery
+            </Link>
+          )}
           <Link
             href={ownedOrderHref('/payment-status', order.id, order.checkout_type)}
             className='w-fit text-sm underline'

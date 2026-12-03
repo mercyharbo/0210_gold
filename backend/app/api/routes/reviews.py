@@ -6,6 +6,7 @@ from app.schemas.catalog import Deleted
 from app.schemas.envelope import ApiSuccess
 from app.schemas.reviews import AdminReviewData, BulkModeration, ModerationBody, PublicReviewPage, ReviewBody, ReviewData, ReviewStatus
 from app.services import reviews
+from app.api.review_docs import REVIEW_MESSAGES, PURCHASE_REQUIRED, REVIEW_VALIDATION
 
 router = APIRouter(tags=["product reviews"], responses=ERRORS)
 
@@ -13,25 +14,37 @@ router = APIRouter(tags=["product reviews"], responses=ERRORS)
 @router.get("/account/reviews", response_model=ApiSuccess[Page[ReviewData]], operation_id="listOwnedReviews",
     summary="Read your product reviews", description=PRIVATE + "Newest first. Includes pending and rejected reviews, but never private moderation notes.")
 async def owned_list(session: Session, customer: Customer, page: PageNumber = 1, page_size: PageSize = 24):
-    return ApiSuccess(status=200, data=await reviews.listing(session, page, page_size, customer_id=customer.id))
+    return ApiSuccess(status=200, data=await reviews.listing(session, page, page_size, customer_id=customer.id),
+        message=REVIEW_MESSAGES["listOwnedReviews"])
 
 
 @router.put("/account/reviews/{product_id}", response_model=ApiSuccess[ReviewData], operation_id="writePurchasedProductReview",
-    summary="Create or edit your purchased-product review", description=PRIVATE + "Requires a paid order containing this product (403 PURCHASE_REQUIRED otherwise). JSON rating 1–5 and comment 1–2000 characters. One review per customer/product. New or edited content returns to pending moderation. An identical retry preserves its current moderation state.")
+    responses={403: PURCHASE_REQUIRED, 422: REVIEW_VALIDATION},
+    summary="Create or edit your purchased-product review", description=PRIVATE +
+    "Account authentication only; a guest checkout cookie is insufficient. Requires a paid account-owned order containing "
+    "this product (403 PURCHASE_REQUIRED otherwise). Path uses product UUID, not review ID or slug. JSON integer rating 1–5 "
+    "and trimmed comment 1–2000 characters; do not send customer name or email. Cookie writes require trusted Origin and "
+    "X-CSRF-Token, supplied by useApiRequest. One review per customer/product. New or edited content returns to pending "
+    "moderation. An identical retry preserves its current moderation state; inspect the returned status.")
 async def write(product_id: UUID, body: ReviewBody, session: Session, customer: Customer):
-    return ApiSuccess(status=200, data=await reviews.put(session, customer.id, str(product_id), body))
+    return ApiSuccess(status=200, data=await reviews.put(session, customer.id, str(product_id), body),
+        message=REVIEW_MESSAGES["writePurchasedProductReview"])
 
 
 @router.delete("/account/reviews/{product_id}", response_model=ApiSuccess[Deleted], operation_id="deleteOwnedProductReview",
-    summary="Delete your product review", description=PRIVATE + "No body. Idempotent; cannot remove another customer's review.")
+    summary="Delete your product review", description=PRIVATE +
+    "Account authentication only; no guest writes. Path uses product UUID, not review ID. No body. Idempotent, including "
+    "when no owned review exists; cannot remove another customer's review. Cookie writes require trusted Origin and X-CSRF-Token.")
 async def remove(product_id: UUID, session: Session, customer: Customer):
-    return ApiSuccess(status=200, data=await reviews.remove(session, customer.id, str(product_id)))
+    return ApiSuccess(status=200, data=await reviews.remove(session, customer.id, str(product_id)),
+        message=REVIEW_MESSAGES["deleteOwnedProductReview"])
 
 
 @router.get("/catalog/products/{slug}/reviews", response_model=ApiSuccess[PublicReviewPage], operation_id="listApprovedProductReviews",
     summary="Read approved reviews and rating summary", description="Public; no bearer token. Active product/category only. Newest first. Only approved reviews contribute to list/count/average; average_rating is a two-decimal string or null. Exposes given names only, no emails, customer IDs or moderation notes.")
 async def public(slug: str, session: Session, page: PageNumber = 1, page_size: PageSize = 24):
-    return ApiSuccess(status=200, data=await reviews.public_listing(session, slug, page, page_size))
+    return ApiSuccess(status=200, data=await reviews.public_listing(session, slug, page, page_size),
+        message=REVIEW_MESSAGES["listApprovedProductReviews"])
 
 
 @router.get("/admin/reviews", response_model=ApiSuccess[Page[AdminReviewData]], operation_id="listModerationReviews",

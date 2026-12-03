@@ -12,6 +12,7 @@ import type { CatalogProduct } from '@/types/catalog'
 import { CatalogPriceLabel } from './price'
 import { ProductGallery } from './product-gallery'
 import { ProductInformation } from './product-information'
+import { ProductReviews } from './product-reviews'
 import { ProductOptions } from './product-options'
 import { ProductPurchaseControls } from './product-purchase-controls'
 import { useStoreAnalytics } from '@/stores/hooks/use-store-analytics'
@@ -118,6 +119,7 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
           </p>
         </div>
       </div>
+      <ProductReviews productId={product.id} productSlug={product.slug} />
     </section>
   )
 }

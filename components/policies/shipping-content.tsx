@@ -5,7 +5,7 @@ const sections: PolicySection[] = [
     title: 'Confirm your delivery details first',
     paragraphs: [
       'Contact us before ordering to confirm whether delivery is available to your destination, the applicable charge and the information needed to arrange it. Our address format supports Nigerian addresses, but this is not a promise of delivery to every location.',
-      'Checkout currently supports sandbox orders and test payments. Live payment acceptance, courier booking and the separate tracking form are not activated. An order or a visible tracking form does not confirm a delivery date.',
+      'Checkout currently supports sandbox orders and test payments. Live payment acceptance and courier booking are not activated. An order or a recorded tracking update does not confirm a delivery date.',
     ],
   },
   {
@@ -26,7 +26,7 @@ const sections: PolicySection[] = [
     title: 'Dispatch and updates',
     paragraphs: [
       'For an agreed order, we will communicate relevant dispatch information when it is available. Any courier reference or tracking link depends on the arrangements actually used for that delivery.',
-      'Until the website’s tracking service is connected, contact support with your order reference for assistance. The tracking stages shown on the website are a guide, not a live record of your delivery.',
+      'Order tracking shows the updates recorded for your order, not a live courier location. Account purchases require sign-in, and guest purchases require access in the original browser. Contact support with your order reference if access is unavailable or you need help with an update.',
     ],
   },
   {

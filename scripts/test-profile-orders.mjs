@@ -44,7 +44,7 @@ function mount() {
     './profile-order-details': { ProfileOrderDetails: 'Details' },
     './profile-orders-loading': { ProfileOrdersLoading: 'OrdersLoading', ProfileOrderDetailsLoading: 'DetailsLoading' },
     './profile-order-status': { ProfileOrderStatus: 'Status' },
-    './profile-order-progress': { ProfileOrderProgress: 'Progress' },
+    '@/components/orders/order-tracking-progress': { OrderTrackingProgress: 'Progress' },
   }
   const load = sourceLoader(stubs)
   const { ProfileOrdersTab } = load('components/profile/profile-orders-tab.tsx')
@@ -107,7 +107,7 @@ test('details use the owned read with independent loading, retry and fresh value
 test('all order states have clear semantic labels; only paid orders show delivery progress', () => {
   const h = mount()
   const { accountOrderStatus } = h.load('lib/commerce/account-orders.ts')
-  const { ProfileOrderProgress } = h.load('components/profile/profile-order-progress.tsx')
+  const { OrderTrackingProgress: ProfileOrderProgress } = h.load('components/orders/order-tracking-progress.tsx')
   const { ProfileOrderStatus } = h.load('components/profile/profile-order-status.tsx')
   for (const [status, tone] of [['paid', 'success'], ['payment_review', 'warning'], ['awaiting_payment', 'warning'], ['cancelled', 'destructive'], ['expired', 'destructive']]) {
     const value = { ...order, status }
