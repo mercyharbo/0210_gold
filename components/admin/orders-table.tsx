@@ -3,6 +3,7 @@
 import { Eye, MoreHorizontal, Settings } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
+import { StatusBadge } from '@/components/ui/status-badge'
 
 import { formatNaira } from '@/components/index/shop/shop-data'
 import { Button } from '@/components/ui/button'
@@ -85,34 +86,10 @@ export function OrdersTable({ orders }: OrdersTableProps) {
                   {formatNaira(order.total_amount)}
                 </td>
                 <td className='py-3.5 px-4 text-center'>
-                  <span
-                    className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                      order.payment_status === 'paid'
-                        ? 'bg-green-500/10 text-green-600'
-                        : order.payment_status === 'failed'
-                          ? 'bg-red-500/10 text-red-600'
-                          : 'bg-amber-500/10 text-amber-600'
-                    }`}
-                  >
-                    {paymentDisplay}
-                  </span>
+                  <StatusBadge status={order.payment_status} label={paymentDisplay} />
                 </td>
                 <td className='py-3.5 px-4 text-center'>
-                  <span
-                    className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                      order.status === 'delivered'
-                        ? 'bg-green-500/10 text-green-600'
-                        : order.status === 'shipped'
-                          ? 'bg-blue-500/10 text-blue-600'
-                          : order.status === 'processing'
-                            ? 'bg-purple-500/10 text-purple-600'
-                            : order.status === 'cancelled'
-                              ? 'bg-red-500/10 text-red-600'
-                              : 'bg-amber-500/10 text-amber-600'
-                    }`}
-                  >
-                    {statusDisplay}
-                  </span>
+                  <StatusBadge status={order.status} label={statusDisplay} />
                 </td>
                 <td className='py-3.5 px-4 text-right'>
                   <DropdownMenu>

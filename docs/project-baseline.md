@@ -1,5 +1,15 @@
 # FM LUXE project baseline
 
+## 2026-12-04 admin orders update
+
+The active administrator Orders list reads real paginated order data and supports server-side search, payment/delivery/checkout filters, Lagos creation-date ranges and numeric total sorting. Its filter sheet uses Calendar popovers and md selects, with UI state isolated from SWR. Row actions now open full single-order details or copy the reference; overview references also open details. Paid-only sequential preparation/dispatch/delivery and contextual known-session payment checks use existing endpoints and verified financial effects. Bulk fulfilment, refunds, administrator cancellation, tracking correction, courier automation and shipping emails remain pending. Reference, contracts and live/visual gaps are recorded in [admin orders](admin-orders.md) and the journal. Existing expiry normalization and payment/inventory safeguards are preserved.
+
+Ordinary mounted client reads now silently request five-minute refreshes, including online hidden tabs, with focus refresh disabled centrally. CSRF and bounded payment-confirmation polling retain their explicit exceptions. See [refresh policy](refresh-policy.md). Mocked/source checks passed; real browser timing and visual behavior remain unverified. The production build attempt failed fetching existing Google Fonts.
+
+## 2026-12-03 admin overview update
+
+The active overview now reads administrator-only server aggregates for verified sandbox receipts, paid orders, order creation, daily payment trends, saved-product sales and current operational attention. The approved Dribbble reference, calculation definitions, read-only behavior and limits are documented in [admin overview](admin-overview.md). Other unavailable admin routes remain pending. Automated isolated checks are recorded in the journal; production delivery, visual fidelity and PostgreSQL query-plan/concurrency checks remain unverified. Older matrix rows below are historical.
+
 ## 2026-12-03 tracking and review handoff update
 
 Order tracking now consumes the existing securely owned account/guest order read and recorded fulfilment updates; it is not a live courier integration. Product review list/form presentation is attached to the active product page but deliberately has no review requests or enabled submission. Backend review messages/examples and purchase-rule checks are prepared for the junior's product/profile integration in [the reviews handoff](junior-reviews-integration.md). Live deployment, visual behavior and database concurrency remain unverified; see the journal for focused mocked checks.

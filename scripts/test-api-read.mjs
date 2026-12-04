@@ -140,6 +140,11 @@ test('CSRF remains on-demand and profile schema validation uses the shared fetch
   load('hooks/use-account-endpoint.ts').useAccountProfile()
   t.mock.method(globalThis, 'fetch', async () => Response.json({ success: true, status: 200, data: profile }))
   assert.deepEqual((await reads.at(-1).fetcher('/api/account/profile')).data, profile)
+  load('hooks/use-admin-endpoint.ts').useAdminCheck(true)
+  assert.equal(reads.at(-1).key, '/api/admin/auth-check')
+  assert.deepEqual((await reads.at(-1).fetcher('/api/admin/auth-check')).data, profile)
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ success: true, status: 200, data: { name: 'Malformed' } }))
+  await assert.rejects(reads.at(-1).fetcher('/api/admin/auth-check'), ApiError)
 })
 
 test('location adapters retain their public shapes, conditional reads and encoded keys', () => {
@@ -173,6 +178,8 @@ test('address dialog location reads are conditional while checkout defaults rema
   assert.equal(reads.at(-1).key, '/api/account/addresses')
   t.mock.method(globalThis, 'fetch', async () => Response.json({ success: true, status: 200, data: { items: [] } }))
   await assert.rejects(reads.at(-1).fetcher('/api/account/addresses'), ApiError)
+  load('hooks/use-account-endpoint.ts').useAccountAddresses(false)
+  assert.equal(reads.at(-1).key, null)
 })
 
 test('order history has paginated keys and owned details remain conditional and validated', async (t) => {

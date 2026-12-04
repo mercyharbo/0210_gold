@@ -39,6 +39,7 @@ function mount() {
     '@/components/storefront/navigation-link': { default: 'Link' },
     '@/components/ui/button': { Button: 'Button' },
     '@/components/ui/api-feedback': { ApiFeedback: 'Feedback' },
+    '@/components/ui/status-badge': { StatusBadge: 'StatusBadge' },
     '@/components/ui/sheet': Object.fromEntries(['Sheet', 'SheetContent', 'SheetDescription', 'SheetHeader', 'SheetTitle'].map((name) => [name, name])),
     './profile-order-details-sheet': { ProfileOrderDetailsSheet: 'DetailsSheet' },
     './profile-order-details': { ProfileOrderDetails: 'Details' },
@@ -112,7 +113,7 @@ test('all order states have clear semantic labels; only paid orders show deliver
   for (const [status, tone] of [['paid', 'success'], ['payment_review', 'warning'], ['awaiting_payment', 'warning'], ['cancelled', 'destructive'], ['expired', 'destructive']]) {
     const value = { ...order, status }
     assert.equal(accountOrderStatus(value).tone, tone)
-    assert.match(JSON.stringify(ProfileOrderStatus({ order: value })), new RegExp(`text-${tone}`))
+    assert.equal(find(ProfileOrderStatus({ order: value }), 'StatusBadge').props.tone, tone)
     if (status !== 'paid') assert.equal(ProfileOrderProgress({ order: value }), null)
   }
   for (const fulfilment_status of ['unfulfilled', 'processing', 'shipped', 'delivered']) {

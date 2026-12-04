@@ -5,12 +5,12 @@ import { UserRound } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 
 import { SignOutButton } from '@/components/auth/neon/sign-out-button'
+import { AccountMenuIdentity } from '@/components/auth/account-menu-identity'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useAccountProfile } from '@/hooks/use-account-endpoint'
@@ -22,7 +22,7 @@ export function StorefrontAccountMenu() {
   const pathname = usePathname()
   const { data, error, isLoading } = useAccountProfile()
 
-  const profile = error?.status === 401 ? undefined : data?.data
+  const profile = error && [401, 403].includes(error.status) ? undefined : data?.data
 
   if (!profile) {
     const guest = error?.status === 401
@@ -49,24 +49,24 @@ export function StorefrontAccountMenu() {
     <DropdownMenu key={pathname}>
       <DropdownMenuTrigger
         className='group inline-flex items-center gap-3 whitespace-nowrap
-              text-base font-medium leading-none transition-colors duration-200 hover:text-foreground motion-reduce:transition-none
-              [&>span]:hidden lg:[&>span]:inline-flex'
+              rounded-sm text-base font-medium leading-none transition-colors duration-200 hover:text-foreground motion-reduce:transition-none
+              focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary'
         aria-label={`Account for ${name}`}
       >
-        <UserRound className='size-[18px] stroke-[1.5] lg:hidden' />
-        <NavLabel>{profile.first_name || profile.name.split(' ')[0] || 'Account'}</NavLabel>
+        <UserRound aria-hidden='true' className='size-5 lg:hidden' />
+        <span className='hidden lg:inline-flex'>
+          <NavLabel>{profile.first_name || profile.name.split(' ')[0] || 'Account'}</NavLabel>
+        </span>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align='end' className='w-64'>
-        <DropdownMenuLabel className='break-words'>{name}</DropdownMenuLabel>
-
-        <DropdownMenuSeparator />
+        <DropdownMenuLabel className='min-w-0 p-3'>
+          <AccountMenuIdentity name={name} email={profile.email} />
+        </DropdownMenuLabel>
 
         <DropdownMenuItem asChild onSelect={(event) => event.preventDefault()}>
           <Link href='/profile'>Profile</Link>
         </DropdownMenuItem>
-
-        <DropdownMenuSeparator />
 
         <div className='p-2'>
           <SignOutButton />

@@ -152,7 +152,7 @@ export function CheckoutDetailsForm({ checkoutType }: { checkoutType: CheckoutTy
         <div className='grid min-w-0 gap-10 lg:grid-cols-3 lg:items-start lg:gap-12'>
           <fieldset disabled={paymentBusy} className='flex min-w-0 flex-col gap-10 lg:col-span-2'>
             <legend className='sr-only'>Delivery and payment details</legend>
-            <CheckoutShippingForm signedIn={checkoutType === 'signed_in'} />
+            <CheckoutShippingForm signedIn={checkoutType === 'signed_in'} disabled={paymentBusy} />
             <CheckoutPaymentSelector />
           </fieldset>
           <CheckoutSummary

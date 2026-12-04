@@ -1,3 +1,5 @@
+import { ProductEditorLoading } from '@/components/admin/products/product-editor-loading'
+
 export default function Loading() {
-  return <p role='status' className='text-sm'>Loading...</p>
+  return <ProductEditorLoading />
 }

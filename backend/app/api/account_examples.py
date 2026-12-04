@@ -28,6 +28,8 @@ def add_account_examples(schema):
     order = deepcopy(ORDER)
     order.update(fulfilment_status="unfulfilled", carrier=None, tracking_reference=None, fulfilment_history=[])
     admin_order = {**order, "customer_id": PROFILE["id"], "customer_email": PROFILE["email"], "audit": []}
+    admin_order["items"] = [{**line, "image_url": "https://images.example.com/catalog/gold-pendant.webp",
+                             "image_alt": "Gold pendant on a neutral background"} for line in order["items"]]
     examples = {
         "getAccountProfile": (None, PROFILE), "patchAccountProfile": ({"first_name": "Ada", "phone": None}, PROFILE),
         "getCategoryPreferences": (None, {"category_ids": [ID]}),
@@ -50,7 +52,9 @@ def add_account_examples(schema):
             [{**ADMIN_REVIEW, "status": "approved", "moderated_by": "admin_example"}]),
         "listOwnedOrderHistory": (None, page(order)), "listAdminCustomers": (None, page(CUSTOMER)),
         "getAdminCustomer": (None, CUSTOMER),
-        "transitionOrderFulfilment": ({"status": "processing"}, {**admin_order, "status": "paid", "fulfilment_status": "processing"}),
+        "transitionOrderFulfilment": ({"status": "processing"}, {**admin_order, "status": "paid", "fulfilment_status": "processing",
+            "fulfilment_history": [{"status": "processing", "carrier": None, "tracking_reference": None,
+                                    "created_at": "2026-12-04T12:00:00Z", "actor_id": "admin_example"}]}),
         "bulkTransitionOrderFulfilment": ({"order_ids": [ID], "status": "processing"},
             [{**admin_order, "status": "paid", "fulfilment_status": "processing"}]),
     }

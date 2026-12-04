@@ -100,6 +100,8 @@ async def order_data(session, order, admin=False):
                 fulfilment_status=order.fulfilment_status, carrier=order.carrier, tracking_reference=order.tracking_reference,
                 fulfilment_history=[TransitionData.model_validate(row, from_attributes=True) for row in transitions])
     if admin:
+        from app.services.order_images import admin_item_images
+        data["items"] = await admin_item_images(session, items)
         data["fulfilment_history"] = [AdminTransitionData.model_validate(row, from_attributes=True) for row in transitions]
         audit = (await session.scalars(select(PaymentAudit).where(PaymentAudit.order_id == order.id)
                                       .order_by(PaymentAudit.created_at))).all()

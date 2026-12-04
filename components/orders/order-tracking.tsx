@@ -27,9 +27,6 @@ export function OrderTracking({ initialReference = '', initialCheckoutType = 'si
   const showSignIn = !accountLoading && accountError?.status === 401
 
   function handleTrackOrder(values: OrderTrackingValues) {
-    if (isValidating) {
-      return
-    }
     if (target?.order_reference === values.order_reference && target.checkout_type === values.checkout_type) {
       void mutate()
       return
@@ -48,7 +45,7 @@ export function OrderTracking({ initialReference = '', initialCheckoutType = 'si
         <div className='flex min-w-0 flex-col items-start gap-6'>
           <OrderTrackingForm
             defaults={{ order_reference: initialReference, checkout_type: initialCheckoutType }}
-            busy={isLoading || isValidating}
+            busy={isLoading && !data}
             onTrack={handleTrackOrder}
             onDraftChange={() => setTarget(null)}
           />
@@ -90,8 +87,8 @@ export function OrderTracking({ initialReference = '', initialCheckoutType = 'si
                 className='self-start gap-2 rounded-none'
                 onClick={() => void mutate()}
               >
-                <RefreshCw aria-hidden='true' className={`size-4 ${isValidating ? 'animate-spin motion-reduce:animate-none' : ''}`} />
-                {isValidating ? 'Refreshing...' : 'Refresh order'}
+                <RefreshCw aria-hidden='true' className='size-4' />
+                Refresh order
               </Button>
               <OrderTrackingResult order={order} />
             </>

@@ -3,7 +3,6 @@
 import { useRef, useState } from 'react'
 import Link from 'next/link'
 import { Plus } from 'lucide-react'
-import { useShallow } from 'zustand/react/shallow'
 import { useSWRConfig } from 'swr'
 import { AdminPageHeader } from '@/components/admin/admin-page-header'
 import { ConfirmDialog } from '@/components/admin/confirm-dialog'
@@ -11,20 +10,22 @@ import { Button } from '@/components/ui/button'
 import { useAdminProducts } from '@/hooks/use-admin-endpoint'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
 import { useApiRequest } from '@/hooks/use-api-request'
-import { useAdminProductsUi } from '@/stores/admin-products-ui'
+import { useStoreAdminProductFilters } from '@/stores/hooks/use-admin-product-filters'
 import { useToast } from '@/stores/hooks/use-toast'
 import { adminProductsQuery } from '@/lib/products/admin-query'
 import { affectedCatalogKey } from '@/lib/catalog/cache'
 import type { CatalogProduct } from '@/types/catalog'
 import { ProductFilters } from './product-filters'
 import { ProductsTable } from './products-table'
+import { ProductsLoading } from './products-loading'
+import { ApiFeedback } from '@/components/ui/api-feedback'
 
 export function ProductsClient() {
-  const filters = useAdminProductsUi(useShallow(({ search, category, status, label, availability, sort, page }) => ({ search, category, status, label, availability, sort, page })))
-  const setPage = useAdminProductsUi((state) => state.setPage)
+  const filters = useStoreAdminProductFilters()
+  const { setPage } = filters
   const search = useDebouncedValue(filters.search)
   const query = adminProductsQuery(filters, search)
-  const { data, error, isLoading, isValidating } = useAdminProducts(query)
+  const { data, error, isLoading, isValidating, mutate: refreshProducts } = useAdminProducts(query)
   const { cache, mutate } = useSWRConfig()
   const { execute, loading } = useApiRequest()
   const { toast } = useToast()
@@ -53,7 +54,7 @@ export function ProductsClient() {
     }
   }
 
-  if (isLoading && !products) return <p role='status' className='text-sm'>Loading...</p>
+  if (isLoading && !products) return <ProductsLoading />
 
   return (
     <section className='flex flex-col gap-6'>
@@ -61,10 +62,9 @@ export function ProductsClient() {
         <AdminPageHeader title='Products' description='Manage your catalog, pricing and product availability.' />
         <Button asChild className='h-10 bg-secondary px-4 text-primary-foreground hover:bg-primary'><Link href='/admin/products/new'><Plus className='size-4' />Add product</Link></Button>
       </div>
-      {error && <p role='alert' className='text-sm text-red-700'>{error.message}</p>}
+      {error && <ApiFeedback error message={error.message} onRetry={() => { void refreshProducts().catch(() => undefined) }} isRetrying={isValidating} />}
       <div className='flex flex-col gap-5'>
         <ProductFilters searchRef={searchInput} />
-        {isValidating && products && <p role='status' className='text-sm'>Updating products...</p>}
         {products ? (
           <>
             <ProductsTable products={products.items} disabled={loading || isLoading} onDelete={(product, trigger) => { deleteTrigger.current = trigger; setDeleting(product) }} />

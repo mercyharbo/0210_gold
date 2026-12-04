@@ -16,15 +16,13 @@ export function useAccountOrders(page = 1) {
   return useApiRead<AccountOrderPage>(`/api/orders?page=${page}&page_size=24`, {
     schema: accountOrderPageSchema,
     shouldRetryOnError: false,
-    revalidateOnFocus: true,
   })
 }
 
-export function useAccountAddresses() {
-  return useApiRead<AccountAddress[]>(accountAddressesKey, {
+export function useAccountAddresses(enabled = true) {
+  return useApiRead<AccountAddress[]>(enabled ? accountAddressesKey : null, {
     schema: accountAddressesSchema,
     shouldRetryOnError: false,
-    revalidateOnFocus: true,
   })
 }
 
@@ -32,7 +30,6 @@ export function useAccountProfile() {
   return useApiRead<AccountProfile>(accountProfileKey, {
     schema: accountProfileSchema,
     shouldRetryOnError: false,
-    revalidateOnFocus: true,
   })
 }
 
@@ -41,7 +38,6 @@ export function useAccountWishlist(page = 1, enabled = true) {
     enabled ? `${accountWishlistKey}?page=${page}&page_size=100` : null,
     {
       shouldRetryOnError: false,
-      revalidateOnFocus: true,
     },
   )
 }
@@ -49,6 +45,5 @@ export function useAccountWishlist(page = 1, enabled = true) {
 export function useAccountPreferences() {
   return useApiRead('/api/account/category-preferences', {
     shouldRetryOnError: false,
-    revalidateOnFocus: true,
   })
 }

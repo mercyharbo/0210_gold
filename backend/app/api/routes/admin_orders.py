@@ -1,7 +1,8 @@
 from typing import Annotated
+from datetime import date
 from uuid import UUID
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import case, func, select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.commerce_docs import RESPONSES
@@ -14,6 +15,8 @@ from app.services.identity import require_admin
 from app.services.orders import read_order
 from app.services.reconciliation import reconcile
 from app.services.commerce_common import now
+from app.schemas.operations import FulfilmentStatus
+from app.services.admin_order_filters import CheckoutType, OrderSort, order_query, order_sort
 
 router = APIRouter(prefix="/admin", tags=["admin orders and payments"], responses={key: value for key, value in RESPONSES.items() if key not in (400, 413)})
 Session = Annotated[AsyncSession, Depends(get_db_session)]
@@ -21,33 +24,47 @@ Admin = Annotated[Profile, Depends(require_admin)]
 
 
 @router.get("/orders", response_model=ApiSuccess[AdminOrderPage], operation_id="listAdminOrders",
-            summary="Inspect orders and payment exceptions", description="Admin/super_admin only. Includes customer contact, fulfilment actor history and payment audit; never public. Newest first, optional status and customer_id filters. Read access normalizes expired unpaid orders and releases their holds. page_size is capped at 100.")
+            summary="Inspect and filter orders", description="Admin/super_admin with verified identity; existing cookie or bearer authentication. No body. "
+            "All supplied filters combine with AND before counting and pagination. q is literal case-insensitive reference, recipient-name or email search; "
+            "percent/underscore are not wildcards. status includes effective expiry. Delivery filters include paid orders only. "
+            "date_from/date_to are inclusive creation dates in Africa/Lagos, converted to UTC boundaries; reversed or unsupported ranges return 422 field errors. "
+            "Defaults: newest first, page=1, page_size=24 (maximum 100). Amount sorting uses authoritative stored NGN totals, with creation-date/ID tie-breakers; "
+            "date sorting uses ID ties. Includes account and guest records without linking them by email. Existing customer_id filtering is preserved. "
+            "Response includes immutable snapshots, contact, fulfilment actor history and payment audit; never public. "
+            "Read access retains existing expired-order normalization and hold release. No new payment or fulfilment actions.",
+            responses={422: {**RESPONSES[422], "content": {"application/json": {"examples": {
+                "date_range": {"value": {"success": False, "status": 422, "error": {
+                    "code": "INVALID_DATE_RANGE", "message": "The end date must be on or after the start date.",
+                    "fieldErrors": {"query.date_to": ["Choose the start date or a later date."]}}}},
+                "invalid_filter": {"value": {"success": False, "status": 422, "error": {
+                    "code": "VALIDATION_ERROR", "message": "The request contains invalid fields.",
+                    "fieldErrors": {"query.sort": ["Input should be 'newest', 'oldest', 'total_asc' or 'total_desc'"]}}}},
+            }}}}})
 async def listing(session: Session, admin: Admin, page: int = Query(1, ge=1),
                   page_size: int = Query(24, ge=1, le=100), status: OrderStatus | None = None,
-                  customer_id: str | None = Query(None, min_length=1, max_length=255, description="Opaque identity ID; filters one customer's orders.")):
-    query = select(Order)
-    if customer_id:
-        query = query.where(Order.customer_id == customer_id)
-    if status:
-        effective_status = case(
-            ((Order.status == "awaiting_payment") & (Order.expires_at <= now()), "expired"),
-            else_=Order.status,
-        )
-        query = query.where(effective_status == status)
+                  customer_id: str | None = Query(None, min_length=1, max_length=255, description="Opaque identity ID; filters one customer's orders."),
+                  q: str | None = Query(None, max_length=200, description="Literal reference, recipient or email search."),
+                  fulfilment_status: FulfilmentStatus | None = Query(None, description="Paid-order delivery state only."),
+                  checkout_type: CheckoutType | None = Query(None, description="Guest or signed-in ownership."),
+                  date_from: date | None = Query(None, description="Inclusive Lagos creation date (YYYY-MM-DD)."),
+                  date_to: date | None = Query(None, description="Inclusive Lagos creation date (YYYY-MM-DD)."),
+                  sort: OrderSort = Query("newest", description="Stable server sorting; totals are numeric NGN.")):
+    query = order_query(now(), status=status, customer_id=customer_id, q=q, fulfilment_status=fulfilment_status,
+                        checkout_type=checkout_type, date_from=date_from, date_to=date_to)
     total = await session.scalar(select(func.count()).select_from(query.subquery()))
     identifiers = list((await session.scalars(query.with_only_columns(Order.id).order_by(
-        Order.created_at.desc(), Order.id).offset((page - 1) * page_size).limit(page_size))).all())
+        *order_sort(sort)).offset((page - 1) * page_size).limit(page_size))).all())
     items = [await read_order(session, identifier, admin=True) for identifier in identifiers]
-    return ApiSuccess(status=200, data=AdminOrderPage(items=items, total=total, page=page, page_size=page_size))
+    return ApiSuccess(status=200, message="Orders loaded.", data=AdminOrderPage(items=items, total=total, page=page, page_size=page_size))
 
 
 @router.get("/orders/{identifier}", response_model=ApiSuccess[AdminOrderData], operation_id="getAdminOrder",
-            summary="Read an order and payment audit", description="Admin/super_admin only. No body; full immutable order snapshot, payment attempts and audit entries. Payment success cannot be set by editing status.")
+            summary="Read an order and payment audit", description="Admin/super_admin only; cookie or bearer authentication. No body. UUID identifier; 404 for a missing order. Immutable purchase snapshots plus nullable current catalog image_url/image_alt per item (not purchase-time images). Saved NGN monetary strings, contact, ordered payment attempts, fulfilment actor history and audit entries. Reads retain existing expiry normalization/hold release. Payment success cannot be set by editing status.")
 async def detail(identifier: UUID, session: Session, admin: Admin):
-    return ApiSuccess(status=200, data=await read_order(session, str(identifier), admin=True))
+    return ApiSuccess(status=200, message="Order details loaded.", data=await read_order(session, str(identifier), admin=True))
 
 
 @router.post("/payment-attempts/{identifier}/reconcile", response_model=ApiSuccess[AdminOrderData], operation_id="reconcileBachsPayment",
-             summary="Reconcile payment against Bachs", description="Admin/super_admin only. No body and no caller-supplied payment status. Fetches the known sandbox session using server credentials; checks reference, gross NGN amount and confirmed charge. Records actor and handles expiry/late payments. Unknown initiation requires retry with the original idempotency key first.")
+             summary="Reconcile payment against Bachs", description="Admin/super_admin only; cookie or bearer authentication. Cookie writes require a trusted Origin and X-CSRF-Token, attached automatically by useApiRequest. UUID payment-attempt identifier. No body and no caller-supplied status. Explicit provider read, never session creation or arbitrary mark-paid. Fetches the known sandbox session using server credentials; checks reference, gross NGN amount and confirmed charge. Returns the updated full order. Records actor and handles expiry/late payments idempotently. Missing attempts return 404 PAYMENT_NOT_FOUND; no known session returns 409 PAYMENT_OUTCOME_UNKNOWN. Provider-reference conflicts return 409 PROVIDER_REFERENCE_MISMATCH. Provider/configuration failures return safe 503 errors. Unknown initiation requires recovery using its original idempotency key first.")
 async def reconciliation(identifier: UUID, session: Session, admin: Admin):
-    return ApiSuccess(status=200, data=await reconcile(session, str(identifier), admin.id))
+    return ApiSuccess(status=200, message="Payment status checked.", data=await reconcile(session, str(identifier), admin.id))

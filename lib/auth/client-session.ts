@@ -1,6 +1,8 @@
 import { useCatalogSelection } from '@/stores/catalog-ui'
 import { useStorefrontNavigation } from '@/stores/storefront-navigation'
 import { useAdminProductsUi } from '@/stores/admin-products-ui'
+import { useAdminOrdersUi } from '@/stores/admin-orders-ui'
+import { useAdminOrderDetailUi } from '@/stores/admin-order-detail-ui'
 import { useCatalogBrowseUi } from '@/stores/catalog-browse-ui'
 
 export function isUserScopedKey(key: unknown) {
@@ -11,5 +13,7 @@ export function resetSessionUi() {
   useCatalogSelection.getState().reset()
   useStorefrontNavigation.getState().reset()
   useAdminProductsUi.getState().reset()
+  useAdminOrdersUi.getState().reset()
+  useAdminOrderDetailUi.getState().reset()
   useCatalogBrowseUi.getState().reset()
 }

@@ -1,0 +1,71 @@
+# Admin orders
+
+Implemented locally on 4 December 2026. The connected list/filter page now links to single-order details with preparation, dispatch, delivery and contextual payment checking. Live deployment and visual verification remain pending.
+
+## Reference and interface
+
+The owner approved [Vinod Kumar Palli's Dribbble order-history table](https://dribbble.com/shots/14048642-Ecommerce-Order-History-Web-App-UI). Its original public image was downloaded to temporary storage and inspected directly. The implementation follows its plain white table, roomy rows, subtle separators and bottom pagination inside the existing admin shell, without the promotional background, stacked artwork or unrelated account navigation.
+
+The list dropdown contains **View order details** and **Copy reference**. Overview order references also link to the same detail route. No cancellation, refund, export or bulk-selection controls were added.
+
+The table displays reference, saved recipient/email, Lagos-formatted placement date, guest/account checkout, payment status, paid-only delivery status and stored NGN total. It uses the shared status pills, admin sans-serif typography and semantic colors. Table overflow is confined to the horizontal table wrapper. Layout and actual keyboard behavior remain owner visual verification; no browser was used.
+
+## Filters and API
+
+`GET /api/admin/orders` forwards automatically to `GET /v1/admin/orders`. A focused `useAdminOrders` hook uses shared `useApiRead`, response validation and separate SWR keys; no per-endpoint proxy registration.
+
+| Parameter | Contract |
+| --- | --- |
+| `page`, `page_size` | Existing one-based pagination; UI requests 24, backend maximum 100 |
+| `q` | Optional literal case-insensitive reference, shipping `name` or email search; trimmed, maximum 200 characters; `%`, `_` and backslashes escaped |
+| `status` | Existing awaiting_payment, paid, cancelled, expired or payment_review; expired includes effectively expired unpaid orders |
+| `fulfilment_status` | unfulfilled, processing, shipped or delivered; always restricts to paid orders |
+| `checkout_type` | guest or signed_in; ownership is not inferred from email |
+| `date_from`, `date_to` | Optional inclusive order-creation dates in Africa/Lagos, converted into inclusive-start/exclusive-end UTC bounds |
+| `sort` | newest default, oldest, total_asc or total_desc; numeric stored amounts with stable ID ties and creation-date ties for total sorting |
+| `customer_id` | Existing opaque-ID filter preserved; no customer directory selector added |
+
+All supplied filters combine with AND before both counting and pagination. Reversed/unsupported date ranges return a safe 422 `INVALID_DATE_RANGE` with `query.date_to`/`query.date_from` field errors. Malformed dates, invalid enum values and pagination/search limits use the existing validation envelope. Success message: **Orders loaded.** Swagger documents the actual parameters, authentication, examples and messages; frontend contracts were regenerated.
+
+The existing per-order detail reads, expiry normalization, hold release and owner/admin authorization remain. This batch adds no other writes or provider calls. Per-record query cost and PostgreSQL query plans remain a later, separately scoped review; no production performance claim is made.
+
+## State, dates and loading
+
+- A feature-specific Zustand store holds filter values, requested page and date-popover UI state only. Components destructure named values/actions from `stores/hooks/use-admin-orders.ts`. No persisted storage, records, fetchers, requests, request errors or request loading live in that store.
+- SWR reads stay in the consuming list component through the focused endpoint hook. Existing mutation architecture is untouched. Session cleanup resets the new UI store and existing admin cache-key rules already include these reads.
+- Search uses the existing debounce. Filter changes reset the requested page; Reset clears all filters/search and closes date popovers. Sheet changes apply immediately; Done closes it.
+- Both dates use existing shadcn Calendar/Popover components with selection, clearing, labels, focus handling and inline range validation. No native HTML date input is used. All feature SelectTriggers explicitly use `size='md'` and controls match h-10. The visible timezone explanatory line was removed at the owner's request; date semantics remain documented here.
+- Invalid draft ranges suspend the read rather than issuing an invalid request. Initial reads and route suspension reuse the Orders skeleton. Background reads silently retain records; failures retain records and use shared API feedback/retry. Authorization failures suppress cached rows. Pagination labels use the returned page metadata while newer requests are pending. See [refresh policy](./refresh-policy.md).
+- Admin noindex and exclusion from storefront analytics remain. No events, customer-data tracking or external scripts were added.
+
+## Verification and remaining boundaries
+
+Focused backend tests execute predicates against disposable SQLite records and mock HTTP dependencies; they cover combined filters, account/guest inclusion, literal search, real shipping-field names, Lagos midnight boundaries, effective expiry, numeric sorting, pagination, validation, administrator access and Swagger examples. Existing customer-order-history regressions also pass.
+
+Frontend mocked checks cover state/reset, encoded queries, null read keys, shared schema validation, initial/background loading, authorization failures, pagination, md selects, Calendar popovers, copy success/failure and paid-only fulfilment presentation. See the journal for executed counts and commands.
+
+Pending: owner desktop/mobile/keyboard review, deployed API behavior, PostgreSQL query-plan/concurrency verification. No live customer-data operations, provider requests, dependency changes, migrations, deployment, commit or push.
+
+## Single-order details and actions
+
+The approved [Ecomiq reference](https://dribbble.com/shots/25689776-Ecomiq-Order-Details-Page-for-SaaS-E-commerce) was inspected from its full designer artwork before implementation. The approximately two-thirds/one-third content arrangement is reproduced using existing sans-serif type and semantic colors: back/reference/status/actions header; delivery progress/action, products, payment and history on the left; recipient, saved address and contact on the right. Columns stack on mobile. Unsupported maps, editable notes, shipping labels, duplicate and cancellation features are omitted. Current catalog thumbnails are shown where available, with neutral product icons as fallback; names and purchase values are never fabricated.
+
+Admin order items include nullable `image_url` and `image_alt` fields. These are current catalog imagery, not purchase-time snapshots. One batched media query per order selects the first completed product image by position and link ID; repeated products share that result. Deleted products, missing images and unavailable storage URLs return null. Next.js Image displays the thumbnail and falls back locally after loading failure, without extra catalog requests. Customer order/quote contracts and stored snapshots are unchanged; no migration is needed. Replacing catalog images may change these thumbnails.
+
+The admin delivery-progress card uses a subtle primary tint while retaining its red progress bars. The shared profile/tracking progress uses green completed steps with checkmarks, red current steps and neutral upcoming steps; delivered is green. Existing paid-only rules, carrier/tracking fields and dispatch workflow are unchanged.
+
+`components/admin/orders/admin-order-detail.tsx` owns the typed `useAdminOrder` read. Initial absence uses `order-detail-loading.tsx`; loaded content survives background refresh failures. Invalid references do not request data; 401/403/404 suppress cached details. The admin layout retains noindex and all activity remains excluded from storefront analytics.
+
+| Request | Behavior |
+| --- | --- |
+| `GET /api/admin/orders/{id}` | Authoritative snapshots, NGN amounts, ordered payment sessions, actor/fulfilment history and audit. Message: **Order details loaded.** |
+| `POST /api/admin/orders/{id}/fulfilment-transitions` | Confirm preparation/delivery, or submit dispatch carrier/reference. Message: **Order delivery status updated.** |
+| `POST /api/admin/payment-attempts/{id}/reconcile` | Explicitly check the latest known unresolved Bachs session. Message: **Payment status checked.** |
+
+Only paid orders can advance, one step at a time: unfulfilled → processing → shipped → delivered. Dispatch requires carrier (1–100 characters) and tracking reference (1–200). The dispatch RHF form keeps failed inputs and maps field errors inline, focusing the first field. Identical retries return the existing result; differing tracking, skipped/backward transitions and unpaid orders conflict. Backend locks and authorization are preserved. Existing customer notifications are unchanged; no shipping email was introduced.
+
+`order-detail-actions.tsx` and `order-dispatch-dialog.tsx` call `useApiRequest` directly with visible endpoints/payloads and automatic CSRF. Dialog/order/action selection lives in `stores/admin-order-detail-ui.ts`, accessed through its named hook and reset on logout/unmount. RHF owns dispatch fields; SWR owns fetched records and request state is never placed in the UI store. Nothing advances optimistically.
+
+After success, runtime-validated returned details populate the current SWR key, and mounted list/overview keys revalidate. A successful action followed by failed refresh produces a separate warning, not a false failed-save message. Conflicts revalidate details. A contextual payment check is offered only for the latest attempt with a known session on an unresolved/review/expired order, excluding definitively failed attempts. It neither creates payment nor bypasses review; financial state is determined by existing verified Bachs effects only.
+
+Mocked tests cover permitted states, sequential/repeated/conflicting writes, stale data, field limits, refresh failure, ownership-role/CSRF boundaries and reconciliation. A fake transaction lock exercises duplicate concurrent submissions; actual PostgreSQL concurrency remains unverified. No provider requests were made. Bulk fulfilment, refunds, administrator cancellation, tracking corrections, courier automation and shipping emails remain separately scoped.

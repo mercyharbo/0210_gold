@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { adminUi, signOutUi, findAll } from './helpers/admin-ui-harness.mjs'
+
+const find = (tree, type) => findAll(tree, (node) => node.type === type)[0]
+
+test('sidebar selects only the actual route family, preserving collapsed link names', () => {
+  const h = adminUi()
+  const { AdminSidebar } = h.load('components/admin/admin-sidebar.tsx')
+  for (const [path, expected] of [['/admin', 'Dashboard'], ['/admin/products', 'Products'],
+    ['/admin/products/example/edit', 'Products'], ['/admin/products-other', undefined]]) {
+    h.navigate(path)
+    const tree = AdminSidebar()
+    const selected = findAll(tree, (node) => node.type === 'SidebarMenuButton' && node.props.isActive)
+    assert.equal(selected.length, expected ? 1 : 0)
+    if (expected) {
+      assert.equal(selected[0].props.tooltip, expected)
+      assert.equal(selected[0].props.children.props['aria-label'], expected)
+      assert.equal(selected[0].props.children.props['aria-current'], 'page')
+    }
+    assert.doesNotMatch(JSON.stringify(tree), /Gold Admin/)
+    assert.match(JSON.stringify(tree), /0210 Gold/)
+    assert.equal(findAll(tree, (node) => node.type === 'Link' && node.props['aria-label'] === 'Back to store').length, 1)
+  }
+})
+
+test('avatar uses the authorized admin read, real initials and safe fallbacks with settings/logout', () => {
+  const h = adminUi()
+  const { AdminAccountMenu } = h.load('components/admin/admin-account-menu.tsx')
+  const { AccountAvatar } = h.load('components/auth/account-menu-identity.tsx')
+  let tree = AdminAccountMenu()
+  assert.equal(find(tree, 'Button').props['aria-label'], 'Open account menu')
+  assert.equal(typeof find(AccountAvatar(find(tree, 'AccountAvatar').props), 'AvatarFallback').props.children, 'object')
+  h.read.data = { data: { first_name: 'Ada', last_name: 'James', name: 'Account name' } }
+  tree = AdminAccountMenu()
+  assert.equal(find(AccountAvatar(find(tree, 'AccountAvatar').props), 'AvatarFallback').props.children, 'AJ')
+  assert.equal(find(tree, 'AccountMenuIdentity').props.name, 'Ada James')
+  assert.equal(find(tree, 'Link').props.href, '/admin/settings')
+  assert.equal(find(tree, 'SignOut').props.asMenuItem, true)
+  h.read.error = { status: 403 }
+  assert.equal(find(AdminAccountMenu(), 'AccountMenuIdentity').props.name, '')
+  assert.ok(h.flags.every((enabled) => enabled === true))
+})
+
+test('header retains toggle, breadcrumbs and store link while using the avatar menu', () => {
+  const h = adminUi()
+  h.navigate('/admin/products')
+  const { AdminHeader } = h.load('components/admin/admin-header.tsx')
+  const tree = AdminHeader()
+  assert.ok(find(tree, 'SidebarTrigger'))
+  assert.ok(find(tree, 'AccountMenu'))
+  assert.equal(find(tree, 'SignOut'), undefined)
+  assert.equal(findAll(tree, (node) => node.type === 'Link' && node.props.href === '/')[0].props.target, '_blank')
+})
+
+test('menu logout keeps the menu open and disables repeated selection while pending', async () => {
+  const h = signOutUi()
+  let release
+  h.request.execute = async (...args) => {
+    h.calls.push(['request', ...args])
+    await new Promise((resolve) => { release = resolve })
+  }
+  let prevented = 0
+  find(h.render(), 'MenuItem').props.onSelect({ preventDefault: () => { prevented++ } })
+  await Promise.resolve()
+  const pending = find(h.render(), 'MenuItem')
+  assert.equal(pending.props.disabled, true)
+  assert.equal(pending.props['aria-busy'], true)
+  pending.props.onSelect({ preventDefault: () => { prevented++ } })
+  assert.equal(h.calls.length, 1)
+  release()
+  await Promise.all(h.tasks)
+  assert.deepEqual(h.calls, [
+    ['request', 'post', '/auth/logout'], ['reset'], ['cache', true, undefined, { revalidate: false }],
+    ['replace', '/login'], ['router-refresh'],
+  ])
+  assert.equal(prevented, 2)
+})
+
+test('logout errors preserve the session and expose the original safe error in the open menu', async () => {
+  const h = signOutUi()
+  h.request.execute = async () => { throw new Error('Sign out is temporarily unavailable.') }
+  find(h.render(), 'MenuItem').props.onSelect({ preventDefault: () => {} })
+  await Promise.all(h.tasks)
+  assert.equal(h.calls.length, 0)
+  assert.equal(find(h.render(), 'FieldError').props.errors[0].message, 'Sign out is temporarily unavailable.')
+  assert.equal(find(h.render(), 'MenuItem').props.disabled, false)
+})
+
+test('existing button logout still works and cache refresh failure does not undo a successful logout', async () => {
+  const h = signOutUi()
+  h.failRefresh()
+  const tree = h.render(false)
+  assert.equal(tree.type, 'form')
+  assert.ok(find(tree, 'Button'))
+  await tree.props.onSubmit()
+  assert.deepEqual(h.calls.at(-2), ['replace', '/login'])
+  assert.deepEqual(h.calls.at(-1), ['router-refresh'])
+})

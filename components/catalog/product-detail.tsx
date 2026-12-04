@@ -86,7 +86,6 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
                   starting={product.pricing_type === 'starting_from' && !selectedKarat}
                 />
               </p>
-              {isValidating && <p className='text-xs'>Updating price...</p>}
             </div>
 
             <ApiFeedback

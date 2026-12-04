@@ -45,7 +45,13 @@ class OrderData(StrictBody):
     fulfilment_history: list[TransitionData]
 
 
+class AdminOrderItem(LineData):
+    image_url: str | None = Field(None, description="Current catalog thumbnail URL, not a purchase-time snapshot. Null for missing products or images.")
+    image_alt: str | None = Field(None, description="Current thumbnail alternative text; null when unavailable.")
+
+
 class AdminOrderData(OrderData):
+    items: list[AdminOrderItem]
     fulfilment_history: list[AdminTransitionData]
     customer_id: str | None
     customer_email: str

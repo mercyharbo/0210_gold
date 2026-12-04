@@ -1,5 +1,6 @@
 import { formatOrderDate, fulfilmentLabels } from '@/lib/commerce/account-orders'
 import type { AccountOrder } from '@/types/account'
+import { Check } from 'lucide-react'
 
 const stages: AccountOrder['fulfilment_status'][] = ['unfulfilled', 'processing', 'shipped', 'delivered']
 
@@ -18,11 +19,13 @@ export function OrderTrackingProgress({ order }: { order: AccountOrder }) {
           <li
             key={stage}
             aria-current={index === currentIndex ? 'step' : undefined}
-            className={`min-w-0 wrap-anywhere border px-3 py-2 text-xs leading-5 ${index === currentIndex
-              ? 'border-foreground bg-secondary font-medium text-primary-foreground'
-              : index < currentIndex ? 'border-gray-400 bg-gray-50' : 'border-gray-200'}`}
+            className={`flex min-w-0 items-start gap-2 wrap-anywhere border px-3 py-2 text-xs leading-5 ${index < currentIndex || (stage === 'delivered' && index === currentIndex)
+              ? 'border-success/30 bg-success/10 text-success'
+              : index === currentIndex ? 'border-primary bg-primary font-medium text-primary-foreground' : 'border-border bg-gray-50'}`}
           >
-            {fulfilmentLabels[stage]}
+            {(index < currentIndex || (stage === 'delivered' && index === currentIndex)) && <Check aria-hidden='true' className='size-4 shrink-0' />}
+            {(index < currentIndex || (stage === 'delivered' && index === currentIndex)) && <span className='sr-only'>Completed: </span>}
+            <span>{fulfilmentLabels[stage]}</span>
           </li>
         ))}
       </ol>

@@ -53,9 +53,9 @@ async def customer_detail(identifier: str, session: Session, admin: Admin):
 
 
 @router.post("/admin/orders/{identifier}/fulfilment-transitions", response_model=ApiSuccess[AdminOrderData], operation_id="transitionOrderFulfilment",
-    summary="Advance fulfilment of a paid order", description=ADMIN + "JSON status moves unfulfilled → processing → shipped → delivered. Shipped requires carrier/tracking_reference. Repeated identical transitions return the existing order; skipped/backward steps, changed replay tracking or unpaid orders return 409. No payment, refund or inventory mutation. Stores actor/history and creates a customer notification atomically.")
+    summary="Advance fulfilment of a paid order", description=ADMIN + "Cookie writes require trusted Origin and X-CSRF-Token, supplied automatically by useApiRequest. UUID order identifier. JSON status moves unfulfilled → processing → shipped → delivered. Shipped requires carrier (1–100 characters) and tracking_reference (1–200); other transitions must omit them. Invalid fields return 422. Returns the full updated order. Repeated identical transitions return the existing order; skipped/backward steps (INVALID_FULFILMENT_TRANSITION), changed replay tracking (TRACKING_CONFLICT) or unpaid orders (ORDER_NOT_PAID) return 409. Missing orders return 404 ORDER_NOT_FOUND. No payment, refund or inventory mutation. Locks and validates before writing; stores actor/history and creates a customer notification atomically.")
 async def fulfil(identifier: UUID, body: TransitionBody, session: Session, admin: Admin):
-    return ApiSuccess(status=200, data=(await transition(session, [str(identifier)], body, admin.id))[0])
+    return ApiSuccess(status=200, message="Order delivery status updated.", data=(await transition(session, [str(identifier)], body, admin.id))[0])
 
 
 @router.post("/admin/orders/bulk-fulfilment-transitions", response_model=ApiSuccess[list[AdminOrderData]], operation_id="bulkTransitionOrderFulfilment",

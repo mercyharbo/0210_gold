@@ -15,6 +15,9 @@ EVENT = {"id": "evt_example", "type": "collection.succeeded", "organization_id":
     "checkout_id": "chk_example", "reference": ID, "charge_id": "ch_example", "amount": "125000.00", "currency": "NGN", "status": "SUCCEEDED", "fee_bearer": "merchant"}}
 
 MESSAGES = {
+    "getAdminOrder": "Order details loaded.",
+    "reconcileBachsPayment": "Payment status checked.",
+    "listAdminOrders": "Orders loaded.",
     "priceShoppingCart": "Bag prices updated.",
     "startGuestCheckout": "Guest checkout is ready.",
     "createCheckoutQuote": "Checkout quote is ready. Review the total before paying.",
@@ -55,6 +58,8 @@ def add_commerce_examples(schema):
                 data = ATTEMPT
             elif path.startswith("/v1/admin/"):
                 data.update(customer_id="identity_example", customer_email="ada@example.com", audit=[])
+                data["items"] = [{**line, "image_url": "https://images.example.com/catalog/gold-pendant.webp",
+                                  "image_alt": "Gold pendant on a neutral background"} for line in data["items"]]
                 if path == "/v1/admin/orders":
                     data = {"items": [data], "total": 1, "page": 1, "page_size": 24}
             elif path.endswith("/bachs"):

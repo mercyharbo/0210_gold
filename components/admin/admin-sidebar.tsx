@@ -74,16 +74,20 @@ export function AdminSidebar() {
 
   return (
     <Sidebar collapsible='icon' className='border-r border-primary bg-primary font-sans'>
-      <SidebarHeader className='flex h-16 items-center justify-between px-6 bg-primary text-primary-foreground group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:justify-center'>
+      <SidebarHeader className='flex h-16 flex-row items-center justify-start bg-primary pr-4 pl-7 text-primary-foreground group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:justify-center'>
         <Link
           href='/admin'
-          className='flex items-center gap-2.5 text-lg font-bold text-primary-foreground group-data-[collapsible=icon]:hidden'
+          className='text-lg font-bold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-foreground group-data-[collapsible=icon]:hidden'
         >
-          <span>0210</span> Gold Admin
+          0210 Gold
         </Link>
-        <div className='hidden h-9 w-9 items-center justify-center rounded-lg bg-background text-primary group-data-[collapsible=icon]:flex font-bold text-sm shadow-sm shrink-0'>
+        <Link
+          href='/admin'
+          aria-label='0210 Gold dashboard'
+          className='hidden size-9 shrink-0 items-center justify-center rounded-lg bg-background text-sm font-bold text-primary shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground group-data-[collapsible=icon]:flex'
+        >
           G
-        </div>
+        </Link>
       </SidebarHeader>
 
       <SidebarContent className='bg-primary py-4 text-primary-foreground no-scrollbar'>
@@ -94,7 +98,7 @@ export function AdminSidebar() {
                 const isActive =
                   item.href === '/admin'
                     ? pathname === '/admin'
-                    : pathname.startsWith(item.href)
+                    : pathname === item.href || pathname.startsWith(`${item.href}/`)
 
                 return (
                   <SidebarMenuItem key={item.title} className='group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center'>
@@ -102,17 +106,22 @@ export function AdminSidebar() {
                       asChild
                       isActive={isActive}
                       tooltip={item.title}
-                      className={`h-10 px-3 transition-colors group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 ${
-                        isActive
-                          ? 'bg-background/20 text-primary-foreground hover:bg-background/90 hover:text-foreground'
-                          : 'text-primary-foreground hover:bg-background/15 hover:text-primary-foreground'
-                      }`}
+                      className='h-10 rounded-none border-0 px-3 shadow-none transition-colors
+                        data-[active=false]:bg-transparent data-[active=false]:text-primary-foreground
+                        data-[active=false]:hover:rounded-md data-[active=false]:hover:bg-background/15
+                        data-[active=false]:hover:text-primary-foreground
+                        data-[active=true]:rounded-md data-[active=true]:bg-background data-[active=true]:text-foreground
+                        focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-foreground
+                        data-[active=true]:focus-visible:ring-primary
+                        group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0'
                     >
                       <Link
                         href={item.href}
+                        aria-label={item.title}
+                        aria-current={isActive ? 'page' : undefined}
                         className='flex items-center justify-start group-data-[collapsible=icon]:justify-center gap-3 w-full'
                       >
-                        <item.icon className='size-4 shrink-0' />
+                        <item.icon aria-hidden='true' className='size-4 shrink-0' />
                         <span className='font-medium group-data-[collapsible=icon]:hidden'>
                           {item.title}
                         </span>
@@ -132,10 +141,14 @@ export function AdminSidebar() {
             <SidebarMenuButton
               asChild
               tooltip='View Store'
-              className='h-10 px-3 text-primary-foreground hover:bg-background/15 hover:text-primary-foreground group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0'
+              className='h-10 rounded-none border-0 px-3 shadow-none data-[active=false]:bg-transparent
+                data-[active=false]:text-primary-foreground hover:rounded-md
+                data-[active=false]:hover:bg-background/15 data-[active=false]:hover:text-primary-foreground
+                focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-foreground
+                group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0'
             >
-              <Link href='/' className='flex items-center justify-start group-data-[collapsible=icon]:justify-center gap-3 w-full'>
-                <Store className='size-4 text-primary-foreground shrink-0' />
+              <Link href='/' aria-label='Back to store' className='flex items-center justify-start group-data-[collapsible=icon]:justify-center gap-3 w-full'>
+                <Store aria-hidden='true' className='size-4 text-primary-foreground shrink-0' />
                 <span className='font-medium group-data-[collapsible=icon]:hidden'>
                   Back to Store
                 </span>

@@ -983,8 +983,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Inspect orders and payment exceptions
-         * @description Admin/super_admin only. Includes customer contact, fulfilment actor history and payment audit; never public. Newest first, optional status and customer_id filters. Read access normalizes expired unpaid orders and releases their holds. page_size is capped at 100.
+         * Inspect and filter orders
+         * @description Admin/super_admin with verified identity; existing cookie or bearer authentication. No body. All supplied filters combine with AND before counting and pagination. q is literal case-insensitive reference, recipient-name or email search; percent/underscore are not wildcards. status includes effective expiry. Delivery filters include paid orders only. date_from/date_to are inclusive creation dates in Africa/Lagos, converted to UTC boundaries; reversed or unsupported ranges return 422 field errors. Defaults: newest first, page=1, page_size=24 (maximum 100). Amount sorting uses authoritative stored NGN totals, with creation-date/ID tie-breakers; date sorting uses ID ties. Includes account and guest records without linking them by email. Existing customer_id filtering is preserved. Response includes immutable snapshots, contact, fulfilment actor history and payment audit; never public. Read access retains existing expired-order normalization and hold release. No new payment or fulfilment actions.
          */
         get: operations["listAdminOrders"];
         put?: never;
@@ -1004,7 +1004,7 @@ export interface paths {
         };
         /**
          * Read an order and payment audit
-         * @description Admin/super_admin only. No body; full immutable order snapshot, payment attempts and audit entries. Payment success cannot be set by editing status.
+         * @description Admin/super_admin only; cookie or bearer authentication. No body. UUID identifier; 404 for a missing order. Immutable purchase snapshots plus nullable current catalog image_url/image_alt per item (not purchase-time images). Saved NGN monetary strings, contact, ordered payment attempts, fulfilment actor history and audit entries. Reads retain existing expiry normalization/hold release. Payment success cannot be set by editing status.
          */
         get: operations["getAdminOrder"];
         put?: never;
@@ -1026,9 +1026,29 @@ export interface paths {
         put?: never;
         /**
          * Reconcile payment against Bachs
-         * @description Admin/super_admin only. No body and no caller-supplied payment status. Fetches the known sandbox session using server credentials; checks reference, gross NGN amount and confirmed charge. Records actor and handles expiry/late payments. Unknown initiation requires retry with the original idempotency key first.
+         * @description Admin/super_admin only; cookie or bearer authentication. Cookie writes require a trusted Origin and X-CSRF-Token, attached automatically by useApiRequest. UUID payment-attempt identifier. No body and no caller-supplied status. Explicit provider read, never session creation or arbitrary mark-paid. Fetches the known sandbox session using server credentials; checks reference, gross NGN amount and confirmed charge. Returns the updated full order. Records actor and handles expiry/late payments idempotently. Missing attempts return 404 PAYMENT_NOT_FOUND; no known session returns 409 PAYMENT_OUTCOME_UNKNOWN. Provider-reference conflicts return 409 PROVIDER_REFERENCE_MISMATCH. Provider/configuration failures return safe 503 errors. Unknown initiation requires recovery using its original idempotency key first.
          */
         post: operations["reconcileBachsPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the store overview
+         * @description Admin/super_admin with verified identity only; cookie session or bearer authentication. No body. period is 7d, 30d (default), or 90d including today in Africa/Lagos; today is partial. First verified payment_received audit per currently paid NGN order defines receipt date and amount, including delivery. Paid counts/AOV/top products use that cohort; orders placed/recent orders use creation date. AOV rounds half-up to 2 decimals; empty metrics are zero. Top five products rank by quantity then item amount; recent five orders are newest first. Attention counts are current, independent of period. Available stock subtracts only unexpired held reservations. No provider calls, database writes, financial reconciliation, visitor tracking or profit calculations. Sandbox only. Amounts are decimal strings in NGN; timestamps are UTC. Responses must not be cached publicly.
+         */
+        get: operations["getAdminOverview"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1510,7 +1530,7 @@ export interface paths {
         put?: never;
         /**
          * Advance fulfilment of a paid order
-         * @description Requires a verified Neon identity and database-owned admin or super_admin role. JSON status moves unfulfilled → processing → shipped → delivered. Shipped requires carrier/tracking_reference. Repeated identical transitions return the existing order; skipped/backward steps, changed replay tracking or unpaid orders return 409. No payment, refund or inventory mutation. Stores actor/history and creates a customer notification atomically.
+         * @description Requires a verified Neon identity and database-owned admin or super_admin role. Cookie writes require trusted Origin and X-CSRF-Token, supplied automatically by useApiRequest. UUID order identifier. JSON status moves unfulfilled → processing → shipped → delivered. Shipped requires carrier (1–100 characters) and tracking_reference (1–200); other transitions must omit them. Invalid fields return 422. Returns the full updated order. Repeated identical transitions return the existing order; skipped/backward steps (INVALID_FULFILMENT_TRANSITION), changed replay tracking (TRACKING_CONFLICT) or unpaid orders (ORDER_NOT_PAID) return 409. Missing orders return 404 ORDER_NOT_FOUND. No payment, refund or inventory mutation. Locks and validates before writing; stores actor/history and creates a customer notification atomically.
          */
         post: operations["transitionOrderFulfilment"];
         delete?: never;
@@ -1760,7 +1780,7 @@ export interface components {
             /** Review Reason */
             review_reason: string | null;
             /** Items */
-            items: components["schemas"]["LineData"][];
+            items: components["schemas"]["AdminOrderItem"][];
             shipping: components["schemas"]["ShippingBody"];
             /**
              * Subtotal
@@ -1812,6 +1832,43 @@ export interface components {
             /** Audit */
             audit: components["schemas"]["AuditData"][];
         };
+        /** AdminOrderItem */
+        AdminOrderItem: {
+            /** Product Id */
+            product_id: string;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /** Quantity */
+            quantity: number;
+            /** Size */
+            size: string | null;
+            /** Color */
+            color: string | null;
+            /** Karat */
+            karat: string | null;
+            /**
+             * Unit Price
+             * @description NGN decimal amount, e.g. 5000.50; never kobo.
+             */
+            unit_price: string;
+            /**
+             * Line Total
+             * @description NGN decimal amount, e.g. 5000.50; never kobo.
+             */
+            line_total: string;
+            /**
+             * Image Url
+             * @description Current catalog thumbnail URL, not a purchase-time snapshot. Null for missing products or images.
+             */
+            image_url?: string | null;
+            /**
+             * Image Alt
+             * @description Current thumbnail alternative text; null when unavailable.
+             */
+            image_alt?: string | null;
+        };
         /** AdminOrderPage */
         AdminOrderPage: {
             /** Items */
@@ -1822,6 +1879,57 @@ export interface components {
             page: number;
             /** Page Size */
             page_size: number;
+        };
+        /** AdminOverview */
+        AdminOverview: {
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "7d" | "30d" | "90d";
+            /**
+             * Start Date
+             * Format: date
+             * @description Inclusive Africa/Lagos date.
+             */
+            start_date: string;
+            /**
+             * End Date
+             * Format: date
+             * @description Inclusive Africa/Lagos date; today's results are partial.
+             */
+            end_date: string;
+            /**
+             * Timezone
+             * @default Africa/Lagos
+             * @constant
+             */
+            timezone: "Africa/Lagos";
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /**
+             * Currency
+             * @default NGN
+             * @constant
+             */
+            currency: "NGN";
+            /**
+             * Payment Environment
+             * @default sandbox
+             * @constant
+             */
+            payment_environment: "sandbox";
+            metrics: components["schemas"]["OverviewMetrics"];
+            /** Trend */
+            trend: components["schemas"]["OverviewDay"][];
+            /** Top Products */
+            top_products: components["schemas"]["OverviewProduct"][];
+            /** Recent Orders */
+            recent_orders: components["schemas"]["OverviewOrder"][];
+            attention: components["schemas"]["OverviewAttention"];
         };
         /** AdminReviewData */
         AdminReviewData: {
@@ -1948,6 +2056,20 @@ export interface components {
             /** Status */
             status: number;
             data: components["schemas"]["AdminOrderPage"];
+            /** Message */
+            message?: string | null;
+        };
+        /** ApiSuccess[AdminOverview] */
+        ApiSuccess_AdminOverview_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["AdminOverview"];
             /** Message */
             message?: string | null;
         };
@@ -3180,6 +3302,108 @@ export interface components {
             tracking_reference: string | null;
             /** Fulfilment History */
             fulfilment_history: components["schemas"]["TransitionData"][];
+        };
+        /** OverviewAttention */
+        OverviewAttention: {
+            /**
+             * Awaiting Preparation
+             * @description Currently paid, unfulfilled orders, independent of period.
+             */
+            awaiting_preparation: number;
+            /**
+             * Payment Reviews
+             * @description Current payment_review orders, independent of period.
+             */
+            payment_reviews: number;
+            /**
+             * Low Stock Products
+             * @description Active products in active categories with available stock <=5, subtracting unexpired held reservations.
+             */
+            low_stock_products: number;
+        };
+        /** OverviewDay */
+        OverviewDay: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Payment Received */
+            payment_received: string;
+            /** Paid Orders */
+            paid_orders: number;
+        };
+        /** OverviewMetrics */
+        OverviewMetrics: {
+            /**
+             * Payment Received
+             * @description Verified NGN receipts, including delivery; each currently paid order counted once.
+             */
+            payment_received: string;
+            /** Paid Orders */
+            paid_orders: number;
+            /**
+             * Average Order Value
+             * @description Verified receipts divided by paid orders, rounded to two decimals; zero when empty.
+             */
+            average_order_value: string;
+            /**
+             * Orders Placed
+             * @description Orders created in the reporting window, including guest orders and all statuses.
+             */
+            orders_placed: number;
+        };
+        /** OverviewOrder */
+        OverviewOrder: {
+            /** Id */
+            id: string;
+            /** Recipient Name */
+            recipient_name: string;
+            /**
+             * Checkout Type
+             * @enum {string}
+             */
+            checkout_type: "guest" | "signed_in";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Total
+             * @description NGN decimal amount, e.g. 5000.50; never kobo.
+             */
+            total: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "awaiting_payment" | "paid" | "cancelled" | "expired" | "payment_review";
+            /**
+             * Fulfilment Status
+             * @enum {string}
+             */
+            fulfilment_status: "unfulfilled" | "processing" | "shipped" | "delivered";
+        };
+        /** OverviewProduct */
+        OverviewProduct: {
+            /**
+             * Product Id
+             * @description Current catalog ID, or null when deleted. Never use a deleted ID as an editor link.
+             */
+            product_id: string | null;
+            /**
+             * Name
+             * @description Saved order-item name; no current price is substituted.
+             */
+            name: string;
+            /** Quantity */
+            quantity: number;
+            /**
+             * Amount
+             * @description Saved item price times purchased quantity; excludes delivery.
+             */
+            amount: string;
         };
         /** Page[AdminReviewData] */
         Page_AdminReviewData_: {
@@ -13604,6 +13828,18 @@ export interface operations {
                 status?: ("awaiting_payment" | "paid" | "cancelled" | "expired" | "payment_review") | null;
                 /** @description Opaque identity ID; filters one customer's orders. */
                 customer_id?: string | null;
+                /** @description Literal reference, recipient or email search. */
+                q?: string | null;
+                /** @description Paid-order delivery state only. */
+                fulfilment_status?: ("unfulfilled" | "processing" | "shipped" | "delivered") | null;
+                /** @description Guest or signed-in ownership. */
+                checkout_type?: ("guest" | "signed_in") | null;
+                /** @description Inclusive Lagos creation date (YYYY-MM-DD). */
+                date_from?: string | null;
+                /** @description Inclusive Lagos creation date (YYYY-MM-DD). */
+                date_to?: string | null;
+                /** @description Stable server sorting; totals are numeric NGN. */
+                sort?: "newest" | "oldest" | "total_asc" | "total_desc";
             };
             header?: never;
             path?: never;
@@ -13634,7 +13870,9 @@ export interface operations {
                      *                 "color": null,
                      *                 "karat": null,
                      *                 "unit_price": "120000.00",
-                     *                 "line_total": "120000.00"
+                     *                 "line_total": "120000.00",
+                     *                 "image_url": "https://images.example.com/catalog/gold-pendant.webp",
+                     *                 "image_alt": "Gold pendant on a neutral background"
                      *               }
                      *             ],
                      *             "shipping": {
@@ -13677,7 +13915,7 @@ export interface operations {
                      *         "page": 1,
                      *         "page_size": 24
                      *       },
-                     *       "message": null
+                     *       "message": "Orders loaded."
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_AdminOrderPage_"];
@@ -13765,21 +14003,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 422,
-                     *       "error": {
-                     *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; see error.fieldErrors.",
-                     *         "fieldErrors": {
-                     *           "items.0.quantity": [
-                     *             "Quantity must be a positive whole number."
-                     *           ]
-                     *         }
-                     *       }
-                     *     }
-                     */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
@@ -13874,7 +14097,9 @@ export interface operations {
                      *             "color": null,
                      *             "karat": null,
                      *             "unit_price": "120000.00",
-                     *             "line_total": "120000.00"
+                     *             "line_total": "120000.00",
+                     *             "image_url": "https://images.example.com/catalog/gold-pendant.webp",
+                     *             "image_alt": "Gold pendant on a neutral background"
                      *           }
                      *         ],
                      *         "shipping": {
@@ -13912,7 +14137,7 @@ export interface operations {
                      *         "customer_email": "ada@example.com",
                      *         "audit": []
                      *       },
-                     *       "message": null
+                     *       "message": "Order details loaded."
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_AdminOrderData_"];
@@ -14112,7 +14337,9 @@ export interface operations {
                      *             "color": null,
                      *             "karat": null,
                      *             "unit_price": "120000.00",
-                     *             "line_total": "120000.00"
+                     *             "line_total": "120000.00",
+                     *             "image_url": "https://images.example.com/catalog/gold-pendant.webp",
+                     *             "image_alt": "Gold pendant on a neutral background"
                      *           }
                      *         ],
                      *         "shipping": {
@@ -14150,7 +14377,7 @@ export interface operations {
                      *         "customer_email": "ada@example.com",
                      *         "audit": []
                      *       },
-                     *       "message": null
+                     *       "message": "Payment status checked."
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_AdminOrderData_"];
@@ -14307,6 +14534,176 @@ export interface operations {
                      *       "error": {
                      *         "code": "DEPENDENCY_UNAVAILABLE",
                      *         "message": "Database or payment provider is unavailable or not configured."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getAdminOverview: {
+        parameters: {
+            query?: {
+                /** @description Inclusive reporting days. */
+                period?: "7d" | "30d" | "90d";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Store overview loaded.",
+                     *       "data": {
+                     *         "period": "7d",
+                     *         "start_date": "2026-11-27",
+                     *         "end_date": "2026-12-03",
+                     *         "timezone": "Africa/Lagos",
+                     *         "generated_at": "2026-12-03T09:00:00Z",
+                     *         "currency": "NGN",
+                     *         "payment_environment": "sandbox",
+                     *         "metrics": {
+                     *           "payment_received": "0.00",
+                     *           "paid_orders": 0,
+                     *           "average_order_value": "0.00",
+                     *           "orders_placed": 0
+                     *         },
+                     *         "trend": [
+                     *           {
+                     *             "date": "2026-11-27",
+                     *             "payment_received": "0.00",
+                     *             "paid_orders": 0
+                     *           },
+                     *           {
+                     *             "date": "2026-11-28",
+                     *             "payment_received": "0.00",
+                     *             "paid_orders": 0
+                     *           },
+                     *           {
+                     *             "date": "2026-11-29",
+                     *             "payment_received": "0.00",
+                     *             "paid_orders": 0
+                     *           },
+                     *           {
+                     *             "date": "2026-11-30",
+                     *             "payment_received": "0.00",
+                     *             "paid_orders": 0
+                     *           },
+                     *           {
+                     *             "date": "2026-12-01",
+                     *             "payment_received": "0.00",
+                     *             "paid_orders": 0
+                     *           },
+                     *           {
+                     *             "date": "2026-12-02",
+                     *             "payment_received": "0.00",
+                     *             "paid_orders": 0
+                     *           },
+                     *           {
+                     *             "date": "2026-12-03",
+                     *             "payment_received": "0.00",
+                     *             "paid_orders": 0
+                     *           }
+                     *         ],
+                     *         "top_products": [],
+                     *         "recent_orders": [],
+                     *         "attention": {
+                     *           "awaiting_preparation": 0,
+                     *           "payment_reviews": 0,
+                     *           "low_stock_products": 0
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_AdminOverview_"];
+                };
+            };
+            /** @description A valid Neon bearer token is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "A valid Neon bearer token is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description An administrator role and verified identity are required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "An administrator role and verified identity are required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "The request contains invalid fields.",
+                     *         "fieldErrors": {
+                     *           "query.period": [
+                     *             "Input should be '7d', '30d' or '90d'"
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The database or object storage is unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "The database or object storage is unavailable."
                      *       }
                      *     }
                      */
@@ -20032,7 +20429,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Order delivery status updated.",
                      *       "data": {
                      *         "items": [
                      *           {
@@ -20044,7 +20441,9 @@ export interface operations {
                      *             "color": null,
                      *             "karat": null,
                      *             "unit_price": "120000.00",
-                     *             "line_total": "120000.00"
+                     *             "line_total": "120000.00",
+                     *             "image_url": "https://images.example.com/catalog/gold-pendant.webp",
+                     *             "image_alt": "Gold pendant on a neutral background"
                      *           }
                      *         ],
                      *         "shipping": {
@@ -20077,7 +20476,15 @@ export interface operations {
                      *         "fulfilment_status": "processing",
                      *         "carrier": null,
                      *         "tracking_reference": null,
-                     *         "fulfilment_history": [],
+                     *         "fulfilment_history": [
+                     *           {
+                     *             "status": "processing",
+                     *             "carrier": null,
+                     *             "tracking_reference": null,
+                     *             "created_at": "2026-12-04T12:00:00Z",
+                     *             "actor_id": "admin_example"
+                     *           }
+                     *         ],
                      *         "customer_id": "identity_example",
                      *         "customer_email": "ada@example.com",
                      *         "audit": []
@@ -20293,7 +20700,9 @@ export interface operations {
                      *               "color": null,
                      *               "karat": null,
                      *               "unit_price": "120000.00",
-                     *               "line_total": "120000.00"
+                     *               "line_total": "120000.00",
+                     *               "image_url": "https://images.example.com/catalog/gold-pendant.webp",
+                     *               "image_alt": "Gold pendant on a neutral background"
                      *             }
                      *           ],
                      *           "shipping": {

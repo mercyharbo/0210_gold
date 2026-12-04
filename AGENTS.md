@@ -101,6 +101,8 @@ Use the `nextjs-api-state` skill for frontend request and state architecture.
 ## State Ownership and Prop Drilling
 - Components access shared UI stores through purpose-specific hooks under `stores/hooks/`, such as `const { menuOpen, setMenuOpen, reset } = useStoreHeader()`. Keep selective subscriptions and shallow object selectors inside those hooks instead of repeating subscriptions in components.
 - Use small, feature-specific Zustand stores for shared UI state: selected IDs, filters, dialogs, workflow steps, and cross-component controls.
+- For new feature UI state, prefer those stores and purpose-specific hooks returning named values/actions (`const { filters, setFilter } = useStoreAdminOrders()`) instead of repeated component `useState` or raw store selectors. Do not broadly migrate existing features without an approved scope.
+- UI stores and their hooks contain UI state/actions only. Never put SWR reads, fetched records, request loading/errors, API fetchers or `useApiRequest` mutations inside them. Import focused SWR read hooks where their data is consumed; keep mutation methods, endpoints and payloads visible in the owning component handler. Effects remain appropriate for real external synchronization; do not move side effects into stores to avoid `useEffect`.
 - Components needing shared state select it directly from the relevant store. Do not pass it through intermediate components that do not use it.
 - Keep stores in the existing `stores/` directory. Do not introduce a competing `store/` directory.
 - SWR owns fetched data, read loading/errors, caching, pagination, and revalidation. Do not duplicate these in Zustand.

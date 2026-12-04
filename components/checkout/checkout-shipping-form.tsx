@@ -18,8 +18,9 @@ import { ApiFeedback } from '@/components/ui/api-feedback'
 import type { CheckoutDetails } from '@/lib/validations/checkout-details'
 
 import { CheckoutTextField } from './checkout-text-field'
+import { CheckoutSavedAddresses } from './checkout-saved-addresses'
 
-export function CheckoutShippingForm({ signedIn = false }: { signedIn?: boolean }) {
+export function CheckoutShippingForm({ signedIn = false, disabled = false }: { signedIn?: boolean; disabled?: boolean }) {
   const { control, setValue } = useFormContext<CheckoutDetails>()
   const selectedState = useWatch({ control, name: 'state' })
   const statesRead = useNigeriaStates()
@@ -65,6 +66,7 @@ export function CheckoutShippingForm({ signedIn = false }: { signedIn?: boolean 
         </h2>
 
         <FieldGroup className='gap-5'>
+          <CheckoutSavedAddresses enabled={signedIn} disabled={disabled} />
           <ApiFeedback
             error
             message={statesRead.error?.message || localAreasRead.error?.message}
@@ -105,8 +107,11 @@ export function CheckoutShippingForm({ signedIn = false }: { signedIn?: boolean 
                   <FieldLabel htmlFor='checkout-state'>State / FCT</FieldLabel>
                   <Select
                     value={field.value}
-                    disabled={statesRead.isLoading || !statesRead.data?.data?.length}
+                    disabled={disabled || statesRead.isLoading || !statesRead.data?.data?.length}
                     onValueChange={(state) => {
+                      if (!state || state === field.value || disabled) {
+                        return
+                      }
                       field.onChange(state)
                       setValue('local_area', '', { shouldDirty: true })
                     }}
@@ -119,7 +124,7 @@ export function CheckoutShippingForm({ signedIn = false }: { signedIn?: boolean 
                       aria-describedby={fieldState.error ? 'checkout-state-error' : undefined}
                       className='h-12 w-full rounded-none border-gray-200 bg-gray-50 data-[size=default]:h-12'
                     >
-                      <SelectValue placeholder='Choose a state' />
+                      <SelectValue placeholder='Choose a state'>{field.value || undefined}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       <SelectGroup>
@@ -144,8 +149,12 @@ export function CheckoutShippingForm({ signedIn = false }: { signedIn?: boolean 
                   <FieldLabel htmlFor='checkout-local-area'>Local government area</FieldLabel>
                   <Select
                     value={field.value}
-                    onValueChange={field.onChange}
-                    disabled={!selectedState || localAreasRead.isLoading || Boolean(localAreasRead.error)}
+                    onValueChange={(value) => {
+                      if (value && !disabled) {
+                        field.onChange(value)
+                      }
+                    }}
+                    disabled={disabled || !selectedState || localAreasRead.isLoading || Boolean(localAreasRead.error)}
                   >
                     <SelectTrigger
                       id='checkout-local-area'
@@ -155,7 +164,7 @@ export function CheckoutShippingForm({ signedIn = false }: { signedIn?: boolean 
                       aria-describedby={fieldState.error ? 'checkout-local-area-error' : undefined}
                       className='h-12 w-full rounded-none border-gray-200 bg-gray-50 data-[size=default]:h-12'
                     >
-                      <SelectValue placeholder='Choose a local area' />
+                      <SelectValue placeholder='Choose a local area'>{field.value || undefined}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       <SelectGroup>

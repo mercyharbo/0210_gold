@@ -2,11 +2,26 @@
 
 import { useAdminCategory } from '@/hooks/use-admin-endpoint'
 import { CategoryForm } from './category-form'
+import { CategoryEditorLoading } from './category-editor-loading'
+import { ApiFeedback } from '@/components/ui/api-feedback'
 
 export function CategoryEditor({ id }: { id: string }) {
-  const { data, error, isLoading } = useAdminCategory(id)
-  if (isLoading) return <p role='status' className='text-sm'>Loading...</p>
-  if (error) return <p role='alert' className='text-sm text-red-700'>{error.message}</p>
-  if (!data?.data) return <p>Category unavailable.</p>
-  return <CategoryForm key={id} category={data.data} />
+  const { data, error, isLoading, isValidating, mutate } = useAdminCategory(id)
+  const restricted = error?.status === 401 || error?.status === 403
+
+  function retry() {
+    void mutate().catch(() => undefined)
+  }
+
+  if (isLoading && !data) {
+    return <CategoryEditorLoading />
+  }
+
+  return (
+    <div className='flex min-w-0 flex-col gap-5'>
+      {error && <ApiFeedback error message={error.message} onRetry={retry} isRetrying={isValidating} />}
+      {!data && !error && <ApiFeedback message='Category information is unavailable.' onRetry={retry} isRetrying={isValidating} />}
+      {data?.data && !restricted && <CategoryForm key={id} category={data.data} />}
+    </div>
+  )
 }

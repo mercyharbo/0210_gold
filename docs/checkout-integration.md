@@ -78,3 +78,15 @@ Consent and the disabled-by-default GA4 switch remain required. Checkout events 
 7. Verify consent rejection sends nothing; accepted events contain server NGN amounts, opaque IDs and checkout type only. Check mobile layout, keyboard access and server-field focus.
 
 No real transaction, browser test, load test, production activation or isolated-database concurrency result is claimed by the automated mocked checks.
+
+## Saved delivery addresses (2026-12-03)
+
+Signed-in checkout reuses the account address GET through the shared SWR hook; the optional enable flag keeps that read disabled for guests. The selector shows saved labels, recipients and locations, with manual entry available for empty/unavailable address books. It does not create, edit or delete saved addresses.
+
+The first successful address read may fill the default once, only while delivery fields are untouched, no delivery draft exists, payment preparation is inactive and no valid checkout recovery record is present. No default means explicit selection. Background refreshes never rewrite checkout fields. Choosing manual preserves current values, and edits that differ from the selected saved address show the manual indicator. Applied fields are marked dirty so later profile refreshes cannot overwrite the recipient/phone; account email is unchanged.
+
+Line 1, optional line 2, labeled postal code and delivery instructions are combined into the existing shipping.address text, with readable separators and normalized whitespace. No new payload fields or address IDs are sent. Full combined text is retained when over 1,000 characters; inline validation blocks payment until the customer shortens it. Locality/state/LGA remain separate. Applying a saved pair does not clear its LGA while options mount; only a real user state change clears it.
+
+Selection uses existing form updates, quote invalidation, 500ms requoting, stale-response rejection, expiry and recovery safeguards. Monetary totals, delivery charges and stock remain exclusively server-owned. No address details or labels enter analytics, and no new analytics events or browser persistence were introduced. Selection is disabled during payment preparation. Visual, deployed and live-database behavior remain pending.
+
+Remaining storefront work stays pending: newsletter/contact delivery, junior-owned reviews/preferences integration and production launch/payment verification. Admin-dashboard work is a separate task.

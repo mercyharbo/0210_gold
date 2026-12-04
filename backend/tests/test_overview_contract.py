@@ -1,0 +1,88 @@
+from copy import deepcopy
+from decimal import Decimal
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.api.routes import admin_overview
+from app.db.session import get_db_session
+from app.main import create_app
+from app.schemas.admin_overview import AdminOverview
+from app.services.admin_overview import read_overview
+from app.services.identity import current_profile
+
+
+@pytest.fixture
+def api(monkeypatch):
+    app = create_app()
+    identity = SimpleNamespace(role="admin", id="admin")
+
+    async def profile():
+        return identity
+
+    async def database():
+        yield SimpleNamespace()
+
+    read = AsyncMock(return_value=AdminOverview.model_validate(admin_overview.EXAMPLE["data"]))
+    monkeypatch.setattr(admin_overview, "read_overview", read)
+    app.dependency_overrides[current_profile] = profile
+    app.dependency_overrides[get_db_session] = database
+    with TestClient(app) as client:
+        yield client, identity, read
+
+
+def test_admin_only_default_and_period_validation(api):
+    client, identity, read = api
+    response = client.get("/v1/admin/overview")
+    assert response.status_code == 200 and response.json()["message"] == admin_overview.MESSAGE
+    assert response.headers["cache-control"] == "private, no-store"
+    assert read.await_args.args[1] == "30d"
+    for period in ["7d", "30d", "90d"]:
+        assert client.get(f"/v1/admin/overview?period={period}").status_code == 200
+    for period in ["all", "0d", "365d"]:
+        assert client.get(f"/v1/admin/overview?period={period}").status_code == 422
+    identity.role = "customer"
+    assert client.get("/v1/admin/overview").status_code == 403
+    identity.role = "super_admin"
+    assert client.get("/v1/admin/overview").status_code == 200
+    client.app.dependency_overrides.pop(current_profile)
+    assert client.get("/v1/admin/overview").status_code == 401
+
+
+def test_swagger_contract_security_example_and_failures(api):
+    client, _, _ = api
+    operation = client.app.openapi()["paths"]["/v1/admin/overview"]["get"]
+    assert operation["security"] and operation["operationId"] == "getAdminOverview"
+    assert {"200", "401", "403", "422", "503"} <= operation["responses"].keys()
+    example = operation["responses"]["200"]["content"]["application/json"]["example"]
+    assert example["message"] == admin_overview.MESSAGE
+    assert len(AdminOverview.model_validate(example["data"]).trend) == 7
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("amount,count,average", [
+    ("100.01", 2, "50.01"), ("0.00", 0, "0.00"),
+    ("19999999999999999.98", 2, "9999999999999999.99"),
+])
+async def test_service_decimal_average_zero_fill_and_no_writes(amount, count, average):
+    def result(value):
+        return SimpleNamespace(mappings=lambda: SimpleNamespace(one=lambda: value, all=lambda: value))
+
+    session = SimpleNamespace(execute=AsyncMock(side_effect=[
+        result({"amount": Decimal(amount), "count": count}), result([]), result([]), result([]),
+        result({"preparation": 0, "reviews": 0}),
+    ]), scalar=AsyncMock(side_effect=[3, 0]))
+    data = await read_overview(session, "30d")
+    assert data.metrics.average_order_value == Decimal(average)
+    assert data.metrics.payment_received == Decimal(amount) and data.metrics.orders_placed == 3
+    assert len(data.trend) == 30 and all(day.payment_received == 0 for day in data.trend)
+    assert data.payment_environment == "sandbox"
+    assert session.execute.await_count == 5 and session.scalar.await_count == 2
+
+
+def test_example_has_no_customer_records():
+    example = deepcopy(admin_overview.EXAMPLE)
+    assert example["data"]["recent_orders"] == []
+    assert example["data"]["metrics"]["average_order_value"] == "0.00"

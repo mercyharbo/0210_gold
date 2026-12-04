@@ -1,5 +1,5 @@
-import { AdminUnavailable } from '@/components/admin/admin-unavailable'
+import { AdminOrdersClient } from '@/components/admin/orders/admin-orders-client'
 
 export default function Page() {
-  return <AdminUnavailable title='Orders' />
+  return <AdminOrdersClient />
 }

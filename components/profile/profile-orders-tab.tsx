@@ -34,7 +34,7 @@ export function ProfileOrdersTab() {
           disabled={isValidating}
           onClick={() => void mutate()}
         >
-          {isValidating ? 'Refreshing...' : 'Refresh orders'}
+          Refresh orders
         </Button>
       </div>
       {isLoading && !orderResults && <ProfileOrdersLoading />}

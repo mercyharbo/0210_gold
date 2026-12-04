@@ -52,9 +52,9 @@ export function ProfileOrderDetailsSheet({ orderId, onOpenChange }: {
               >
                 <RefreshCw
                   aria-hidden='true'
-                  className={`size-4 ${isValidating ? 'animate-spin motion-reduce:animate-none' : ''}`}
+                  className='size-4'
                 />
-                {isValidating ? 'Refreshing...' : 'Refresh order'}
+                Refresh order
               </Button>
               <ProfileOrderDetails order={order} />
             </>
