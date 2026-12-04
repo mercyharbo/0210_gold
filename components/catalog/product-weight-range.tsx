@@ -10,6 +10,7 @@ export function ProductWeightRange({ maximum, unavailable }: { maximum: number; 
   const { weight, select } = useStoreProduct()
   const valid = validRangeWeight(weight, maximum)
   const value = Number(weight)
+  const message = !valid ? `Choose a whole weight from 1 to ${maximum} grams.` : unavailable ? 'This carat is currently sold out.' : ''
 
   return (
     <fieldset className='flex min-w-0 flex-col gap-3'>
@@ -29,7 +30,7 @@ export function ProductWeightRange({ maximum, unavailable }: { maximum: number; 
           id='product-weight'
           type='number'
           aria-label='Weight in grams'
-          aria-describedby='product-weight-help product-weight-error'
+          aria-describedby={message ? 'product-weight-help product-weight-error' : 'product-weight-help'}
           aria-invalid={!valid}
           min={1}
           max={maximum}
@@ -51,9 +52,11 @@ export function ProductWeightRange({ maximum, unavailable }: { maximum: number; 
         </Button>
       </div>
       <p id='product-weight-help' className='text-xs'>Available weights: 1–{maximum} g. Quantity below is the number of pieces.</p>
-      <p id='product-weight-error' role='status' className='text-xs text-destructive'>
-        {!valid ? `Choose a whole weight from 1 to ${maximum} grams.` : unavailable ? 'This carat is currently sold out.' : ''}
-      </p>
+      {message && (
+        <p id='product-weight-error' role='status' className='text-xs text-destructive'>
+          {message}
+        </p>
+      )}
     </fieldset>
   )
 }

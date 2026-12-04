@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-04 — Mobile order sheet and product weight spacing
+
+- Set the profile order-details sheet to 90% width below the existing sm breakpoint, using the preset w-9/10 utility with the same data-side variant as the shared primitive. Retained the larger-screen full width/max-w-lg treatment. Verified Tailwind class merging removes the shared 75% width and smaller desktop cap; no shared primitive or order-read behavior changed.
+- Grouped product options/purchase controls with gap-3 so stock status sits closer to the weight selection on mobile and desktop. Removed the empty weight-error paragraph when no message exists, eliminating its unused flex gap; accessible descriptions still include the actual message when invalid/sold out. Kept other detail-section spacing, pricing and validation unchanged.
+- Verification: 12 focused profile-order/gold-range regressions passed, along with changed-file lint, TypeScript and whitespace checks. No new implementation-mirroring tests, production build, browser, backend change, commit or push. Owner visual checks remain pending for narrow-mobile sheet width, desktop sheet sizing and weight-to-stock spacing. Unrelated generated images were preserved.
+
 ## 2026-12-04 — Whole-gram ranges with shared piece stock
 
 - Implemented the owner's confirmed range behavior: one whole-gram maximum and one shared piece count per product/carat, starting at 1 g in 1 g increments. Quantity remains pieces, never a gram balance. The storefront uses an accessible typed number field with −/+ buttons and explicit bounds/inline errors; carat changes reset grams to 1. Invalid weights disable purchase and the conditional price read; valid requests have separate weight-specific keys, preserving authoritative prices and avoiding cross-selection stale results. No array of every possible gram is generated.

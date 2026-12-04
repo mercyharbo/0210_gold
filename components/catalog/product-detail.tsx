@@ -108,13 +108,14 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
             )}
           </div>
 
-          <ProductOptions product={product} />
-
-          <ProductPurchaseControls
-            product={product}
-            price={selectedKarat ? data?.data : (data?.data ?? product.display_price)}
-            pricePending={!validWeight || isValidating || Boolean(error)}
-          />
+          <div className='flex min-w-0 flex-col gap-3'>
+            <ProductOptions product={product} />
+            <ProductPurchaseControls
+              product={product}
+              price={selectedKarat ? data?.data : (data?.data ?? product.display_price)}
+              pricePending={!validWeight || isValidating || Boolean(error)}
+            />
+          </div>
 
           <ProductInformation product={product} />
 

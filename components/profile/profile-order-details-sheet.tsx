@@ -21,7 +21,7 @@ export function ProfileOrderDetailsSheet({ orderId, onOpenChange }: {
     <Sheet open={Boolean(orderId)} onOpenChange={onOpenChange}>
       <SheetContent
         side='right'
-        className='w-full overflow-y-auto rounded-none bg-background p-6 text-foreground sm:max-w-lg'
+        className='overflow-y-auto rounded-none bg-background p-6 text-foreground data-[side=right]:w-9/10 data-[side=right]:sm:w-full data-[side=right]:sm:max-w-lg'
       >
         <div className='flex min-w-0 flex-col gap-6'>
           <SheetHeader className='gap-2 p-0 text-left'>
