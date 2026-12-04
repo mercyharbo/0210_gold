@@ -11,20 +11,22 @@ import { useApiRequest } from '@/hooks/use-api-request'
 import { useToast } from '@/stores/hooks/use-toast'
 import { ApiError } from '@/lib/api/client'
 import { affectedCatalogKey } from '@/lib/catalog/cache'
+import { duplicateCategoryValues } from '@/lib/catalog/duplicate'
 import { categoryFormSchema, categoryFormValues, type CategoryFormValues } from '@/lib/validations/admin-category'
 import type { CatalogCategory } from '@/types/catalog'
 import type { components } from '@/types/api-schema'
 import { CategoryDetailsFields, CategoryVisibilityFields } from './category-fields'
 import { CategoryImage } from './category-image'
 
-export function CategoryForm({ category }: { category?: CatalogCategory }) {
+export function CategoryForm({ category, duplicateOf }: { category?: CatalogCategory; duplicateOf?: CatalogCategory }) {
   const router = useRouter()
   const { cache, mutate } = useSWRConfig()
   const { toast } = useToast()
   const [uploading, setUploading] = useState(false)
   const request = useApiRequest<CatalogCategory, components['schemas']['CategoryBody']>()
   const form = useForm<CategoryFormValues>({
-    resolver: zodResolver(categoryFormSchema), defaultValues: categoryFormValues(category),
+    resolver: zodResolver(categoryFormSchema),
+    defaultValues: duplicateOf ? duplicateCategoryValues(duplicateOf) : categoryFormValues(category),
   })
   const busy = request.loading || form.formState.isSubmitting || uploading
 
@@ -71,7 +73,7 @@ export function CategoryForm({ category }: { category?: CatalogCategory }) {
       <FormProvider {...form}>
         <form onSubmit={submit} noValidate className='flex flex-col gap-6'>
           <div className='flex flex-col justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-start'>
-            <AdminPageHeader title={category ? 'Edit category' : 'Add category'} description='Set up the details and appearance of your collection.' />
+            <AdminPageHeader title={category ? 'Edit category' : duplicateOf ? 'Duplicate category' : 'Add category'} description='Set up the details and appearance of your collection.' />
             <div className='flex shrink-0 items-center gap-3'>
               <Button type='button' variant='outline' disabled={busy} onClick={() => router.push('/admin/categories')} className='h-11 flex-1 rounded-md px-5 sm:flex-none'>Cancel</Button>
               <Button type='submit' disabled={busy} aria-busy={busy} className='h-11 flex-1 rounded-md bg-secondary px-5 text-primary-foreground hover:bg-primary sm:flex-none'>
@@ -79,6 +81,11 @@ export function CategoryForm({ category }: { category?: CatalogCategory }) {
               </Button>
             </div>
           </div>
+          {duplicateOf && (
+            <p role='status' className='text-sm leading-6'>
+              Copy of {duplicateOf.name}. Review the name and slug before saving. The new category starts inactive and unfeatured, reusing its image. Products stay in their original category.
+            </p>
+          )}
           <fieldset disabled={busy} className='grid min-w-0 items-start gap-6 lg:grid-cols-3'>
             <div className='flex min-w-0 flex-col gap-6 lg:col-span-2'>
               <CategoryDetailsFields autoSlug={!category} />

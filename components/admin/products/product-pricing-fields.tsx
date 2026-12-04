@@ -2,7 +2,7 @@
 
 import { Controller, useFormContext, useWatch } from 'react-hook-form'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { rangeFormOptions, type ProductFormValues } from '@/lib/validations/admin-product'
 import { productKaratOptions } from '@/lib/products/product-options'
@@ -11,7 +11,7 @@ import { ProductOptions } from './product-options'
 import { ProductGoldOptions } from './product-gold-options'
 
 export function ProductPricingFields({ lockedGoldOptions = false, lockedRanges = false }: { lockedGoldOptions?: boolean; lockedRanges?: boolean }) {
-  const { control, setValue, getValues } = useFormContext<ProductFormValues>()
+  const { control, setValue, getValues, formState: { errors } } = useFormContext<ProductFormValues>()
   const goldPricing = useWatch({ control, name: 'is_gold_karat_priced' })
   const weightOptions = useWatch({ control, name: 'uses_gold_options' })
   const weightSetup = useWatch({ control, name: 'weight_setup' })
@@ -46,6 +46,7 @@ export function ProductPricingFields({ lockedGoldOptions = false, lockedRanges =
                   </SelectGroup>
                 </SelectContent>
               </Select>
+              <FieldError>{errors.uses_gold_options?.message}</FieldError>
             </Field>
           )} />
           {!goldPricing && <ProductInput name='price' label='Price (NGN)' />}

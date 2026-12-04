@@ -11,6 +11,7 @@ import { useApiRequest } from '@/hooks/use-api-request'
 import { useToast } from '@/stores/hooks/use-toast'
 import { ApiError } from '@/lib/api/client'
 import { affectedCatalogKey } from '@/lib/catalog/cache'
+import { duplicateProductValues } from '@/lib/catalog/duplicate'
 import { productFormSchema, productFormValues, productPayload, type ProductFormValues, type ProductWrite } from '@/lib/validations/admin-product'
 import type { CatalogCategory, CatalogProduct } from '@/types/catalog'
 import { ProductGeneralFields } from './product-general-fields'
@@ -18,13 +19,16 @@ import { ProductPricingFields } from './product-pricing-fields'
 import { ProductSettingsFields, ProductOptionalFields } from './product-settings-fields'
 import { ProductImages } from './product-images'
 
-export function ProductForm({ product, categories }: { product?: CatalogProduct; categories: CatalogCategory[] }) {
+export function ProductForm({ product, duplicateOf, categories }: { product?: CatalogProduct; duplicateOf?: CatalogProduct; categories: CatalogCategory[] }) {
   const router = useRouter()
   const { cache, mutate } = useSWRConfig()
   const { toast } = useToast()
   const [uploading, setUploading] = useState(false)
   const { execute, loading } = useApiRequest<CatalogProduct, ProductWrite>()
-  const form = useForm<ProductFormValues>({ resolver: zodResolver(productFormSchema), defaultValues: productFormValues(product) })
+  const form = useForm<ProductFormValues>({
+    resolver: zodResolver(productFormSchema),
+    defaultValues: duplicateOf ? duplicateProductValues(duplicateOf) : productFormValues(product),
+  })
   const busy = loading || uploading || form.formState.isSubmitting
 
   async function handleCreateProduct(values: ProductFormValues) {
@@ -40,6 +44,11 @@ export function ProductForm({ product, categories }: { product?: CatalogProduct;
 
   const handleSaveProduct = form.handleSubmit(async (values) => {
     if (uploading) return
+    if (!product && values.is_gold_karat_priced && !values.uses_gold_options) {
+      form.setError('uses_gold_options', { message: 'Choose gold by carat and weight range, or configured price, before creating this product.' })
+      document.getElementById('pricing-method')?.focus()
+      return
+    }
     try {
       const response = product ? await handleUpdateProduct(values) : await handleCreateProduct(values)
       if (!response.data?.id) throw new Error('The server did not return the saved product.')
@@ -80,7 +89,7 @@ export function ProductForm({ product, categories }: { product?: CatalogProduct;
       <FormProvider {...form}>
         <form onSubmit={handleSaveProduct} noValidate className='flex flex-col gap-6'>
           <div className='flex flex-col justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-start'>
-            <AdminPageHeader title={product ? 'Edit product' : 'Add product'} description='Manage product details, images, pricing and availability.' />
+            <AdminPageHeader title={product ? 'Edit product' : duplicateOf ? 'Duplicate product' : 'Add product'} description='Manage product details, images, pricing and availability.' />
             <div className='flex shrink-0 gap-3'>
               <Button type='button' variant='outline' disabled={busy} onClick={() => router.push('/admin/products')} className='h-11 flex-1 rounded-md px-5 sm:flex-none'>Cancel</Button>
               <Button type='submit' disabled={busy || !categories.length} aria-busy={busy} className='h-11 flex-1 rounded-md bg-secondary px-5 text-primary-foreground hover:bg-primary sm:flex-none'>
@@ -88,7 +97,15 @@ export function ProductForm({ product, categories }: { product?: CatalogProduct;
               </Button>
             </div>
           </div>
-          {product?.pricing_type === 'price_on_request' && <p role='alert' className='text-sm'>Choose supported pricing before saving or publishing this legacy draft.</p>}
+          {duplicateOf && (
+            <p role='status' className='text-sm leading-6'>
+              Copy of {duplicateOf.name}. Review the name and slug before saving. This is a new draft with zero stock; existing images are reused. The original product is unchanged.
+            </p>
+          )}
+          {(product ?? duplicateOf)?.pricing_type === 'price_on_request' && <p role='alert' className='text-sm'>Choose supported pricing before saving or publishing this legacy draft.</p>}
+          {duplicateOf?.is_gold_karat_priced && !duplicateOf.uses_gold_options && (
+            <p className='text-sm'>This source uses legacy gold pricing. Choose range pricing or a configured price before saving the copy.</p>
+          )}
           <fieldset disabled={busy} className='grid min-w-0 items-start gap-6 lg:grid-cols-3'>
             <div className='flex min-w-0 flex-col gap-6 lg:col-span-2'>
               <ProductGeneralFields categories={categories} autoSlug={!product} />
