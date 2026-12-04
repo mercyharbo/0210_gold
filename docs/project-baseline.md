@@ -113,6 +113,13 @@ Choose one deduplicated purchase-emission design during implementation; sending 
 
 ## External confirmations and verification gaps
 
+### Gold pricing update — 4 December 2026
+
+- Local implementation: explicit carat/weight piece inventories, shared private manual supplier rates, authoritative option pricing throughout catalog/bag/checkout and saved order weights. Existing fixed-price and legacy products remain supported without automatic conversion. Current-rate automation, profit settings and supplier-source confirmation remain pending.
+- Additive migration `0009_gold_options` passed an isolated transactional PostgreSQL schema check and was applied to the owner-confirmed development/test database on 4 December, correcting its catalog schema mismatch. Read-only storefront/admin product handlers returned 200 afterward. Production migration, concurrent stock verification and owner visual checks remain pending. Tests do not establish production readiness or traffic capacity. See `docs/gold-pricing.md` and the journal for boundaries and checks.
+- Admin banners now have integrated list/create/edit, managed-image upload, explicit activation and stable display order. Real uploads and rendered/homepage verification remain pending; reference artwork access remained limited. See `docs/admin-banners.md`.
+- Whole-gram ranges now allow one maximum and shared piece count per product/carat, using numeric −/+ selection from 1g to the maximum. Different weights stay distinct in the bag but reserve pieces from the same pool. Migration 0010 passed isolated PostgreSQL preservation checks and was applied to the confirmed development/test database. Existing exact-weight products are not auto-converted; customer records, provider state and production deployment were not changed. Owner visual/keyboard and PostgreSQL concurrency/load verification remain pending.
+
 - Owner: final canonical domain, actual delivery areas/fees/timelines, contact/support details and legal business identity.
 - Owner: product authenticity evidence, materials/carat claims, care guidance, returns/cancellations/privacy/terms; do not invent guarantees or certifications.
 - Owner/provider: pre-order and refund policies only if those future scopes are approved; current payment stage remains sandbox.

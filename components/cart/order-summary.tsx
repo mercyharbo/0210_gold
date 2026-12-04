@@ -43,7 +43,7 @@ export function OrderSummary({
                 {line.name}
               </Link>
               <p className='wrap-anywhere text-xs'>
-                {[line.karat, line.color, line.size]
+                {[line.karat, line.weight_grams ? `${line.weight_grams} g` : null, line.color, line.size]
                   .filter(Boolean)
                   .join(' / ')}{' '}
                 · Quantity: {line.quantity}

@@ -36,10 +36,14 @@ class ShippingBody(StrictBody):
 
 class CartLine(StrictBody):
     product_id: UUID
-    quantity: int = Field(ge=1, le=10000, strict=True, description="Positive whole quantity; stock is shared across options.")
+    quantity: int = Field(ge=1, le=10000, strict=True, description="Number of pieces, not grams. Stock is checked against the selected gold option or legacy product, shared across its size/color choices.")
     size: str | None = Field(default=None, max_length=60)
     color: str | None = Field(default=None, max_length=60)
     karat: Literal["18k", "22k", "24k"] | None = None
+    gold_option_id: UUID | None = Field(None, description="Exact gold option or carat-range ID; required for option-priced products. Range purchases also require weight_grams. Amounts are calculated only by the backend.")
+    weight_grams: int | None = Field(None, ge=1, le=999999999, strict=True,
+        examples=[5],
+        description="Required whole grams per piece for a range option. Backend validates the saved maximum and calculates price. Omit for exact/legacy options.")
 
 
 class CartQuoteBody(StrictBody):
@@ -47,7 +51,7 @@ class CartQuoteBody(StrictBody):
 
     @model_validator(mode="after")
     def unique_lines(self):
-        keys = [(item.product_id, item.size, item.color, item.karat) for item in self.items]
+        keys = [(item.product_id, item.size, item.color, item.karat, item.gold_option_id, item.weight_grams) for item in self.items]
         if len(keys) != len(set(keys)):
             raise ValueError("Merge identical product and option combinations into one line.")
         return self
@@ -67,6 +71,8 @@ class QuoteBody(CartQuoteBody):
 
 
 class LineData(StrictBody):
+    gold_option_id: str | None = Field(None, description="Saved selected combination ID; null for historical/legacy lines.")
+    weight_grams: Decimal | None = Field(None, description="Saved exact grams per piece; quantity is separate. Null for historical lines without this field.")
     product_id: str
     name: str
     slug: str

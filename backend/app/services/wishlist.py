@@ -40,9 +40,12 @@ async def listing(session, customer_id, page, page_size):
     for link, image in media:
         images.setdefault(link.product_id, (public_url(image.object_key), link.alt))
     items = []
+    from app.services.gold_options import read_options
+    gold = await read_options(session, [row.id for row in products.values() if row.uses_gold_options])
     for row in rows:
         product = products[row.product_id]
-        price = calculate_price(product, rates, [option.value for option in options if option.product_id == product.id])
+        price = calculate_price(product, rates, [option.value for option in options if option.product_id == product.id],
+            gold_options=[option for option in gold if option.product_id == product.id])
         image_url, image_alt = images.get(product.id, (None, None))
         items.append({"product_id": product.id, "name": product.name, "slug": product.slug,
             "display_price": price, "image_url": image_url, "image_alt": image_alt,

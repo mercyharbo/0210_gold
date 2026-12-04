@@ -1,4 +1,4 @@
-"""Catalog records. Stock belongs to the product, never its selectable options."""
+"""Catalog records with legacy product stock and opt-in gold combination stock."""
 from datetime import datetime
 from decimal import Decimal
 from uuid import uuid4
@@ -51,6 +51,24 @@ class Product(CatalogRecord, Base):
     making_charge: Mapped[Decimal] = mapped_column(Numeric(16, 2), default=0)
     note: Mapped[str | None] = mapped_column(Text)
     is_gold_karat_priced: Mapped[bool] = mapped_column(Boolean, default=False)
+    uses_gold_options: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+
+
+class GoldOption(Base):
+    __tablename__ = "catalog_gold_options"
+    __table_args__ = (
+        UniqueConstraint("product_id", "karat", "weight_grams"),
+        CheckConstraint("stock >= 0 AND weight_grams > 0"),
+        CheckConstraint("karat IN ('18k','22k','24k')"),
+        CheckConstraint("max_weight_grams IS NULL OR (weight_grams = 1 AND max_weight_grams BETWEEN 1 AND 999999999)", name="gold_range_bounds"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    product_id: Mapped[str] = mapped_column(ForeignKey("catalog_products.id", ondelete="CASCADE"), index=True)
+    karat: Mapped[str] = mapped_column(String(3))
+    weight_grams: Mapped[Decimal] = mapped_column(Numeric(12, 3))
+    max_weight_grams: Mapped[int | None] = mapped_column(Integer)
+    stock: Mapped[int] = mapped_column(Integer, default=0)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
 
 
 class ProductOption(Base):
@@ -68,7 +86,7 @@ class Banner(CatalogRecord, Base):
     title: Mapped[str] = mapped_column(String(200))
     description: Mapped[str] = mapped_column(Text)
     route: Mapped[str] = mapped_column(String(300))
-    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=False)
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
 
 

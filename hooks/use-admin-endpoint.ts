@@ -9,8 +9,15 @@ import { adminOverviewSchema } from '@/lib/validations/admin-overview'
 import { adminOrderSchema, adminOrderPageSchema } from '@/lib/validations/admin-orders'
 import type { AdminOrder, AdminOrderPage } from '@/types/admin-orders'
 import { adminOrderKey } from '@/lib/commerce/admin-order-detail'
+import { goldRatesSchema } from '@/lib/validations/gold-rates'
+import type { CatalogRate } from '@/types/catalog'
+import { bannerListSchema, bannerSchema } from '@/lib/validations/admin-banner'
 
 export const adminCheckKey = '/api/admin/auth-check'
+
+export function useAdminGoldRates() {
+  return useApiRead<CatalogRate[]>('/api/admin/gold-rates', { schema: goldRatesSchema, shouldRetryOnError: false })
+}
 
 export function useAdminOrder(id: string | null) {
   return useApiRead<AdminOrder>(id ? adminOrderKey(id) : null, {
@@ -47,7 +54,13 @@ export function useAdminCategories() {
 }
 
 export function useAdminBanners() {
-  return useApiRead<CatalogBanner[]>('/api/admin/banners', { shouldRetryOnError: false })
+  return useApiRead<CatalogBanner[]>('/api/admin/banners', { schema: bannerListSchema, shouldRetryOnError: false })
+}
+
+export function useAdminBanner(id: string | null) {
+  return useApiRead<CatalogBanner>(id ? `/api/admin/banners/${encodeURIComponent(id)}` : null, {
+    schema: bannerSchema, shouldRetryOnError: false,
+  })
 }
 
 export function useAdminCategory(id: string | null) {

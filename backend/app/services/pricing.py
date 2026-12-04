@@ -4,10 +4,19 @@ from app.models.catalog import Product
 from app.schemas.catalog import PriceData
 
 
-def calculate_price(product: Product, rates: dict[str, Decimal], karats: list[str], karat: str | None = None) -> PriceData:
+def calculate_price(product: Product, rates: dict[str, Decimal], karats: list[str], karat: str | None = None,
+                    gold_options=None, gold_option_id: str | None = None, weight_grams: int | None = None) -> PriceData:
     if product.pricing_type == "price_on_request":
         return PriceData(amount=None, available=False, reason="PRICE_ON_REQUEST")
-    if not product.is_gold_karat_priced:
+    if getattr(product, "uses_gold_options", False):
+        choices = [row for row in (gold_options or []) if row.karat in rates and row.available_stock > 0
+                   and (karat is None or row.karat == karat) and (gold_option_id is None or row.id == gold_option_id)]
+        if not choices:
+            return PriceData(amount=None, available=False, reason="GOLD_OPTION_UNAVAILABLE", karat=karat)
+        chosen = min(choices, key=lambda row: row.weight_grams * rates[row.karat])
+        from app.services.gold_weights import selected_weight
+        amount, karat = selected_weight(chosen, weight_grams) * rates[chosen.karat], chosen.karat
+    elif not product.is_gold_karat_priced:
         amount = product.price
     else:
         chosen = karat or next((key for key in karats if key in rates), None)

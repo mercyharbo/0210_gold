@@ -25,6 +25,8 @@ export function cartLines(items: CartItem[]): CartLine[] {
       size: item.selectedSize || null,
       color: item.selectedColor || null,
       karat: karat === '18k' || karat === '22k' || karat === '24k' ? karat : null,
+      ...(item.selectedGoldOptionId ? { gold_option_id: item.selectedGoldOptionId } : {}),
+      ...(item.selectedRangeWeight !== undefined ? { weight_grams: item.selectedRangeWeight } : {}),
     }
   })
 }
@@ -34,7 +36,11 @@ export function matchingLine(item: CartItem, line: CartLine | PricedCartLine) {
     item.product.id === line.product_id &&
     (item.selectedSize || null) === line.size &&
     (item.selectedColor || null) === line.color &&
-    (item.selectedKarat || null) === line.karat
+    (item.selectedKarat || null) === line.karat &&
+    (item.selectedGoldOptionId || null) === (line.gold_option_id || null) &&
+    (item.selectedRangeWeight === undefined
+      ? typeof line.weight_grams !== 'number' && (line.weight_grams == null || item.selectedWeight == null || Number(item.selectedWeight) === Number(line.weight_grams))
+      : item.selectedRangeWeight === Number(line.weight_grams))
   )
 }
 
@@ -51,7 +57,11 @@ export function validCartItem(value: unknown): value is CartItem {
     Number.isInteger(value.quantity) &&
     value.quantity > 0 &&
     value.quantity <= 10000 &&
-    ['selectedSize', 'selectedColor', 'selectedKarat'].every(
+    (!('selectedRangeWeight' in value) || value.selectedRangeWeight === undefined || (
+      typeof value.selectedRangeWeight === 'number' && Number.isInteger(value.selectedRangeWeight) &&
+      value.selectedRangeWeight >= 1 && value.selectedRangeWeight <= 999999999
+    )) &&
+    ['selectedSize', 'selectedColor', 'selectedKarat', 'selectedGoldOptionId', 'selectedWeight'].every(
       (key) =>
         !(key in value) ||
         value[key as keyof typeof value] === undefined ||

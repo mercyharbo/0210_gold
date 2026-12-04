@@ -40,9 +40,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     ...(product.display_price.available && product.display_price.amount !== null
       ? {
           offers: {
-            '@type': 'Offer',
+            '@type': product.uses_gold_options ? 'AggregateOffer' : 'Offer',
             priceCurrency: 'NGN',
-            price: product.display_price.amount,
+            ...(product.uses_gold_options ? { lowPrice: product.display_price.amount } : { price: product.display_price.amount }),
             availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
           },
         }

@@ -13,4 +13,7 @@ export type CartItem = {
   selectedSize?: string
   selectedColor?: string
   selectedKarat?: string
+  selectedGoldOptionId?: string
+  selectedWeight?: string
+  selectedRangeWeight?: number
 }

@@ -1,5 +1,5 @@
-import { AdminUnavailableLoading } from '@/components/admin/loading/admin-unavailable-loading'
+import { GoldRatesLoading } from '@/components/admin/gold-rates'
 
 export default function Loading() {
-  return <AdminUnavailableLoading title='Settings' />
+  return <GoldRatesLoading />
 }

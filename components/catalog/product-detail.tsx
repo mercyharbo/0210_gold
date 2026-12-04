@@ -18,9 +18,10 @@ import { ProductPurchaseControls } from './product-purchase-controls'
 import { useStoreAnalytics } from '@/stores/hooks/use-store-analytics'
 import { trackEcommerce } from '@/lib/analytics/events'
 import { catalogAnalyticsItem } from '@/lib/analytics/items'
+import { validRangeWeight } from '@/lib/catalog/weight-selection'
 
 export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
-  const { productId, karat, select, reset } = useStoreProduct()
+  const { productId, karat, goldOptionId, weight, select, reset } = useStoreProduct()
   const selectedKarat = productId === product.id ? karat : null
   const { ready } = useStoreAnalytics()
 
@@ -31,10 +32,15 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
   }, [product, ready])
 
   // FastAPI owns option prices; the purchase control validates the complete proposed bag.
-  const { data, error, isValidating, mutate } = useCatalogPrice(product.slug, selectedKarat)
+  const selectedOption = productId === product.id ? goldOptionId : null
+  const maximum = product.gold_options?.find((row) => row.id === selectedOption)?.max_weight_grams
+  const validWeight = maximum == null || validRangeWeight(weight, maximum)
+  const { data, error, isValidating, mutate } = useCatalogPrice(
+    product.slug, selectedKarat, selectedOption, maximum != null && validWeight ? Number(weight) : null, validWeight,
+  )
 
   useEffect(() => {
-    select({ productId: product.id, karat: null, size: null, color: null })
+    select({ productId: product.id, karat: null, size: null, color: null, goldOptionId: null, weight: '1' })
 
     return reset
   }, [product.id, select, reset])
@@ -81,10 +87,12 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
 
             <div aria-live='polite' aria-busy={isValidating} className='flex flex-col gap-2'>
               <p className='text-xl'>
-                <CatalogPriceLabel
-                  price={data?.data ?? product.display_price}
-                  starting={product.pricing_type === 'starting_from' && !selectedKarat}
-                />
+                {!validWeight ? 'Choose a valid weight' : (selectedKarat || selectedOption) && !data?.data ? 'Calculating price…' : (
+                  <CatalogPriceLabel
+                    price={data?.data ?? product.display_price}
+                    starting={product.pricing_type === 'starting_from' && (product.uses_gold_options ? !selectedOption : !selectedKarat)}
+                  />
+                )}
               </p>
             </div>
 
@@ -105,7 +113,7 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
           <ProductPurchaseControls
             product={product}
             price={selectedKarat ? data?.data : (data?.data ?? product.display_price)}
-            pricePending={isValidating || Boolean(error)}
+            pricePending={!validWeight || isValidating || Boolean(error)}
           />
 
           <ProductInformation product={product} />

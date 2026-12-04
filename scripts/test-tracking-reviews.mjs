@@ -103,7 +103,7 @@ test('tracking form has purchase mode and reference only; status never exposes p
   const { OrderTrackingResult } = h.load('components/orders/order-tracking-result.tsx')
   for (const status of ['paid', 'awaiting_payment', 'payment_review', 'expired', 'cancelled']) {
     const view = JSON.stringify(OrderTrackingResult({ order: {
-      id, status, checkout_type: 'guest', created_at: '2026-12-03T00:00:00Z', total: '1000.00',
+      id, status, checkout_type: 'guest', created_at: '2026-12-03T00:00:00Z', total: '1000.00', items: [],
     } }))
     assert.doesNotMatch(view, /payment-attempts|Cancel order|Pay again|checkout_url/)
     if (status === 'awaiting_payment') assert.match(view, /don’t pay again/)

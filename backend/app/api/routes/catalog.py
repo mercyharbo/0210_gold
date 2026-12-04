@@ -1,4 +1,5 @@
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select
@@ -14,6 +15,7 @@ from app.services.catalog_page import product_page
 from app.services.pricing import calculate_price
 from app.schemas.catalog_filters import ProductFilters
 from app.api.product_filter_docs import PUBLIC_DESCRIPTION, PRODUCT_LIST_RESPONSES
+from app.api.banner_docs import banner_response
 
 router = APIRouter(prefix="/catalog", tags=["catalog"], responses=ERRORS)
 
@@ -36,18 +38,27 @@ async def public_product(session: AsyncSession, slug: str):
 @router.get("/products/{slug}", response_model=ApiSuccess[ProductData], operation_id="getPublicProduct",
             summary="Read a published product by slug", description="Public. Includes ordered images, selectable options and backend-calculated display price.")
 async def product(slug: str, session: AsyncSession = Depends(get_db_session)):
-    return ApiSuccess(status=200, data=await output(session, "products", await public_product(session, slug)))
+    return ApiSuccess(status=200, message="Product retrieved successfully.", data=await output(session, "products", await public_product(session, slug)))
 
 
 @router.get("/products/{slug}/price", response_model=ApiSuccess[PriceData], operation_id="previewProductPrice",
-            summary="Calculate a selected-option price", description="Public read. NGN, decimal arithmetic rounded half up to whole naira. Fixed prices ignore karat pricing; no inventory reservation or checkout occurs.")
-async def price(slug: str, karat: Karat | None = None, session: AsyncSession = Depends(get_db_session)):
+            summary="Calculate a selected-option price", description="Public read. Pass gold_option_id and optionally its matching karat. For a range, weight_grams selects a whole gram within 1..max_weight_grams; omitted weight previews the 1g minimum. Checkout requires an explicit range weight. Exact/legacy products reject weight_grams; other products reject gold_option_id. Invalid selection returns 422 INVALID_WEIGHT/INVALID_GOLD_OPTION. Missing selection returns the lowest purchasable price; sold-out options return available=false. NGN Decimal arithmetic rounded half up to whole naira. No reservation, provider call or public supplier rates.")
+async def price(slug: str, karat: Karat | None = None, gold_option_id: UUID | None = None,
+                weight_grams: int | None = Query(None, ge=1, le=999999999, description="Whole grams per piece for the selected range; omit for exact-weight products."), session: AsyncSession = Depends(get_db_session)):
     item = await public_product(session, slug)
     karats = list((await session.scalars(select(ProductOption.value).where(
         ProductOption.product_id == item.id, ProductOption.kind == "gold_karats"))).all())
     if karat and karat not in karats:
         fail("INVALID_OPTION", "Choose an available karat.", field="karat")
-    return ApiSuccess(status=200, data=calculate_price(item, await rates(session), karats, karat))
+    from app.services.gold_options import read_options
+    choices = await read_options(session, [item.id]) if item.uses_gold_options else []
+    if gold_option_id and not any(row.id == str(gold_option_id) and (not karat or row.karat == karat) for row in choices):
+        fail("INVALID_GOLD_OPTION", "Select an available weight for this product and carat.", field="gold_option_id")
+    from app.services.gold_weights import selected_weight
+    selected = next((row for row in choices if row.id == str(gold_option_id)), None)
+    selected_weight(selected, weight_grams)
+    return ApiSuccess(status=200, message="Product price calculated.", data=calculate_price(item, await rates(session), karats, karat,
+        choices, str(gold_option_id) if gold_option_id else None, weight_grams))
 
 
 @router.get("/categories", response_model=ApiSuccess[list[CategoryData]], operation_id="listPublicCategories",
@@ -58,7 +69,7 @@ async def categories(session: AsyncSession = Depends(get_db_session)):
 
 
 @router.get("/banners", response_model=ApiSuccess[list[BannerData]], operation_id="listPublicBanners",
-            summary="Read active hero banners", description="Public. Ordered by sort order and creation date; routes are internal website paths.")
+            summary="Read active hero banners", description="Public. Active records only, ordered ascending by display order, creation date and ID; routes are internal website paths.", responses=banner_response("Banners retrieved successfully.", listing=True, public=True))
 async def banners(session: AsyncSession = Depends(get_db_session)):
-    rows = (await session.scalars(select(Banner).where(Banner.is_active.is_(True)).order_by(Banner.sort_order, Banner.created_at))).all()
-    return ApiSuccess(status=200, data=[await output(session, "banners", row) for row in rows])
+    rows = (await session.scalars(select(Banner).where(Banner.is_active.is_(True)).order_by(Banner.sort_order, Banner.created_at, Banner.id))).all()
+    return ApiSuccess(status=200, message="Banners retrieved successfully.", data=[await output(session, "banners", row) for row in rows])

@@ -14,6 +14,7 @@ export const accountOrderSchema = z.object({
     product_id: z.string(), name: z.string(), slug: z.string(),
     quantity: z.number().int().positive(), size: nullableText, color: nullableText,
     karat: nullableText, unit_price: money, line_total: money,
+    gold_option_id: z.uuid().nullable().optional(), weight_grams: z.string().regex(/^\d+(\.\d{1,3})?$/).nullable().optional(),
   })),
   shipping: z.object({
     name: z.string(), phone: z.string(), address: z.string(), country: z.literal('Nigeria'),

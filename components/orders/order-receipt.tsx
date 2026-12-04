@@ -17,7 +17,7 @@ export function OrderReceipt({ order }: { order: CheckoutOrder }) {
                 {line.name}
               </Link>
               <p className='wrap-anywhere'>
-                {[line.karat, line.color, line.size].filter(Boolean).join(' / ')}
+                {[line.karat, line.weight_grams ? `${line.weight_grams} g` : null, line.color, line.size].filter(Boolean).join(' / ')}
               </p>
               <p>Quantity: {line.quantity}</p>
               <p className='wrap-anywhere'>{formatServerMoney(line.unit_price)} each</p>

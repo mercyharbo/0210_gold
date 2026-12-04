@@ -68,7 +68,9 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(SQLAlchemyError)
     async def handle_database_error(_: Request, exc: SQLAlchemyError) -> JSONResponse:
-        logger.error("Database request failed: %s", type(exc).__name__)
+        sqlstate = getattr(getattr(exc, "orig", None), "sqlstate", None)
+        safe_state = sqlstate if isinstance(sqlstate, str) and len(sqlstate) == 5 and sqlstate.isalnum() else "unknown"
+        logger.error("Database request failed: class=%s sqlstate=%s", type(exc).__name__, safe_state)
         return error_response(ErrorDetail(code="DATABASE_UNAVAILABLE", message="This service is temporarily unavailable. Please try again."), 503)
 
     @app.exception_handler(AppError)

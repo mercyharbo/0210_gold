@@ -7,7 +7,7 @@ CATEGORY = {"name": "Gold jewellery", "slug": "gold-jewellery", "category_type":
 PRODUCT = {"name": "Gold pendant", "slug": "gold-pendant", "category_id": ID, "description": "A polished gold pendant.",
            "pricing_type": "fixed", "price": "120000.00", "stock": 3, "status": "active", "images": [IMAGE],
            "sizes": ["one size"], "colors": ["gold"], "gold_karats": ["18k"], "is_gold_karat_priced": False}
-BANNER = {"title": "Considered details", "description": "Explore our latest collection.", "route": "/shop", "images": [IMAGE]}
+BANNER = {"title": "Considered details", "description": "Explore our latest collection.", "route": "/shop", "is_active": False, "sort_order": 0, "images": [IMAGE]}
 
 
 def add_catalog_examples(schema):
@@ -18,6 +18,10 @@ def add_catalog_examples(schema):
         for method, operation in methods.items():
             if not isinstance(operation, dict) or "responses" not in operation:
                 continue
+            if path == "/v1/admin/gold-rates" and method in {"get", "put"}:
+                operation["responses"]["200"]["content"]["application/json"]["example"] = {
+                    "success": True, "status": 200, "message": "Supplier rates loaded." if method == "get" else "Supplier rates saved.",
+                    "data": [{"karat": "18k", "rate": "140000.00", "updated_at": "2026-12-04T10:00:00Z"}]}
             example = deepcopy({"products": PRODUCT, "categories": CATEGORY, "banners": BANNER}.get(kind, {}))
             if "requestBody" in operation:
                 if path.endswith("/settings"):
@@ -25,10 +29,21 @@ def add_catalog_examples(schema):
                 elif path.endswith("/gold-rates"):
                     example = {"rates": {"18k": "133700.00", "22k": "163400.00", "24k": "178300.00"}}
                 elif path.endswith("/uploads"):
-                    example = {"kind": "product", "content_type": "image/png", "size": 102400}
+                    example = {"kind": "banner", "content_type": "image/webp", "size": 102400}
                 operation["requestBody"]["content"]["application/json"]["example"] = example
+                if kind == "products" and method in {"post", "put"}:
+                    content = operation["requestBody"]["content"]["application/json"]
+                    content.pop("example", None)
+                    content["examples"] = {
+                        "configured_price": {"value": example},
+                        "gold_range": {"summary": "One 1–20g range with three shared pieces", "value": {
+                            **PRODUCT, "price": None, "is_gold_karat_priced": True, "uses_gold_options": True,
+                            "gold_options": [{"karat": "18k", "weight_grams": "1", "max_weight_grams": 20, "stock": 3}]}}
+                    }
             if kind and method != "delete":
                 data = deepcopy(example)
+                if kind == "banners" and path.startswith("/v1/catalog/"):
+                    data["is_active"] = True
                 data.update(id=ID, created_at="2026-10-30T12:00:00Z", updated_at="2026-10-30T12:00:00Z")
                 data["images"] = [IMAGE | {"url": "https://storage.example.com/catalog-images/product/image.png", "position": 0}]
                 if kind == "products":
@@ -40,5 +55,6 @@ def add_catalog_examples(schema):
                     data = {"items": [data], "total": 1, "page": 1, "page_size": 24} if kind == "products" else [data]
                 status = "201" if method == "post" else "200"
                 operation["responses"][status]["content"]["application/json"].setdefault("example", {
-                    "success": True, "status": int(status), "data": data, "message": None})
+                    "success": True, "status": int(status), "data": data,
+                    "message": "Banners retrieved successfully." if kind == "banners" else "Product price calculated." if path.endswith("/price") else "Product retrieved successfully." if kind == "products" and method == "get" else None})
     return schema

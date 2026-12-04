@@ -37,7 +37,7 @@ export function cartAnalyticsItem(
     price: numericPrice(pricing?.unit_price),
     quantity,
     item_variant:
-      [item.selectedKarat, item.selectedColor, item.selectedSize].filter(Boolean).join(' / ') || undefined,
+      [pricing?.karat ?? item.selectedKarat, pricing?.weight_grams ? `${pricing.weight_grams} g` : item.selectedWeight ? `${item.selectedWeight} g` : null, item.selectedColor, item.selectedSize].filter(Boolean).join(' / ') || undefined,
   }
 }
 
@@ -48,6 +48,6 @@ export function pricedAnalyticsItem(line: PricedCartLine): AnalyticsItem {
     item_brand: '0210 Gold',
     price: numericPrice(line.unit_price),
     quantity: line.quantity,
-    item_variant: [line.karat, line.color, line.size].filter(Boolean).join(' / ') || undefined,
+    item_variant: [line.karat, line.weight_grams ? `${line.weight_grams} g` : null, line.color, line.size].filter(Boolean).join(' / ') || undefined,
   }
 }

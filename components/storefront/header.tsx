@@ -29,15 +29,15 @@ export function StorefrontHeader() {
 
       <div
         className='h-7 overflow-hidden bg-primary text-primary-foreground'
-        aria-label='Discover 0210 Gold jewellery'
+        aria-label='Jewellery pricing information'
       >
-        <Marquee label='Discover 0210 Gold jewellery'>
+        <Marquee label='Jewellery pricing information'>
           {[0, 1, 2, 3, 4, 5].map((item) => (
             <span
               key={item}
               className='flex items-center gap-7 whitespace-nowrap pr-7 text-xs leading-3.5'
             >
-              Discover 0210 Gold jewellery
+              Jewellery prices vary by carat, weight and current gold rates.
               <i className='size-1 rounded-full bg-background' />
             </span>
           ))}

@@ -23,9 +23,10 @@ export function CartProductRow({
 }) {
   const { updateQuantity, removeItem } = useCart()
   const { toast } = useToast()
-  const { product, selectedSize, selectedColor, selectedKarat } = item
+  const { product, selectedSize, selectedColor, selectedKarat, selectedGoldOptionId } = item
 
-  const selectedOptions = [selectedKarat, selectedColor, selectedSize].filter(Boolean).join(' / ')
+  const weight = pricing?.weight_grams ?? item.selectedWeight
+  const selectedOptions = [selectedKarat, weight ? `${weight} g` : null, selectedColor, selectedSize].filter(Boolean).join(' / ')
 
   function handleChangeQuantity(quantity: number) {
     const nextQuantity = Math.max(1, quantity)
@@ -35,14 +36,14 @@ export function CartProductRow({
       return
     }
 
-    updateQuantity(product.id, nextQuantity, selectedSize, selectedColor, selectedKarat)
+    updateQuantity(product.id, nextQuantity, selectedSize, selectedColor, selectedKarat, selectedGoldOptionId, item.selectedRangeWeight)
     trackEcommerce(difference > 0 ? 'add_to_cart' : 'remove_from_cart', [
       cartAnalyticsItem(item, Math.abs(difference), pricing),
     ])
   }
 
   function handleRemoveCartProduct() {
-    removeItem(product.id, selectedSize, selectedColor, selectedKarat)
+    removeItem(product.id, selectedSize, selectedColor, selectedKarat, selectedGoldOptionId, item.selectedRangeWeight)
     trackEcommerce('remove_from_cart', [cartAnalyticsItem(item, item.quantity, pricing)])
     toast('Product removed from your bag.', 'success')
   }

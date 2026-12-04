@@ -1,5 +1,5 @@
-import { AdminUnavailable } from '@/components/admin/admin-unavailable'
+import { AdminGoldRates } from '@/components/admin/gold-rates'
 
 export default function Page() {
-  return <AdminUnavailable title='Settings' />
+  return <AdminGoldRates />
 }

@@ -413,7 +413,7 @@ export interface paths {
         };
         /**
          * Calculate a selected-option price
-         * @description Public read. NGN, decimal arithmetic rounded half up to whole naira. Fixed prices ignore karat pricing; no inventory reservation or checkout occurs.
+         * @description Public read. Pass gold_option_id and optionally its matching karat. For a range, weight_grams selects a whole gram within 1..max_weight_grams; omitted weight previews the 1g minimum. Checkout requires an explicit range weight. Exact/legacy products reject weight_grams; other products reject gold_option_id. Invalid selection returns 422 INVALID_WEIGHT/INVALID_GOLD_OPTION. Missing selection returns the lowest purchasable price; sold-out options return available=false. NGN Decimal arithmetic rounded half up to whole naira. No reservation, provider call or public supplier rates.
          */
         get: operations["previewProductPrice"];
         put?: never;
@@ -453,7 +453,7 @@ export interface paths {
         };
         /**
          * Read active hero banners
-         * @description Public. Ordered by sort order and creation date; routes are internal website paths.
+         * @description Public. Active records only, ordered ascending by display order, creation date and ID; routes are internal website paths.
          */
         get: operations["listPublicBanners"];
         put?: never;
@@ -510,7 +510,7 @@ export interface paths {
         put?: never;
         /**
          * Create a product
-         * @description Requires administrator. JSON fixed or starting_from pricing only; inquiry-only writes are rejected. Starting from requires multiple gold options. Publication requires positive calculated prices and rates for every selectable karat. Images must reference completed managed uploads. Unique slugs return 409 on conflict.
+         * @description Requires administrator and cookie CSRF for browser writes. JSON fixed or starting_from pricing only. Gold-priced products require uses_gold_options=true. Configure one whole-gram range per carat (18k/22k/24k): weight_grams=1, max_weight_grams 1..999999999 and shared piece stock. Exact-weight rows remain supported for compatibility, but modes cannot be mixed. Stock/carats and exact/from presentation are derived by the backend; no making charge applies. Publication requires positive calculated prices and supplier rates for every carat. Images reference completed uploads. Invalid fields return 422 and slug conflicts return 409.
          */
         post: operations["createProduct"];
         delete?: never;
@@ -528,18 +528,18 @@ export interface paths {
         };
         /**
          * Read a product for editing
-         * @description Requires administrator. Identifier is a catalog UUID.
+         * @description Requires administrator. UUID identifier. Includes uses_gold_options and confirmed gold_options with stable IDs, carat, exact gram weight, stock and stock available after holds. Legacy single-weight products remain supported.
          */
         get: operations["getAdminProduct"];
         /**
          * Replace a product
-         * @description Requires administrator. Full replacement including ordered images and options. Inquiry-only legacy drafts must be corrected to supported pricing before saving. Publication validates every option's price and gold rate. Stock cannot fall below active reservations (409). Previous images remain intact if validation or saving fails.
+         * @description Requires administrator and cookie CSRF for browser writes. Full replacement including images and gold_options. Preserve returned option IDs and expected_stock (last-read pieces); stale stock returns 409 STOCK_CHANGED. Exact options may be explicitly converted to one range per carat: base weight_grams=1, max_weight_grams a positive whole number up to 999999999, and explicitly entered shared piece stock. Never copy stock per weight. Omitted rows are retired, not deleted. Active holds block conversion, bound changes, retirement or reducing stock below held pieces (409 STOCK_RESERVED). Range mode cannot return to exact mode (409 GOLD_RANGE_LOCKED); option products cannot return to legacy shared stock (409 GOLD_MODE_LOCKED). Historical snapshots/order amounts remain unchanged. Publication requires rates for every carat; failed writes preserve previous data/images.
          */
         put: operations["replaceProduct"];
         post?: never;
         /**
          * Delete a product
-         * @description Requires administrator. Active stock reservations return 409. Historical order snapshots are preserved. Detached images are retained for safe cleanup after 24 hours.
+         * @description Requires administrator. Active stock reservations return 409. Weight-option products with recorded reservations/orders must be archived instead (409 ARCHIVE_REQUIRED), preserving option references. Historical order snapshots are preserved. Detached images are retained for safe cleanup after 24 hours.
          */
         delete: operations["deleteProduct"];
         options?: never;
@@ -608,13 +608,13 @@ export interface paths {
         };
         /**
          * List banners for administration
-         * @description Requires admin or super_admin. Includes unpublished records.
+         * @description Requires admin or super_admin. Complete list including inactive records. Ordered ascending by display order, creation date and ID. No pagination or search parameters.
          */
         get: operations["listAdminBanners"];
         put?: never;
         /**
          * Create a banner
-         * @description Requires administrator. JSON body; images must reference completed managed uploads. Unique slugs return 409 on conflict.
+         * @description Admin/super_admin only. Cookie writes require trusted Origin and X-CSRF-Token; bearer auth is also supported. application/json: title 1–200 characters, description 1–5000, internal route up to 300, is_active boolean (default false), nonnegative integer sort_order (default 0), exactly one completed banner-kind image with media_id UUID and alt 1–300 characters. Routes start with one slash and contain only supported path/query/fragment characters; external URLs, protocol-relative links and backslashes are rejected. Image upload permits JPEG/PNG/WebP/AVIF up to 8 MiB. Lower display orders appear first. Invalid fields/media return 422 with field errors; writes are atomic. New banners default inactive. Activation must be explicit.
          */
         post: operations["createBanner"];
         delete?: never;
@@ -632,18 +632,18 @@ export interface paths {
         };
         /**
          * Read a banner for editing
-         * @description Requires administrator. Identifier is a catalog UUID.
+         * @description Requires administrator. Identifier is a banner UUID; missing banners return 404 NOT_FOUND.
          */
         get: operations["getAdminBanner"];
         /**
          * Replace a banner
-         * @description Requires administrator. Full replacement including ordered images and options. Previous images remain intact if validation or saving fails.
+         * @description Admin/super_admin only. Cookie writes require trusted Origin and X-CSRF-Token; bearer auth is also supported. application/json: title 1–200 characters, description 1–5000, internal route up to 300, is_active boolean (default false), nonnegative integer sort_order (default 0), exactly one completed banner-kind image with media_id UUID and alt 1–300 characters. Routes start with one slash and contain only supported path/query/fragment characters; external URLs, protocol-relative links and backslashes are rejected. Image upload permits JPEG/PNG/WebP/AVIF up to 8 MiB. Lower display orders appear first. Invalid fields/media return 422 with field errors; writes are atomic. Full replacement, not PATCH. Previous image remains attached if validation or saving fails. Missing ID returns 404.
          */
         put: operations["replaceBanner"];
         post?: never;
         /**
          * Delete a banner
-         * @description Requires administrator. Referenced categories return 409. Detached images are retained for cleanup after 24 hours.
+         * @description Requires administrator. Cookie writes require a trusted Origin and X-CSRF-Token. UUID identifier, no body. Removes the banner only; detached media remains eligible for existing cleanup after 24 hours. Missing banners return 404.
          */
         delete: operations["deleteBanner"];
         options?: never;
@@ -691,26 +691,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/catalog/gold-rates": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Read manually configured per-gram rates
-         * @description Public. Empty until configured; missing karats are unavailable, never replaced with fictional default prices. UTC update timestamps.
-         */
-        get: operations["getGoldRates"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/admin/gold-rates": {
         parameters: {
             query?: never;
@@ -718,7 +698,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Read private supplier rates
+         * @description Administrator only. Manually configured NGN per gram for 18k/22k/24k. Empty until configured; missing karats are unavailable. UTC update timestamps. No provider sync; raw supplier rates are not public.
+         */
+        get: operations["getGoldRates"];
         /**
          * Set manual gold rates
          * @description Requires administrator. Replace all configured rates, NGN per gram, positive decimals. Omitted unused karats become unavailable. Returns 409 if replacement removes required active-product rates or invalidates Starting from price variation. Correct or unpublish affected products first. No external pricing service is called.
@@ -742,7 +726,7 @@ export interface paths {
         put?: never;
         /**
          * Authorize an image upload
-         * @description Administrator only. Returns a 5-minute presigned PUT URL. Upload the raw file directly with the returned Content-Type header and exact declared byte length. Up to 5 MiB for product/category or 8 MiB for banners; JPEG/PNG/WebP/AVIF only. Completion is required before attaching.
+         * @description Admin/super_admin only. Cookie writes require trusted Origin and X-CSRF-Token. JSON kind/content_type/size: returns a 5-minute presigned PUT URL. Upload the raw file directly with the returned Content-Type header and exact declared byte length. Up to 5 MiB for product/category or 8 MiB for banners; JPEG/PNG/WebP/AVIF only. Completion is required before attaching. Oversize/invalid fields return 422; unavailable storage returns 503.
          */
         post: operations["authorizeImageUpload"];
         delete?: never;
@@ -762,7 +746,7 @@ export interface paths {
         put?: never;
         /**
          * Validate and finalize an upload
-         * @description Administrator only. No body. Validates object size, content type and file signature; copies to an immutable public key. Idempotent retries return the existing final image. Invalid files cannot be attached.
+         * @description Admin/super_admin only. Cookie writes require trusted Origin and X-CSRF-Token. UUID identifier, no body. Validates object size, content type and file signature; copies to an immutable public key. Idempotent retries return the existing final image. Invalid files return 422 and cannot be attached; missing media returns 404; unavailable storage returns 503.
          */
         post: operations["completeImageUpload"];
         delete?: never;
@@ -822,7 +806,7 @@ export interface paths {
         put?: never;
         /**
          * Price a shopping bag without shipping
-         * @description Public, CSRF-protected JSON calculation. Accepts IDs, quantities and options only. Returns authoritative NGN lines/subtotal. Delivery and total are null, never guessed. No reservation or saved quote is created.
+         * @description Public, CSRF-protected JSON calculation. Accepts IDs, piece quantities and options, never amounts. For a range, include gold_option_id and whole weight_grams within the saved maximum; omit weight_grams for exact/legacy options. Different weights remain separate lines but quantities share the carat's stock pool. Invalid range weights return 422 INVALID_WEIGHT; insufficient shared stock returns 409 INSUFFICIENT_STOCK. Returns authoritative NGN lines/subtotal and saved grams. Delivery/total are null. No reservation or saved quote is created.
          */
         post: operations["priceShoppingCart"];
         delete?: never;
@@ -862,7 +846,7 @@ export interface paths {
         put?: never;
         /**
          * Calculate a five-minute checkout quote
-         * @description Verified customer or explicit guest cookie owner. Guest email is required; signed-in email comes from the account. CSRF required. FastAPI calculates all NGN prices and delivery; browser amounts are forbidden. Quote does not reserve stock. Changing shipping or items requires a new quote.
+         * @description Verified customer or explicit guest cookie owner. Guest email is required; signed-in email comes from the account. CSRF required. Range items require a carat-range gold_option_id and whole weight_grams within its maximum; quantity counts pieces shared across weights. FastAPI calculates all NGN prices and delivery; browser amounts are forbidden. Quote does not reserve stock. Changing shipping, selected weight or items requires a new quote. Invalid weights return 422 INVALID_WEIGHT; insufficient shared stock returns 409 INSUFFICIENT_STOCK.
          */
         post: operations["createCheckoutQuote"];
         delete?: never;
@@ -1834,6 +1818,16 @@ export interface components {
         };
         /** AdminOrderItem */
         AdminOrderItem: {
+            /**
+             * Gold Option Id
+             * @description Saved selected combination ID; null for historical/legacy lines.
+             */
+            gold_option_id?: string | null;
+            /**
+             * Weight Grams
+             * @description Saved exact grams per piece; quantity is separate. Null for historical lines without this field.
+             */
+            weight_grams?: string | null;
             /** Product Id */
             product_id: string;
             /** Name */
@@ -2706,11 +2700,13 @@ export interface components {
             route: string;
             /**
              * Is Active
-             * @default true
+             * @description New banners are inactive until explicitly activated and saved.
+             * @default false
              */
             is_active: boolean;
             /**
              * Sort Order
+             * @description Display order, ascending; ties use creation date and ID.
              * @default 0
              */
             sort_order: number;
@@ -2727,11 +2723,13 @@ export interface components {
             route: string;
             /**
              * Is Active
-             * @default true
+             * @description New banners are inactive until explicitly activated and saved.
+             * @default false
              */
             is_active: boolean;
             /**
              * Sort Order
+             * @description Display order, ascending; ties use creation date and ID.
              * @default 0
              */
             sort_order: number;
@@ -2813,7 +2811,7 @@ export interface components {
             product_id: string;
             /**
              * Quantity
-             * @description Positive whole quantity; stock is shared across options.
+             * @description Number of pieces, not grams. Stock is checked against the selected gold option or legacy product, shared across its size/color choices.
              */
             quantity: number;
             /** Size */
@@ -2822,6 +2820,17 @@ export interface components {
             color?: string | null;
             /** Karat */
             karat?: ("18k" | "22k" | "24k") | null;
+            /**
+             * Gold Option Id
+             * @description Exact gold option or carat-range ID; required for option-priced products. Range purchases also require weight_grams. Amounts are calculated only by the backend.
+             */
+            gold_option_id?: string | null;
+            /**
+             * Weight Grams
+             * @description Required whole grams per piece for a range option. Backend validates the saved maximum and calculates price. Omit for exact/legacy options.
+             * @example 5
+             */
+            weight_grams?: number | null;
         };
         /** CartQuoteBody */
         CartQuoteBody: {
@@ -3024,6 +3033,67 @@ export interface components {
                 [key: string]: string[];
             } | null;
         };
+        /** GoldOptionBody */
+        GoldOptionBody: {
+            /** Id */
+            id?: string | null;
+            /**
+             * Karat
+             * @enum {string}
+             */
+            karat: "18k" | "22k" | "24k";
+            /**
+             * Weight Grams
+             * @example 2.125
+             */
+            weight_grams: number | string;
+            /**
+             * Max Weight Grams
+             * @description Whole-gram range from 1 to this maximum, sharing this row's piece stock. Null retains an exact-weight option. Range rows require weight_grams=1; no automatic conversion.
+             * @example 20
+             */
+            max_weight_grams?: number | null;
+            /** Stock */
+            stock: number;
+            /**
+             * Expected Stock
+             * @description Required with an existing ID when saving: send that option's last-read stock, even if unchanged. A concurrent sale/edit returns 409 STOCK_CHANGED rather than restoring stale stock. Not required on newly added options.
+             */
+            expected_stock?: number | null;
+        };
+        /** GoldOptionData */
+        GoldOptionData: {
+            /** Id */
+            id: string;
+            /**
+             * Karat
+             * @enum {string}
+             */
+            karat: "18k" | "22k" | "24k";
+            /**
+             * Weight Grams
+             * @example 2.125
+             */
+            weight_grams: string;
+            /**
+             * Max Weight Grams
+             * @description Whole-gram range from 1 to this maximum, sharing this row's piece stock. Null retains an exact-weight option. Range rows require weight_grams=1; no automatic conversion.
+             * @example 20
+             */
+            max_weight_grams?: number | null;
+            /** Stock */
+            stock: number;
+            /**
+             * Expected Stock
+             * @description Required with an existing ID when saving: send that option's last-read stock, even if unchanged. A concurrent sale/edit returns 409 STOCK_CHANGED rather than restoring stale stock. Not required on newly added options.
+             */
+            expected_stock?: number | null;
+            /**
+             * Available Stock
+             * @description Pieces remaining after unexpired holds; shared across all weights in a range and across size/color choices. This is not a gram balance.
+             */
+            available_stock: number;
+        };
         /** GoogleData */
         GoogleData: {
             /**
@@ -3112,6 +3182,16 @@ export interface components {
         };
         /** LineData */
         LineData: {
+            /**
+             * Gold Option Id
+             * @description Saved selected combination ID; null for historical/legacy lines.
+             */
+            gold_option_id?: string | null;
+            /**
+             * Weight Grams
+             * @description Saved exact grams per piece; quantity is separate. Null for historical lines without this field.
+             */
+            weight_grams?: string | null;
             /** Product Id */
             product_id: string;
             /** Name */
@@ -3556,6 +3636,17 @@ export interface components {
              * @default false
              */
             is_gold_karat_priced: boolean;
+            /**
+             * Uses Gold Options
+             * @description Explicit opt-in to per-carat/weight stock. Legacy products retain their existing single-weight behavior until conversion; active holds block conversion. Once converted, shared-stock mode cannot be restored.
+             * @default false
+             */
+            uses_gold_options: boolean;
+            /**
+             * Gold Options
+             * @description Exact-weight rows or one whole-gram range per carat; do not mix modes. Range rows use weight_grams=1 and max_weight_grams, with shared piece stock across weights/sizes/colors. IDs retain carat/base weight; omitted rows are retired, not deleted. Active holds block conversion, retirement and bound changes. Existing IDs require expected_stock. Stock, selectable karats and price presentation are derived; no markup/making charge applies.
+             */
+            gold_options?: components["schemas"]["GoldOptionBody"][];
             /** Images */
             images?: components["schemas"]["ImageInput"][];
         };
@@ -3616,6 +3707,14 @@ export interface components {
              * @default false
              */
             is_gold_karat_priced: boolean;
+            /**
+             * Uses Gold Options
+             * @description Explicit opt-in to per-carat/weight stock. Legacy products retain their existing single-weight behavior until conversion; active holds block conversion. Once converted, shared-stock mode cannot be restored.
+             * @default false
+             */
+            uses_gold_options: boolean;
+            /** Gold Options */
+            gold_options?: components["schemas"]["GoldOptionData"][];
             /** Images */
             images: components["schemas"]["ImageData"][];
             /** Id */
@@ -7292,7 +7391,7 @@ export interface operations {
                      *           "karat": null
                      *         }
                      *       },
-                     *       "message": null
+                     *       "message": "Product retrieved successfully."
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_ProductData_"];
@@ -7426,6 +7525,9 @@ export interface operations {
         parameters: {
             query?: {
                 karat?: ("18k" | "22k" | "24k") | null;
+                gold_option_id?: string | null;
+                /** @description Whole grams per piece for the selected range; omit for exact-weight products. */
+                weight_grams?: number | null;
             };
             header?: never;
             path: {
@@ -7452,7 +7554,7 @@ export interface operations {
                      *         "reason": null,
                      *         "karat": null
                      *       },
-                     *       "message": null
+                     *       "message": "Product price calculated."
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_PriceData_"];
@@ -7758,7 +7860,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
+            /** @description Banners retrieved successfully. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -7768,25 +7870,27 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
+                     *       "message": "Banners retrieved successfully.",
                      *       "data": [
                      *         {
+                     *           "id": "00000000-0000-4000-8000-000000000001",
                      *           "title": "Considered details",
                      *           "description": "Explore our latest collection.",
                      *           "route": "/shop",
+                     *           "is_active": true,
+                     *           "sort_order": 0,
+                     *           "created_at": "2026-12-04T10:00:00Z",
+                     *           "updated_at": "2026-12-04T10:00:00Z",
                      *           "images": [
                      *             {
                      *               "media_id": "00000000-0000-4000-8000-000000000001",
-                     *               "alt": "Gold pendant on a neutral background",
-                     *               "url": "https://storage.example.com/catalog-images/product/image.png",
+                     *               "url": "https://storage.example.com/catalog-images/banner/editorial.webp",
+                     *               "alt": "Gold jewellery on a neutral background",
                      *               "position": 0
                      *             }
-                     *           ],
-                     *           "id": "00000000-0000-4000-8000-000000000001",
-                     *           "created_at": "2026-10-30T12:00:00Z",
-                     *           "updated_at": "2026-10-30T12:00:00Z"
+                     *           ]
                      *         }
-                     *       ],
-                     *       "message": null
+                     *       ]
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_list_BannerData__"];
@@ -8123,34 +8227,6 @@ export interface operations {
         };
         requestBody: {
             content: {
-                /**
-                 * @example {
-                 *       "name": "Gold pendant",
-                 *       "slug": "gold-pendant",
-                 *       "category_id": "00000000-0000-4000-8000-000000000001",
-                 *       "description": "A polished gold pendant.",
-                 *       "pricing_type": "fixed",
-                 *       "price": "120000.00",
-                 *       "stock": 3,
-                 *       "status": "active",
-                 *       "images": [
-                 *         {
-                 *           "media_id": "00000000-0000-4000-8000-000000000001",
-                 *           "alt": "Gold pendant on a neutral background"
-                 *         }
-                 *       ],
-                 *       "sizes": [
-                 *         "one size"
-                 *       ],
-                 *       "colors": [
-                 *         "gold"
-                 *       ],
-                 *       "gold_karats": [
-                 *         "18k"
-                 *       ],
-                 *       "is_gold_karat_priced": false
-                 *     }
-                 */
                 "application/json": components["schemas"]["ProductBody"];
             };
         };
@@ -8540,34 +8616,6 @@ export interface operations {
         };
         requestBody: {
             content: {
-                /**
-                 * @example {
-                 *       "name": "Gold pendant",
-                 *       "slug": "gold-pendant",
-                 *       "category_id": "00000000-0000-4000-8000-000000000001",
-                 *       "description": "A polished gold pendant.",
-                 *       "pricing_type": "fixed",
-                 *       "price": "120000.00",
-                 *       "stock": 3,
-                 *       "status": "active",
-                 *       "images": [
-                 *         {
-                 *           "media_id": "00000000-0000-4000-8000-000000000001",
-                 *           "alt": "Gold pendant on a neutral background"
-                 *         }
-                 *       ],
-                 *       "sizes": [
-                 *         "one size"
-                 *       ],
-                 *       "colors": [
-                 *         "gold"
-                 *       ],
-                 *       "gold_karats": [
-                 *         "18k"
-                 *       ],
-                 *       "is_gold_karat_priced": false
-                 *     }
-                 */
                 "application/json": components["schemas"]["ProductBody"];
             };
         };
@@ -9761,7 +9809,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
+            /** @description Banners retrieved successfully. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -9771,31 +9819,33 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
+                     *       "message": "Banners retrieved successfully.",
                      *       "data": [
                      *         {
+                     *           "id": "00000000-0000-4000-8000-000000000001",
                      *           "title": "Considered details",
                      *           "description": "Explore our latest collection.",
                      *           "route": "/shop",
+                     *           "is_active": false,
+                     *           "sort_order": 0,
+                     *           "created_at": "2026-12-04T10:00:00Z",
+                     *           "updated_at": "2026-12-04T10:00:00Z",
                      *           "images": [
                      *             {
                      *               "media_id": "00000000-0000-4000-8000-000000000001",
-                     *               "alt": "Gold pendant on a neutral background",
-                     *               "url": "https://storage.example.com/catalog-images/product/image.png",
+                     *               "url": "https://storage.example.com/catalog-images/banner/editorial.webp",
+                     *               "alt": "Gold jewellery on a neutral background",
                      *               "position": 0
                      *             }
-                     *           ],
-                     *           "id": "00000000-0000-4000-8000-000000000001",
-                     *           "created_at": "2026-10-30T12:00:00Z",
-                     *           "updated_at": "2026-10-30T12:00:00Z"
+                     *           ]
                      *         }
-                     *       ],
-                     *       "message": null
+                     *       ]
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_list_BannerData__"];
                 };
             };
-            /** @description A valid Neon bearer token is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -9807,14 +9857,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "A valid Neon bearer token is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description An administrator role and verified identity are required. */
+            /** @description Administrator access is required. Cookie writes also return 403 CSRF_REJECTED for invalid origin or missing/mismatched CSRF. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -9826,14 +9876,14 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "FORBIDDEN",
-                     *         "message": "An administrator role and verified identity are required."
+                     *         "message": "Administrator access is required."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The catalog record was not found or is not public. */
+            /** @description This catalog record was not found. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -9845,14 +9895,14 @@ export interface operations {
                      *       "status": 404,
                      *       "error": {
                      *         "code": "NOT_FOUND",
-                     *         "message": "The catalog record was not found or is not public."
+                     *         "message": "This catalog record was not found."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
+            /** @description A referenced image changed. Refresh and try again. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -9864,14 +9914,19 @@ export interface operations {
                      *       "status": 409,
                      *       "error": {
                      *         "code": "CATALOG_CONFLICT",
-                     *         "message": "Slug, referenced record, reserved stock or active-product rate requirements conflict with this change."
+                     *         "message": "A referenced image changed. Refresh and try again.",
+                     *         "fieldErrors": {
+                     *           "images": [
+                     *             "A referenced image changed. Refresh and try again."
+                     *           ]
+                     *         }
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            /** @description The request contains invalid fields. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -9883,13 +9938,10 @@ export interface operations {
                      *       "status": 422,
                      *       "error": {
                      *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "name": [
-                     *             "Enter a product name."
-                     *           ],
-                     *           "stock": [
-                     *             "Stock cannot be negative."
+                     *           "title": [
+                     *             "String should have at least 1 character"
                      *           ]
                      *         }
                      *       }
@@ -9898,7 +9950,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The database or object storage is unavailable. */
+            /** @description This service is temporarily unavailable. Please try again. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -9909,8 +9961,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "The database or object storage is unavailable."
+                     *         "code": "DATABASE_UNAVAILABLE",
+                     *         "message": "This service is temporarily unavailable. Please try again."
                      *       }
                      *     }
                      */
@@ -9936,6 +9988,8 @@ export interface operations {
                  *       "title": "Considered details",
                  *       "description": "Explore our latest collection.",
                  *       "route": "/shop",
+                 *       "is_active": false,
+                 *       "sort_order": 0,
                  *       "images": [
                  *         {
                  *           "media_id": "00000000-0000-4000-8000-000000000001",
@@ -9948,7 +10002,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
+            /** @description Banner created successfully. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -9958,29 +10012,31 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 201,
+                     *       "message": "Banner created successfully.",
                      *       "data": {
+                     *         "id": "00000000-0000-4000-8000-000000000001",
                      *         "title": "Considered details",
                      *         "description": "Explore our latest collection.",
                      *         "route": "/shop",
+                     *         "is_active": false,
+                     *         "sort_order": 0,
+                     *         "created_at": "2026-12-04T10:00:00Z",
+                     *         "updated_at": "2026-12-04T10:00:00Z",
                      *         "images": [
                      *           {
                      *             "media_id": "00000000-0000-4000-8000-000000000001",
-                     *             "alt": "Gold pendant on a neutral background",
-                     *             "url": "https://storage.example.com/catalog-images/product/image.png",
+                     *             "url": "https://storage.example.com/catalog-images/banner/editorial.webp",
+                     *             "alt": "Gold jewellery on a neutral background",
                      *             "position": 0
                      *           }
-                     *         ],
-                     *         "id": "00000000-0000-4000-8000-000000000001",
-                     *         "created_at": "2026-10-30T12:00:00Z",
-                     *         "updated_at": "2026-10-30T12:00:00Z"
-                     *       },
-                     *       "message": null
+                     *         ]
+                     *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_BannerData_"];
                 };
             };
-            /** @description A valid Neon bearer token is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -9992,14 +10048,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "A valid Neon bearer token is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description An administrator role and verified identity are required. */
+            /** @description Administrator access is required. Cookie writes also return 403 CSRF_REJECTED for invalid origin or missing/mismatched CSRF. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -10011,14 +10067,14 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "FORBIDDEN",
-                     *         "message": "An administrator role and verified identity are required."
+                     *         "message": "Administrator access is required."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The catalog record was not found or is not public. */
+            /** @description This catalog record was not found. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -10030,14 +10086,14 @@ export interface operations {
                      *       "status": 404,
                      *       "error": {
                      *         "code": "NOT_FOUND",
-                     *         "message": "The catalog record was not found or is not public."
+                     *         "message": "This catalog record was not found."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
+            /** @description A referenced image changed. Refresh and try again. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -10049,14 +10105,19 @@ export interface operations {
                      *       "status": 409,
                      *       "error": {
                      *         "code": "CATALOG_CONFLICT",
-                     *         "message": "Slug, referenced record, reserved stock or active-product rate requirements conflict with this change."
+                     *         "message": "A referenced image changed. Refresh and try again.",
+                     *         "fieldErrors": {
+                     *           "images": [
+                     *             "A referenced image changed. Refresh and try again."
+                     *           ]
+                     *         }
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            /** @description The request contains invalid fields. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -10068,13 +10129,10 @@ export interface operations {
                      *       "status": 422,
                      *       "error": {
                      *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "name": [
-                     *             "Enter a product name."
-                     *           ],
-                     *           "stock": [
-                     *             "Stock cannot be negative."
+                     *           "title": [
+                     *             "String should have at least 1 character"
                      *           ]
                      *         }
                      *       }
@@ -10083,7 +10141,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The database or object storage is unavailable. */
+            /** @description This service is temporarily unavailable. Please try again. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -10094,8 +10152,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "The database or object storage is unavailable."
+                     *         "code": "DATABASE_UNAVAILABLE",
+                     *         "message": "This service is temporarily unavailable. Please try again."
                      *       }
                      *     }
                      */
@@ -10115,7 +10173,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
+            /** @description Banner retrieved successfully. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -10125,29 +10183,31 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
+                     *       "message": "Banner retrieved successfully.",
                      *       "data": {
+                     *         "id": "00000000-0000-4000-8000-000000000001",
                      *         "title": "Considered details",
                      *         "description": "Explore our latest collection.",
                      *         "route": "/shop",
+                     *         "is_active": false,
+                     *         "sort_order": 0,
+                     *         "created_at": "2026-12-04T10:00:00Z",
+                     *         "updated_at": "2026-12-04T10:00:00Z",
                      *         "images": [
                      *           {
                      *             "media_id": "00000000-0000-4000-8000-000000000001",
-                     *             "alt": "Gold pendant on a neutral background",
-                     *             "url": "https://storage.example.com/catalog-images/product/image.png",
+                     *             "url": "https://storage.example.com/catalog-images/banner/editorial.webp",
+                     *             "alt": "Gold jewellery on a neutral background",
                      *             "position": 0
                      *           }
-                     *         ],
-                     *         "id": "00000000-0000-4000-8000-000000000001",
-                     *         "created_at": "2026-10-30T12:00:00Z",
-                     *         "updated_at": "2026-10-30T12:00:00Z"
-                     *       },
-                     *       "message": null
+                     *         ]
+                     *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_BannerData_"];
                 };
             };
-            /** @description A valid Neon bearer token is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -10159,14 +10219,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "A valid Neon bearer token is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description An administrator role and verified identity are required. */
+            /** @description Administrator access is required. Cookie writes also return 403 CSRF_REJECTED for invalid origin or missing/mismatched CSRF. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -10178,14 +10238,14 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "FORBIDDEN",
-                     *         "message": "An administrator role and verified identity are required."
+                     *         "message": "Administrator access is required."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The catalog record was not found or is not public. */
+            /** @description This catalog record was not found. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -10197,14 +10257,14 @@ export interface operations {
                      *       "status": 404,
                      *       "error": {
                      *         "code": "NOT_FOUND",
-                     *         "message": "The catalog record was not found or is not public."
+                     *         "message": "This catalog record was not found."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
+            /** @description A referenced image changed. Refresh and try again. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -10216,14 +10276,19 @@ export interface operations {
                      *       "status": 409,
                      *       "error": {
                      *         "code": "CATALOG_CONFLICT",
-                     *         "message": "Slug, referenced record, reserved stock or active-product rate requirements conflict with this change."
+                     *         "message": "A referenced image changed. Refresh and try again.",
+                     *         "fieldErrors": {
+                     *           "images": [
+                     *             "A referenced image changed. Refresh and try again."
+                     *           ]
+                     *         }
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            /** @description The request contains invalid fields. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -10235,13 +10300,10 @@ export interface operations {
                      *       "status": 422,
                      *       "error": {
                      *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "name": [
-                     *             "Enter a product name."
-                     *           ],
-                     *           "stock": [
-                     *             "Stock cannot be negative."
+                     *           "title": [
+                     *             "String should have at least 1 character"
                      *           ]
                      *         }
                      *       }
@@ -10250,7 +10312,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The database or object storage is unavailable. */
+            /** @description This service is temporarily unavailable. Please try again. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -10261,8 +10323,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "The database or object storage is unavailable."
+                     *         "code": "DATABASE_UNAVAILABLE",
+                     *         "message": "This service is temporarily unavailable. Please try again."
                      *       }
                      *     }
                      */
@@ -10290,6 +10352,8 @@ export interface operations {
                  *       "title": "Considered details",
                  *       "description": "Explore our latest collection.",
                  *       "route": "/shop",
+                 *       "is_active": false,
+                 *       "sort_order": 0,
                  *       "images": [
                  *         {
                  *           "media_id": "00000000-0000-4000-8000-000000000001",
@@ -10302,7 +10366,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
+            /** @description Banner updated successfully. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -10312,29 +10376,31 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
+                     *       "message": "Banner updated successfully.",
                      *       "data": {
+                     *         "id": "00000000-0000-4000-8000-000000000001",
                      *         "title": "Considered details",
                      *         "description": "Explore our latest collection.",
                      *         "route": "/shop",
+                     *         "is_active": false,
+                     *         "sort_order": 0,
+                     *         "created_at": "2026-12-04T10:00:00Z",
+                     *         "updated_at": "2026-12-04T10:00:00Z",
                      *         "images": [
                      *           {
                      *             "media_id": "00000000-0000-4000-8000-000000000001",
-                     *             "alt": "Gold pendant on a neutral background",
-                     *             "url": "https://storage.example.com/catalog-images/product/image.png",
+                     *             "url": "https://storage.example.com/catalog-images/banner/editorial.webp",
+                     *             "alt": "Gold jewellery on a neutral background",
                      *             "position": 0
                      *           }
-                     *         ],
-                     *         "id": "00000000-0000-4000-8000-000000000001",
-                     *         "created_at": "2026-10-30T12:00:00Z",
-                     *         "updated_at": "2026-10-30T12:00:00Z"
-                     *       },
-                     *       "message": null
+                     *         ]
+                     *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_BannerData_"];
                 };
             };
-            /** @description A valid Neon bearer token is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -10346,14 +10412,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "A valid Neon bearer token is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description An administrator role and verified identity are required. */
+            /** @description Administrator access is required. Cookie writes also return 403 CSRF_REJECTED for invalid origin or missing/mismatched CSRF. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -10365,14 +10431,14 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "FORBIDDEN",
-                     *         "message": "An administrator role and verified identity are required."
+                     *         "message": "Administrator access is required."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The catalog record was not found or is not public. */
+            /** @description This catalog record was not found. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -10384,14 +10450,14 @@ export interface operations {
                      *       "status": 404,
                      *       "error": {
                      *         "code": "NOT_FOUND",
-                     *         "message": "The catalog record was not found or is not public."
+                     *         "message": "This catalog record was not found."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
+            /** @description A referenced image changed. Refresh and try again. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -10403,14 +10469,19 @@ export interface operations {
                      *       "status": 409,
                      *       "error": {
                      *         "code": "CATALOG_CONFLICT",
-                     *         "message": "Slug, referenced record, reserved stock or active-product rate requirements conflict with this change."
+                     *         "message": "A referenced image changed. Refresh and try again.",
+                     *         "fieldErrors": {
+                     *           "images": [
+                     *             "A referenced image changed. Refresh and try again."
+                     *           ]
+                     *         }
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            /** @description The request contains invalid fields. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -10422,13 +10493,10 @@ export interface operations {
                      *       "status": 422,
                      *       "error": {
                      *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "name": [
-                     *             "Enter a product name."
-                     *           ],
-                     *           "stock": [
-                     *             "Stock cannot be negative."
+                     *           "title": [
+                     *             "String should have at least 1 character"
                      *           ]
                      *         }
                      *       }
@@ -10437,7 +10505,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The database or object storage is unavailable. */
+            /** @description This service is temporarily unavailable. Please try again. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -10448,8 +10516,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "The database or object storage is unavailable."
+                     *         "code": "DATABASE_UNAVAILABLE",
+                     *         "message": "This service is temporarily unavailable. Please try again."
                      *       }
                      *     }
                      */
@@ -10472,16 +10540,26 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
+            /** @description Banner deleted successfully. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Banner deleted successfully.",
+                     *       "data": {
+                     *         "deleted": true
+                     *       }
+                     *     }
+                     */
                     "application/json": components["schemas"]["ApiSuccess_Deleted_"];
                 };
             };
-            /** @description A valid Neon bearer token is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -10493,14 +10571,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "A valid Neon bearer token is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description An administrator role and verified identity are required. */
+            /** @description Administrator access is required. Cookie writes also return 403 CSRF_REJECTED for invalid origin or missing/mismatched CSRF. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -10512,14 +10590,14 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "FORBIDDEN",
-                     *         "message": "An administrator role and verified identity are required."
+                     *         "message": "Administrator access is required."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The catalog record was not found or is not public. */
+            /** @description This catalog record was not found. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -10531,14 +10609,14 @@ export interface operations {
                      *       "status": 404,
                      *       "error": {
                      *         "code": "NOT_FOUND",
-                     *         "message": "The catalog record was not found or is not public."
+                     *         "message": "This catalog record was not found."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
+            /** @description A referenced image changed. Refresh and try again. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -10550,14 +10628,19 @@ export interface operations {
                      *       "status": 409,
                      *       "error": {
                      *         "code": "CATALOG_CONFLICT",
-                     *         "message": "Slug, referenced record, reserved stock or active-product rate requirements conflict with this change."
+                     *         "message": "A referenced image changed. Refresh and try again.",
+                     *         "fieldErrors": {
+                     *           "images": [
+                     *             "A referenced image changed. Refresh and try again."
+                     *           ]
+                     *         }
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            /** @description The request contains invalid fields. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -10569,13 +10652,10 @@ export interface operations {
                      *       "status": 422,
                      *       "error": {
                      *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "name": [
-                     *             "Enter a product name."
-                     *           ],
-                     *           "stock": [
-                     *             "Stock cannot be negative."
+                     *           "title": [
+                     *             "String should have at least 1 character"
                      *           ]
                      *         }
                      *       }
@@ -10584,7 +10664,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The database or object storage is unavailable. */
+            /** @description This service is temporarily unavailable. Please try again. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -10595,8 +10675,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "The database or object storage is unavailable."
+                     *         "code": "DATABASE_UNAVAILABLE",
+                     *         "message": "This service is temporarily unavailable. Please try again."
                      *       }
                      *     }
                      */
@@ -10918,6 +10998,20 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Supplier rates loaded.",
+                     *       "data": [
+                     *         {
+                     *           "karat": "18k",
+                     *           "rate": "140000.00",
+                     *           "updated_at": "2026-12-04T10:00:00Z"
+                     *         }
+                     *       ]
+                     *     }
+                     */
                     "application/json": components["schemas"]["ApiSuccess_list_RateData__"];
                 };
             };
@@ -11076,6 +11170,20 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Supplier rates saved.",
+                     *       "data": [
+                     *         {
+                     *           "karat": "18k",
+                     *           "rate": "140000.00",
+                     *           "updated_at": "2026-12-04T10:00:00Z"
+                     *         }
+                     *       ]
+                     *     }
+                     */
                     "application/json": components["schemas"]["ApiSuccess_list_RateData__"];
                 };
             };
@@ -11217,8 +11325,8 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "kind": "product",
-                 *       "content_type": "image/png",
+                 *       "kind": "banner",
+                 *       "content_type": "image/webp",
                  *       "size": 102400
                  *     }
                  */
@@ -11226,16 +11334,31 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
+            /** @description Image upload authorized. */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 201,
+                     *       "message": "Image upload authorized.",
+                     *       "data": {
+                     *         "media_id": "00000000-0000-4000-8000-000000000001",
+                     *         "upload_url": "https://storage.example.com/pending/banner/example.webp?example=not-a-real-signature",
+                     *         "headers": {
+                     *           "Content-Type": "image/webp"
+                     *         },
+                     *         "expires_in": 300
+                     *       }
+                     *     }
+                     */
                     "application/json": components["schemas"]["ApiSuccess_UploadData_"];
                 };
             };
-            /** @description A valid Neon bearer token is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -11247,14 +11370,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "A valid Neon bearer token is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description An administrator role and verified identity are required. */
+            /** @description Administrator access is required. Cookie writes also require valid origin and CSRF (403 CSRF_REJECTED). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -11266,14 +11389,14 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "FORBIDDEN",
-                     *         "message": "An administrator role and verified identity are required."
+                     *         "message": "Administrator access is required."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The catalog record was not found or is not public. */
+            /** @description Upload was not found. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -11285,14 +11408,14 @@ export interface operations {
                      *       "status": 404,
                      *       "error": {
                      *         "code": "NOT_FOUND",
-                     *         "message": "The catalog record was not found or is not public."
+                     *         "message": "Upload was not found."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
+            /** @description Remove this image from its catalog record before deleting it. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -11303,15 +11426,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 409,
                      *       "error": {
-                     *         "code": "CATALOG_CONFLICT",
-                     *         "message": "Slug, referenced record, reserved stock or active-product rate requirements conflict with this change."
+                     *         "code": "MEDIA_IN_USE",
+                     *         "message": "Remove this image from its catalog record before deleting it."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            /** @description The request contains invalid fields. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -11323,13 +11446,10 @@ export interface operations {
                      *       "status": 422,
                      *       "error": {
                      *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "name": [
-                     *             "Enter a product name."
-                     *           ],
-                     *           "stock": [
-                     *             "Stock cannot be negative."
+                     *           "size": [
+                     *             "Input should be less than or equal to 8388608"
                      *           ]
                      *         }
                      *       }
@@ -11338,7 +11458,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The database or object storage is unavailable. */
+            /** @description Image storage is currently unavailable. Database failures return 503 DATABASE_UNAVAILABLE. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -11349,8 +11469,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "The database or object storage is unavailable."
+                     *         "code": "STORAGE_UNAVAILABLE",
+                     *         "message": "Image storage is currently unavailable."
                      *       }
                      *     }
                      */
@@ -11373,16 +11493,27 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
+            /** @description Image uploaded and validated. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Image uploaded and validated.",
+                     *       "data": {
+                     *         "media_id": "00000000-0000-4000-8000-000000000001",
+                     *         "url": "https://storage.example.com/catalog-images/banner/example.webp"
+                     *       }
+                     *     }
+                     */
                     "application/json": components["schemas"]["ApiSuccess_MediaData_"];
                 };
             };
-            /** @description A valid Neon bearer token is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -11394,14 +11525,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "A valid Neon bearer token is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description An administrator role and verified identity are required. */
+            /** @description Administrator access is required. Cookie writes also require valid origin and CSRF (403 CSRF_REJECTED). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -11413,14 +11544,14 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "FORBIDDEN",
-                     *         "message": "An administrator role and verified identity are required."
+                     *         "message": "Administrator access is required."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The catalog record was not found or is not public. */
+            /** @description Upload was not found. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -11432,14 +11563,14 @@ export interface operations {
                      *       "status": 404,
                      *       "error": {
                      *         "code": "NOT_FOUND",
-                     *         "message": "The catalog record was not found or is not public."
+                     *         "message": "Upload was not found."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
+            /** @description Remove this image from its catalog record before deleting it. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -11450,15 +11581,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 409,
                      *       "error": {
-                     *         "code": "CATALOG_CONFLICT",
-                     *         "message": "Slug, referenced record, reserved stock or active-product rate requirements conflict with this change."
+                     *         "code": "MEDIA_IN_USE",
+                     *         "message": "Remove this image from its catalog record before deleting it."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            /** @description The request contains invalid fields. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -11470,13 +11601,10 @@ export interface operations {
                      *       "status": 422,
                      *       "error": {
                      *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "name": [
-                     *             "Enter a product name."
-                     *           ],
-                     *           "stock": [
-                     *             "Stock cannot be negative."
+                     *           "size": [
+                     *             "Input should be less than or equal to 8388608"
                      *           ]
                      *         }
                      *       }
@@ -11485,7 +11613,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The database or object storage is unavailable. */
+            /** @description Image storage is currently unavailable. Database failures return 503 DATABASE_UNAVAILABLE. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -11496,8 +11624,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "The database or object storage is unavailable."
+                     *         "code": "STORAGE_UNAVAILABLE",
+                     *         "message": "Image storage is currently unavailable."
                      *       }
                      *     }
                      */
@@ -11529,7 +11657,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiSuccess_Deleted_"];
                 };
             };
-            /** @description A valid Neon bearer token is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -11541,14 +11669,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "A valid Neon bearer token is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description An administrator role and verified identity are required. */
+            /** @description Administrator access is required. Cookie writes also require valid origin and CSRF (403 CSRF_REJECTED). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -11560,14 +11688,14 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "FORBIDDEN",
-                     *         "message": "An administrator role and verified identity are required."
+                     *         "message": "Administrator access is required."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The catalog record was not found or is not public. */
+            /** @description Upload was not found. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -11579,14 +11707,14 @@ export interface operations {
                      *       "status": 404,
                      *       "error": {
                      *         "code": "NOT_FOUND",
-                     *         "message": "The catalog record was not found or is not public."
+                     *         "message": "Upload was not found."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
+            /** @description Remove this image from its catalog record before deleting it. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -11597,15 +11725,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 409,
                      *       "error": {
-                     *         "code": "CATALOG_CONFLICT",
-                     *         "message": "Slug, referenced record, reserved stock or active-product rate requirements conflict with this change."
+                     *         "code": "MEDIA_IN_USE",
+                     *         "message": "Remove this image from its catalog record before deleting it."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            /** @description The request contains invalid fields. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -11617,13 +11745,10 @@ export interface operations {
                      *       "status": 422,
                      *       "error": {
                      *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "name": [
-                     *             "Enter a product name."
-                     *           ],
-                     *           "stock": [
-                     *             "Stock cannot be negative."
+                     *           "size": [
+                     *             "Input should be less than or equal to 8388608"
                      *           ]
                      *         }
                      *       }
@@ -11632,7 +11757,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The database or object storage is unavailable. */
+            /** @description Image storage is currently unavailable. Database failures return 503 DATABASE_UNAVAILABLE. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -11643,8 +11768,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "The database or object storage is unavailable."
+                     *         "code": "STORAGE_UNAVAILABLE",
+                     *         "message": "Image storage is currently unavailable."
                      *       }
                      *     }
                      */
@@ -11674,7 +11799,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiSuccess_CleanupData_"];
                 };
             };
-            /** @description A valid Neon bearer token is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -11686,14 +11811,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "A valid Neon bearer token is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description An administrator role and verified identity are required. */
+            /** @description Administrator access is required. Cookie writes also require valid origin and CSRF (403 CSRF_REJECTED). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -11705,14 +11830,14 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "FORBIDDEN",
-                     *         "message": "An administrator role and verified identity are required."
+                     *         "message": "Administrator access is required."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The catalog record was not found or is not public. */
+            /** @description Upload was not found. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -11724,14 +11849,14 @@ export interface operations {
                      *       "status": 404,
                      *       "error": {
                      *         "code": "NOT_FOUND",
-                     *         "message": "The catalog record was not found or is not public."
+                     *         "message": "Upload was not found."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
+            /** @description Remove this image from its catalog record before deleting it. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -11742,15 +11867,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 409,
                      *       "error": {
-                     *         "code": "CATALOG_CONFLICT",
-                     *         "message": "Slug, referenced record, reserved stock or active-product rate requirements conflict with this change."
+                     *         "code": "MEDIA_IN_USE",
+                     *         "message": "Remove this image from its catalog record before deleting it."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            /** @description The request contains invalid fields. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -11762,13 +11887,10 @@ export interface operations {
                      *       "status": 422,
                      *       "error": {
                      *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "name": [
-                     *             "Enter a product name."
-                     *           ],
-                     *           "stock": [
-                     *             "Stock cannot be negative."
+                     *           "size": [
+                     *             "Input should be less than or equal to 8388608"
                      *           ]
                      *         }
                      *       }
@@ -11777,7 +11899,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The database or object storage is unavailable. */
+            /** @description Image storage is currently unavailable. Database failures return 503 DATABASE_UNAVAILABLE. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -11788,8 +11910,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "The database or object storage is unavailable."
+                     *         "code": "STORAGE_UNAVAILABLE",
+                     *         "message": "Image storage is currently unavailable."
                      *       }
                      *     }
                      */

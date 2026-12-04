@@ -16,6 +16,19 @@ export function OrderTrackingResult({ order }: { order: CheckoutOrder }) {
         <ProfileOrderStatus order={order} />
       </div>
       <OrderTrackingProgress order={order} />
+      {order.items.length > 0 && (
+        <section aria-label='Purchased pieces' className='flex flex-col gap-3'>
+          <h3 className='text-sm font-semibold'>Items</h3>
+          <ul className='flex flex-col gap-3'>
+            {order.items.map((item, index) => (
+              <li key={`${item.product_id}-${index}`} className='flex flex-col gap-1 text-sm wrap-anywhere'>
+                <p className='font-medium'>{item.name}</p>
+                <p>{[item.karat, item.weight_grams ? `${item.weight_grams} g` : null, item.size, item.color].filter(Boolean).join(' · ')} · Quantity {item.quantity}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {order.status !== 'paid' && (
         <p role='status' className='text-sm leading-6'>
           {order.status === 'awaiting_payment'

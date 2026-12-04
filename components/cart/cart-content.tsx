@@ -104,6 +104,8 @@ export function CartContent() {
                   key={JSON.stringify([
                     item.product.id,
                     item.selectedKarat,
+                    item.selectedGoldOptionId,
+                    item.selectedRangeWeight,
                     item.selectedSize,
                     item.selectedColor,
                   ])}

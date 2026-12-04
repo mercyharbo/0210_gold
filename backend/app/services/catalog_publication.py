@@ -6,13 +6,21 @@ from app.services.pricing import calculate_price
 
 
 def validate_prices(product, rates, karats):
+    pricing_field = "gold_options" if getattr(product, "uses_gold_options", False) else "gold_karats"
     if product.is_gold_karat_priced and any(karat not in rates for karat in karats):
-        reject("GOLD_RATE_REQUIRED", "Configure rates for every selectable karat before publication.", 422, "gold_karats")
-    selected = karats if product.is_gold_karat_priced else [None]
-    prices = [calculate_price(product, rates, karats, karat) for karat in selected]
+        reject("GOLD_RATE_REQUIRED", "Configure rates for every selectable karat before publication.", 422, pricing_field)
+    if getattr(product, "uses_gold_options", False):
+        from types import SimpleNamespace
+        choices = [SimpleNamespace(id=str(index), karat=row.karat, weight_grams=row.weight_grams,
+            available_stock=1) for index, row in enumerate(product.gold_options)]
+        prices = [calculate_price(product, rates, karats, row.karat, choices, row.id) for row in choices]
+    else:
+        selected = karats if product.is_gold_karat_priced else [None]
+        prices = [calculate_price(product, rates, karats, karat) for karat in selected]
     if not prices or any(not price.available or price.amount is None or price.amount <= 0 for price in prices):
-        reject("PRICE_REQUIRED", "Every option must have a positive calculated NGN purchase price.", 422, "price")
-    if product.pricing_type == "starting_from" and len({price.amount for price in prices}) < 2:
+        reject("PRICE_REQUIRED", "Every option must have a positive calculated NGN purchase price.", 422,
+               "gold_options" if getattr(product, "uses_gold_options", False) else "price")
+    if product.pricing_type == "starting_from" and not getattr(product, "uses_gold_options", False) and len({price.amount for price in prices}) < 2:
         reject("VARIABLE_PRICE_REQUIRED", "Starting from requires different calculated option prices.", 422, "pricing_type")
 
 
@@ -32,6 +40,10 @@ async def validate_rate_replacement(session, rates):
         ProductOption.kind == "gold_karats"))).all()
     for product in products:
         try:
+            if product.uses_gold_options:
+                from app.models.catalog import GoldOption
+                product.gold_options = list((await session.scalars(select(GoldOption).where(
+                    GoldOption.product_id == product.id, GoldOption.is_active.is_(True)))).all())
             validate_prices(product, rates, [option.value for option in options if option.product_id == product.id])
         except AppError:
             reject("ACTIVE_PRODUCT_RATE_CONFLICT", "These rates would make an active product's pricing invalid. Correct or unpublish the product first.", 409, "rates")

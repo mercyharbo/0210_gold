@@ -26,7 +26,7 @@ Mode = Annotated[CheckoutType, Query(description="Explicit owner type. Guests re
 
 
 @router.post("/cart/quote", response_model=ApiSuccess[CartQuoteData], operation_id="priceShoppingCart",
-    summary="Price a shopping bag without shipping", description="Public, CSRF-protected JSON calculation. Accepts IDs, quantities and options only. Returns authoritative NGN lines/subtotal. Delivery and total are null, never guessed. No reservation or saved quote is created.")
+    summary="Price a shopping bag without shipping", description="Public, CSRF-protected JSON calculation. Accepts IDs, piece quantities and options, never amounts. For a range, include gold_option_id and whole weight_grams within the saved maximum; omit weight_grams for exact/legacy options. Different weights remain separate lines but quantities share the carat's stock pool. Invalid range weights return 422 INVALID_WEIGHT; insufficient shared stock returns 409 INSUFFICIENT_STOCK. Returns authoritative NGN lines/subtotal and saved grams. Delivery/total are null. No reservation or saved quote is created.")
 async def cart_quote(body: CartQuoteBody, request: Request, session: Session):
     validate_csrf(request)
     data, _ = await price_cart(session, body)
@@ -40,7 +40,7 @@ async def guest(request: Request, response: Response, session: Session):
 
 
 @router.post("/checkout/quote", response_model=ApiSuccess[QuoteData], operation_id="createCheckoutQuote", openapi_extra=SECURITY,
-    summary="Calculate a five-minute checkout quote", description="Verified customer or explicit guest cookie owner. Guest email is required; signed-in email comes from the account. CSRF required. FastAPI calculates all NGN prices and delivery; browser amounts are forbidden. Quote does not reserve stock. Changing shipping or items requires a new quote.")
+    summary="Calculate a five-minute checkout quote", description="Verified customer or explicit guest cookie owner. Guest email is required; signed-in email comes from the account. CSRF required. Range items require a carat-range gold_option_id and whole weight_grams within its maximum; quantity counts pieces shared across weights. FastAPI calculates all NGN prices and delivery; browser amounts are forbidden. Quote does not reserve stock. Changing shipping, selected weight or items requires a new quote. Invalid weights return 422 INVALID_WEIGHT; insufficient shared stock returns 409 INSUFFICIENT_STOCK.")
 async def quote(body: QuoteBody, request: Request, session: Session, owner: Owner):
     return ApiSuccess(status=200, data=await create_quote(session, owner, body), message="Checkout quote is ready. Review the total before paying.")
 

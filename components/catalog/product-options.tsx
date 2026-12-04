@@ -3,10 +3,12 @@
 import { Button } from '@/components/ui/button'
 import { useStoreProduct } from '@/stores/hooks/use-store-product'
 import type { CatalogProduct } from '@/types/catalog'
+import { ProductWeightRange } from './product-weight-range'
 
 export function ProductOptions({ product }: { product: CatalogProduct }) {
-  const { productId, size, color, karat, select } = useStoreProduct()
+  const { productId, size, color, karat, goldOptionId, select } = useStoreProduct()
   const isCurrentProduct = productId === product.id
+  const range = product.gold_options?.find((option) => option.karat === karat && option.max_weight_grams != null)
   const optionGroups = [
     { label: 'Color', key: 'color', values: product.colors ?? [], selected: color },
     { label: 'Size', key: 'size', values: product.sizes ?? [], selected: size },
@@ -33,7 +35,10 @@ export function ProductOptions({ product }: { product: CatalogProduct }) {
                   type='button'
                   variant='outline'
                   aria-pressed={isSelected}
-                  onClick={() => select({ productId: product.id, [group.key]: value })}
+                  onClick={() => {
+                    const range = product.gold_options?.find((option) => option.karat === value && option.max_weight_grams != null)
+                    select({ productId: product.id, [group.key]: value, ...(group.key === 'karat' ? { goldOptionId: range?.id ?? null, weight: '1' } : {}) })
+                  }}
                   className='h-11 min-w-12 rounded-none border-gray-300 px-4 capitalize
                     hover:border-foreground hover:bg-gray-50 aria-pressed:border-foreground
                     aria-pressed:bg-secondary aria-pressed:text-primary-foreground'
@@ -45,6 +50,26 @@ export function ProductOptions({ product }: { product: CatalogProduct }) {
           </div>
         </fieldset>
       ))}
+      {range?.max_weight_grams != null ? (
+        <ProductWeightRange maximum={range.max_weight_grams} unavailable={range.available_stock === 0} />
+      ) : product.uses_gold_options && (
+        <fieldset className='flex flex-col gap-3'>
+          <legend className='pb-3 text-sm font-medium'>Weight</legend>
+          {!karat && <p className='text-sm'>Select a carat to see available weights.</p>}
+          <div className='flex flex-wrap gap-2'>
+            {product.gold_options?.filter((option) => option.karat === karat).map((option) => (
+              <Button
+                key={option.id} type='button' variant='outline' disabled={option.available_stock === 0}
+                aria-pressed={isCurrentProduct && goldOptionId === option.id}
+                onClick={() => select({ productId: product.id, goldOptionId: option.id })}
+                className='h-11 rounded-none aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground'
+              >
+                {option.weight_grams} g{option.available_stock === 0 ? ' · Sold out' : ''}
+              </Button>
+            ))}
+          </div>
+        </fieldset>
+      )}
     </div>
   )
 }

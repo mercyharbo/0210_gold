@@ -1,6 +1,6 @@
 """SQL predicates shared by public/admin reads; filtering always precedes pagination."""
 from sqlalchemy import case, func, select
-from app.models.catalog import Category, GoldRate, Product, ProductOption
+from app.models.catalog import Category, GoldRate, Product, ProductOption, GoldOption
 from app.models.commerce import Reservation
 from app.schemas.catalog_filters import AdminProductFilters, ProductFilters
 from app.services.commerce_common import now
@@ -12,7 +12,14 @@ def display_price_expression():
         ProductOption.product_id == Product.id, ProductOption.kind == "gold_karats").correlate(Product).scalar_subquery()
     gold_price = case((Product.gold_weight_grams != 0,
                       func.round(Product.gold_weight_grams * minimum_rate + Product.making_charge)), else_=None)
+    held = select(func.coalesce(func.sum(Reservation.quantity), 0)).where(
+        Reservation.gold_option_id == GoldOption.id, Reservation.status == "held",
+        Reservation.expires_at > now()).correlate(GoldOption).scalar_subquery()
+    option_price = select(func.min(func.round(GoldOption.weight_grams * GoldRate.rate))).join(
+        GoldRate, GoldRate.karat == GoldOption.karat).where(GoldOption.product_id == Product.id,
+        GoldOption.is_active.is_(True), GoldOption.stock > held).correlate(Product).scalar_subquery()
     return case((Product.pricing_type == "price_on_request", None),
+                (Product.uses_gold_options.is_(True), option_price),
                 (Product.is_gold_karat_priced.is_(True), gold_price), else_=func.round(Product.price))
 
 

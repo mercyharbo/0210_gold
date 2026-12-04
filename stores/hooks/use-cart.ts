@@ -25,19 +25,22 @@ type CartState = {
     size?: string,
     color?: string,
     karat?: string,
+    goldOptionId?: string,
+    weight?: string,
+    rangeWeight?: number,
   ) => void
-  removeItem: (productId: string, size?: string, color?: string, karat?: string) => void
-  updateQuantity: (productId: string, quantity: number, size?: string, color?: string, karat?: string) => void
+  removeItem: (productId: string, size?: string, color?: string, karat?: string, goldOptionId?: string, rangeWeight?: number) => void
+  updateQuantity: (productId: string, quantity: number, size?: string, color?: string, karat?: string, goldOptionId?: string, rangeWeight?: number) => void
   removePurchasedItems: (orderId: string, lines: PricedCartLine[]) => void
   clearCart: () => void
 }
 
-function sameSelection(item: CartItem, id: string, size?: string, color?: string, karat?: string) {
+function sameSelection(item: CartItem, id: string, size?: string, color?: string, karat?: string, goldOptionId?: string, rangeWeight?: number) {
   return (
     item.product.id === id &&
     item.selectedSize === size &&
     item.selectedColor === color &&
-    item.selectedKarat === karat
+    item.selectedKarat === karat && item.selectedGoldOptionId === goldOptionId && item.selectedRangeWeight === rangeWeight
   )
 }
 
@@ -47,7 +50,7 @@ export const useCartStore = create<CartState>()(
       items: [],
       invalidItems: 0,
       completedOrders: [],
-      addItem: (product, quantity, size, color, karat) =>
+      addItem: (product, quantity, size, color, karat, goldOptionId, weight, rangeWeight) =>
         set((state) => {
           const snapshot = {
             id: product.id,
@@ -58,7 +61,7 @@ export const useCartStore = create<CartState>()(
             imageAlt: product.imageAlt,
           }
           if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10000) return state
-          const existing = state.items.find((item) => sameSelection(item, product.id, size, color, karat))
+          const existing = state.items.find((item) => sameSelection(item, product.id, size, color, karat, goldOptionId, rangeWeight))
           return {
             items: existing
               ? state.items.map((item) =>
@@ -72,20 +75,23 @@ export const useCartStore = create<CartState>()(
                     selectedSize: size,
                     selectedColor: color,
                     selectedKarat: karat,
+                    selectedGoldOptionId: goldOptionId,
+                    selectedWeight: weight,
+                    selectedRangeWeight: rangeWeight,
                   },
                 ],
           }
         }),
-      removeItem: (id, size, color, karat) =>
+      removeItem: (id, size, color, karat, goldOptionId, rangeWeight) =>
         set((state) => ({
-          items: state.items.filter((item) => !sameSelection(item, id, size, color, karat)),
+          items: state.items.filter((item) => !sameSelection(item, id, size, color, karat, goldOptionId, rangeWeight)),
         })),
-      updateQuantity: (id, quantity, size, color, karat) =>
+      updateQuantity: (id, quantity, size, color, karat, goldOptionId, rangeWeight) =>
         set((state) => {
           if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10000) return state
           return {
             items: state.items.map((item) =>
-              sameSelection(item, id, size, color, karat) ? { ...item, quantity } : item,
+              sameSelection(item, id, size, color, karat, goldOptionId, rangeWeight) ? { ...item, quantity } : item,
             ),
           }
         }),
@@ -121,6 +127,9 @@ export const useCartStore = create<CartState>()(
           selectedSize: item.selectedSize,
           selectedColor: item.selectedColor,
           selectedKarat: item.selectedKarat,
+          selectedGoldOptionId: item.selectedGoldOptionId,
+          selectedWeight: item.selectedWeight,
+          selectedRangeWeight: item.selectedRangeWeight,
         }))
         const completed =
           'completedOrders' in saved && Array.isArray(saved.completedOrders) ? saved.completedOrders : []

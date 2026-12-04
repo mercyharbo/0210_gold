@@ -23,25 +23,25 @@ async def listing(filters: Annotated[AdminProductFilters, Query()], session: Asy
     return ApiSuccess(status=200, message="Products retrieved successfully.", data=data)
 
 @router.get("/{identifier}", response_model=ApiSuccess[ProductData], operation_id="getAdminProduct",
-            summary="Read a product for editing", description="Requires administrator. Identifier is a catalog UUID.",
+            summary="Read a product for editing", description="Requires administrator. UUID identifier. Includes uses_gold_options and confirmed gold_options with stable IDs, carat, exact gram weight, stock and stock available after holds. Legacy single-weight products remain supported.",
             responses=product_success("Product retrieved successfully."))
 async def get_product(identifier: UUID, session: AsyncSession = Depends(get_db_session)):
     return ApiSuccess(status=200, message="Product retrieved successfully.", data=await output(session, "products", await record(session, "products", str(identifier))))
 
 @router.post("", status_code=201, response_model=ApiSuccess[ProductData], operation_id="createProduct",
-             summary="Create a product", description="Requires administrator. JSON fixed or starting_from pricing only; inquiry-only writes are rejected. Starting from requires multiple gold options. Publication requires positive calculated prices and rates for every selectable karat. Images must reference completed managed uploads. Unique slugs return 409 on conflict.",
+             summary="Create a product", description="Requires administrator and cookie CSRF for browser writes. JSON fixed or starting_from pricing only. Gold-priced products require uses_gold_options=true. Configure one whole-gram range per carat (18k/22k/24k): weight_grams=1, max_weight_grams 1..999999999 and shared piece stock. Exact-weight rows remain supported for compatibility, but modes cannot be mixed. Stock/carats and exact/from presentation are derived by the backend; no making charge applies. Publication requires positive calculated prices and supplier rates for every carat. Images reference completed uploads. Invalid fields return 422 and slug conflicts return 409.",
              responses=product_success("Product created successfully.", 201))
 async def create_product(body: ProductBody, session: AsyncSession = Depends(get_db_session)):
     return ApiSuccess(status=201, message="Product created successfully.", data=await save(session, "products", body))
 
 @router.put("/{identifier}", response_model=ApiSuccess[ProductData], operation_id="replaceProduct",
-            summary="Replace a product", description="Requires administrator. Full replacement including ordered images and options. Inquiry-only legacy drafts must be corrected to supported pricing before saving. Publication validates every option's price and gold rate. Stock cannot fall below active reservations (409). Previous images remain intact if validation or saving fails.",
+            summary="Replace a product", description="Requires administrator and cookie CSRF for browser writes. Full replacement including images and gold_options. Preserve returned option IDs and expected_stock (last-read pieces); stale stock returns 409 STOCK_CHANGED. Exact options may be explicitly converted to one range per carat: base weight_grams=1, max_weight_grams a positive whole number up to 999999999, and explicitly entered shared piece stock. Never copy stock per weight. Omitted rows are retired, not deleted. Active holds block conversion, bound changes, retirement or reducing stock below held pieces (409 STOCK_RESERVED). Range mode cannot return to exact mode (409 GOLD_RANGE_LOCKED); option products cannot return to legacy shared stock (409 GOLD_MODE_LOCKED). Historical snapshots/order amounts remain unchanged. Publication requires rates for every carat; failed writes preserve previous data/images.",
             responses=product_success("Product updated successfully."))
 async def update_product(identifier: UUID, body: ProductBody, session: AsyncSession = Depends(get_db_session)):
     return ApiSuccess(status=200, message="Product updated successfully.", data=await save(session, "products", body, str(identifier)))
 
 @router.delete("/{identifier}", response_model=ApiSuccess[Deleted], operation_id="deleteProduct",
-               summary="Delete a product", description="Requires administrator. Active stock reservations return 409. Historical order snapshots are preserved. Detached images are retained for safe cleanup after 24 hours.",
+               summary="Delete a product", description="Requires administrator. Active stock reservations return 409. Weight-option products with recorded reservations/orders must be archived instead (409 ARCHIVE_REQUIRED), preserving option references. Historical order snapshots are preserved. Detached images are retained for safe cleanup after 24 hours.",
                responses=product_success("Product deleted successfully.", deleted=True))
 async def delete_product(identifier: UUID, session: AsyncSession = Depends(get_db_session)):
     return ApiSuccess(status=200, message="Product deleted successfully.", data=await remove(session, "products", str(identifier)))

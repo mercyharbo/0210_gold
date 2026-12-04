@@ -4,6 +4,7 @@ import { useAdminProductsUi } from '@/stores/admin-products-ui'
 import { useAdminOrdersUi } from '@/stores/admin-orders-ui'
 import { useAdminOrderDetailUi } from '@/stores/admin-order-detail-ui'
 import { useCatalogBrowseUi } from '@/stores/catalog-browse-ui'
+import { useAdminBannersUi } from '@/stores/admin-banners-ui'
 
 export function isUserScopedKey(key: unknown) {
   return typeof key === 'string' && /^\/api\/(auth|identity|admin|account|orders|checkout)(\/|\?|$)/.test(key)
@@ -16,4 +17,5 @@ export function resetSessionUi() {
   useAdminOrdersUi.getState().reset()
   useAdminOrderDetailUi.getState().reset()
   useCatalogBrowseUi.getState().reset()
+  useAdminBannersUi.getState().reset()
 }

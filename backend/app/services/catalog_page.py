@@ -8,6 +8,7 @@ from app.services.pricing import calculate_price
 from app.services.storage import public_url
 from app.schemas.catalog_filters import ProductFilters
 from app.services.catalog_filters import product_query, product_ordering
+from app.services.gold_options import read_options
 
 
 async def product_page(session, *, public=True, filters: ProductFilters | None = None):
@@ -26,6 +27,7 @@ async def product_page(session, *, public=True, filters: ProductFilters | None =
     categories = {row.id: row for row in (await session.scalars(select(Category).where(
         Category.id.in_({product.category_id for product in products})))).all()}
     rates = {row.karat: row.rate for row in (await session.scalars(select(GoldRate))).all()}
+    gold = await read_options(session, [product.id for product in products if product.uses_gold_options])
     items = []
     for product in products:
         data = {column.name: getattr(product, column.name) for column in product.__table__.columns}
@@ -35,6 +37,8 @@ async def product_page(session, *, public=True, filters: ProductFilters | None =
                            "position": link.position} for link, image in media if link.product_id == product.id]
         category_row = categories[product.category_id]
         data["category"] = {"name": category_row.name, "slug": category_row.slug}
-        data["display_price"] = calculate_price(product, rates, data["gold_karats"])
+        choices = [row for row in gold if row.product_id == product.id]
+        data["gold_options"] = [{key: value for key, value in vars(row).items() if key != "product_id"} for row in choices]
+        data["display_price"] = calculate_price(product, rates, data["gold_karats"], gold_options=choices)
         items.append(ProductData.model_validate(data))
     return {"items": items, "total": total, "page": page, "page_size": page_size}

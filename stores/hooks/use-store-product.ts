@@ -10,6 +10,8 @@ export function useStoreProduct() {
     size: state.size,
     color: state.color,
     karat: state.karat,
+    goldOptionId: state.goldOptionId,
+    weight: state.weight,
     select: state.select,
     reset: state.reset,
   })))

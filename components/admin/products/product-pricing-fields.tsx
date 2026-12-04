@@ -4,14 +4,18 @@ import { Controller, useFormContext, useWatch } from 'react-hook-form'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import type { ProductFormValues } from '@/lib/validations/admin-product'
+import { rangeFormOptions, type ProductFormValues } from '@/lib/validations/admin-product'
 import { productKaratOptions } from '@/lib/products/product-options'
 import { ProductInput, ProductSelect } from './product-input'
 import { ProductOptions } from './product-options'
+import { ProductGoldOptions } from './product-gold-options'
 
-export function ProductPricingFields() {
-  const { control, setValue } = useFormContext<ProductFormValues>()
+export function ProductPricingFields({ lockedGoldOptions = false, lockedRanges = false }: { lockedGoldOptions?: boolean; lockedRanges?: boolean }) {
+  const { control, setValue, getValues } = useFormContext<ProductFormValues>()
   const goldPricing = useWatch({ control, name: 'is_gold_karat_priced' })
+  const weightOptions = useWatch({ control, name: 'uses_gold_options' })
+  const weightSetup = useWatch({ control, name: 'weight_setup' })
+  const calculationMethod = !goldPricing ? 'fixed' : !weightOptions ? 'gold' : weightSetup === 'range' ? 'gold_options' : 'gold_exact'
   return (
     <Card className='gap-5 rounded-lg border border-border shadow-none ring-0'>
       <CardHeader className='border-b border-border pb-4'><CardTitle><h2 className='font-sans text-base font-semibold'>Pricing</h2></CardTitle></CardHeader>
@@ -20,27 +24,40 @@ export function ProductPricingFields() {
           <Controller name='is_gold_karat_priced' control={control} render={({ field }) => (
             <Field>
               <FieldLabel htmlFor='pricing-method'>Calculation method</FieldLabel>
-              <Select value={field.value ? 'gold' : 'fixed'} onValueChange={(value) => {
-                field.onChange(value === 'gold')
+              <Select value={calculationMethod} onValueChange={(value) => {
+                field.onChange(value !== 'fixed')
+                setValue('uses_gold_options', value === 'gold_options' || value === 'gold_exact', { shouldDirty: true })
+                if (value === 'gold_options' && weightSetup !== 'range') {
+                  setValue('gold_options', rangeFormOptions(getValues('gold_options')), { shouldDirty: true })
+                }
+                if (value === 'gold_options') setValue('weight_setup', 'range', { shouldDirty: true })
                 if (value === 'fixed') {
                   setValue('pricing_type', 'fixed', { shouldDirty: true })
                   setValue('making_charge', '0', { shouldDirty: true })
                 }
               }}>
-                <SelectTrigger id='pricing-method' ref={field.ref} size='lg' className='w-full rounded-md'><SelectValue /></SelectTrigger>
-                <SelectContent><SelectGroup><SelectItem value='fixed'>Configured price</SelectItem><SelectItem value='gold'>Manual gold rates</SelectItem></SelectGroup></SelectContent>
+                <SelectTrigger id='pricing-method' ref={field.ref} size='md' className='w-full rounded-md'><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {!lockedGoldOptions && <SelectItem value='fixed'>Configured price</SelectItem>}
+                    <SelectItem value='gold_options'>Gold by carat and weight range</SelectItem>
+                    {weightOptions && weightSetup === 'exact' && !lockedRanges && <SelectItem value='gold_exact'>Existing exact-weight options</SelectItem>}
+                    {goldPricing && !weightOptions && <SelectItem value='gold'>Legacy fixed gold weight</SelectItem>}
+                  </SelectGroup>
+                </SelectContent>
               </Select>
             </Field>
           )} />
           {!goldPricing && <ProductInput name='price' label='Price (NGN)' />}
-          <ProductInput name='gold_weight_grams' label={goldPricing ? 'Gold weight (grams)' : 'Weight (grams, optional)'} />
-          {goldPricing && <ProductInput name='making_charge' label='Making charge (NGN)' />}
-          <ProductOptions name='gold_karats' label='Karats' options={productKaratOptions} />
-          <ProductSelect name='pricing_type' label='Price presentation' placeholder='Choose price presentation' options={[
+          {!weightOptions && <ProductInput name='gold_weight_grams' label={goldPricing ? 'Gold weight (grams)' : 'Weight (grams, optional)'} />}
+          {goldPricing && !weightOptions && <ProductInput name='making_charge' label='Making charge (NGN)' />}
+          {weightOptions ? <ProductGoldOptions /> : <ProductOptions name='gold_karats' label='Karats' options={productKaratOptions} />}
+          {!weightOptions && <ProductSelect name='pricing_type' label='Price presentation' placeholder='Choose price presentation' options={[
             { value: 'fixed', label: 'Exact price' },
             ...(goldPricing ? [{ value: 'starting_from', label: 'Starting from' }] : []),
-          ]} />
-          {goldPricing && <p className='text-xs'>The server calculates weight × the selected karat rate + making charge. Publication requires valid rates for every selected karat.</p>}
+          ]} />}
+          {weightOptions && <p className='text-xs'>Price presentation is calculated automatically from the available weights.</p>}
+          {goldPricing && <p className='text-xs'>Prices use shared supplier rates. {weightOptions ? 'Weight × the selected carat rate, with no additional charge.' : 'Legacy weight × carat rate + existing making charge.'} Configure rates in Settings before publishing.</p>}
         </FieldGroup>
       </CardContent>
     </Card>

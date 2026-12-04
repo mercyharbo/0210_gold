@@ -13,9 +13,10 @@ type ImageDropzoneProps = {
   onSelect: (files: FileList | null) => void
   inputId?: string
   multiple?: boolean
+  maxSizeMiB?: number
 }
 
-export function ImageDropzone({ disabled, replacing, invalid, onSelect, inputId = 'category-image', multiple = false }: ImageDropzoneProps) {
+export function ImageDropzone({ disabled, replacing, invalid, onSelect, inputId = 'category-image', multiple = false, maxSizeMiB = 5 }: ImageDropzoneProps) {
   const input = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
   return (
@@ -50,7 +51,7 @@ export function ImageDropzone({ disabled, replacing, invalid, onSelect, inputId 
         <ImagePlus className={replacing ? 'size-5 text-gray-500' : 'size-6 text-gray-500'} aria-hidden='true' />
         <span>Drop {replacing ? 'a replacement' : multiple ? 'your images' : 'your image'} here, or <span className='font-medium text-primary underline underline-offset-4'>browse files</span></span>
       </Button>
-      <p id={`${inputId}-help`} className='text-xs'>{multiple ? 'Up to 8 JPEG, PNG, WebP or AVIF images, up to 5 MB each.' : 'One JPEG, PNG, WebP or AVIF image, up to 5 MB.'}</p>
+      <p id={`${inputId}-help`} className='text-xs'>{multiple ? `Up to 8 JPEG, PNG, WebP or AVIF images, up to ${maxSizeMiB} MiB each.` : `One JPEG, PNG, WebP or AVIF image, up to ${maxSizeMiB} MiB.`}</p>
       <Input
         id={inputId}
         ref={input}

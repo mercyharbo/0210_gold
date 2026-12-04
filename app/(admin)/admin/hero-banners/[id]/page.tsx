@@ -1,5 +1,6 @@
-import { AdminUnavailable } from '@/components/admin/admin-unavailable'
+import { BannerEditor } from '@/components/admin/banners/banner-editor'
 
-export default function Page() {
-  return <AdminUnavailable title='Edit banner' />
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  return <BannerEditor id={id} />
 }

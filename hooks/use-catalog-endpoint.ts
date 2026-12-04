@@ -1,7 +1,7 @@
 'use client'
 
 import { useApiRead } from './use-api-read'
-import type { CatalogCategory, CatalogPage, CatalogPrice, CatalogRate, CatalogSettings } from '@/types/catalog'
+import type { CatalogCategory, CatalogPage, CatalogPrice, CatalogSettings } from '@/types/catalog'
 
 export function useCatalogProducts(queryString: string, serverProductResults?: CatalogPage) {
   return useApiRead<CatalogPage>(`/api/catalog/products?${queryString}`, { initialData: serverProductResults, shouldRetryOnError: false })
@@ -24,11 +24,11 @@ export function useCatalogSettings() {
   return useApiRead<CatalogSettings>('/api/catalog/settings', { shouldRetryOnError: false })
 }
 
-export function useCatalogRates() {
-  return useApiRead<CatalogRate[]>('/api/catalog/gold-rates', { shouldRetryOnError: false })
-}
-
-export function useCatalogPrice(slug: string, karat: string | null) {
-  const query = karat ? `?karat=${encodeURIComponent(karat)}` : ''
-  return useApiRead<CatalogPrice>(`/api/catalog/products/${encodeURIComponent(slug)}/price${query}`, { shouldRetryOnError: false })
+export function useCatalogPrice(slug: string, karat: string | null, goldOptionId?: string | null, weight?: number | null, enabled = true) {
+  const params = new URLSearchParams()
+  if (karat) params.set('karat', karat)
+  if (goldOptionId) params.set('gold_option_id', goldOptionId)
+  if (weight !== undefined && weight !== null) params.set('weight_grams', String(weight))
+  const query = params.size ? `?${params}` : ''
+  return useApiRead<CatalogPrice>(enabled ? `/api/catalog/products/${encodeURIComponent(slug)}/price${query}` : null, { shouldRetryOnError: false })
 }

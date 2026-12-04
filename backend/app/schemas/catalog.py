@@ -5,6 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.schemas.catalog_options import CategoryType, ProductLabel, ProductSize, ProductColor, ProductStatus, ProductPricing
+from app.schemas.gold_options import GoldOptionBody, GoldOptionData
 
 Money = Annotated[Decimal, Field(ge=0, max_digits=16, decimal_places=2, description="NGN amount, not kobo.")]
 Karat = Literal["18k", "22k", "24k"]
@@ -56,12 +57,33 @@ class ProductFields(CatalogBody):
     making_charge: Money = Decimal(0)
     note: str | None = Field(default=None, max_length=5000)
     is_gold_karat_priced: bool = False
+    uses_gold_options: bool = Field(False, description="Explicit opt-in to per-carat/weight stock. Legacy products retain their existing single-weight behavior until conversion; active holds block conversion. Once converted, shared-stock mode cannot be restored.")
+    gold_options: list[GoldOptionBody] = Field(default_factory=list, max_length=100, description="Exact-weight rows or one whole-gram range per carat; do not mix modes. Range rows use weight_grams=1 and max_weight_grams, with shared piece stock across weights/sizes/colors. IDs retain carat/base weight; omitted rows are retired, not deleted. Active holds block conversion, retirement and bound changes. Existing IDs require expected_stock. Stock, selectable karats and price presentation are derived; no markup/making charge applies.")
     images: list[ImageInput] = Field(default_factory=list, max_length=8)
 
     @model_validator(mode="after")
     def pricing(self):
+        if self.uses_gold_options:
+            if not self.is_gold_karat_priced or not self.gold_options:
+                raise ValueError("Gold option pricing requires at least one confirmed carat/weight option.")
+            pairs = [(row.karat, row.weight_grams) for row in self.gold_options]
+            identifiers = [row.id for row in self.gold_options if row.id]
+            if len(set(pairs)) != len(pairs) or len(set(identifiers)) != len(identifiers):
+                raise ValueError("Gold combinations and option IDs must be unique.")
+            ranges = [row for row in self.gold_options if row.max_weight_grams is not None]
+            if ranges and (len(ranges) != len(self.gold_options) or len({row.karat for row in ranges}) != len(ranges)):
+                raise ValueError("Use one range per carat, without mixing ranges and exact-weight options.")
+            self.gold_karats = sorted({row.karat for row in self.gold_options})
+            self.pricing_type = "starting_from" if len(self.gold_options) > 1 or any((row.max_weight_grams or 1) > 1 for row in ranges) else "fixed"
+            self.stock = sum(row.stock for row in self.gold_options)
+            if self.stock > 2147483647:
+                raise ValueError("Combined option stock exceeds the supported stock count.")
+            self.gold_weight_grams = None
+            self.making_charge = Decimal(0)
+        elif self.gold_options:
+            raise ValueError("Enable gold option pricing before configuring weight options.")
         if self.pricing_type != "price_on_request":
-            if self.is_gold_karat_priced and (not self.gold_weight_grams or not self.gold_karats):
+            if self.is_gold_karat_priced and not self.uses_gold_options and (not self.gold_weight_grams or not self.gold_karats):
                 raise ValueError("Gold pricing requires weight and at least one karat.")
             if not self.is_gold_karat_priced and (self.price is None or self.price <= 0):
                 raise ValueError("Fixed and starting prices must be above zero.")
@@ -78,7 +100,7 @@ class ProductBody(ProductFields):
 
     @model_validator(mode="after")
     def starting_price(self):
-        if self.pricing_type == "starting_from" and (not self.is_gold_karat_priced or len(self.gold_karats) < 2):
+        if self.pricing_type == "starting_from" and (not self.is_gold_karat_priced or (not self.uses_gold_options and len(self.gold_karats) < 2)):
             raise ValueError("Starting from requires gold pricing with at least two selectable karats.")
         return self
 
@@ -87,8 +109,8 @@ class BannerBody(CatalogBody):
     title: str = Field(min_length=1, max_length=200)
     description: str = Field(min_length=1, max_length=5000)
     route: str = Field(pattern=r"^/([a-zA-Z0-9?][a-zA-Z0-9/?=&_%#.-]*)?$", max_length=300)
-    is_active: bool = True
-    sort_order: int = Field(default=0, ge=0)
+    is_active: bool = Field(default=False, description="New banners are inactive until explicitly activated and saved.")
+    sort_order: int = Field(default=0, ge=0, le=2147483647, description="Display order, ascending; ties use creation date and ID.")
     images: list[ImageInput] = Field(min_length=1, max_length=1)
 
 
@@ -115,6 +137,7 @@ class PriceData(BaseModel):
 
 
 class ProductData(ProductFields):
+    gold_options: list[GoldOptionData] = Field(default_factory=list)
     images: list[ImageData]
     id: str
     created_at: datetime

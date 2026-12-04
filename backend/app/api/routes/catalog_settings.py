@@ -33,11 +33,11 @@ async def update_settings(body: SettingsBody, session: AsyncSession = Depends(ge
     return ApiSuccess(status=200, data=body)
 
 
-@router.get("/catalog/gold-rates", response_model=ApiSuccess[list[RateData]], operation_id="getGoldRates",
-            summary="Read manually configured per-gram rates", description="Public. Empty until configured; missing karats are unavailable, never replaced with fictional default prices. UTC update timestamps.")
+@router.get("/admin/gold-rates", response_model=ApiSuccess[list[RateData]], operation_id="getGoldRates",
+            dependencies=[Depends(require_admin)], summary="Read private supplier rates", description="Administrator only. Manually configured NGN per gram for 18k/22k/24k. Empty until configured; missing karats are unavailable. UTC update timestamps. No provider sync; raw supplier rates are not public.")
 async def gold_rates(session: AsyncSession = Depends(get_db_session)):
     rows = (await session.scalars(select(GoldRate).order_by(GoldRate.karat))).all()
-    return ApiSuccess(status=200, data=[RateData(karat=row.karat, rate=row.rate, updated_at=row.updated_at) for row in rows])
+    return ApiSuccess(status=200, message="Supplier rates loaded.", data=[RateData(karat=row.karat, rate=row.rate, updated_at=row.updated_at) for row in rows])
 
 
 @router.put("/admin/gold-rates", response_model=ApiSuccess[list[RateData]], operation_id="replaceGoldRates",
@@ -51,4 +51,6 @@ async def update_rates(body: RateBody, session: AsyncSession = Depends(get_db_se
     await session.execute(delete(GoldRate))
     session.add_all(GoldRate(karat=karat, rate=rate) for karat, rate in body.rates.items())
     await session.commit()
-    return await gold_rates(session)
+    response = await gold_rates(session)
+    response.message = "Supplier rates saved."
+    return response

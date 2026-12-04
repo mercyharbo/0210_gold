@@ -22,6 +22,7 @@ export function ProfileOrderDetails({ order }: { order: AccountOrder }) {
             >
               <div className='flex min-w-0 flex-col gap-1 wrap-anywhere'>
                 <p className='font-medium'>{item.name}</p>
+                {item.weight_grams && <p className='text-xs'>Weight: {item.weight_grams} g</p>}
                 <p className='text-xs'>{[item.size, item.color, item.karat].filter(Boolean).join(' · ')}</p>
                 <p className='text-xs'>Quantity {item.quantity} · {formatServerMoney(item.unit_price)} each</p>
               </div>

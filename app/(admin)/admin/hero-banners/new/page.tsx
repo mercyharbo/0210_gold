@@ -1,5 +1,5 @@
-import { AdminUnavailable } from '@/components/admin/admin-unavailable'
+import { BannerForm } from '@/components/admin/banners/banner-form'
 
 export default function Page() {
-  return <AdminUnavailable title='Add banner' />
+  return <BannerForm />
 }

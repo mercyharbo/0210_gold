@@ -13,6 +13,7 @@ export function OrderDetailItems({ order }: { order: AdminOrder }) {
             <div className='flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4'>
               <div className='flex min-w-0 flex-col gap-2'>
                 <h3 className='text-sm font-medium wrap-anywhere'>{item.name}</h3>
+                {item.weight_grams && <p className='text-xs'>Weight: {item.weight_grams} g</p>}
                 {[item.karat, item.color, item.size].some(Boolean) && <p className='text-xs wrap-anywhere'>{[item.karat, item.color, item.size].filter(Boolean).join(' · ')}</p>}
                 <p className='text-xs'>Quantity {item.quantity} · {formatServerMoney(item.unit_price)} each</p>
               </div>

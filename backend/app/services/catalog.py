@@ -10,6 +10,7 @@ from app.schemas.catalog import BannerData, CategoryData, ProductData
 from app.services.pricing import calculate_price
 from app.services.storage import public_url
 from app.services.inventory import held_quantity
+from app.services.gold_options import read_options, save_options
 
 MODELS = {"products": Product, "categories": Category, "banners": Banner}
 LINK_FIELDS = {"products": "product_id", "categories": "category_id", "banners": "banner_id"}
@@ -48,13 +49,17 @@ async def output(session: AsyncSession, kind: str, item):
             data[field] = [option.value for option in options if option.kind == field]
         category = await session.get(Category, item.category_id)
         data["category"] = {"name": category.name, "slug": category.slug}
-        data["display_price"] = calculate_price(item, await rates(session), data["gold_karats"])
+        choices = await read_options(session, [item.id]) if item.uses_gold_options else []
+        data["gold_options"] = [{key: value for key, value in vars(row).items() if key != "product_id"} for row in choices]
+        data["display_price"] = calculate_price(item, await rates(session), data["gold_karats"], gold_options=choices)
         return ProductData.model_validate(data)
     return (CategoryData if kind == "categories" else BannerData).model_validate(data)
 
 
 async def save(session: AsyncSession, kind: str, body, identifier: str | None = None):
     if kind == "products":
+        if not identifier and body.is_gold_karat_priced and not body.uses_gold_options:
+            fail("GOLD_OPTIONS_REQUIRED", "New gold products require confirmed carat and weight options.", field="uses_gold_options")
         from app.services.catalog_publication import publication
         await publication(session, body)
     item = None
@@ -66,7 +71,7 @@ async def save(session: AsyncSession, kind: str, body, identifier: str | None = 
             if body.stock < await held_quantity(session, identifier):
                 fail("STOCK_RESERVED", "Stock cannot be reduced below active order reservations.", 409, "stock")
     previous_stock = item.stock if kind == "products" and item else None
-    data = body.model_dump(mode="json", exclude={"images", "sizes", "colors", "gold_karats"})
+    data = body.model_dump(mode="json", exclude={"images", "sizes", "colors", "gold_karats", "gold_options"})
     if kind == "products":
         category = await session.get(Category, str(body.category_id))
         if not category or (body.status == "active" and not category.is_active):
@@ -79,11 +84,14 @@ async def save(session: AsyncSession, kind: str, body, identifier: str | None = 
     ):
         fail("INVALID_MEDIA", "Use completed uploads of the correct image type.", field="images")
     item = item or MODELS[kind]()
+    previous_gold_mode = getattr(item, "uses_gold_options", False)
     for key, value in data.items():
         setattr(item, key, value)
     session.add(item)
     try:
         await session.flush()
+        if kind == "products" and (body.uses_gold_options or previous_gold_mode):
+            await save_options(session, item, body, previous_gold_mode)
         field = getattr(MediaLink, LINK_FIELDS[kind])
         await session.execute(delete(MediaLink).where(field == item.id))
         for position, image in enumerate(body.images):
@@ -102,6 +110,8 @@ async def save(session: AsyncSession, kind: str, body, identifier: str | None = 
         await session.commit()
     except IntegrityError:
         await session.rollback()
+        if kind == "banners":
+            fail("CATALOG_CONFLICT", "A referenced image changed. Refresh and try again.", 409, "images")
         fail("CATALOG_CONFLICT", "This slug is already used or a referenced record has changed.", 409, "slug")
     await session.refresh(item)
     return await output(session, kind, item)
@@ -113,6 +123,11 @@ async def remove(session: AsyncSession, kind: str, identifier: str):
         item = await session.scalar(select(Product).where(Product.id == identifier).with_for_update())
         if await held_quantity(session, identifier):
             fail("STOCK_RESERVED", "This product has active order reservations and cannot be deleted.", 409)
+        if item.uses_gold_options:
+            from app.models.commerce import Reservation
+            if await session.scalar(select(Reservation.id).where(Reservation.product_id == identifier,
+                Reservation.gold_option_id.is_not(None)).limit(1)):
+                fail("ARCHIVE_REQUIRED", "This product has recorded weight-option orders. Archive it instead of deleting it.", 409)
     try:
         await session.delete(item)
         await session.commit()

@@ -1,5 +1,6 @@
 from sqlalchemy import func, select, update
-from app.models.catalog import Product
+from collections import defaultdict
+from app.models.catalog import Product, GoldOption
 from app.models.commerce import Reservation
 from app.services.commerce_common import now, reject
 
@@ -22,9 +23,17 @@ async def release_expired(session, product_ids):
 async def reserve(session, order, quantities, products):
     await release_expired(session, products)
     for product_id, quantity in quantities.items():
-        if quantity > products[product_id].stock - await held_quantity(session, product_id):
+        option_id = product_id[1] if isinstance(product_id, tuple) else None
+        identifier = product_id[0] if option_id else product_id
+        option = await session.get(GoldOption, option_id) if option_id else None
+        held = await session.scalar(select(func.coalesce(func.sum(Reservation.quantity), 0)).where(
+            Reservation.gold_option_id == option_id, Reservation.status == "held", Reservation.expires_at > now())) if option_id else await held_quantity(session, identifier)
+        stock = option.stock if option else products[identifier].stock
+        if option_id and (not option or not option.is_active or option.product_id != identifier):
+            reject("GOLD_OPTION_UNAVAILABLE", "The selected weight is no longer available.")
+        if quantity > stock - held:
             reject("INSUFFICIENT_STOCK", "Some items no longer have enough stock. Request a new quote.")
-        session.add(Reservation(order_id=order.id, product_id=product_id, quantity=quantity,
+        session.add(Reservation(order_id=order.id, product_id=identifier, gold_option_id=option_id, quantity=quantity,
                                 status="held", expires_at=order.expires_at))
 
 
@@ -42,12 +51,24 @@ async def release_order(session, order_id):
 async def consume_order(session, order, products):
     rows = (await session.scalars(select(Reservation).where(Reservation.order_id == order.id)
                                   .with_for_update().execution_options(populate_existing=True))).all()
+    option_ids = sorted({row.gold_option_id for row in rows if row.gold_option_id})
+    options = {row.id: row for row in (await session.scalars(select(GoldOption).where(
+        GoldOption.id.in_(option_ids)).order_by(GoldOption.id).with_for_update().execution_options(populate_existing=True))).all()} if option_ids else {}
+    totals = defaultdict(int)
+    for row in rows:
+        totals[row.product_id] += row.quantity
     if not rows or order.status != "awaiting_payment" or order.expires_at <= now() or any(
         row.status != "held" or row.expires_at <= now() or row.product_id not in products or
-        products[row.product_id].stock < row.quantity for row in rows
+        products[row.product_id].stock < row.quantity or (row.gold_option_id and (
+            row.gold_option_id not in options or options[row.gold_option_id].product_id != row.product_id or
+            not options[row.gold_option_id].is_active or options[row.gold_option_id].stock < row.quantity)) for row in rows
     ):
+        return False
+    if any(identifier not in products or quantity > products[identifier].stock for identifier, quantity in totals.items()):
         return False
     for row in rows:
         products[row.product_id].stock -= row.quantity
+        if row.gold_option_id:
+            options[row.gold_option_id].stock -= row.quantity
         row.status = "consumed"
     return True

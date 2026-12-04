@@ -54,6 +54,9 @@ export function ProductForm({ product, categories }: { product?: CatalogProduct;
           if (focus && name === 'images') document.getElementById('product-images-button')?.focus()
           focus = false
         }
+        if (error.code === 'STOCK_CHANGED' && product) {
+          void mutate(`/api/admin/products/${encodeURIComponent(product.id)}`).catch(() => undefined)
+        }
       }
       toast(error instanceof Error ? error.message : 'Unable to save the product.', 'failure')
       return
@@ -93,7 +96,10 @@ export function ProductForm({ product, categories }: { product?: CatalogProduct;
               <ProductOptionalFields />
             </div>
             <div className='flex min-w-0 flex-col gap-6'>
-              <ProductPricingFields />
+              <ProductPricingFields
+                lockedGoldOptions={product?.uses_gold_options}
+                lockedRanges={product?.gold_options?.some((row) => row.max_weight_grams != null)}
+              />
               <ProductSettingsFields />
             </div>
           </fieldset>

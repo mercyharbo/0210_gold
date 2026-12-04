@@ -22,12 +22,14 @@ def test_rate_dependencies_and_publication_guard(commerce):
     commerce.call('PUT', 'admin/gold-rates', {'rates': {'18k': '100', '22k': '200'}})
     commerce.call('PUT', 'admin/gold-rates', {'rates': {'18k': '100'}}, status=409)
     commerce.call('PUT', 'admin/gold-rates', {'rates': {'18k': '100', '22k': '100'}}, status=409)
-    assert len(commerce.call('GET', 'catalog/gold-rates')['data']) == 2
+    assert len(commerce.call('GET', 'admin/gold-rates')['data']) == 2
     commerce.edit(Product, product, status='draft')
     commerce.call('PUT', 'admin/gold-rates', {'rates': {'18k': '100'}})
     body = {'name': 'QA gold pendant', 'slug': f'qa-{uuid4()}', 'category_id': commerce.category.id,
         'description': 'QA', 'status': 'active', 'stock': 1, 'is_gold_karat_priced': True,
-        'gold_weight_grams': '2', 'gold_karats': ['18k', '22k'], 'pricing_type': 'starting_from',
+        'uses_gold_options': True, 'gold_options': [
+            {'karat': '18k', 'weight_grams': '2', 'stock': 1},
+            {'karat': '22k', 'weight_grams': '2', 'stock': 1}],
         'images': [{'media_id': str(uuid4()), 'alt': 'Gold pendant'}]}
     assert commerce.call('POST', 'admin/products', body, status=422)['error']['code'] == 'GOLD_RATE_REQUIRED'
 

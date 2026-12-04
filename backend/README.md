@@ -129,8 +129,9 @@ Phase 5 product-sales APIs and their integration boundary are documented in
   `http://localhost:4000` and `http://localhost:4100`. Add the actual hosting
   origin during Phase 6. Credentials stay in FastAPI; only the storage hostname
   is used by the Next.js image configuration.
-- Public `/v1/catalog/products`, `/categories`, `/banners`, `/settings`, and
-  `/gold-rates` require no token. Products support `q`, category slug,
+- Public `/v1/catalog/products`, `/categories`, `/banners` and `/settings`
+  require no token. Raw supplier rates are private at `/v1/admin/gold-rates`;
+  the former public gold-rates route is retired. Products support `q`, category slug,
   `sort=newest|name|price_asc|price_desc`, `page`, and `page_size` (1–100).
 - `/v1/catalog/products/{slug}` returns ordered media and computed display
   pricing; its `/price?karat=18k` endpoint previews a selected karat. Draft,
@@ -138,11 +139,15 @@ Phase 5 product-sales APIs and their integration boundary are documented in
 - `/v1/admin/products`, `/categories`, and `/banners` support GET/POST,
   with GET/PUT/DELETE on `/{uuid}`. PUT is a complete replacement. All admin
   operations require a verified Neon JWT and database-owned admin role.
-- `/v1/admin/settings` and `/gold-rates` accept PUT. Rates are positive NGN
+- `/v1/admin/settings` accepts PUT; `/v1/admin/gold-rates` accepts GET/PUT. Rates are positive NGN
   per gram; omitted karats become unavailable. Fixed prices are exact configured
-  prices. Gold-rate prices are weight × rate + making charge. Decimal arithmetic
+  prices. New gold-option prices are selected weight × carat rate without markup;
+  legacy single-weight products retain their existing making charge. Decimal arithmetic
   rounds half up to whole naira. Price-on-request and missing rates return null
   amounts with explicit reason codes, never made-up fallback rates.
+  See [gold option pricing](../docs/gold-pricing.md) for migration and integration requirements.
+  Product reads now require migrations through `0010_gold_weight_ranges`; an older database can surface as a safe 503 DATABASE_UNAVAILABLE. Check Alembic revision and safe SQLSTATE diagnostics, then migrate the intended environment through its configured direct connection. Do not stamp revisions or run migrations automatically on application startup. Both gold migrations passed isolated PostgreSQL schema checks and were applied to the confirmed development/test database on 4 December 2026; other environments need independent verification. Range products configure one row per carat (base weight_grams=1, max_weight_grams and shared piece stock); cart/checkout send the selected whole weight. Existing exact products remain unchanged until explicit conversion.
+  Banner administration and the authorize/PUT/complete image protocol are documented in [admin banner management](../docs/admin-banners.md). New banners default inactive; banner images support up to 8 MiB. No real storage upload is part of the documented automated checks.
 - Upload flow: POST `/v1/admin/media/uploads` with kind, MIME type and byte
   length; PUT raw bytes to the returned five-minute URL; POST
   `/v1/admin/media/{uuid}/complete`; then save `{media_id,alt}` in the catalog
