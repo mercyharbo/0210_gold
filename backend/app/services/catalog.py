@@ -85,13 +85,15 @@ async def save(session: AsyncSession, kind: str, body, identifier: str | None = 
         fail("INVALID_MEDIA", "Use completed uploads of the correct image type.", field="images")
     item = item or MODELS[kind]()
     previous_gold_mode = getattr(item, "uses_gold_options", False)
+    previous_status = getattr(item, "status", None)
     for key, value in data.items():
         setattr(item, key, value)
     session.add(item)
     try:
         await session.flush()
         if kind == "products" and (body.uses_gold_options or previous_gold_mode):
-            await save_options(session, item, body, previous_gold_mode)
+            await save_options(session, item, body, previous_gold_mode,
+                allow_fixed=previous_status == "draft" and not body.is_gold_karat_priced)
         field = getattr(MediaLink, LINK_FIELDS[kind])
         await session.execute(delete(MediaLink).where(field == item.id))
         for position, image in enumerate(body.images):
@@ -123,11 +125,10 @@ async def remove(session: AsyncSession, kind: str, identifier: str):
         item = await session.scalar(select(Product).where(Product.id == identifier).with_for_update())
         if await held_quantity(session, identifier):
             fail("STOCK_RESERVED", "This product has active order reservations and cannot be deleted.", 409)
-        if item.uses_gold_options:
-            from app.models.commerce import Reservation
-            if await session.scalar(select(Reservation.id).where(Reservation.product_id == identifier,
-                Reservation.gold_option_id.is_not(None)).limit(1)):
-                fail("ARCHIVE_REQUIRED", "This product has recorded weight-option orders. Archive it instead of deleting it.", 409)
+        from app.models.commerce import Reservation
+        if await session.scalar(select(Reservation.id).where(Reservation.product_id == identifier,
+            Reservation.gold_option_id.is_not(None)).limit(1)):
+            fail("ARCHIVE_REQUIRED", "This product has recorded weight-option orders. Archive it instead of deleting it.", 409)
     try:
         await session.delete(item)
         await session.commit()

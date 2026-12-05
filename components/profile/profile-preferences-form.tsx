@@ -20,8 +20,9 @@ import { PreferenceCategoryOption } from './preference-category-option'
 interface ProfilePreferencesFormProps {
   categories: CatalogCategory[]
   savedIds: string[]
-  onSaved: (response: ApiResponse<PreferencesBody>) => void
+  onSaved: (response: ApiResponse<PreferencesBody>) => Promise<void> | void
   onCategoriesOutdated: () => void
+  readUnavailable?: boolean
 }
 
 const reviewMessage = 'Some selected collections are no longer available. Review them before saving.'
@@ -31,6 +32,7 @@ export function ProfilePreferencesForm({
   savedIds,
   onSaved,
   onCategoriesOutdated,
+  readUnavailable = false,
 }: ProfilePreferencesFormProps) {
   const groupRef = useRef<HTMLDivElement>(null)
   const { toast } = useToast()
@@ -44,7 +46,7 @@ export function ProfilePreferencesForm({
   })
 
   const selectedIds = useWatch({ control: form.control, name: 'categoryIds' })
-  const { isDirty, errors } = form.formState
+  const { isDirty, isSubmitting, errors } = form.formState
   const errorMessage = errors.categoryIds?.message ?? errors.categoryIds?.root?.message
 
   const activeIds = new Set(categories.map((category) => category.id))
@@ -65,7 +67,10 @@ export function ProfilePreferencesForm({
 
   function showSelectionError(message: string) {
     form.setError('categoryIds', { message })
-    groupRef.current?.querySelector<HTMLElement>('[role="checkbox"]')?.focus()
+    // Focus after submission finishes and the fieldset is enabled again.
+    setTimeout(() => {
+      groupRef.current?.querySelector<HTMLElement>('[role="checkbox"]')?.focus()
+    }, 0)
   }
 
   async function onSubmit(values: PreferencesFormValues) {
@@ -74,14 +79,15 @@ export function ProfilePreferencesForm({
       return
     }
 
+    let response: ApiResponse<PreferencesBody>
+
     try {
-      const response = await execute('put', '/account/category-preferences', {
+      response = await execute('put', '/account/category-preferences', {
         category_ids: values.categoryIds,
       })
 
       toast(response.message || 'Shopping preferences saved.', 'success')
       form.reset({ categoryIds: response.data?.category_ids ?? values.categoryIds })
-      onSaved(response)
     } catch (failure: unknown) {
       if (!(failure instanceof ApiError)) {
         toast('Unable to save your preferences. Try again.', 'failure')
@@ -100,11 +106,19 @@ export function ProfilePreferencesForm({
       }
 
       toast(failure.message, 'failure')
+      return
     }
+
+    // Refresh feedback is handled separately from a failed PUT.
+    void onSaved(response)
   }
 
   function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
-    void form.handleSubmit(onSubmit, (invalid) => {
+    if (loading || isSubmitting || readUnavailable) {
+      event.preventDefault()
+      return
+    }
+    return form.handleSubmit(onSubmit, (invalid) => {
       showSelectionError(invalid.categoryIds?.message ?? 'Check your selection.')
     })(event)
   }
@@ -115,12 +129,18 @@ export function ProfilePreferencesForm({
       className='flex flex-col gap-6'
     >
       <fieldset
-        disabled={loading}
+        disabled={loading || isSubmitting}
         aria-invalid={Boolean(errorMessage)}
         aria-describedby={errorMessage ? 'preferences-error' : undefined}
         className='flex flex-col gap-3'
       >
         <legend className='sr-only'>Jewellery collections</legend>
+
+        {categories.length === 0 && (
+          <p className='border border-gray-200 p-6 text-sm'>
+            No collections are available to choose yet.
+          </p>
+        )}
 
         <div ref={groupRef} className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
           {categories.map((category) => (
@@ -159,8 +179,8 @@ export function ProfilePreferencesForm({
         </div>
       )}
 
-      <Button type='submit' disabled={loading || !isDirty} className='self-start'>
-        {loading ? 'Saving...' : 'Save preferences'}
+      <Button type='submit' disabled={loading || isSubmitting || readUnavailable || !isDirty} className='self-start'>
+        {loading || isSubmitting ? 'Saving...' : 'Save preferences'}
       </Button>
     </form>
   )

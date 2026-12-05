@@ -17,15 +17,21 @@ async def read_options(session, product_ids):
         max_weight_grams=row.max_weight_grams, stock=row.stock, available_stock=max(0, row.stock - held)) for row, held in rows]
 
 
-async def save_options(session, product, body, previous_mode=False):
+async def save_options(session, product, body, previous_mode=False, allow_fixed=False):
     rows = list((await session.scalars(select(GoldOption).where(GoldOption.product_id == product.id)
         .order_by(GoldOption.id).with_for_update())).all())
-    if previous_mode and not body.uses_gold_options:
-        reject("GOLD_MODE_LOCKED", "Weight-option products cannot return to shared stock.", 409, "uses_gold_options")
     holds = (await session.execute(select(Reservation.gold_option_id, func.sum(Reservation.quantity)).where(
         Reservation.product_id == product.id, Reservation.status == "held", Reservation.expires_at > now()
     ).group_by(Reservation.gold_option_id))).all()
     held = dict(holds)
+    if previous_mode and not body.uses_gold_options:
+        if not allow_fixed:
+            reject("GOLD_MODE_LOCKED", "Save this gold product as a draft before switching to configured pricing.", 409, "uses_gold_options")
+        if sum(held.values()):
+            reject("STOCK_RESERVED", "Wait for pending order holds to clear before switching to configured pricing.", 409, "uses_gold_options")
+        for row in rows:
+            row.is_active = False
+        return
     was_range = any(row.is_active and row.max_weight_grams is not None for row in rows)
     is_range = any(getattr(row, "max_weight_grams", None) is not None for row in body.gold_options)
     if was_range and not is_range:

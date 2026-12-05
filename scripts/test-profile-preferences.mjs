@@ -3,60 +3,7 @@ import test from 'node:test'
 import { sourceLoader } from './helpers/load-typescript.mjs'
 import { findAll } from './helpers/profile-address-harness.mjs'
 
-const RINGS = '11111111-1111-4111-8111-111111111111'
-const CHAINS = '22222222-2222-4222-8222-222222222222'
-const RETIRED = '33333333-3333-4333-8333-333333333333'
-const categories = [
-  { id: RINGS, name: 'Rings', description: 'Gold rings' },
-  { id: CHAINS, name: 'Chains', description: null },
-]
-const find = (node, type) => findAll(node, (child) => child.type === type)[0]
-
-function harness({ selected = [RINGS] } = {}) {
-  const calls = [], toasts = [], errors = [], resets = [], saved = [], outdated = []
-  const reads = {
-    profile: { data: { data: { id: 'account-a' } } },
-    categories: { data: { data: categories }, mutate: async () => { calls.push(['categories-refresh']) } },
-    preferences: { data: { data: { category_ids: [RINGS] } },
-      mutate: async (...args) => { calls.push(['preferences-mutate', ...args]) } },
-  }
-  const request = { loading: false, execute: async (...args) => {
-    calls.push(args)
-    return { message: 'Shopping preferences saved.', data: { category_ids: args[2].category_ids } }
-  } }
-  const form = {
-    control: {}, formState: { errors: {}, isDirty: true },
-    reset: (value) => resets.push(value), clearErrors: () => {},
-    setError: (name, value) => errors.push([name, value]),
-    setValue: (...args) => calls.push(['setValue', ...args]),
-    handleSubmit: (submit) => submit,
-  }
-  const load = sourceLoader({
-    react: { useRef: () => ({ current: null }) },
-    'react-hook-form': { useForm: () => form, useWatch: () => selected },
-    '@hookform/resolvers/zod': { zodResolver: () => null },
-    '@/hooks/use-account-endpoint': {
-      useAccountProfile: () => reads.profile, useAccountPreferences: () => reads.preferences,
-    },
-    '@/hooks/use-catalog-endpoint': { useCatalogCategories: () => reads.categories },
-    '@/hooks/use-api-request': { useApiRequest: () => request },
-    '@/stores/hooks/use-toast': { useToast: () => ({ toast: (...args) => toasts.push(args) }) },
-    '@/components/ui/api-feedback': { ApiFeedback: 'ApiFeedback' },
-    '@/components/ui/button': { Button: 'Button' },
-    './profile-loading': { PreferencesLoading: 'PreferencesLoading' },
-    './preference-category-option': { PreferenceCategoryOption: 'Option' },
-    './profile-preferences-form': { ProfilePreferencesForm: function PreferencesForm() {} },
-  })
-  const { ProfilePreferencesTab } = load('components/profile/profile-preferences-tab.tsx')
-  const { ProfilePreferencesForm } = load('components/profile/profile-preferences-form.tsx')
-  const renderForm = (props = {}) => ProfilePreferencesForm({
-    categories, savedIds: [RINGS], onSaved: (response) => saved.push(response),
-    onCategoriesOutdated: () => outdated.push(true), ...props,
-  })
-  const submit = (categoryIds) => find(renderForm(), 'form').props.onSubmit({ categoryIds })
-  return { load, calls, toasts, errors, resets, saved, outdated, reads, request, form,
-    tab: () => ProfilePreferencesTab(), renderForm, submit }
-}
+import { RINGS, CHAINS, RETIRED, find, harness } from './helpers/preferences-harness.mjs'
 
 test('schemas accept an explicit empty selection and reject unsafe payloads', () => {
   const schema = sourceLoader()('lib/validations/account-preferences.ts')
@@ -89,7 +36,9 @@ test('tab separates loading, read failures and a genuine empty catalog', () => {
 
   const empty = harness()
   empty.reads.categories.data = { data: [] }
-  assert.equal(JSON.stringify(empty.tab()).includes('No collections'), true)
+  const emptyForm = findAll(empty.tab(), (node) => typeof node.type === 'function')[0]
+  assert.deepEqual(emptyForm.props.categories, [])
+  assert.equal(JSON.stringify(empty.renderForm(emptyForm.props)).includes('No collections'), true)
 
   const form = findAll(harness().tab(), (node) => typeof node.type === 'function')[0]
   assert.equal(form.key, 'account-a')
@@ -114,8 +63,9 @@ test('save sends one complete PUT, applies the returned selection and refreshes 
   assert.equal(h.saved.length, 1)
 
   const form = findAll(h.tab(), (node) => typeof node.type === 'function')[0]
-  form.props.onSaved(h.saved[0])
-  assert.deepEqual(h.calls.at(-1), ['preferences-mutate', h.saved[0], { revalidate: true }])
+  await form.props.onSaved(h.saved[0])
+  assert.deepEqual(h.calls.at(-2), ['preferences-mutate', h.saved[0], { revalidate: false }])
+  assert.deepEqual(h.calls.at(-1), ['preferences-mutate'])
   assert.equal(h.calls.filter((call) => call[0] === 'put').length, 1)
 })
 

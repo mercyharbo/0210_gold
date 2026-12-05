@@ -56,7 +56,7 @@ The public health and CSRF checks require no account or catalog changes.
 ## Featured sections are content selection
 
 Homepage featured products require `label=featured`. Featured necklaces also
-require the category slug `gold-necklaces`. A successful response with zero items
+require the category slug `necklaces`; general featured products exclude that slug. A successful response with zero items
 means no public products match those filters; it is not a connection failure.
 
 Use the existing administrator product editor to choose the intended Featured

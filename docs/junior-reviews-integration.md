@@ -1,5 +1,7 @@
 # Product and profile reviews: junior integration guide
 
+Status: product submission/public reads and profile list/edit/delete are integrated locally in PR #2, reviewed on 5 December 2026. This guide remains the contract and maintenance reference; browser and live-account verification are pending.
+
 ## 1. Access rules
 
 Anyone can read approved product reviews without signing in. Creating/editing requires a verified signed-in account with an account-owned **paid order containing that exact product**. An account alone is insufficient. Guest checkout cookies and guest purchases do not grant review eligibility, and signing in does not attach old guest purchases by email. The backend owns these checks; never grant permission from a browser flag or query parameter.
@@ -10,9 +12,11 @@ Anyone can read approved product reviews without signing in. Creating/editing re
 | --- | --- |
 | `components/catalog/product-detail.tsx` | Active product composition; already renders the new review section |
 | `components/catalog/product-reviews.tsx` | Public list, server rating summary, loading/error/empty states and pagination presentation |
-| `components/catalog/product-review-form.tsx` | Rating/comment UI and local validation; submit is deliberately disabled |
-| `components/profile/profile-reviews-tab.tsx` | Existing account review list; API integration is pending |
-| `components/profile/profile-review-dialog.tsx` | Existing edit form; API integration is pending |
+| `components/catalog/product-review-form.tsx` | Account-aware rating/comment form; owns the create/edit PUT |
+| `components/profile/profile-reviews-tab.tsx` | Paginated account review read and selected edit dialog |
+| `components/profile/profile-review-dialog.tsx` | Existing edit form; owns its PUT |
+| `components/profile/profile-review-delete.tsx` | Confirmed deletion through the existing DELETE |
+| `lib/validations/review-read.ts` | Runtime validation of public and account review reads |
 | `types/reviews.ts` | Existing aliases plus `PublicProductReviews` |
 | `types/api-schema.d.ts` | Generated backend contracts; do not edit manually |
 
@@ -67,4 +71,4 @@ Verify public anonymous reads; rejected guest and non-purchaser writes; successf
 
 Keep account pages noindex and excluded from analytics. Preserve product metadata/indexing and existing consent-aware product events; add no review analytics, invented structured ratings or customer content in analytics. Types were regenerated locally with the backend preparation; after future schema changes use the current backend's OpenAPI and `npm.cmd run api:types`, never manual declaration edits.
 
-This preparation connects tracking only. Product/profile review requests remain unconnected until this handoff is implemented. No real customer writes, provider calls, live moderation workflow, remote database concurrency or deployed behavior were verified.
+Tracking and product/profile review requests are now integrated locally. No real customer writes, provider calls, live moderation workflow, remote database concurrency or deployed behavior were verified by these mocked checks.

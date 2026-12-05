@@ -1,6 +1,6 @@
 # Shopping preferences: frontend handoff
 
-The backend is ready for integration. This task did not connect the preferences form. Follow `AGENTS.md`, use the `nextjs-api-state` skill, and retain the existing preferences layout.
+The preferences form is integrated locally following the two-read approach below. The feature branch was reviewed on 5 December 2026, with additional draft-preservation, authorization and refresh-recovery checks. Follow `AGENTS.md`, use the `nextjs-api-state` skill, and retain the existing preferences layout. Browser and live-account verification remain pending.
 
 ## 1. Understand the two reads
 

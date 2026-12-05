@@ -6,9 +6,10 @@ import { formatOrderDate } from '@/lib/commerce/account-orders'
 import type { PublicProductReviews } from '@/types/reviews'
 import { ReviewPagination } from './review-pagination'
 
-export function ProductReviewList({ reviewResults, isLoading = false, errorMessage, onRetry, onPageChange }: {
+export function ProductReviewList({ reviewResults, isLoading = false, isRetrying = false, errorMessage, onRetry, onPageChange }: {
   reviewResults?: PublicProductReviews
   isLoading?: boolean
+  isRetrying?: boolean
   errorMessage?: string
   onRetry?: () => void
   onPageChange?: (page: number) => void
@@ -28,7 +29,7 @@ export function ProductReviewList({ reviewResults, isLoading = false, errorMessa
         </div>
       )}
 
-      <ApiFeedback error message={errorMessage} onRetry={onRetry} isRetrying={isLoading} />
+      <ApiFeedback error message={errorMessage} onRetry={onRetry} isRetrying={isRetrying} />
 
       {reviewResults && reviewResults.items.length > 0 && (
         <div className='grid min-w-0 gap-4 md:grid-cols-2'>

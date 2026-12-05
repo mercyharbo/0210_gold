@@ -352,7 +352,10 @@ export interface paths {
          * Search published products
          * @description Public; no login required. Only active products in active categories.
          *     All filters are optional, single-valued and combined with AND before counting or
-         *     pagination. `category` is an exact slug; `q` searches product names literally,
+         *     pagination. `category` is an exact slug; `exclude_category` excludes an exact
+         *     category slug before counting/pagination. Both together use AND; matching slugs
+         *     return an empty page. An unknown excluded slug excludes nothing.
+         *     `q` searches product names literally,
          *     ignoring case. Option filters require membership without duplicating products.
          *     Price bounds are inclusive NGN amounts (not kobo), compared to the same rounded
          *     display price returned in each item. Gold products use their lowest priced
@@ -370,6 +373,7 @@ export interface paths {
          *     are ignored for compatibility. Existing requests without filters are unchanged.
          *
          *     Example: `?category=gold-necklaces&label=featured&sort=newest&page_size=4`.
+         *     Example: `?exclude_category=necklaces&label=featured&sort=newest&page_size=4`.
          *     Example: `?min_price=50000&max_price=200000&gold_karat=18k&in_stock=true`.
          *
          *     Admin-only filters such as `status` and `category_active` are not supported here
@@ -479,7 +483,10 @@ export interface paths {
          *     CSRF token. Includes unpublished products and inactive categories by default.
          *
          *     All filters are optional, single-valued and combined with AND before counting or
-         *     pagination. `category` is an exact slug; `q` searches product names literally,
+         *     pagination. `category` is an exact slug; `exclude_category` excludes an exact
+         *     category slug before counting/pagination. Both together use AND; matching slugs
+         *     return an empty page. An unknown excluded slug excludes nothing.
+         *     `q` searches product names literally,
          *     ignoring case. Option filters require membership without duplicating products.
          *     Price bounds are inclusive NGN amounts (not kobo), compared to the same rounded
          *     display price returned in each item. Gold products use their lowest priced
@@ -497,6 +504,7 @@ export interface paths {
          *     are ignored for compatibility. Existing requests without filters are unchanged.
          *
          *     Example: `?category=gold-necklaces&label=featured&sort=newest&page_size=4`.
+         *     Example: `?exclude_category=necklaces&label=featured&sort=newest&page_size=4`.
          *     Example: `?min_price=50000&max_price=200000&gold_karat=18k&in_stock=true`.
          *
          *     Admin-only filters: `status`, `category_active`, `stock_min`, `stock_max`,
@@ -533,7 +541,7 @@ export interface paths {
         get: operations["getAdminProduct"];
         /**
          * Replace a product
-         * @description Requires administrator and cookie CSRF for browser writes. Full replacement including images and gold_options. Preserve returned option IDs and expected_stock (last-read pieces); stale stock returns 409 STOCK_CHANGED. Exact options may be explicitly converted to one range per carat: base weight_grams=1, max_weight_grams a positive whole number up to 999999999, and explicitly entered shared piece stock. Never copy stock per weight. Omitted rows are retired, not deleted. Active holds block conversion, bound changes, retirement or reducing stock below held pieces (409 STOCK_RESERVED). Range mode cannot return to exact mode (409 GOLD_RANGE_LOCKED); option products cannot return to legacy shared stock (409 GOLD_MODE_LOCKED). Historical snapshots/order amounts remain unchanged. Publication requires rates for every carat; failed writes preserve previous data/images.
+         * @description Requires administrator and cookie CSRF for browser writes. Full replacement including images and gold_options. Preserve returned option IDs and expected_stock; stale stock returns 409 STOCK_CHANGED. Exact options may convert to one range per carat (weight_grams=1, max_weight_grams 1..999999999 and explicit shared piece stock). Saved gold drafts may switch to configured price: is_gold_karat_priced=false, uses_gold_options=false, positive NGN price, explicit stock and empty gold_options. Unexpired holds block the switch (409 STOCK_RESERVED). Active/archived gold records must first be saved as drafts (409 GOLD_MODE_LOCKED); submitting draft status and a mode change together does not bypass this. Old options are retired, not deleted; historical snapshots/order amounts and reservation references remain unchanged. Range-to-exact gold conversion remains blocked (409 GOLD_RANGE_LOCKED). Active holds block bound changes/retirement or stock below holds. Publication validates every price/rate; failed writes preserve data/images.
          */
         put: operations["replaceProduct"];
         post?: never;
@@ -3638,7 +3646,7 @@ export interface components {
             is_gold_karat_priced: boolean;
             /**
              * Uses Gold Options
-             * @description Explicit opt-in to per-carat/weight stock. Legacy products retain their existing single-weight behavior until conversion; active holds block conversion. Once converted, shared-stock mode cannot be restored.
+             * @description Explicit opt-in to gold option/range stock. Legacy products retain their mode until conversion. A previously saved draft can switch to configured pricing with a positive price, explicit shared piece stock and no unexpired holds; old options are retired, not deleted. Active gold records must first be saved as drafts.
              * @default false
              */
             uses_gold_options: boolean;
@@ -3709,7 +3717,7 @@ export interface components {
             is_gold_karat_priced: boolean;
             /**
              * Uses Gold Options
-             * @description Explicit opt-in to per-carat/weight stock. Legacy products retain their existing single-weight behavior until conversion; active holds block conversion. Once converted, shared-stock mode cannot be restored.
+             * @description Explicit opt-in to gold option/range stock. Legacy products retain their mode until conversion. A previously saved draft can switch to configured pricing with a positive price, explicit shared piece stock and no unexpired holds; old options are retired, not deleted. Active gold records must first be saved as drafts.
              * @default false
              */
             uses_gold_options: boolean;
@@ -7152,6 +7160,8 @@ export interface operations {
                 q?: string;
                 /** @description Exact category slug, for example gold-necklaces. */
                 category?: string | null;
+                /** @description Exclude this exact category slug before counting and pagination. Omitted excludes no categories. */
+                exclude_category?: string | null;
                 /** @description Exact category type. */
                 category_type?: ("Fashion" | "Gold" | "Accessories" | "Bags" | "Footwear" | "Modest Wear") | null;
                 /** @description Exact merchandising label; omitted includes unlabeled products. */
@@ -8027,6 +8037,8 @@ export interface operations {
                 q?: string;
                 /** @description Exact category slug, for example gold-necklaces. */
                 category?: string | null;
+                /** @description Exclude this exact category slug before counting and pagination. Omitted excludes no categories. */
+                exclude_category?: string | null;
                 /** @description Exact category type. */
                 category_type?: ("Fashion" | "Gold" | "Accessories" | "Bags" | "Footwear" | "Modest Wear") | null;
                 /** @description Exact merchandising label; omitted includes unlabeled products. */
@@ -8733,22 +8745,12 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
+            /** @description Pricing mode, reserved stock, stale stock, slug or reference conflict. */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 409,
-                     *       "error": {
-                     *         "code": "CATALOG_CONFLICT",
-                     *         "message": "Slug, referenced record, reserved stock or active-product rate requirements conflict with this change."
-                     *       }
-                     *     }
-                     */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };

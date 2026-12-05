@@ -25,11 +25,11 @@ export function ReviewFields({ form, idPrefix }: {
       >
         <legend className='pb-3 text-sm font-medium'>Your rating</legend>
 
-        <div className='flex flex-wrap'>
+        <div className='flex flex-wrap gap-2'>
           {[1, 2, 3, 4, 5].map((value) => (
             <label
               key={value}
-              className='relative flex size-7 cursor-pointer items-center justify-center hover:bg-gray-50 has-focus-visible:ring-2 has-focus-visible:ring-primary has-disabled:cursor-not-allowed has-disabled:opacity-60'
+              className='relative flex size-11 cursor-pointer items-center justify-center hover:bg-gray-50 has-focus-visible:ring-2 has-focus-visible:ring-primary has-disabled:cursor-not-allowed has-disabled:opacity-60'
             >
               <input
                 type='radio'

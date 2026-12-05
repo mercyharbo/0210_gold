@@ -10,6 +10,7 @@ import type { AccountOrderPage } from '@/types/account'
 import { accountOrderPageSchema } from '@/lib/validations/account-order'
 import { accountReviewsKey } from '@/lib/reviews/review-reads'
 import type { AccountReviewPage } from '@/types/reviews'
+import { accountReviewPageSchema } from '@/lib/validations/review-read'
 
 export const accountProfileKey = '/api/account/profile'
 export const accountWishlistKey = '/api/account/wishlist'
@@ -55,6 +56,7 @@ export function useAccountPreferences() {
 
 export function useAccountReviews(page = 1) {
   return useApiRead<AccountReviewPage>(`${accountReviewsKey}?page=${page}&page_size=24`, {
+    schema: accountReviewPageSchema,
     shouldRetryOnError: false,
   })
 }

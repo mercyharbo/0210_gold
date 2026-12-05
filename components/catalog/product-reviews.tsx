@@ -3,6 +3,7 @@
 import { useState } from 'react'
 
 import { useProductReviews } from '@/hooks/use-catalog-endpoint'
+import { useAccountProfile } from '@/hooks/use-account-endpoint'
 import { ProductReviewForm } from './product-review-form'
 import { ProductReviewList } from './product-review-list'
 
@@ -15,6 +16,7 @@ export function ProductReviews({ productId, productSlug }: {
   const page = selectedPage.slug === productSlug ? selectedPage.page : 1
 
   const { data, error, isLoading, isValidating, mutate } = useProductReviews(productSlug, page)
+  const account = useAccountProfile()
 
   return (
     <section aria-labelledby='product-reviews-heading' className='flex min-w-0 flex-col gap-6 border-t border-gray-200 pt-8'>
@@ -25,13 +27,14 @@ export function ProductReviews({ productId, productSlug }: {
 
       <ProductReviewList
         reviewResults={data?.data}
-        isLoading={isLoading || isValidating}
+        isLoading={isLoading}
+        isRetrying={isValidating}
         errorMessage={error?.message}
-        onRetry={() => void mutate()}
+        onRetry={() => void mutate().catch(() => undefined)}
         onPageChange={(nextPage) => setSelectedPage({ slug: productSlug, page: nextPage })}
       />
 
-      <ProductReviewForm productId={productId} />
+      <ProductReviewForm key={`${productId}:${account.data?.data?.id ?? 'guest'}`} productId={productId} />
     </section>
   )
 }

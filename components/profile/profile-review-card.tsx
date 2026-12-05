@@ -11,7 +11,7 @@ export function ProfileReviewCard({ review, onEdit }: { review: ProfileReview; o
     <article className='flex min-w-0 flex-col gap-4 border border-gray-200 p-5 sm:p-6'>
       <div className='flex flex-wrap items-start justify-between gap-3'>
         <div className='flex min-w-0 flex-col gap-2'>
-          <h3 className='wrap-break-word text-sm font-medium'>
+          <h3 className='wrap-anywhere text-sm font-medium'>
             {review.product ? (
               <Link href={`/products/${review.product.slug}`} className='hover:text-primary'>
                 {review.product.name}
@@ -35,7 +35,7 @@ export function ProfileReviewCard({ review, onEdit }: { review: ProfileReview; o
         ))}
       </div>
 
-      <p className='whitespace-pre-line wrap-break-word text-sm leading-7'>{review.comment}</p>
+      <p className='whitespace-pre-line wrap-anywhere text-sm leading-7'>{review.comment}</p>
 
       <div className='flex flex-wrap gap-3'>
         <Button type='button' variant='outline' onClick={onEdit} className='rounded-none'>

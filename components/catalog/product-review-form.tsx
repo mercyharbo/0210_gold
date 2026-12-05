@@ -33,9 +33,11 @@ export function ProductReviewForm({ productId }: { productId: string }) {
   })
 
   const accountStatus = account.error?.status
-  const isSignedIn = Boolean(account.data?.data) && !account.error
+  const isSignedIn = Boolean(account.data?.data) && accountStatus !== 401 && accountStatus !== 403
 
   async function onSubmit(values: ReviewFormValues) {
+    if (loading || account.error || !account.data?.data) return
+
     let savedReview: AccountReview | undefined
 
     try {
@@ -93,7 +95,7 @@ export function ProductReviewForm({ productId }: { productId: string }) {
         <ApiFeedback
           error
           message={account.error.message}
-          onRetry={() => void account.mutate()}
+          onRetry={() => void account.mutate().catch(() => undefined)}
           isRetrying={account.isValidating}
         />
       )}
@@ -108,7 +110,7 @@ export function ProductReviewForm({ productId }: { productId: string }) {
             <ReviewFields form={form} idPrefix={id} />
           </fieldset>
 
-          <Button type='submit' disabled={loading} className='self-start rounded-none'>
+          <Button type='submit' disabled={loading || Boolean(account.error)} className='self-start rounded-none'>
             {loading ? 'Submitting...' : 'Submit review'}
           </Button>
         </form>

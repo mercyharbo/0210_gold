@@ -18,7 +18,8 @@ export function ProfileReviewsTab() {
   const [editingReviewId, setEditingReviewId] = useState<string | null>(null)
   const { data, error, isLoading, isValidating, mutate } = useAccountReviews(page)
 
-  const reviewPage = data?.data
+  const sessionRejected = error?.status === 401 || error?.status === 403
+  const reviewPage = sessionRejected ? undefined : data?.data
   const editingReview = reviewPage?.items.find((review) => review.id === editingReviewId)
 
   return (
@@ -43,7 +44,7 @@ export function ProfileReviewsTab() {
         <ApiFeedback
           error
           message={error.message}
-          onRetry={() => void mutate()}
+          onRetry={() => void mutate().catch(() => undefined)}
           isRetrying={isValidating}
         />
       )}
@@ -83,7 +84,7 @@ export function ProfileReviewsTab() {
           page={reviewPage.page}
           pageSize={reviewPage.page_size}
           total={reviewPage.total}
-          disabled={isValidating}
+          disabled={isLoading}
           onPageChange={setPage}
         />
       )}

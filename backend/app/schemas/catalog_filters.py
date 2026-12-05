@@ -19,6 +19,7 @@ class ProductFilters(BaseModel):
     model_config = ConfigDict(extra="ignore")
     q: str = Field(default="", max_length=100, description="Case-insensitive product-name substring; %, _ and backslashes are literal characters.")
     category: str | None = Field(default=None, max_length=180, description="Exact category slug, for example gold-necklaces.")
+    exclude_category: str | None = Field(default=None, max_length=180, description="Exclude this exact category slug before counting and pagination. Omitted excludes no categories.")
     category_type: CategoryType | None = Field(default=None, description="Exact category type.")
     label: ProductLabel | None = Field(default=None, description="Exact merchandising label; omitted includes unlabeled products.")
     min_price: Money | None = Field(default=None, description="Inclusive minimum NGN price, not kobo; compared to the whole-NGN display price. Unavailable prices are excluded.")

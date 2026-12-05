@@ -3,7 +3,10 @@ from app.api.catalog_docs import ERRORS
 
 FILTER_DESCRIPTION = """
 All filters are optional, single-valued and combined with AND before counting or
-pagination. `category` is an exact slug; `q` searches product names literally,
+pagination. `category` is an exact slug; `exclude_category` excludes an exact
+category slug before counting/pagination. Both together use AND; matching slugs
+return an empty page. An unknown excluded slug excludes nothing.
+`q` searches product names literally,
 ignoring case. Option filters require membership without duplicating products.
 Price bounds are inclusive NGN amounts (not kobo), compared to the same rounded
 display price returned in each item. Gold products use their lowest priced
@@ -21,6 +24,7 @@ Invalid values/ranges return 422 with `error.fieldErrors`. Unknown query names
 are ignored for compatibility. Existing requests without filters are unchanged.
 
 Example: `?category=gold-necklaces&label=featured&sort=newest&page_size=4`.
+Example: `?exclude_category=necklaces&label=featured&sort=newest&page_size=4`.
 Example: `?min_price=50000&max_price=200000&gold_karat=18k&in_stock=true`.
 """
 PUBLIC_DESCRIPTION = "Public; no login required. Only active products in active categories. " + FILTER_DESCRIPTION + """
