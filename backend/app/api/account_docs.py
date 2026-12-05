@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.commerce_docs import RESPONSES
 from app.db.session import get_db_session
 from app.models.profile import Profile
+from app.schemas.envelope import ApiFailure
 from app.services.identity import current_profile, require_admin
 
 Session = Annotated[AsyncSession, Depends(get_db_session)]
@@ -15,12 +16,19 @@ ERRORS = {key: value for key, value in RESPONSES.items() if key not in (400, 413
 
 PRIVATE = "Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. "
 ACCOUNT_MESSAGES = {
+    "listAdminCustomers": "Customers loaded.",
+    "getAdminCustomer": "Customer loaded.",
     "transitionOrderFulfilment": "Order delivery status updated.",
     "getCategoryPreferences": "Shopping preferences loaded.",
     "replaceCategoryPreferences": "Shopping preferences saved.",
     "listOwnedOrderHistory": "Order history loaded.",
 }
 ADMIN = "Requires a verified Neon identity and database-owned admin or super_admin role. "
+
+CUSTOMER_NOT_FOUND = {"model": ApiFailure, "description": "Missing or non-customer identity; no administrator profile is returned.",
+    "content": {"application/json": {"example": {
+        "success": False, "status": 404, "error": {"code": "CUSTOMER_NOT_FOUND", "message": "Customer was not found."},
+    }}}}
 
 PROFILE_UPDATE_EXAMPLE = {
     "success": True, "status": 200, "message": "Profile updated successfully.",

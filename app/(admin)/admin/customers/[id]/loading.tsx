@@ -1,5 +1,5 @@
-import { AdminUnavailableLoading } from '@/components/admin/loading/admin-unavailable-loading'
+import { CustomersLoading } from '@/components/admin/customers/customers-loading'
 
 export default function Loading() {
-  return <AdminUnavailableLoading title='Customer details' />
+  return <CustomersLoading detail />
 }

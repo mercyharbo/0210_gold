@@ -49,7 +49,7 @@ async def page_rows(session, query, page, page_size):
 
 async def customer_summary(session, identifier):
     profile = await session.get(Profile, identifier)
-    if not profile:
+    if not profile or profile.role != "customer":
         reject("CUSTOMER_NOT_FOUND", "Customer was not found.", 404)
     count = await session.scalar(select(func.count()).select_from(Order).where(Order.customer_id == identifier))
     paid_count, total = (await session.execute(select(func.count(), func.coalesce(func.sum(Order.total), 0))

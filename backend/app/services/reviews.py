@@ -1,5 +1,5 @@
 from decimal import Decimal, ROUND_HALF_UP
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from app.models.account import Review
 from app.models.catalog import Category, Product
 from app.models.commerce import Order, OrderItem
@@ -8,6 +8,7 @@ from app.schemas.reviews import AdminReviewData, PublicReview, ReviewData
 from app.services.account import page_rows
 from app.services.commerce_common import advisory, reject
 from app.services.notifications import admins, emit
+from app.services.review_admin import admin_review_data
 
 
 def data(row, admin=False):
@@ -49,14 +50,24 @@ async def remove(session, customer_id, product_id):
     return {"deleted": True}
 
 
-async def listing(session, page, page_size, customer_id=None, status=None, admin=False):
+async def listing(session, page, page_size, customer_id=None, status=None, admin=False, q=None, rating=None):
     query = select(Review)
     if customer_id:
         query = query.where(Review.customer_id == customer_id)
     if status:
         query = query.where(Review.status == status)
+    if admin and rating is not None:
+        query = query.where(Review.rating == rating)
+    if admin and q and q.strip():
+        value = q.strip().replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
+        pattern = f"%{value}%"
+        query = query.outerjoin(Profile, Review.customer_id == Profile.id).outerjoin(Product, Review.product_id == Product.id)
+        query = query.where(or_(*(field.ilike(pattern, escape='\\') for field in (
+            Review.comment, Profile.name, Profile.first_name, Profile.last_name,
+            func.coalesce(Profile.first_name, '') + ' ' + func.coalesce(Profile.last_name, ''),
+            Profile.email, Product.name))))
     rows, meta = await page_rows(session, query.order_by(Review.created_at.desc(), Review.id), page, page_size)
-    return {**meta, "items": [data(row, admin) for row in rows]}
+    return {**meta, "items": await admin_review_data(session, rows) if admin else [data(row) for row in rows]}
 
 
 async def public_listing(session, slug, page, page_size):
@@ -95,4 +106,4 @@ async def moderate(session, identifiers, body, actor_id):
     await session.commit()
     for row in rows:
         await session.refresh(row)
-    return [data(row, True) for row in rows]
+    return await admin_review_data(session, rows)

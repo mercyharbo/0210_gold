@@ -1299,8 +1299,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Inspect reviews awaiting moderation
-         * @description Requires a verified Neon identity and database-owned admin or super_admin role. Newest first, optional status filter. Private moderation notes are administrator-only.
+         * Search and inspect reviews
+         * @description Requires a verified Neon identity and database-owned admin or super_admin role. Newest first with ID tie-breaker. Optional status, exact rating and literal case-insensitive q over comment, current reviewer name/email or product name; filters combine before counting/pagination. Current customer/product summaries and private notes are administrator-only. Null summaries/thumbnails mean unavailable metadata, not historical snapshots.
          */
         get: operations["listModerationReviews"];
         put?: never;
@@ -1326,7 +1326,7 @@ export interface paths {
         head?: never;
         /**
          * Approve or reject a review
-         * @description Requires a verified Neon identity and database-owned admin or super_admin role. JSON status approved/rejected and optional private moderation_note. Records moderator and notifies the customer without disclosing the note. Identical retry causes no additional notification.
+         * @description Requires a verified Neon identity and database-owned admin or super_admin role. Cookie writes require trusted Origin and X-CSRF-Token. Path uses review UUID, not product ID. JSON status approved/rejected and optional private moderation_note, at most 2000 trimmed characters; omitted or null clears the note. Records moderator and notifies the customer without disclosing the note. Identical retry causes no additional notification. Returns current customer/product summaries; 404 REVIEW_NOT_FOUND for missing reviews. No customer comment editing or deletion.
          */
         patch: operations["moderateProductReview"];
         trace?: never;
@@ -1342,7 +1342,7 @@ export interface paths {
         put?: never;
         /**
          * Moderate up to 100 reviews atomically
-         * @description Requires a verified Neon identity and database-owned admin or super_admin role. JSON unique review_ids plus status/note. All IDs must exist; otherwise 404 and no change. Stable locking order; repeat decisions are harmless.
+         * @description Requires a verified Neon identity and database-owned admin or super_admin role. Cookie writes require trusted Origin and X-CSRF-Token. JSON 1–100 unique review UUIDs plus status approved/rejected and optional private note, at most 2000 trimmed characters; omitted/null clears the note. All IDs must exist; otherwise 404 REVIEW_NOT_FOUND and no change. Stable locking order; repeat decisions are harmless. Returns enriched administrator review records. Notes never appear in customer notifications or public responses.
          */
         post: operations["bulkModerateProductReviews"];
         delete?: never;
@@ -1480,7 +1480,7 @@ export interface paths {
         };
         /**
          * Search customer profiles and order summaries
-         * @description Requires a verified Neon identity and database-owned admin or super_admin role. Read-only customer directory. Search q matches name, email or phone literally, case-insensitively. Newest first. No identity credentials, password access or role mutations.
+         * @description Requires a verified Neon identity and database-owned admin or super_admin role. Read-only customer-role profiles. Search q matches name, email or phone literally, case-insensitively. Newest joined first with ID tie-breaker. order_count includes all account-owned orders; paid_order_count and paid_total use currently paid account orders, including delivery. NGN amounts are two-decimal strings. Guest orders are not attached by email. No identity credentials, password access or role mutations.
          */
         get: operations["listAdminCustomers"];
         put?: never;
@@ -1500,7 +1500,7 @@ export interface paths {
         };
         /**
          * Read a customer profile and order summary
-         * @description Requires a verified Neon identity and database-owned admin or super_admin role. Identity ID is an opaque string, not necessarily UUID. No body. Paid total is a two-decimal NGN string; order records remain accessible through the admin order API.
+         * @description Requires a verified Neon identity and database-owned admin or super_admin role. Identity ID is an opaque string, not necessarily UUID. Missing and non-customer profiles return 404 CUSTOMER_NOT_FOUND. No body. Paid total is a two-decimal NGN string including delivery; guest orders are excluded. Read paginated account-owned orders using GET /v1/admin/orders?customer_id={identifier}.
          */
         get: operations["getAdminCustomer"];
         put?: never;
@@ -1970,6 +1970,10 @@ export interface components {
             moderation_note: string | null;
             /** Moderated By */
             moderated_by: string | null;
+            /** @description Current customer summary, administrator-only; null if unavailable. */
+            customer?: components["schemas"]["ReviewCustomer"] | null;
+            /** @description Current product summary, administrator-only; null if unavailable. */
+            product?: components["schemas"]["ReviewProduct"] | null;
         };
         /** AdminTransitionData */
         AdminTransitionData: {
@@ -4001,6 +4005,21 @@ export interface components {
             /** Comment */
             comment: string;
         };
+        /** ReviewCustomer */
+        ReviewCustomer: {
+            /**
+             * Id
+             * @description Opaque customer identity ID.
+             */
+            id: string;
+            /**
+             * Name
+             * @description Current profile name; may be empty when unavailable.
+             */
+            name: string;
+            /** Email */
+            email: string;
+        };
         /** ReviewData */
         ReviewData: {
             /** Rating */
@@ -4032,6 +4051,22 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** ReviewProduct */
+        ReviewProduct: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /**
+             * Image Url
+             * @description Current catalog thumbnail, not a purchase-time snapshot.
+             */
+            image_url: string | null;
+            /** Image Alt */
+            image_alt: string | null;
         };
         /** SessionData */
         SessionData: {
@@ -18285,6 +18320,8 @@ export interface operations {
                 /** @description Items per page; maximum 100. */
                 page_size?: number;
                 status?: ("pending" | "approved" | "rejected") | null;
+                q?: string | null;
+                rating?: number | null;
             };
             header?: never;
             path?: never;
@@ -18302,7 +18339,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Reviews loaded.",
                      *       "data": {
                      *         "items": [
                      *           {
@@ -18316,7 +18353,19 @@ export interface operations {
                      *             "updated_at": "2026-11-18T12:00:00Z",
                      *             "customer_id": "identity_example",
                      *             "moderation_note": null,
-                     *             "moderated_by": null
+                     *             "moderated_by": null,
+                     *             "customer": {
+                     *               "id": "identity_example",
+                     *               "name": "Ada James",
+                     *               "email": "ada@example.com"
+                     *             },
+                     *             "product": {
+                     *               "id": "00000000-0000-4000-8000-000000000001",
+                     *               "name": "Gold pendant",
+                     *               "slug": "gold-pendant",
+                     *               "image_url": null,
+                     *               "image_alt": null
+                     *             }
                      *           }
                      *         ],
                      *         "total": 1,
@@ -18491,7 +18540,9 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                /** @description Required trusted origin with cookie authentication. */
+                Origin?: string;
+                /** @description Required with cookie authentication; supplied automatically by useApiRequest. */
                 "X-CSRF-Token"?: string;
             };
             path: {
@@ -18521,7 +18572,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Review moderation saved.",
                      *       "data": {
                      *         "rating": 5,
                      *         "comment": "The pendant matches the description and arrived safely.",
@@ -18533,7 +18584,19 @@ export interface operations {
                      *         "updated_at": "2026-11-18T12:00:00Z",
                      *         "customer_id": "identity_example",
                      *         "moderation_note": null,
-                     *         "moderated_by": "admin_example"
+                     *         "moderated_by": "admin_example",
+                     *         "customer": {
+                     *           "id": "identity_example",
+                     *           "name": "Ada James",
+                     *           "email": "ada@example.com"
+                     *         },
+                     *         "product": {
+                     *           "id": "00000000-0000-4000-8000-000000000001",
+                     *           "name": "Gold pendant",
+                     *           "slug": "gold-pendant",
+                     *           "image_url": null,
+                     *           "image_alt": null
+                     *         }
                      *       }
                      *     }
                      */
@@ -18578,7 +18641,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The requested resource was not found or does not belong to this customer. */
+            /** @description One or more review UUIDs do not exist; no moderation changes are saved. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -18589,8 +18652,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 404,
                      *       "error": {
-                     *         "code": "ORDER_NOT_FOUND",
-                     *         "message": "The requested resource was not found or does not belong to this customer."
+                     *         "code": "REVIEW_NOT_FOUND",
+                     *         "message": "One or more reviews were not found."
                      *       }
                      *     }
                      */
@@ -18703,7 +18766,9 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                /** @description Required trusted origin with cookie authentication. */
+                Origin?: string;
+                /** @description Required with cookie authentication; supplied automatically by useApiRequest. */
                 "X-CSRF-Token"?: string;
             };
             path?: never;
@@ -18733,7 +18798,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Review moderation saved.",
                      *       "data": [
                      *         {
                      *           "rating": 5,
@@ -18746,7 +18811,19 @@ export interface operations {
                      *           "updated_at": "2026-11-18T12:00:00Z",
                      *           "customer_id": "identity_example",
                      *           "moderation_note": null,
-                     *           "moderated_by": "admin_example"
+                     *           "moderated_by": "admin_example",
+                     *           "customer": {
+                     *             "id": "identity_example",
+                     *             "name": "Ada James",
+                     *             "email": "ada@example.com"
+                     *           },
+                     *           "product": {
+                     *             "id": "00000000-0000-4000-8000-000000000001",
+                     *             "name": "Gold pendant",
+                     *             "slug": "gold-pendant",
+                     *             "image_url": null,
+                     *             "image_alt": null
+                     *           }
                      *         }
                      *       ]
                      *     }
@@ -18792,7 +18869,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The requested resource was not found or does not belong to this customer. */
+            /** @description One or more review UUIDs do not exist; no moderation changes are saved. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -18803,8 +18880,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 404,
                      *       "error": {
-                     *         "code": "ORDER_NOT_FOUND",
-                     *         "message": "The requested resource was not found or does not belong to this customer."
+                     *         "code": "REVIEW_NOT_FOUND",
+                     *         "message": "One or more reviews were not found."
                      *       }
                      *     }
                      */
@@ -20130,7 +20207,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Customers loaded.",
                      *       "data": {
                      *         "items": [
                      *           {
@@ -20339,7 +20416,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Customer loaded.",
                      *       "data": {
                      *         "profile": {
                      *           "id": "identity_example",
@@ -20399,7 +20476,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The requested resource was not found or does not belong to this customer. */
+            /** @description Missing or non-customer identity; no administrator profile is returned. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -20410,8 +20487,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 404,
                      *       "error": {
-                     *         "code": "ORDER_NOT_FOUND",
-                     *         "message": "The requested resource was not found or does not belong to this customer."
+                     *         "code": "CUSTOMER_NOT_FOUND",
+                     *         "message": "Customer was not found."
                      *       }
                      *     }
                      */

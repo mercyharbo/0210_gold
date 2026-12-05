@@ -5,7 +5,16 @@ REVIEW_MESSAGES = {
     "writePurchasedProductReview": "Your review has been saved.",
     "deleteOwnedProductReview": "Review removed.",
     "listApprovedProductReviews": "Product reviews loaded.",
+    "listModerationReviews": "Reviews loaded.",
+    "moderateProductReview": "Review moderation saved.",
+    "bulkModerateProductReviews": "Review moderation saved.",
 }
+
+REVIEW_NOT_FOUND = {"model": ApiFailure, "description": "One or more review UUIDs do not exist; no moderation changes are saved.",
+    "content": {"application/json": {"example": {
+        "success": False, "status": 404, "error": {"code": "REVIEW_NOT_FOUND",
+            "message": "One or more reviews were not found."},
+    }}}}
 
 PURCHASE_REQUIRED = {"model": ApiFailure, "description":
     "A verified account with a paid account-owned order containing this product is required. Guest purchases do not grant review eligibility.",

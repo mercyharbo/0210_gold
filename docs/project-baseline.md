@@ -1,5 +1,13 @@
 # FM LUXE project baseline
 
+## 2026-12-05 admin Customers and Reviews preparation
+
+Customers directory/details and Reviews moderation presentation are now **UI previews only**, using explicitly labelled synthetic fixtures. Search, filters, pagination and dialogs work locally; moderation saves remain disabled. Existing admin noindex/analytics exclusions are preserved. No real customer/review read or write integration is claimed.
+
+The existing customer API supplies the required account purchase summaries; detail reads now exclude non-customer profiles and documented success messages were added. Admin reviews now support literal search/exact rating, batched current reviewer/product/image summaries and consistent enriched moderation responses. Public/customer review contracts, private-note boundaries and verified-purchase checks are preserved. No new endpoint or migration. Reference attribution and sequential junior integration instructions are in [the admin handoff](junior-admin-customers-reviews.md). The customer directory still performs per-customer summary queries; this remains a bounded pagination/query-cost observation, not a verified production issue or a refactor in this batch.
+
+Isolated automated checks and the local production build passed; see the journal. Visual fidelity, real keyboard behavior, live PostgreSQL concurrency/query plans and deployed behavior remain unverified. Older entries below describe their own dated state.
+
 ## 2026-12-04 admin orders update
 
 The active administrator Orders list reads real paginated order data and supports server-side search, payment/delivery/checkout filters, Lagos creation-date ranges and numeric total sorting. Its filter sheet uses Calendar popovers and md selects, with UI state isolated from SWR. Row actions now open full single-order details or copy the reference; overview references also open details. Paid-only sequential preparation/dispatch/delivery and contextual known-session payment checks use existing endpoints and verified financial effects. Bulk fulfilment, refunds, administrator cancellation, tracking correction, courier automation and shipping emails remain pending. Reference, contracts and live/visual gaps are recorded in [admin orders](admin-orders.md) and the journal. Existing expiry normalization and payment/inventory safeguards are preserved.

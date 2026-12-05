@@ -14,7 +14,9 @@ ADDRESS = {**ADDRESS_BODY, "id": ID, "is_default": True, "created_at": "2026-11-
 REVIEW_BODY = {"rating": 5, "comment": "The pendant matches the description and arrived safely."}
 REVIEW = {**REVIEW_BODY, "id": ID, "product_id": ID, "status": "pending", "verified_purchase": True,
     "created_at": "2026-11-18T12:00:00Z", "updated_at": "2026-11-18T12:00:00Z"}
-ADMIN_REVIEW = {**REVIEW, "customer_id": "identity_example", "moderation_note": None, "moderated_by": None}
+ADMIN_REVIEW = {**REVIEW, "customer_id": "identity_example", "moderation_note": None, "moderated_by": None,
+    "customer": {"id": PROFILE["id"], "name": PROFILE["name"], "email": PROFILE["email"]},
+    "product": {"id": ID, "name": "Gold pendant", "slug": "gold-pendant", "image_url": None, "image_alt": None}}
 NOTIFICATION = {"id": ID, "kind": "payment", "message": "Payment confirmed for your order.", "resource_id": ID,
     "is_read": False, "created_at": "2026-11-18T12:00:00Z"}
 CUSTOMER = {"profile": PROFILE, "order_count": 1, "paid_order_count": 1, "paid_total": "125000.00"}
@@ -75,7 +77,7 @@ def add_account_examples(schema):
                 "success": True, "status": int(status),
                 "message": REVIEW_MESSAGES.get(identifier, ACCOUNT_MESSAGES.get(identifier, ADDRESS_MESSAGES.get(identifier))),
                 "data": deepcopy(data)}
-            if identifier in {"writePurchasedProductReview", "deleteOwnedProductReview"}:
+            if identifier in {"writePurchasedProductReview", "deleteOwnedProductReview", "moderateProductReview", "bulkModerateProductReviews"}:
                 operation.setdefault("parameters", []).extend([
                     {"name": "Origin", "in": "header", "required": False, "schema": {"type": "string"},
                      "description": "Required trusted origin with cookie authentication."},

@@ -1,7 +1,7 @@
 from uuid import UUID
 from fastapi import APIRouter, Query
 from sqlalchemy import or_, select
-from app.api.account_docs import Admin, Customer, Session, ERRORS, PRIVATE, ADMIN, PageNumber, PageSize, ACCOUNT_MESSAGES
+from app.api.account_docs import Admin, Customer, Session, ERRORS, PRIVATE, ADMIN, PageNumber, PageSize, ACCOUNT_MESSAGES, CUSTOMER_NOT_FOUND
 from app.models.commerce import Order
 from app.models.profile import Profile
 from app.schemas.account import CustomerData, Page
@@ -34,7 +34,7 @@ async def orders(session: Session, customer: Customer, page: PageNumber = 1, pag
 
 
 @router.get("/admin/customers", response_model=ApiSuccess[Page[CustomerData]], operation_id="listAdminCustomers",
-    summary="Search customer profiles and order summaries", description=ADMIN + "Read-only customer directory. Search q matches name, email or phone literally, case-insensitively. Newest first. No identity credentials, password access or role mutations.")
+    summary="Search customer profiles and order summaries", description=ADMIN + "Read-only customer-role profiles. Search q matches name, email or phone literally, case-insensitively. Newest joined first with ID tie-breaker. order_count includes all account-owned orders; paid_order_count and paid_total use currently paid account orders, including delivery. NGN amounts are two-decimal strings. Guest orders are not attached by email. No identity credentials, password access or role mutations.")
 async def customers(session: Session, admin: Admin, page: PageNumber = 1, page_size: PageSize = 24,
     q: str | None = Query(None, max_length=200)):
     query = select(Profile).where(Profile.role == "customer")
@@ -43,13 +43,14 @@ async def customers(session: Session, admin: Admin, page: PageNumber = 1, page_s
         query = query.where(or_(*(field.ilike(f"%{value}%", escape='\\') for field in
             (Profile.name, Profile.first_name, Profile.last_name, Profile.email, Profile.phone))))
     rows, meta = await page_rows(session, query.order_by(Profile.created_at.desc(), Profile.id), page, page_size)
-    return ApiSuccess(status=200, data={**meta, "items": [await customer_summary(session, row.id) for row in rows]})
+    return ApiSuccess(status=200, data={**meta, "items": [await customer_summary(session, row.id) for row in rows]}, message="Customers loaded.")
 
 
 @router.get("/admin/customers/{identifier}", response_model=ApiSuccess[CustomerData], operation_id="getAdminCustomer",
-    summary="Read a customer profile and order summary", description=ADMIN + "Identity ID is an opaque string, not necessarily UUID. No body. Paid total is a two-decimal NGN string; order records remain accessible through the admin order API.")
+    responses={404: CUSTOMER_NOT_FOUND},
+    summary="Read a customer profile and order summary", description=ADMIN + "Identity ID is an opaque string, not necessarily UUID. Missing and non-customer profiles return 404 CUSTOMER_NOT_FOUND. No body. Paid total is a two-decimal NGN string including delivery; guest orders are excluded. Read paginated account-owned orders using GET /v1/admin/orders?customer_id={identifier}.")
 async def customer_detail(identifier: str, session: Session, admin: Admin):
-    return ApiSuccess(status=200, data=await customer_summary(session, identifier))
+    return ApiSuccess(status=200, data=await customer_summary(session, identifier), message="Customer loaded.")
 
 
 @router.post("/admin/orders/{identifier}/fulfilment-transitions", response_model=ApiSuccess[AdminOrderData], operation_id="transitionOrderFulfilment",

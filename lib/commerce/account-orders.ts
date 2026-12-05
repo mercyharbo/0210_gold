@@ -6,7 +6,7 @@ export function formatOrderDate(value: string) {
     new Intl.DateTimeFormat('en-NG', { dateStyle: 'medium' }).format(date)
 }
 
-export function accountOrderStatus(order: AccountOrder) {
+export function accountOrderStatus(order: Pick<AccountOrder, 'status'>) {
   switch (order.status) {
     case 'paid': return { label: 'Payment confirmed', tone: 'success' } as const
     case 'payment_review': return { label: 'Payment needs review', tone: 'warning' } as const

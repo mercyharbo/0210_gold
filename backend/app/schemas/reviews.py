@@ -34,10 +34,26 @@ class PublicReviewPage(Page[PublicReview]):
     rating_count: int
 
 
+class ReviewCustomer(StrictBody):
+    id: str = Field(description="Opaque customer identity ID.")
+    name: str = Field(description="Current profile name; may be empty when unavailable.")
+    email: str
+
+
+class ReviewProduct(StrictBody):
+    id: str
+    name: str
+    slug: str
+    image_url: str | None = Field(description="Current catalog thumbnail, not a purchase-time snapshot.")
+    image_alt: str | None
+
+
 class AdminReviewData(ReviewData):
     customer_id: str
     moderation_note: str | None
     moderated_by: str | None
+    customer: ReviewCustomer | None = Field(None, description="Current customer summary, administrator-only; null if unavailable.")
+    product: ReviewProduct | None = Field(None, description="Current product summary, administrator-only; null if unavailable.")
 
 
 class ModerationBody(StrictBody):
