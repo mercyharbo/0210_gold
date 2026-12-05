@@ -352,7 +352,10 @@ export interface paths {
          * Search published products
          * @description Public; no login required. Only active products in active categories.
          *     All filters are optional, single-valued and combined with AND before counting or
-         *     pagination. `category` is an exact slug; `q` searches product names literally,
+         *     pagination. `category` is an exact slug; `exclude_category` excludes an exact
+         *     category slug before counting/pagination. Both together use AND; matching slugs
+         *     return an empty page. An unknown excluded slug excludes nothing.
+         *     `q` searches product names literally,
          *     ignoring case. Option filters require membership without duplicating products.
          *     Price bounds are inclusive NGN amounts (not kobo), compared to the same rounded
          *     display price returned in each item. Gold products use their lowest priced
@@ -370,6 +373,7 @@ export interface paths {
          *     are ignored for compatibility. Existing requests without filters are unchanged.
          *
          *     Example: `?category=gold-necklaces&label=featured&sort=newest&page_size=4`.
+         *     Example: `?exclude_category=necklaces&label=featured&sort=newest&page_size=4`.
          *     Example: `?min_price=50000&max_price=200000&gold_karat=18k&in_stock=true`.
          *
          *     Admin-only filters such as `status` and `category_active` are not supported here
@@ -479,7 +483,10 @@ export interface paths {
          *     CSRF token. Includes unpublished products and inactive categories by default.
          *
          *     All filters are optional, single-valued and combined with AND before counting or
-         *     pagination. `category` is an exact slug; `q` searches product names literally,
+         *     pagination. `category` is an exact slug; `exclude_category` excludes an exact
+         *     category slug before counting/pagination. Both together use AND; matching slugs
+         *     return an empty page. An unknown excluded slug excludes nothing.
+         *     `q` searches product names literally,
          *     ignoring case. Option filters require membership without duplicating products.
          *     Price bounds are inclusive NGN amounts (not kobo), compared to the same rounded
          *     display price returned in each item. Gold products use their lowest priced
@@ -497,6 +504,7 @@ export interface paths {
          *     are ignored for compatibility. Existing requests without filters are unchanged.
          *
          *     Example: `?category=gold-necklaces&label=featured&sort=newest&page_size=4`.
+         *     Example: `?exclude_category=necklaces&label=featured&sort=newest&page_size=4`.
          *     Example: `?min_price=50000&max_price=200000&gold_karat=18k&in_stock=true`.
          *
          *     Admin-only filters: `status`, `category_active`, `stock_min`, `stock_max`,
@@ -7152,6 +7160,8 @@ export interface operations {
                 q?: string;
                 /** @description Exact category slug, for example gold-necklaces. */
                 category?: string | null;
+                /** @description Exclude this exact category slug before counting and pagination. Omitted excludes no categories. */
+                exclude_category?: string | null;
                 /** @description Exact category type. */
                 category_type?: ("Fashion" | "Gold" | "Accessories" | "Bags" | "Footwear" | "Modest Wear") | null;
                 /** @description Exact merchandising label; omitted includes unlabeled products. */
@@ -8027,6 +8037,8 @@ export interface operations {
                 q?: string;
                 /** @description Exact category slug, for example gold-necklaces. */
                 category?: string | null;
+                /** @description Exclude this exact category slug before counting and pagination. Omitted excludes no categories. */
+                exclude_category?: string | null;
                 /** @description Exact category type. */
                 category_type?: ("Fashion" | "Gold" | "Accessories" | "Bags" | "Footwear" | "Modest Wear") | null;
                 /** @description Exact merchandising label; omitted includes unlabeled products. */

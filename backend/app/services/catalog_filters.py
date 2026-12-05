@@ -40,6 +40,8 @@ def product_query(filters: ProductFilters, *, public=True):
         query = query.where(Product.name.ilike(f"%{escaped}%", escape="\\"))
     if filters.category:
         query = query.where(Category.slug == filters.category)
+    if filters.exclude_category:
+        query = query.where(Category.slug != filters.exclude_category)
     if filters.category_type:
         query = query.where(Category.category_type == filters.category_type)
     for name in ("label", "pricing_type", "is_gold_karat_priced"):

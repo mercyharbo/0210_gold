@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-05 — Homepage featured necklace selection
+
+- Read-only verification of the configured catalog found the active category slug necklaces with two active featured products; the homepage incorrectly requested gold-necklaces. Corrected the shared server/SWR query to necklaces. General Featured Products now excludes that category through a bounded backend exact-slug exclude_category filter applied before counting/pagination, keeping up to four eligible non-necklace products. New Arrivals and all homepage styling/analytics remain unchanged.
+- Added the optional filter to existing public/admin list contracts, Swagger descriptions/examples and regenerated frontend types. Existing visibility, labels, sorting and response envelopes remain unchanged; no endpoint, migration or catalog mutation. Updated integration/deployment guidance.
+- Verification: 19 isolated backend tests passed, including real selection/counting queries in disposable SQLite with synthetic images/products, category exclusion, matching/unknown slugs, public visibility and existing filter/envelope/OpenAPI regressions. Eleven frontend API-read tests passed, including aligned homepage server preload and SWR keys. TypeScript, focused changed-file lint and whitespace checks passed. No browser or production build; owner visual verification remains pending. No provider call, remote data write, dependency, deployment, commit or push. Unrelated generated assets were preserved.
+
 ## 2026-12-05 — Configured pricing for saved gold drafts
 
 - Fixed the saved-duplicate editor restriction: Configured price remains visible, and previously saved draft gold products can switch to it. Active/archived gold products must first be saved as drafts separately. Switching clears inherited selling price, stock and gold selections so the administrator supplies a confirmed positive NGN price and actual piece count. Existing forms, mutation ownership and CSRF remain unchanged.

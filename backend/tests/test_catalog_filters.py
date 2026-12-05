@@ -86,7 +86,7 @@ def test_openapi_exposes_public_and_admin_filter_contracts():
     admin = schema["paths"]["/v1/admin/products"]["get"]
     public_names = {param["name"] for param in public["parameters"]}
     admin_names = {param["name"] for param in admin["parameters"]}
-    assert {"label", "min_price", "max_price", "gold_karat", "in_stock"} <= public_names
+    assert {"label", "min_price", "max_price", "gold_karat", "in_stock", "exclude_category"} <= public_names
     assert {"status", "category_active", "stock_min", "stock_max", "created_from", "created_to"} <= admin_names - public_names
     for operation in (public, admin):
         assert operation["responses"]["200"]["content"]["application/json"]["example"]["message"] == "Products retrieved successfully."
