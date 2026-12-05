@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-05 — Deterministic font loading for production builds
+
+- Owner supplied Vercel build output failing inside NextFontGoogleFontFileReplacer for Inter with “next/font/google queries have exactly one entry.” This matches the upstream extensionless Google font URL parsing issue: https://github.com/vercel/next.js/issues/99114. Authenticated Vercel inspection returned not-found for the supplied deployment, so remote logs/status were not independently verified.
+- Replaced the root layout's Google loader calls with next/font/local using bundled Latin Inter normal 400/500 and variable Geist Mono normal 100–900 files from official Google Fonts. Preserved font families, configured weights, CSS variables, existing Melodrama assets and layout/theme. Added original SIL Open Font Licenses and source notes. No runtime/build Google-font requests, dependency upgrade or bundler change is required.
+- Verification: the full local Next.js 16.2.9 Turbopack production build passed compilation, TypeScript, all 36 static pages and final route generation (exit 0). Focused root-layout lint, WOFF2 signature checks and whitespace checks passed. No browser or visual verification; Vercel deployment remains pending until this fix is committed/pushed and built there. No application/API/payment behavior, environment or remote configuration was changed. Unrelated generated images were preserved; no deployment, commit or push.
+
 ## 2026-12-05 — Homepage featured necklace selection
 
 - Read-only verification of the configured catalog found the active category slug necklaces with two active featured products; the homepage incorrectly requested gold-necklaces. Corrected the shared server/SWR query to necklaces. General Featured Products now excludes that category through a bounded backend exact-slug exclude_category filter applied before counting/pagination, keeping up to four eligible non-necklace products. New Arrivals and all homepage styling/analytics remain unchanged.
