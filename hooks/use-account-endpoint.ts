@@ -3,14 +3,16 @@
 import { useApiRead } from './use-api-read'
 import { accountProfileSchema } from '@/lib/validations/account-profile'
 import { accountAddressesSchema } from '@/lib/validations/account-address'
+import { accountPreferencesSchema } from '@/lib/validations/account-preferences'
 import type { AccountAddress } from '@/lib/validations/account-address'
-import type { AccountProfile, WishlistResponse } from '@/types/account'
+import type { AccountProfile, PreferencesBody, WishlistResponse } from '@/types/account'
 import type { AccountOrderPage } from '@/types/account'
 import { accountOrderPageSchema } from '@/lib/validations/account-order'
 
 export const accountProfileKey = '/api/account/profile'
 export const accountWishlistKey = '/api/account/wishlist'
 export const accountAddressesKey = '/api/account/addresses'
+export const accountPreferencesKey = '/api/account/category-preferences'
 
 export function useAccountOrders(page = 1) {
   return useApiRead<AccountOrderPage>(`/api/orders?page=${page}&page_size=24`, {
@@ -43,7 +45,8 @@ export function useAccountWishlist(page = 1, enabled = true) {
 }
 
 export function useAccountPreferences() {
-  return useApiRead('/api/account/category-preferences', {
+  return useApiRead<PreferencesBody>(accountPreferencesKey, {
+    schema: accountPreferencesSchema,
     shouldRetryOnError: false,
   })
 }

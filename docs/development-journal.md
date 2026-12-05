@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-04 — Shopping preferences integration
+
+- Connected the existing Preferences tab to GET /api/catalog/categories, GET/PUT /api/account/category-preferences. The tab owns both SWR reads (typed and schema-validated preferences hook with a shared key) and renders the form only after both succeed. Read failures show ApiFeedback with the matching retry and never an empty catalog or an editable empty selection. The genuine empty state appears only after a successful empty category read.
+- RHF/Zod owns the checkbox selection (unique UUIDs, at most 100, [] valid). The form initializes once per mount, keyed by account ID, so background refreshes never overwrite edits and accounts stay isolated. Selections absent from the latest active list block saving and offer explicit removal instead of silent dropping. The owning form sends the complete selection via PUT; success uses the server message and returned IDs, then stores the response and revalidates the read. A failed refresh keeps the saved data, shows the read error with GET-only retry and never repeats the PUT. INVALID_CATEGORY refreshes choices; category_ids and indexed field errors map to the group with an accessible description and focus the first checkbox. Other failures show the server message and preserve input.
+- No new endpoint, dependency, store or analytics event. Account page indexing/analytics treatment unchanged. Legacy lib/profile/categories.ts left untouched.
+- Verification: 7 new mocked tests (scripts/test-profile-preferences.mjs) plus 20 existing profile-address/api-read tests passed; TypeScript, changed-file lint and whitespace checks passed. Live backend, database concurrency, browser rendering and keyboard behaviour were not checked; owner visual checks remain pending. No commit or push.
+
 ## 2026-12-04 — Duplicate products and categories
 
 - Added Duplicate to both table action dropdowns. It opens the existing new-record route with a validated source UUID, fetches that source through existing focused admin SWR hooks and prefills the normal form. Selecting Duplicate performs no write; saving uses the existing POST in the owning form, never PUT on the source. Malformed, missing or inaccessible sources show safe feedback rather than silently creating a blank copy. Existing skeletons/retry and stable form keys preserve drafts across background reads. Retained private forms are suppressed for authorization failures and deleted sources.
