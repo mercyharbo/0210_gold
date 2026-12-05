@@ -114,7 +114,7 @@ export function ProductForm({ product, duplicateOf, categories }: { product?: Ca
             </div>
             <div className='flex min-w-0 flex-col gap-6'>
               <ProductPricingFields
-                lockedGoldOptions={product?.uses_gold_options}
+                lockedGoldOptions={Boolean(product?.uses_gold_options && product.status !== 'draft')}
                 lockedRanges={product?.gold_options?.some((row) => row.max_weight_grams != null)}
               />
               <ProductSettingsFields />

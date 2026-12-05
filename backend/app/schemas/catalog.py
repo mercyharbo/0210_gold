@@ -57,7 +57,7 @@ class ProductFields(CatalogBody):
     making_charge: Money = Decimal(0)
     note: str | None = Field(default=None, max_length=5000)
     is_gold_karat_priced: bool = False
-    uses_gold_options: bool = Field(False, description="Explicit opt-in to per-carat/weight stock. Legacy products retain their existing single-weight behavior until conversion; active holds block conversion. Once converted, shared-stock mode cannot be restored.")
+    uses_gold_options: bool = Field(False, description="Explicit opt-in to gold option/range stock. Legacy products retain their mode until conversion. A previously saved draft can switch to configured pricing with a positive price, explicit shared piece stock and no unexpired holds; old options are retired, not deleted. Active gold records must first be saved as drafts.")
     gold_options: list[GoldOptionBody] = Field(default_factory=list, max_length=100, description="Exact-weight rows or one whole-gram range per carat; do not mix modes. Range rows use weight_grams=1 and max_weight_grams, with shared piece stock across weights/sizes/colors. IDs retain carat/base weight; omitted rows are retired, not deleted. Active holds block conversion, retirement and bound changes. Existing IDs require expected_stock. Stock, selectable karats and price presentation are derived; no markup/making charge applies.")
     images: list[ImageInput] = Field(default_factory=list, max_length=8)
 

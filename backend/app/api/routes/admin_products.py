@@ -11,7 +11,7 @@ from app.services.catalog import output, record, save, remove
 from app.services.catalog_page import product_page
 from app.schemas.catalog_filters import AdminProductFilters
 from app.api.product_filter_docs import ADMIN_DESCRIPTION, ADMIN_LIST_RESPONSES
-from app.api.product_messages import product_success
+from app.api.product_messages import product_success, product_update_responses
 
 router = APIRouter(prefix="/admin/products", tags=["admin products"],
                    dependencies=[Depends(require_admin)], responses=ERRORS)
@@ -35,8 +35,8 @@ async def create_product(body: ProductBody, session: AsyncSession = Depends(get_
     return ApiSuccess(status=201, message="Product created successfully.", data=await save(session, "products", body))
 
 @router.put("/{identifier}", response_model=ApiSuccess[ProductData], operation_id="replaceProduct",
-            summary="Replace a product", description="Requires administrator and cookie CSRF for browser writes. Full replacement including images and gold_options. Preserve returned option IDs and expected_stock (last-read pieces); stale stock returns 409 STOCK_CHANGED. Exact options may be explicitly converted to one range per carat: base weight_grams=1, max_weight_grams a positive whole number up to 999999999, and explicitly entered shared piece stock. Never copy stock per weight. Omitted rows are retired, not deleted. Active holds block conversion, bound changes, retirement or reducing stock below held pieces (409 STOCK_RESERVED). Range mode cannot return to exact mode (409 GOLD_RANGE_LOCKED); option products cannot return to legacy shared stock (409 GOLD_MODE_LOCKED). Historical snapshots/order amounts remain unchanged. Publication requires rates for every carat; failed writes preserve previous data/images.",
-            responses=product_success("Product updated successfully."))
+            summary="Replace a product", description="Requires administrator and cookie CSRF for browser writes. Full replacement including images and gold_options. Preserve returned option IDs and expected_stock; stale stock returns 409 STOCK_CHANGED. Exact options may convert to one range per carat (weight_grams=1, max_weight_grams 1..999999999 and explicit shared piece stock). Saved gold drafts may switch to configured price: is_gold_karat_priced=false, uses_gold_options=false, positive NGN price, explicit stock and empty gold_options. Unexpired holds block the switch (409 STOCK_RESERVED). Active/archived gold records must first be saved as drafts (409 GOLD_MODE_LOCKED); submitting draft status and a mode change together does not bypass this. Old options are retired, not deleted; historical snapshots/order amounts and reservation references remain unchanged. Range-to-exact gold conversion remains blocked (409 GOLD_RANGE_LOCKED). Active holds block bound changes/retirement or stock below holds. Publication validates every price/rate; failed writes preserve data/images.",
+            responses=product_update_responses())
 async def update_product(identifier: UUID, body: ProductBody, session: AsyncSession = Depends(get_db_session)):
     return ApiSuccess(status=200, message="Product updated successfully.", data=await save(session, "products", body, str(identifier)))
 

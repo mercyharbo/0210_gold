@@ -34,12 +34,18 @@ export function ProductPricingFields({ lockedGoldOptions = false, lockedRanges =
                 if (value === 'fixed') {
                   setValue('pricing_type', 'fixed', { shouldDirty: true })
                   setValue('making_charge', '0', { shouldDirty: true })
+                  setValue('gold_karats', [], { shouldDirty: true })
+                  setValue('gold_weight_grams', '', { shouldDirty: true })
+                  if (goldPricing) {
+                    setValue('price', '', { shouldDirty: true })
+                    setValue('stock', 0, { shouldDirty: true })
+                  }
                 }
               }}>
                 <SelectTrigger id='pricing-method' ref={field.ref} size='md' className='w-full rounded-md'><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
-                    {!lockedGoldOptions && <SelectItem value='fixed'>Configured price</SelectItem>}
+                    <SelectItem value='fixed' disabled={lockedGoldOptions}>Configured price</SelectItem>
                     <SelectItem value='gold_options'>Gold by carat and weight range</SelectItem>
                     {weightOptions && weightSetup === 'exact' && !lockedRanges && <SelectItem value='gold_exact'>Existing exact-weight options</SelectItem>}
                     {goldPricing && !weightOptions && <SelectItem value='gold'>Legacy fixed gold weight</SelectItem>}
@@ -47,6 +53,7 @@ export function ProductPricingFields({ lockedGoldOptions = false, lockedRanges =
                 </SelectContent>
               </Select>
               <FieldError>{errors.uses_gold_options?.message}</FieldError>
+              {lockedGoldOptions && <p className='text-xs'>Save this product as a draft first to switch to a configured price. Pending order holds must clear before changing the method.</p>}
             </Field>
           )} />
           {!goldPricing && <ProductInput name='price' label='Price (NGN)' />}
