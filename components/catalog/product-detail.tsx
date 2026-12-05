@@ -68,7 +68,7 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
           <li aria-hidden='true'>
             <ChevronRight className='size-3' />
           </li>
-          <li aria-current='page' className='break-words text-foreground'>
+          <li aria-current='page' className='wrapbreak-words text-foreground'>
             {product.name}
           </li>
         </ol>
@@ -81,7 +81,7 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
           <div className='flex flex-col gap-4'>
             {product.label && <p className='text-xs font-medium capitalize text-primary'>{product.label}</p>}
 
-            <h1 className='break-words text-[28px] font-medium leading-tight md:text-[34px]'>
+            <h1 className='wrap-break-words text-[28px] font-medium leading-tight md:text-[34px]'>
               {product.name}
             </h1>
 

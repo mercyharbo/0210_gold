@@ -1,39 +1,65 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Star } from 'lucide-react'
-import { useForm, useWatch } from 'react-hook-form'
-import { z } from 'zod'
+import { useForm } from 'react-hook-form'
+import { useSWRConfig } from 'swr'
 
+import { ReviewFields } from '@/components/catalog/review-fields'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Field, FieldError, FieldLabel } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/textarea'
-import type { ProfileReview, ReviewFormValues } from '@/types/reviews'
-
-const reviewSchema = z.object({
-  rating: z.number().int().min(1, 'Choose a rating.').max(5),
-  comment: z.string().trim().min(1, 'Write your review.').max(2000, 'Use no more than 2,000 characters.'),
-})
+import { useApiRequest } from '@/hooks/use-api-request'
+import { isReviewReadKey } from '@/lib/reviews/review-reads'
+import { reviewFieldErrors, reviewFormSchema, reviewStatusNote } from '@/lib/validations/review'
+import { useToast } from '@/stores/hooks/use-toast'
+import type { AccountReview, ProfileReview, ReviewFormValues } from '@/types/reviews'
 
 export function ProfileReviewDialog({ review, onClose }: { review: ProfileReview; onClose: () => void }) {
-  const { register, control, formState: { errors } } = useForm<ReviewFormValues>({
-    resolver: zodResolver(reviewSchema),
+  const { toast } = useToast()
+  const { mutate } = useSWRConfig()
+  const { execute, loading } = useApiRequest<AccountReview, ReviewFormValues>()
+
+  const form = useForm<ReviewFormValues>({
+    resolver: zodResolver(reviewFormSchema),
     defaultValues: { rating: review.rating, comment: review.comment },
     mode: 'onBlur',
+    shouldFocusError: true,
   })
-  const selectedRating = useWatch({ control, name: 'rating' })
-  const comment = useWatch({ control, name: 'comment' })
+
+  function handleOpenChange(open: boolean) {
+    if (!open && !loading) {
+      onClose()
+    }
+  }
+
+  async function onSubmit(values: ReviewFormValues) {
+    try {
+      const response = await execute('put', `/account/reviews/${review.product_id}`, {
+        rating: values.rating,
+        comment: values.comment,
+      })
+
+      const note = response.data ? reviewStatusNote(response.data.status) : ''
+      toast(`${response.message || 'Your review has been saved.'} ${note}`.trim(), 'success')
+    } catch (failure: unknown) {
+      reviewFieldErrors(failure).forEach(({ name, message }, index) => {
+        form.setError(name, { message }, { shouldFocus: index === 0 })
+      })
+      toast(failure instanceof Error ? failure.message : 'Unable to save your review.', 'failure')
+      return
+    }
+
+    onClose()
+
+    // A refresh failure never repeats or reports a failed write.
+    try {
+      await mutate(isReviewReadKey)
+    } catch {
+      toast('Your review was saved, but refreshing your reviews failed. Please refresh the page.', 'warning')
+    }
+  }
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) {
-          onClose()
-        }
-      }}
-    >
+    <Dialog open onOpenChange={handleOpenChange}>
       <DialogContent className='max-h-[90dvh] overflow-y-auto rounded-none sm:max-w-lg'>
         <DialogHeader>
           <DialogTitle>Edit your review</DialogTitle>
@@ -42,55 +68,17 @@ export function ProfileReviewDialog({ review, onClose }: { review: ProfileReview
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={(event) => event.preventDefault()} noValidate className='flex flex-col gap-6'>
-          <fieldset
-            className='flex flex-col gap-3'
-            data-invalid={Boolean(errors.rating)}
-            aria-describedby={errors.rating ? 'review-rating-error' : undefined}
-          >
-            <legend className='pb-3 text-sm font-medium'>Your rating</legend>
-            <div className='flex gap-1 sm:gap-2'>
-              {[1, 2, 3, 4, 5].map((rating) => (
-                <label
-                  key={rating}
-                  className='relative flex size-11 cursor-pointer items-center justify-center border border-gray-300
-                    hover:bg-gray-50 has-focus-visible:ring-2 has-focus-visible:ring-primary has-checked:border-foreground'
-                >
-                  <input
-                    type='radio'
-                    value={rating}
-                    aria-label={`${rating} ${rating === 1 ? 'star' : 'stars'}`}
-                    className='sr-only'
-                    {...register('rating', { valueAsNumber: true })}
-                  />
-                  <Star aria-hidden='true' className='size-5' fill={rating <= selectedRating ? 'currentColor' : 'none'} />
-                </label>
-              ))}
-            </div>
-            <FieldError id='review-rating-error' errors={[errors.rating]} />
+        <form onSubmit={form.handleSubmit(onSubmit)} noValidate className='flex flex-col gap-6'>
+          <fieldset disabled={loading} className='flex min-w-0 flex-col gap-6'>
+            <ReviewFields form={form} idPrefix='review-edit' />
           </fieldset>
 
-          <Field className='gap-2' data-invalid={Boolean(errors.comment)}>
-            <FieldLabel htmlFor='review-comment'>Your review</FieldLabel>
-            <Textarea
-              id='review-comment'
-              rows={5}
-              maxLength={2000}
-              aria-invalid={Boolean(errors.comment)}
-              aria-describedby={`review-comment-count${errors.comment ? ' review-comment-error' : ''}`}
-              className='rounded-none border-gray-300 bg-gray-50'
-              {...register('comment')}
-            />
-            <p id='review-comment-count' className='text-xs'>{comment.length} / 2,000 characters</p>
-            <FieldError id='review-comment-error' errors={[errors.comment]} />
-          </Field>
-
-          <p id='review-save-unavailable' className='text-sm'>Saving review changes is currently unavailable.</p>
-
           <DialogFooter className='gap-3'>
-            <Button type='button' variant='outline' onClick={onClose} className='rounded-none'>Cancel</Button>
-            <Button type='submit' disabled aria-describedby='review-save-unavailable' className='rounded-none bg-secondary text-primary-foreground'>
-              Save changes
+            <Button type='button' variant='outline' disabled={loading} onClick={onClose} className='rounded-none'>
+              Cancel
+            </Button>
+            <Button type='submit' disabled={loading} className='rounded-none bg-secondary text-primary-foreground'>
+              {loading ? 'Saving...' : 'Save changes'}
             </Button>
           </DialogFooter>
         </form>

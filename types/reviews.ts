@@ -9,3 +9,4 @@ export type PublicProductReviews = components['schemas']['PublicReviewPage']
 export type ProfileReview = AccountReview & {
   product?: Pick<CatalogProduct, 'name' | 'slug'>
 }
+export type AccountReviewPage = components['schemas']['Page_ReviewData_']

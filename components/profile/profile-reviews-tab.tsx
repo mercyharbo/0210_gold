@@ -1,18 +1,26 @@
 'use client'
 
-import { MessageSquare, Star } from 'lucide-react'
-import Link from '@/components/storefront/navigation-link'
+import { MessageSquare } from 'lucide-react'
 import { useState } from 'react'
 
+import { ReviewPagination } from '@/components/catalog/review-pagination'
+import Link from '@/components/storefront/navigation-link'
+import { ApiFeedback } from '@/components/ui/api-feedback'
 import { Button } from '@/components/ui/button'
-import { StatusBadge } from '@/components/ui/status-badge'
-import type { ProfileReview } from '@/types/reviews'
+import { Skeleton } from '@/components/ui/skeleton'
+import { useAccountReviews } from '@/hooks/use-account-endpoint'
 
+import { ProfileReviewCard } from './profile-review-card'
 import { ProfileReviewDialog } from './profile-review-dialog'
 
-export function ProfileReviewsTab({ reviews = [] }: { reviews?: ProfileReview[] }) {
+export function ProfileReviewsTab() {
+  const [page, setPage] = useState(1)
   const [editingReviewId, setEditingReviewId] = useState<string | null>(null)
-  const editingReview = reviews.find((review) => review.id === editingReviewId)
+  const { data, error, isLoading, isValidating, mutate } = useAccountReviews(page)
+
+  const sessionRejected = error?.status === 401 || error?.status === 403
+  const reviewPage = sessionRejected ? undefined : data?.data
+  const editingReview = reviewPage?.items.find((review) => review.id === editingReviewId)
 
   return (
     <section aria-labelledby='reviews-heading' className='flex flex-col gap-6'>
@@ -23,54 +31,37 @@ export function ProfileReviewsTab({ reviews = [] }: { reviews?: ProfileReview[] 
         </p>
       </div>
 
-      {reviews.length > 0 ? (
-        <div className='flex flex-col gap-5'>
-          <p id='review-actions-unavailable' className='text-sm'>
-            Saving changes and deleting reviews are currently unavailable.
-          </p>
-
-          {reviews.map((review) => (
-            <article key={review.id} className='flex min-w-0 flex-col gap-4 border border-gray-200 p-5 sm:p-6'>
-              <div className='flex flex-wrap items-start justify-between gap-3'>
-                <div className='flex min-w-0 flex-col gap-2'>
-                  <h3 className='break-words text-sm font-medium'>
-                    {review.product ? (
-                      <Link href={`/products/${review.product.slug}`} className='hover:text-primary'>
-                        {review.product.name}
-                      </Link>
-                    ) : 'Product review'}
-                  </h3>
-
-                  <time dateTime={review.created_at} className='text-xs'>
-                    {new Date(review.created_at).toLocaleDateString('en-NG', {
-                      day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Lagos',
-                    })}
-                  </time>
-                </div>
-
-                <StatusBadge status={review.status} />
-              </div>
-
-              <div role='img' aria-label={`${review.rating} out of 5 stars`} className='flex gap-1'>
-                {[1, 2, 3, 4, 5].map((rating) => (
-                  <Star key={rating} aria-hidden='true' className='size-4' fill={rating <= review.rating ? 'currentColor' : 'none'} />
-                ))}
-              </div>
-
-              <p className='whitespace-pre-line break-words text-sm leading-7'>{review.comment}</p>
-
-              <div className='flex flex-wrap gap-3'>
-                <Button type='button' variant='outline' onClick={() => setEditingReviewId(review.id)} className='rounded-none'>
-                  Edit review
-                </Button>
-                <Button type='button' variant='outline' disabled aria-describedby='review-actions-unavailable' className='rounded-none'>
-                  Delete review
-                </Button>
-              </div>
-            </article>
+      {isLoading && !reviewPage && (
+        <div role='status' aria-busy='true' className='flex flex-col gap-3'>
+          <span className='sr-only'>Loading your reviews...</span>
+          {[0, 1].map((row) => (
+            <Skeleton key={row} aria-hidden='true' className='h-40 w-full rounded-none motion-reduce:animate-none' />
           ))}
         </div>
-      ) : (
+      )}
+
+      {error && (
+        <ApiFeedback
+          error
+          message={error.message}
+          onRetry={() => void mutate().catch(() => undefined)}
+          isRetrying={isValidating}
+        />
+      )}
+
+      {reviewPage && reviewPage.items.length > 0 && (
+        <div className='flex flex-col gap-5'>
+          {reviewPage.items.map((review) => (
+            <ProfileReviewCard
+              key={review.id}
+              review={review}
+              onEdit={() => setEditingReviewId(review.id)}
+            />
+          ))}
+        </div>
+      )}
+
+      {reviewPage && reviewPage.total === 0 && (
         <div className='flex flex-col items-start gap-4 border border-gray-200 p-6 sm:p-8'>
           <MessageSquare aria-hidden='true' className='size-6 text-primary' strokeWidth={1.5} />
 
@@ -85,6 +76,17 @@ export function ProfileReviewsTab({ reviews = [] }: { reviews?: ProfileReview[] 
             <Link href='/shop'>Explore the shop</Link>
           </Button>
         </div>
+      )}
+
+      {reviewPage && reviewPage.total > 0 && (
+        <ReviewPagination
+          label='Your review pages'
+          page={reviewPage.page}
+          pageSize={reviewPage.page_size}
+          total={reviewPage.total}
+          disabled={isLoading}
+          onPageChange={setPage}
+        />
       )}
 
       {editingReview && (

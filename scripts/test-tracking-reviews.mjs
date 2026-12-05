@@ -110,44 +110,10 @@ test('tracking form has purchase mode and reference only; status never exposes p
   }
 })
 
-test('review UI separates unconnected, loading, empty, error and real approved data without fabricated ratings', () => {
-  const h = mount()
-  const { ProductReviews } = h.load('components/catalog/product-reviews.tsx')
-  const props = { productId: id, productSlug: 'gold-pendant' }
-  assert.match(JSON.stringify(ProductReviews(props)), /once this section is connected/)
-  assert.doesNotMatch(JSON.stringify(ProductReviews(props)), /5.0|No reviews yet/)
-  assert.ok(find(ProductReviews({ ...props, isLoading: true }), 'Skeleton'))
-  const empty = { items: [], total: 0, page: 1, page_size: 24, average_rating: null, rating_count: 0 }
-  assert.match(JSON.stringify(ProductReviews({ ...props, reviewResults: empty })), /No reviews yet/)
-  const data = { ...empty, total: 25, rating_count: 25, average_rating: '4.20', items: [{
-    id: 'review', author_name: 'Ada', rating: 4, comment: 'Accurate description.', verified_purchase: true, created_at: '2026-12-03T00:00:00Z',
-  }] }
-  let selectedPage
-  const view = ProductReviews({ ...props, reviewResults: data, onPageChange: (page) => { selectedPage = page } })
-  assert.match(JSON.stringify(view), /4.20|Verified purchase|Accurate description/)
-  findAll(view, (node) => node.type === 'Button' && node.props.children === 'Next')[0].props.onClick()
-  assert.equal(selectedPage, 2)
-  assert.equal(find(ProductReviews({ ...props, errorMessage: 'Reviews unavailable.' }), 'Feedback').props.message, 'Reviews unavailable.')
-})
-
-test('review form validates purchase-review fields but cannot submit or collect identity details', () => {
-  const h = mount()
-  const { ProductReviewForm, productReviewSchema } = h.load('components/catalog/product-review-form.tsx')
-  const view = ProductReviewForm({ productId: id })
-  assert.equal(find(view, 'Button').props.disabled, true)
-  assert.equal(findAll(view, (node) => node.type === 'input' && node.props.type === 'radio').length, 5)
-  assert.match(JSON.stringify(view), /signed-in, verified customers who bought/)
-  assert.doesNotMatch(JSON.stringify(view), /customerEmail|customerName|type":"email/)
-  assert.equal(productReviewSchema.safeParse({ rating: 5, comment: 'Good' }).success, true)
-  for (const value of [{ rating: 0, comment: 'Good' }, { rating: 5, comment: ' ' }, { rating: 5, comment: 'x'.repeat(2001) }]) {
-    assert.equal(productReviewSchema.safeParse(value).success, false)
-  }
-})
-
-test('tracking remains private and neither tracking nor unwired review components introduce requests or analytics', () => {
+test('tracking remains private and introduces no requests or analytics', () => {
   const route = fs.readFileSync('app/(index)/track-order/page.tsx', 'utf8')
   assert.match(route, /robots: privateRobots/)
-  for (const file of ['components/orders/order-tracking.tsx', 'components/orders/order-tracking-result.tsx', 'components/catalog/product-reviews.tsx', 'components/catalog/product-review-form.tsx']) {
+  for (const file of ['components/orders/order-tracking.tsx', 'components/orders/order-tracking-result.tsx']) {
     assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /trackEcommerce|trackPageView|VerifiedOrderEffects|fetch\(|execute\(/)
   }
 })

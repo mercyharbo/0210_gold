@@ -2,6 +2,9 @@
 
 import { useApiRead } from './use-api-read'
 import type { CatalogCategory, CatalogPage, CatalogPrice, CatalogSettings } from '@/types/catalog'
+import { productReviewsKey } from '@/lib/reviews/review-reads'
+import type { PublicProductReviews } from '@/types/reviews'
+import { publicProductReviewsSchema } from '@/lib/validations/review-read'
 
 export function useCatalogProducts(queryString: string, serverProductResults?: CatalogPage) {
   return useApiRead<CatalogPage>(`/api/catalog/products?${queryString}`, { initialData: serverProductResults, shouldRetryOnError: false })
@@ -31,4 +34,11 @@ export function useCatalogPrice(slug: string, karat: string | null, goldOptionId
   if (weight !== undefined && weight !== null) params.set('weight_grams', String(weight))
   const query = params.size ? `?${params}` : ''
   return useApiRead<CatalogPrice>(enabled ? `/api/catalog/products/${encodeURIComponent(slug)}/price${query}` : null, { shouldRetryOnError: false })
+}
+
+export function useProductReviews(slug: string, page: number) {
+  return useApiRead<PublicProductReviews>(productReviewsKey(slug, page), {
+    schema: publicProductReviewsSchema,
+    shouldRetryOnError: false,
+  })
 }
