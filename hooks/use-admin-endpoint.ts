@@ -12,6 +12,10 @@ import { adminOrderKey } from '@/lib/commerce/admin-order-detail'
 import { goldRatesSchema } from '@/lib/validations/gold-rates'
 import type { CatalogRate } from '@/types/catalog'
 import { bannerListSchema, bannerSchema } from '@/lib/validations/admin-banner'
+import { adminCustomerKey, adminReviewsKey } from '@/lib/admin/customer-review-query'
+import { adminCustomerPageSchema, adminCustomerSchema, adminReviewPageSchema } from '@/lib/validations/admin-customer-review'
+import type { AdminCustomer, AdminCustomerPage } from '@/types/admin-customers'
+import type { AdminReviewPage } from '@/types/admin-reviews'
 
 export const adminCheckKey = '/api/admin/auth-check'
 
@@ -75,6 +79,29 @@ export function useAdminProducts(query: string) {
 
 export function useAdminProduct(id: string | null) {
   return useApiRead<CatalogProduct>(id ? `/api/admin/products/${encodeURIComponent(id)}` : null, {
+    shouldRetryOnError: false,
+  })
+}
+
+export function useAdminCustomers(query: string) {
+  return useApiRead<AdminCustomerPage>(`/api/admin/customers?${query}`, {
+    schema: adminCustomerPageSchema,
+    keepPreviousData: true,
+    shouldRetryOnError: false,
+  })
+}
+
+export function useAdminCustomer(id: string | null) {
+  return useApiRead<AdminCustomer>(id ? adminCustomerKey(id) : null, {
+    schema: adminCustomerSchema,
+    shouldRetryOnError: false,
+  })
+}
+
+export function useAdminReviews(query: string) {
+  return useApiRead<AdminReviewPage>(adminReviewsKey(query), {
+    schema: adminReviewPageSchema,
+    keepPreviousData: true,
     shouldRetryOnError: false,
   })
 }

@@ -1,5 +1,5 @@
-import { ReviewsPreview } from '@/components/admin/reviews/reviews-preview'
+import { AdminReviews } from '@/components/admin/reviews/admin-reviews'
 
 export default function Page() {
-  return <ReviewsPreview />
+  return <AdminReviews />
 }

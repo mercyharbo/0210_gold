@@ -5,8 +5,8 @@ import { CustomerInitials } from '../customer-review-shared'
 import { CustomerSummary } from './customer-summary'
 import { CustomersLoading } from './customers-loading'
 
-export function CustomerDetailView({ customer, isLoading, error, onRetry }: {
-  customer?: AdminCustomer; isLoading?: boolean; error?: string; onRetry?: () => void
+export function CustomerDetailView({ customer, isLoading, error, hasRecord = false, onRetry }: {
+  customer?: AdminCustomer; isLoading?: boolean; error?: string; hasRecord?: boolean; onRetry?: () => void
 }) {
   if (!customer && isLoading) {
     return <CustomersLoading detail />
@@ -14,6 +14,7 @@ export function CustomerDetailView({ customer, isLoading, error, onRetry }: {
 
   return (
     <div className='flex min-w-0 flex-col gap-6'>
+      {error && hasRecord && <p className='text-sm'>The latest update failed. The details below may be out of date.</p>}
       <ApiFeedback error message={error} onRetry={onRetry} />
       {customer && <>
         <div className='flex items-center gap-4'>

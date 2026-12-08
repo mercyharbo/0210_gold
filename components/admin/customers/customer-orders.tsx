@@ -10,14 +10,15 @@ import { AdminRecordPagination } from '../customer-review-shared'
 
 type CustomerOrdersPage = { items: CustomerOrderRow[]; total: number; page: number; page_size: number }
 
-export function CustomerOrders({ data, demo = false, isLoading, error, onRetry, onPageChange }: {
-  data?: CustomerOrdersPage; demo?: boolean; isLoading?: boolean; error?: string
+export function CustomerOrders({ data, isLoading, busy = false, error, onRetry, onPageChange }: {
+  data?: CustomerOrdersPage; isLoading?: boolean; busy?: boolean; error?: string
   onRetry?: () => void; onPageChange: (page: number) => void
 }) {
   return (
     <section className='flex min-w-0 flex-col gap-5 rounded-xl border border-border p-5' aria-labelledby='customer-orders-title'>
       <h2 id='customer-orders-title' className='text-base font-semibold'>Order history</h2>
-      <ApiFeedback error message={error} onRetry={onRetry} />
+      {error && data && <p className='text-sm'>The latest update failed. Previous orders remain below.</p>}
+      <ApiFeedback error message={error} onRetry={onRetry} isRetrying={busy} />
       {!data && isLoading && <div role='status' aria-busy='true' className='flex flex-col gap-3 motion-reduce:[&_*]:animate-none'>
         <span className='sr-only'>Loading customer orders</span>
         {[1, 2, 3].map((row) => <Skeleton key={row} aria-hidden='true' className='h-14 w-full' />)}
@@ -33,8 +34,7 @@ export function CustomerOrders({ data, demo = false, isLoading, error, onRetry, 
 
             return <TableRow key={order.id}>
               <TableCell className='max-w-60 whitespace-normal wrap-anywhere'>
-                {demo ? <span title='Demo order; no live order exists'>{order.id}</span> :
-                  <Link href={`/admin/orders/${order.id}`} className='underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring'>{order.id}</Link>}
+                <Link href={`/admin/orders/${encodeURIComponent(order.id)}`} className='underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring'>{order.id}</Link>
               </TableCell>
               <TableCell>{formatOrderDate(order.created_at)}</TableCell>
               <TableCell><StatusBadge status={order.status} label={payment.label} tone={payment.tone} /></TableCell>
@@ -43,9 +43,19 @@ export function CustomerOrders({ data, demo = false, isLoading, error, onRetry, 
             </TableRow>
           })}</TableBody>
         </Table>
-      ) : <p className='py-8 text-center text-sm'>This customer has no account orders.</p>)}
-      {demo && <p className='text-xs text-muted-foreground'>Demo order references are not linked to live orders.</p>}
-      {data && <AdminRecordPagination page={data.page} pageSize={data.page_size} total={data.total} onPageChange={onPageChange} />}
+      ) : <p className='py-8 text-center text-sm'>
+        {data.total > 0 ? 'No orders on this page. Use Previous to go back.' : 'This customer has no account orders.'}
+      </p>)}
+      {data && (
+        <AdminRecordPagination
+          label='Customer order pages'
+          page={data.page}
+          pageSize={data.page_size}
+          total={data.total}
+          disabled={busy}
+          onPageChange={onPageChange}
+        />
+      )}
     </section>
   )
 }

@@ -1,7 +1,7 @@
-import { CustomerDetailPreview } from '@/components/admin/customers/customer-detail-preview'
+import { AdminCustomerDetail } from '@/components/admin/customers/admin-customer-detail'
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
 
-  return <CustomerDetailPreview customerId={id} />
+  return <AdminCustomerDetail customerId={id} />
 }

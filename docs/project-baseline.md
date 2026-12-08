@@ -1,5 +1,9 @@
 # FM LUXE project baseline
 
+## 2026-12-07 admin Customers and Reviews integration
+
+Customers, customer details/order history and Reviews moderation now use live API reads, and single-review approve/reject saves are connected; the preview fixtures were removed. Bulk moderation remains unconnected. Isolated automated checks and the production build passed; real-backend, browser and visual checks remain pending (see the journal).
+
 ## 2026-12-05 admin Customers and Reviews preparation
 
 Customers directory/details and Reviews moderation presentation are now **UI previews only**, using explicitly labelled synthetic fixtures. Search, filters, pagination and dialogs work locally; moderation saves remain disabled. Existing admin noindex/analytics exclusions are preserved. No real customer/review read or write integration is claimed.
