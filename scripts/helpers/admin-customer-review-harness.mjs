@@ -25,7 +25,7 @@ const ui = (entries) => Object.fromEntries(Object.entries(entries).map(([file, n
 
 // Controllers with mocked SWR reads and store state; child components are stubbed by name.
 export function readUi() {
-  const keys = []
+  const keys = [], orderOptions = []
   const reads = { customers: {}, customer: {}, orders: {}, reviews: {} }
   const store = {
     customers: { search: '', page: 1, orderPage: 1, setSearch() {}, setPage() {}, setOrderPage() {} },
@@ -39,7 +39,7 @@ export function readUi() {
     '@/hooks/use-admin-endpoint': {
       useAdminCustomers: (query) => { keys.push(`customers:${query}`); return reads.customers },
       useAdminCustomer: () => reads.customer,
-      useAdminOrders: (query) => { keys.push(`orders:${query}`); return reads.orders },
+      useAdminOrders: (query, options) => { keys.push(`orders:${query}`); orderOptions.push(options); return reads.orders },
       useAdminReviews: (query) => { keys.push(`reviews:${query}`); return reads.reviews },
     },
     '@/stores/hooks/use-admin-customers': { useStoreAdminCustomers: () => store.customers },
@@ -55,7 +55,7 @@ export function readUi() {
     ...ui({ button: ['Button'], input: ['Input'], tabs: ['Tabs', 'TabsContent', 'TabsList', 'TabsTrigger'] }),
   })
   return {
-    keys, reads, store,
+    keys, orderOptions, reads, store,
     customers: () => load('components/admin/customers/admin-customers.tsx').AdminCustomers(),
     detail: (customerId) => load('components/admin/customers/admin-customer-detail.tsx').AdminCustomerDetail({ customerId }),
     reviews: () => load('components/admin/reviews/admin-reviews.tsx').AdminReviews(),

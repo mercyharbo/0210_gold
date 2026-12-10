@@ -75,7 +75,7 @@ export function AdminReviews() {
         </TabsContent>
       </Tabs>
 
-      <ReviewDetailSheet review={selectedReview} />
+      {!restricted && <ReviewDetailSheet review={selectedReview} />}
       {moderationReview && <ModerationDialog key={`${moderationReview.id}:${moderation?.status}`} review={moderationReview} />}
     </div>
   )

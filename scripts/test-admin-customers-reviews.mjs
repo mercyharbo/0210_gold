@@ -37,12 +37,6 @@ test('moderation refreshes admin, account and public review keys only', () => {
   for (const key of ['/api/admin/orders?page=1', '/api/admin/customers?page=1', '/api/catalog/products/ring']) {
     assert.equal(query.isModeratedReviewKey(key), false, key)
   }
-  assert.equal(query.isAdminReviewKey('/api/account/reviews?page=1'), false)
-  const saved = { ...review, status: 'approved' }
-  const updated = query.replaceAdminReview(saved)({ success: true, status: 200, data: page([review, { ...review, id: 'other' }]) })
-  assert.equal(updated.data.items[0].status, 'approved')
-  assert.equal(updated.data.items[1].id, 'other')
-  assert.equal(query.replaceAdminReview(saved)(undefined), undefined)
 })
 
 test('UI stores reset the page after filter changes and hold no records', () => {
@@ -88,6 +82,7 @@ test('customer detail loads order history only for a visible customer and gives 
   tree = h.detail('identity_1')
   assert.equal(h.keys.at(-1), `orders:customer_id=${customer.profile.id}&page=2&page_size=24`)
   assert.ok(find(tree, 'Orders'))
+  assert.equal(h.orderOptions.at(-1).keepPreviousData, false)
 })
 
 test('review queue sends combined filters and finds selected records on the current page only', () => {
@@ -102,7 +97,7 @@ test('review queue sends combined filters and finds selected records on the curr
   h.reads.reviews.error = { status: 401, message: 'Sign in again.' }
   tree = h.reviews()
   assert.equal(find(tree, 'Table').props.data, undefined)
-  assert.equal(find(tree, 'Details').props.review, undefined)
+  assert.equal(find(tree, 'Details'), undefined)
   assert.equal(find(tree, 'Moderation'), undefined)
 })
 
@@ -112,10 +107,11 @@ test('moderation sends the visible PATCH, closes after success and refreshes rev
   assert.deepEqual(h.calls[0], ['patch', `/admin/reviews/${review.id}`, { status: 'approved', moderation_note: 'Matches the order.' }])
   assert.deepEqual(h.toasts, [['Review moderation saved.', 'success']])
   assert.deepEqual(h.closed, [null])
-  assert.equal(h.refreshes.length, 2)
-  assert.equal(h.refreshes[0].options.revalidate, false)
-  assert.equal(h.refreshes[0].matcher('/api/account/reviews?page=1'), false)
-  assert.equal(h.refreshes[1].matcher('/api/catalog/products/ring/reviews?page=1'), true)
+  assert.equal(h.refreshes.length, 1)
+  assert.equal(h.refreshes[0].data, undefined)
+  assert.equal(h.refreshes[0].matcher('/api/admin/reviews?page=1&status=pending'), true)
+  assert.equal(h.refreshes[0].matcher('/api/account/reviews?page=1'), true)
+  assert.equal(h.refreshes[0].matcher('/api/catalog/products/ring/reviews?page=1'), true)
 })
 
 test('a blank note is sent as null so an existing note is cleared', async () => {

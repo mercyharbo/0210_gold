@@ -30,10 +30,10 @@ export function useAdminOrder(id: string | null) {
   })
 }
 
-export function useAdminOrders(query: string | null) {
+export function useAdminOrders(query: string | null, { keepPreviousData = true } = {}) {
   return useApiRead<AdminOrderPage>(query === null ? null : `/api/admin/orders?${query}`, {
     schema: adminOrderPageSchema,
-    keepPreviousData: true,
+    keepPreviousData,
     shouldRetryOnError: false,
   })
 }
@@ -86,7 +86,6 @@ export function useAdminProduct(id: string | null) {
 export function useAdminCustomers(query: string) {
   return useApiRead<AdminCustomerPage>(`/api/admin/customers?${query}`, {
     schema: adminCustomerPageSchema,
-    keepPreviousData: true,
     shouldRetryOnError: false,
   })
 }
@@ -101,7 +100,6 @@ export function useAdminCustomer(id: string | null) {
 export function useAdminReviews(query: string) {
   return useApiRead<AdminReviewPage>(adminReviewsKey(query), {
     schema: adminReviewPageSchema,
-    keepPreviousData: true,
     shouldRetryOnError: false,
   })
 }

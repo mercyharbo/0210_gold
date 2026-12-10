@@ -1,6 +1,5 @@
-import type { ApiResponse } from '@/lib/api/types'
 import { isReviewReadKey } from '@/lib/reviews/review-reads'
-import type { AdminReview, AdminReviewPage, ReviewFilter } from '@/types/admin-reviews'
+import type { ReviewFilter } from '@/types/admin-reviews'
 
 const PAGE_SIZE = '24'
 const adminReviewsPath = '/api/admin/reviews'
@@ -46,26 +45,11 @@ export function adminReviewsKey(query: string) {
   return `${adminReviewsPath}?${query}`
 }
 
-export function isAdminReviewKey(key: unknown) {
+function isAdminReviewKey(key: unknown) {
   return typeof key === 'string' && key.startsWith(`${adminReviewsPath}?`)
 }
 
 // Moderation changes admin queues, the customer's list and public approved lists with their rating summaries.
 export function isModeratedReviewKey(key: unknown) {
   return isAdminReviewKey(key) || isReviewReadKey(key)
-}
-
-// Shows the confirmed server record on cached admin pages until revalidation completes.
-export function replaceAdminReview(saved: AdminReview) {
-  return (current?: ApiResponse<AdminReviewPage>) => {
-    if (!current?.data) return current
-
-    return {
-      ...current,
-      data: {
-        ...current.data,
-        items: current.data.items.map((review) => review.id === saved.id ? saved : review),
-      },
-    }
-  }
 }

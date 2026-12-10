@@ -7,7 +7,7 @@ const money = z.string().regex(/^\d+\.\d{2}$/)
 const pagination = {
   total: z.number().int().nonnegative(),
   page: z.number().int().positive(),
-  page_size: z.number().int().min(1).max(100),  
+  page_size: z.number().int().min(1).max(100),
 }
 
 export const adminCustomerSchema: z.ZodType<AdminCustomer> = z.object({

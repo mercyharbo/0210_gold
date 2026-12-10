@@ -17,7 +17,10 @@ export function AdminCustomerDetail({ customerId }: { customerId: string }) {
   // 401/403 hide private records; 404 also covers administrator profiles, so nothing is shown.
   const unavailable = Boolean(customerRead.error && [401, 403, 404].includes(customerRead.error.status))
   const customer = unavailable ? undefined : customerRead.data?.data
-  const ordersRead = useAdminOrders(customer ? customerOrdersQuery(customer.profile.id, orderPage) : null)
+  const ordersRead = useAdminOrders(
+    customer ? customerOrdersQuery(customer.profile.id, orderPage) : null,
+    { keepPreviousData: false },
+  )
   const ordersRestricted = ordersRead.error?.status === 401 || ordersRead.error?.status === 403
   const orders = ordersRestricted ? undefined : ordersRead.data?.data
 
@@ -42,7 +45,6 @@ export function AdminCustomerDetail({ customerId }: { customerId: string }) {
         customer={customer}
         isLoading={customerRead.isLoading}
         error={customerRead.error?.message}
-        hasRecord={Boolean(customer)}
         onRetry={customerRead.error?.status === 404 ? undefined : retryCustomer}
       />
 

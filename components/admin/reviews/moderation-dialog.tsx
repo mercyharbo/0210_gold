@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useApiRequest } from '@/hooks/use-api-request'
 import { ApiError } from '@/lib/api/client'
-import { isAdminReviewKey, isModeratedReviewKey, replaceAdminReview } from '@/lib/admin/customer-review-query'
+import { isModeratedReviewKey } from '@/lib/admin/customer-review-query'
 import { moderationNoteSchema, type ModerationNoteValues } from '@/lib/validations/admin-customer-review'
 import { useStoreAdminReviews } from '@/stores/hooks/use-admin-reviews'
 import { useToast } from '@/stores/hooks/use-toast'
@@ -37,15 +37,12 @@ export function ModerationDialog({ review }: { review: AdminReview }) {
   async function onSubmit(values: ModerationNoteValues) {
     if (loading || !moderation) return
 
-    let saved: AdminReview | undefined
-
     try {
       const response = await execute('patch', `/admin/reviews/${encodeURIComponent(review.id)}`, {
         status: moderation.status,
         moderation_note: values.moderation_note.trim() || null,
       })
 
-      saved = response.data
       toast(response.message || 'Review moderation saved.', 'success')
     } catch (failure: unknown) {
       // The dialog and note stay open after every failed save.
@@ -55,12 +52,11 @@ export function ModerationDialog({ review }: { review: AdminReview }) {
       return
     }
 
-    form.reset({ moderation_note: saved?.moderation_note ?? '' })
+    form.reset()
     setModeration(null)
 
     // A refresh failure never reports the confirmed write as failed.
     try {
-      if (saved) await mutate(isAdminReviewKey, replaceAdminReview(saved), { revalidate: false })
       await mutate(isModeratedReviewKey)
     } catch {
       toast('The moderation was saved, but refreshing reviews failed. Use Refresh to update the list.', 'warning')
