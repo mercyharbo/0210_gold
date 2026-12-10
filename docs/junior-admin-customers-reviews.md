@@ -2,7 +2,7 @@
 
 ## Current boundary
 
-The active pages are **UI previews with labelled synthetic data**. No customer/review requests or moderation writes are connected. Finish the steps below before enabling moderation. Do not connect the unused `customers-client.tsx`, `reviews-client.tsx` or legacy Reviews `actions.ts`.
+**Integrated on 7 December 2026.** Customers, customer details/order history and the Reviews queue read live data through SWR, and the moderation dialog saves approve/reject decisions with `PATCH /admin/reviews/{id}`. The preview fixtures, `AdminDemoNotice` and preview controllers were removed; the controllers are now `admin-customers.tsx`, `admin-customer-detail.tsx` and `admin-reviews.tsx`. Bulk moderation stays unconnected. The unused `customers-client.tsx`, `reviews-client.tsx` and legacy Reviews `actions.ts` remain unconnected. The steps below are kept as the integration record; section 7 lists checks still owed against a real backend and browser.
 
 ## Design references and adaptation
 

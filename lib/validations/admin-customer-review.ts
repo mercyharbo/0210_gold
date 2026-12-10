@@ -42,3 +42,5 @@ export const adminReviewPageSchema: z.ZodType<AdminReviewPage> = z.object({
 export const moderationNoteSchema = z.object({
   moderation_note: z.string().trim().max(2000, 'Use 2,000 characters or fewer.'),
 })
+
+export type ModerationNoteValues = z.infer<typeof moderationNoteSchema>

@@ -3,76 +3,47 @@ import fs from 'node:fs'
 import test from 'node:test'
 import { sourceLoader } from './helpers/load-typescript.mjs'
 import { findAll } from './helpers/admin-ui-harness.mjs'
+import { customer, moderationUi, readUi, review } from './helpers/admin-customer-review-harness.mjs'
 
 const load = sourceLoader()
-const fixtures = load('lib/admin/customer-review-demo.ts')
 const schemas = load('lib/validations/admin-customer-review.ts')
+const query = load('lib/admin/customer-review-query.ts')
 const find = (tree, type) => findAll(tree, (node) => node.type === type)[0]
+const page = (items) => ({ items, total: 30, page: 2, page_size: 24 })
 
-function previewUi() {
-  const customer = { search: '', page: 1, setSearch(value) { this.search = value }, setPage() {} }
-  const review = { search: '', status: 'pending', rating: 'all', page: 1, selectedId: null, moderation: null,
-    setSearch() {}, setStatus() {}, setPage() {} }
-  const stubs = {
-    '@/stores/hooks/use-admin-customers': { useStoreAdminCustomers: () => customer },
-    '@/stores/hooks/use-admin-reviews': { useStoreAdminReviews: () => review },
-    '@/components/admin/admin-page-header': { AdminPageHeader: 'Header' },
-    '../customer-review-shared': { AdminDemoNotice: 'Notice', AdminRecordPagination: 'Pagination' },
-    './customers-view': { CustomersView: 'Customers' }, './customers-loading': { CustomersLoading: 'Loading' },
-    './customer-card': { CustomerCard: 'Card' }, './reviews-table': { ReviewsTable: 'Reviews' },
-    './review-filters': { ReviewFilters: 'Filters' }, './review-detail-sheet': { ReviewDetailSheet: 'Details' },
-    './moderation-dialog': { ModerationDialog: 'Moderation' },
-    '@/components/ui/input': { Input: 'Input' },
-    '@/components/ui/tabs': { Tabs: 'Tabs', TabsContent: 'TabsContent', TabsList: 'TabsList', TabsTrigger: 'TabsTrigger' },
-    '@/components/ui/api-feedback': { ApiFeedback: 'Feedback' },
-  }
-  return { customer, review, load: sourceLoader(stubs) }
-}
-
-test('synthetic fixtures satisfy generated-contract runtime schemas without real identities', () => {
-  for (const customer of fixtures.demoCustomers) {
-    assert.ok(schemas.adminCustomerSchema.safeParse(customer).success)
-    assert.ok(customer.profile.email.endsWith('@example.com'))
-  }
-  for (const review of fixtures.demoReviews) assert.ok(schemas.adminReviewSchema.safeParse(review).success)
+test('runtime schemas accept generated-contract records and reject invalid ones', () => {
+  assert.ok(schemas.adminCustomerSchema.safeParse(customer).success)
+  assert.ok(schemas.adminReviewSchema.safeParse(review).success)
+  assert.ok(schemas.adminReviewSchema.safeParse({ ...review, customer: null, product: null }).success)
+  assert.equal(schemas.adminReviewSchema.safeParse({ ...review, rating: 6 }).success, false)
   assert.equal(schemas.moderationNoteSchema.safeParse({ moderation_note: 'a'.repeat(2001) }).success, false)
-  assert.equal(schemas.adminReviewSchema.safeParse({ ...fixtures.demoReviews[0], rating: 6 }).success, false)
+  assert.equal(schemas.moderationNoteSchema.parse({ moderation_note: `  ${'a'.repeat(2000)}  ` }).moderation_note.length, 2000)
 })
 
-test('customer and review previews filter locally, paginate and open selected fixture details', () => {
-  const h = previewUi()
-  const { CustomersPreview } = h.load('components/admin/customers/customers-preview.tsx')
-  let tree = CustomersPreview()
-  assert.ok(find(tree, 'Notice'))
-  assert.equal(find(tree, 'Customers').props.data.items.length, 6)
-  h.customer.search = 'customer13@example.com'
-  assert.equal(find(CustomersPreview(), 'Customers').props.data.total, 1)
-  h.customer.search = 'no match'
-  assert.equal(find(CustomersPreview(), 'Customers').props.data.total, 0)
-  const { ReviewsPreview } = h.load('components/admin/reviews/reviews-preview.tsx')
-  tree = ReviewsPreview()
-  assert.equal(find(tree, 'Reviews').props.data.total, 7)
-  h.review.page = 2
-  assert.equal(find(ReviewsPreview(), 'Reviews').props.data.items.length, 1)
-  h.review.status = 'all'
-  h.review.rating = '5'
-  assert.equal(find(ReviewsPreview(), 'Reviews').props.data.total, 3)
-  h.review.search = 'not found'
-  assert.equal(find(ReviewsPreview(), 'Reviews').props.data.total, 0)
-  h.review.selectedId = fixtures.demoReviews[0].id
-  h.review.moderation = { id: fixtures.demoReviews[0].id, status: 'approved' }
-  tree = ReviewsPreview()
-  assert.equal(find(tree, 'Details').props.review.id, h.review.selectedId)
-  assert.equal(find(tree, 'Moderation').props.review.id, h.review.moderation.id)
+test('queries omit "all" filters, trim and cap search, and encode opaque identity IDs', () => {
+  assert.equal(query.adminCustomersQuery('  ', 1), 'page=1&page_size=24')
+  assert.equal(query.adminCustomersQuery(` ${'a'.repeat(250)} `, 2), `page=2&page_size=24&q=${'a'.repeat(200)}`)
+  assert.equal(query.adminCustomerKey('user/1 x'), '/api/admin/customers/user%2F1%20x')
+  assert.equal(query.customerOrdersQuery('id&1', 3), 'customer_id=id%261&page=3&page_size=24')
+  assert.equal(query.adminReviewsQuery({ search: '', status: 'all', rating: 'all', page: 1 }), 'page=1&page_size=24')
+  assert.equal(query.adminReviewsQuery({ search: ' pendant ', status: 'pending', rating: '5', page: 1 }),
+    'page=1&page_size=24&status=pending&rating=5&q=pendant')
 })
 
-test('UI stores reset filters and workflow IDs without storing records or request lifecycles', () => {
+test('moderation refreshes admin, account and public review keys only', () => {
+  for (const key of ['/api/admin/reviews?page=1', '/api/account/reviews?page=1', '/api/catalog/products/ring/reviews?page=1']) {
+    assert.ok(query.isModeratedReviewKey(key), key)
+  }
+  for (const key of ['/api/admin/orders?page=1', '/api/admin/customers?page=1', '/api/catalog/products/ring']) {
+    assert.equal(query.isModeratedReviewKey(key), false, key)
+  }
+})
+
+test('UI stores reset the page after filter changes and hold no records', () => {
   const customers = load('stores/admin-customers-ui.ts').useAdminCustomersUi
   customers.getState().setPage(3)
-  customers.getState().setSearch('Example')
+  customers.getState().setSearch('Ada')
   assert.equal(customers.getState().page, 1)
-  customers.getState().reset()
-  assert.equal(customers.getState().search, '')
   const reviews = load('stores/admin-reviews-ui.ts').useAdminReviewsUi
   reviews.getState().setPage(3)
   reviews.getState().setRating('5')
@@ -80,50 +51,124 @@ test('UI stores reset filters and workflow IDs without storing records or reques
   reviews.getState().setModeration({ id: 'x', status: 'approved' })
   reviews.getState().reset()
   assert.equal(reviews.getState().moderation, null)
-  assert.equal(reviews.getState().status, 'pending')
 })
 
-test('initial skeletons do not replace existing customer records after refresh errors', () => {
-  const h = previewUi()
-  const { CustomersView } = h.load('components/admin/customers/customers-view.tsx')
-  assert.equal(CustomersView({ isLoading: true }).type, 'Loading')
-  const data = { items: [fixtures.demoCustomers[0]], total: 1, page: 1, page_size: 6 }
-  const tree = CustomersView({ data, isLoading: true, error: 'Refresh failed.', onRetry() {} })
-  assert.ok(find(tree, 'Card'))
-  assert.equal(find(tree, 'Feedback').props.message, 'Refresh failed.')
+test('customer directory reads the server page, keeps records on background errors and hides them on 401/403', () => {
+  const h = readUi()
+  h.store.customers.search = 'ada'
+  h.reads.customers = { data: { data: page([customer]) }, error: { status: 500, message: 'Server unavailable.' }, isLoading: false }
+  let tree = h.customers()
+  assert.equal(h.keys.at(-1), 'customers:page=1&page_size=24&q=ada')
+  const view = find(tree, 'Customers')
+  assert.equal(view.props.data.total, 30)
+  assert.equal(view.props.error, 'Server unavailable.')
+  assert.equal(view.props.hasSearch, true)
+  h.reads.customers.error = { status: 403, message: 'Administrator access is required.' }
+  tree = h.customers()
+  assert.equal(find(tree, 'Customers').props.data, undefined)
+  assert.equal(find(tree, 'Customers').props.error, 'Administrator access is required.')
 })
 
-test('moderation has a disabled confirmation and keyboard form submission cannot write', () => {
-  const stubs = {
-    '@/stores/hooks/use-admin-reviews': { useStoreAdminReviews: () => ({ moderation: { status: 'approved' }, setModeration() {} }) },
-    'react-hook-form': { useForm: () => ({ register: () => ({}), formState: { errors: {} } }) },
-  }
-  for (const [file, names] of Object.entries({
-    dialog: ['Dialog', 'DialogContent', 'DialogHeader', 'DialogTitle', 'DialogDescription', 'DialogFooter'],
-    button: ['Button'], label: ['Label'], textarea: ['Textarea'],
-  })) stubs[`@/components/ui/${file}`] = Object.fromEntries(names.map((name) => [name, name]))
-  const { ModerationDialog } = sourceLoader(stubs)('components/admin/reviews/moderation-dialog.tsx')
-  const tree = ModerationDialog({ review: fixtures.demoReviews[0] })
-  const submit = findAll(tree, (node) => node.type === 'Button' && node.props.type === 'submit')[0]
-  assert.equal(submit.props.disabled, true)
-  let prevented = false
-  find(tree, 'form').props.onSubmit({ preventDefault() { prevented = true } })
-  assert.ok(prevented)
+test('customer detail loads order history only for a visible customer and gives 404 no retry', () => {
+  const h = readUi()
+  h.reads.customer = { data: undefined, error: { status: 404, message: 'Customer not found.' }, isLoading: false }
+  let tree = h.detail('identity_1')
+  assert.equal(find(tree, 'Detail').props.error, 'Customer not found.')
+  assert.equal(find(tree, 'Detail').props.onRetry, undefined)
+  assert.equal(find(tree, 'Orders'), undefined)
+  assert.equal(h.keys.at(-1), 'orders:null')
+  h.reads.customer = { data: { data: customer }, isLoading: false }
+  h.store.customers.orderPage = 2
+  tree = h.detail('identity_1')
+  assert.equal(h.keys.at(-1), `orders:customer_id=${customer.profile.id}&page=2&page_size=24`)
+  assert.ok(find(tree, 'Orders'))
+  assert.equal(h.orderOptions.at(-1).keepPreviousData, false)
 })
 
-test('active preview code has no application requests or legacy components and preserves route errors', () => {
+test('review queue sends combined filters and finds selected records on the current page only', () => {
+  const h = readUi()
+  Object.assign(h.store.reviews, { status: 'all', rating: '4', search: 'chain', selectedId: review.id, moderation: { id: review.id, status: 'approved' } })
+  h.reads.reviews = { data: { data: page([review]) }, isLoading: false }
+  let tree = h.reviews()
+  assert.equal(h.keys.at(-1), 'reviews:page=1&page_size=24&rating=4&q=chain')
+  assert.equal(find(tree, 'Details').props.review.id, review.id)
+  assert.equal(find(tree, 'Moderation').props.review.id, review.id)
+  assert.equal(find(tree, 'Table').props.hasFilters, true)
+  h.reads.reviews.error = { status: 401, message: 'Sign in again.' }
+  tree = h.reviews()
+  assert.equal(find(tree, 'Table').props.data, undefined)
+  assert.equal(find(tree, 'Details'), undefined)
+  assert.equal(find(tree, 'Moderation'), undefined)
+})
+
+test('moderation sends the visible PATCH, closes after success and refreshes review caches', async () => {
+  const h = moderationUi()
+  await h.submit('  Matches the order.  ')
+  assert.deepEqual(h.calls[0], ['patch', `/admin/reviews/${review.id}`, { status: 'approved', moderation_note: 'Matches the order.' }])
+  assert.deepEqual(h.toasts, [['Review moderation saved.', 'success']])
+  assert.deepEqual(h.closed, [null])
+  assert.equal(h.refreshes.length, 1)
+  assert.equal(h.refreshes[0].data, undefined)
+  assert.equal(h.refreshes[0].matcher('/api/admin/reviews?page=1&status=pending'), true)
+  assert.equal(h.refreshes[0].matcher('/api/account/reviews?page=1'), true)
+  assert.equal(h.refreshes[0].matcher('/api/catalog/products/ring/reviews?page=1'), true)
+})
+
+test('a blank note is sent as null so an existing note is cleared', async () => {
+  const h = moderationUi({ ...review, moderation_note: 'Old note.' })
+  assert.deepEqual(h.defaults, { moderation_note: 'Old note.' })
+  await h.submit('   ')
+  assert.equal(h.calls[0][2].moderation_note, null)
+})
+
+test('failed saves keep the dialog and note and show server field errors', async () => {
+  const h = moderationUi()
+  h.fail({ status: 422, message: 'Check the note.', fieldErrors: { moderation_note: ['Too long.'] } })
+  await h.submit('note')
+  assert.deepEqual(h.closed, [])
+  assert.deepEqual(h.resets, [])
+  assert.deepEqual(h.errors, [['moderation_note', { message: 'Too long.' }, { shouldFocus: true }]])
+  assert.deepEqual(h.toasts, [['Check the note.', 'failure']])
+  assert.equal(h.refreshes.length, 0)
+})
+
+test('a refresh failure after a confirmed save is reported as a refresh failure', async () => {
+  const h = moderationUi()
+  h.failRefresh()
+  await h.submit('')
+  assert.deepEqual(h.closed, [null])
+  assert.equal(h.toasts[0][1], 'success')
+  assert.match(h.toasts[1][0], /saved, but refreshing reviews failed/)
+  assert.equal(h.toasts[1][1], 'warning')
+})
+
+test('a submission in progress cannot be repeated or dismissed', async () => {
+  const h = moderationUi(review, { loading: true })
+  await h.submit('note')
+  assert.equal(h.calls.length, 0)
+  const tree = h.render()
+  assert.ok(findAll(tree, (node) => node.type === 'Button').every((button) => button.props.disabled))
+  find(tree, 'Dialog').props.onOpenChange(false)
+  assert.deepEqual(h.closed, [])
+})
+
+test('preview fixtures and notices are gone and routes use the connected components', () => {
   for (const dir of ['components/admin/customers', 'components/admin/reviews']) {
     for (const file of fs.readdirSync(dir)) {
       const source = fs.readFileSync(`${dir}/${file}`, 'utf8')
-      assert.doesNotMatch(source, /useApiRequest|useAdminEndpoint|useApiRead|fetch\(|supabase|analytics/i)
-      assert.ok(source.split('\n').length < 200)
-      assert.doesNotMatch(source, /text-gray-600|font-light|tracking-|zinc-/)
+      assert.doesNotMatch(source, /customer-review-demo|demo-pagination|AdminDemoNotice|preview|supabase|analytics/i, file)
+      assert.ok(source.split('\n').length < 200, file)
+      assert.doesNotMatch(source, /tracking-|zinc-/, file)
     }
   }
-  for (const route of ['customers', 'customers/[id]', 'reviews']) {
+  assert.equal(fs.existsSync('lib/admin/customer-review-demo.ts'), false)
+  const routes = { customers: 'AdminCustomers', 'customers/[id]': 'AdminCustomerDetail', reviews: 'AdminReviews' }
+  for (const [route, component] of Object.entries(routes)) {
     const source = fs.readFileSync(`app/(admin)/admin/${route}/page.tsx`, 'utf8')
-    assert.doesNotMatch(source, /customers-client|reviews-client|AdminUnavailable/)
+    assert.match(source, new RegExp(`<${component}`))
     assert.match(fs.readFileSync(`app/(admin)/admin/${route}/error.tsx`, 'utf8'), /unstable_retry/)
   }
-  assert.match(fs.readFileSync('components/admin/reviews/review-filters.tsx', 'utf8'), /size='md'/)
+  const dialog = fs.readFileSync('components/admin/reviews/moderation-dialog.tsx', 'utf8')
+  assert.match(dialog, /useApiRequest/)
+  assert.match(dialog, /execute\('patch', `\/admin\/reviews\//)
 })

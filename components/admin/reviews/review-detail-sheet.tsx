@@ -14,7 +14,7 @@ export function ReviewDetailSheet({ review }: { review?: AdminReview }) {
   return (
     <Sheet open={Boolean(selectedId)} onOpenChange={(open) => { if (!open) setSelectedId(null) }}>
       <SheetContent className='w-full overflow-y-auto sm:max-w-xl'>
-        <SheetHeader><SheetTitle>Review details</SheetTitle><SheetDescription>Demo review. Private moderation information stays within administration.</SheetDescription></SheetHeader>
+        <SheetHeader><SheetTitle>Review details</SheetTitle><SheetDescription>Private moderation information stays within administration.</SheetDescription></SheetHeader>
         {review ? <div className='flex flex-col gap-6 px-4 pb-6'>
           <div className='flex flex-wrap items-center gap-3'><ReviewRating rating={review.rating} /><StatusBadge status={review.status} /></div>
           <div className='flex flex-col gap-2'><h3 className='font-semibold wrap-anywhere'>{review.product?.name || 'Product unavailable'}</h3>
@@ -34,8 +34,7 @@ export function ReviewDetailSheet({ review }: { review?: AdminReview }) {
             <Button onClick={() => { setSelectedId(null); setModeration({ id: review.id, status: 'approved' }) }}>Approve</Button>
             <Button variant='outline' onClick={() => { setSelectedId(null); setModeration({ id: review.id, status: 'rejected' }) }}>Reject</Button>
           </div>
-          <p className='text-xs text-muted-foreground'>Opens a preview dialog. Saving moderation is not connected.</p>
-        </div> : <p className='px-4 text-sm'>This review is not available in the preview.</p>}
+        </div> : <p className='px-4 text-sm'>This review is no longer on the current page. Close this panel and refresh the list.</p>}
       </SheetContent>
     </Sheet>
   )

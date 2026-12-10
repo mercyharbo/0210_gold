@@ -1,5 +1,5 @@
-import { CustomersPreview } from '@/components/admin/customers/customers-preview'
+import { AdminCustomers } from '@/components/admin/customers/admin-customers'
 
 export default function Page() {
-  return <CustomersPreview />
+  return <AdminCustomers />
 }

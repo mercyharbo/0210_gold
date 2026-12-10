@@ -14,7 +14,7 @@ export function ReviewFilters() {
     <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
       <SheetTrigger asChild><Button variant='outline' className='h-10'><SlidersHorizontal aria-hidden='true' /> Filters{rating !== 'all' ? ' (1)' : ''}</Button></SheetTrigger>
       <SheetContent className='flex flex-col gap-6'>
-        <SheetHeader><SheetTitle>Filter reviews</SheetTitle><SheetDescription>Choose an exact rating. This preview filters demo records only.</SheetDescription></SheetHeader>
+        <SheetHeader><SheetTitle>Filter reviews</SheetTitle><SheetDescription>Show reviews with an exact star rating.</SheetDescription></SheetHeader>
         <div className='flex flex-col gap-3 px-4'>
           <Label htmlFor='review-rating-filter'>Rating</Label>
           <Select value={rating} onValueChange={setRating}>
