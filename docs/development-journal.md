@@ -478,3 +478,10 @@ Record meaningful outcomes, not every command. Keep credentials, customer inform
 - Added GET /v1/account/reviews/{product_id}/eligibility with private no-store responses, shared paid-purchase checks, OpenAPI examples and regenerated types. Deploy backend first. No database migration required.
 - Passed 26 focused backend tests and 39 frontend tests, focused ESLint, TypeScript and the production build. Corrected a UUID validation example and a Windows text encoding issue, then reran the affected checks. Starlette reported an existing TestClient deprecation warning.
 - No browser or production database checks performed. Keyboard, touch spacing and live sign-in remain unverified. No metadata or analytics changes. The project API state rules were followed directly because nextjs-api-state was unavailable.
+
+## 2026-12-12 — Admin Settings and User roles UI review
+
+- General and Delivery use local form values and reset on reload. Gold rates retains its existing live read, write and catalog refresh. User roles starts with one sample administrator. Search, filtering, add, edit and permission selections operate in memory. No new requests, persistence, identity changes or permission enforcement.
+- Retained admin Inter for consistent labels and forms. Used aligned sections and a keyboard-accessible sheet with labelled checkboxes. Verified the inherited private robots configuration and existing admin route guard in source. No analytics added. The project state rules were followed directly because nextjs-api-state was unavailable.
+- Passed the navigation, gold-rate and proxy tests (19), including a focused rerun for the new protected route. Local component checks covered sample count, search, role filtering, duplicate email detection, adds and edits, permission modes and settings fields. Focused ESLint and the Next.js production build including TypeScript passed.
+- Browser layout, keyboard and screen-reader behavior remain for visual review. No live gold-rate changes or external access changes were made.

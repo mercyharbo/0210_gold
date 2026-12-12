@@ -7,6 +7,7 @@ import {
   MessageSquare,
   Package,
   Settings,
+  ShieldCheck,
   ShoppingCart,
   Store,
   Users,
@@ -61,6 +62,11 @@ const navItems = [
     title: 'Reviews',
     href: '/admin/reviews',
     icon: MessageSquare,
+  },
+  {
+    title: 'User roles',
+    href: '/admin/user-roles',
+    icon: ShieldCheck,
   },
   {
     title: 'Settings',

@@ -8,6 +8,7 @@ test('sidebar selects only the actual route family, preserving collapsed link na
   const h = adminUi()
   const { AdminSidebar } = h.load('components/admin/admin-sidebar.tsx')
   for (const [path, expected] of [['/admin', 'Dashboard'], ['/admin/products', 'Products'],
+    ['/admin/user-roles', 'User roles'], ['/admin/settings', 'Settings'],
     ['/admin/products/example/edit', 'Products'], ['/admin/products-other', undefined]]) {
     h.navigate(path)
     const tree = AdminSidebar()

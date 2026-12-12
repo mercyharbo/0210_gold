@@ -8,7 +8,6 @@ import { ApiFeedback } from '@/components/ui/api-feedback'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
-import { AdminPageHeader } from './admin-page-header'
 import { useAdminGoldRates } from '@/hooks/use-admin-endpoint'
 import { useApiRequest } from '@/hooks/use-api-request'
 import { useToast } from '@/stores/hooks/use-toast'
@@ -23,11 +22,16 @@ export function AdminGoldRates() {
   const restricted = error && [401, 403].includes(error.status)
 
   return (
-    <section className='flex min-w-0 flex-col gap-6'>
-      <AdminPageHeader title='Supplier gold rates' description='Private NGN-per-gram rates shared by gold-priced products. Enter confirmed supplier rates manually.' />
-      {error && <ApiFeedback error message={error.message} onRetry={() => { void mutate().catch(() => undefined) }} />}
-      {isLoading && !data && <GoldRatesLoading />}
-      {data && !restricted && <GoldRateForm rates={data.data ?? []} />}
+    <section className='grid gap-5 border-t border-border py-6 @2xl:grid-cols-3'>
+      <div className='flex flex-col gap-2'>
+        <h2 className='text-base font-semibold'>Supplier gold rates</h2>
+        <p className='text-sm leading-6 text-foreground/75'>Saving changes updates live product pricing.</p>
+      </div>
+      <div className='flex min-w-0 flex-col gap-5 @2xl:col-span-2'>
+        {error && <ApiFeedback error message={error.message} onRetry={() => { void mutate().catch(() => undefined) }} />}
+        {isLoading && !data && <GoldRatesLoading />}
+        {data && !restricted && <GoldRateForm rates={data.data ?? []} />}
+      </div>
     </section>
   )
 }
@@ -86,11 +90,13 @@ function GoldRateForm({ rates }: { rates: CatalogRate[] }) {
   })
 
   return (
-    <form onSubmit={submit} className='flex w-full max-w-xl flex-col gap-6 rounded-lg border border-border p-6'>
-      <p className='text-sm leading-6'>These are supplier rates, not public market quotes. Blank fields remove unused carat rates; rates required by active products cannot be removed. No automatic provider sync or new profit margin is applied.</p>
+    <form onSubmit={submit} className='flex w-full flex-col gap-5'>
+      <p className='text-sm leading-6 text-foreground/75'>
+        Leave a rate blank to remove it. Active products must keep their required rates.
+      </p>
       {(['18k', '22k', '24k'] as const).map((karat) => (
         <Field key={karat} data-invalid={Boolean(form.formState.errors[karat])}>
-          <FieldLabel htmlFor={`rate-${karat}`}>{karat} · NGN per gram</FieldLabel>
+          <FieldLabel htmlFor={`rate-${karat}`}>{karat} (₦ per gram)</FieldLabel>
           <Input
             id={`rate-${karat}`}
             inputMode='decimal'
@@ -104,7 +110,7 @@ function GoldRateForm({ rates }: { rates: CatalogRate[] }) {
         </Field>
       ))}
       <FieldError>{form.formState.errors.root?.message}</FieldError>
-      <Button type='submit' disabled={loading || form.formState.isSubmitting} className='h-11 rounded-md'>
+      <Button type='submit' disabled={loading || form.formState.isSubmitting} className='h-11 self-end rounded-md'>
         {loading ? 'Saving rates…' : 'Save supplier rates'}
       </Button>
     </form>

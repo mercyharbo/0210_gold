@@ -49,7 +49,7 @@ test('profile session service failure returns 503 without granting page access',
 for (const role of [null, 'customer', 'admin', 'super_admin']) {
   test(`every admin route validates backend permissions: ${role ?? 'guest'}`, async () => {
     const proxy = profileProxy(async () => role)
-    for (const path of ['/admin', '/admin/categories', '/admin/orders', '/admin/settings']) {
+    for (const path of ['/admin', '/admin/categories', '/admin/orders', '/admin/settings', '/admin/user-roles']) {
       const response = await proxy(new NextRequest(`http://localhost:4100${path}`))
       assert.equal(response.status, role === 'admin' || role === 'super_admin' ? 200 : 307)
       assert.equal(response.headers.get('location'), !role ? 'http://localhost:4100/login'
