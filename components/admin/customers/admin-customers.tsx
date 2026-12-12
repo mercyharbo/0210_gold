@@ -1,62 +1,61 @@
 'use client'
 
-import { RefreshCw, Search } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 import { AdminPageHeader } from '@/components/admin/admin-page-header'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { useAdminCustomers } from '@/hooks/use-admin-endpoint'
+import { useAdminCustomers, useAdminCustomerMetrics } from '@/hooks/use-admin-endpoint'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
 import { adminCustomersQuery } from '@/lib/admin/customer-review-query'
 import { useStoreAdminCustomers } from '@/stores/hooks/use-admin-customers'
 import { CustomersView } from './customers-view'
+import { DirectoryMetrics } from './directory-metrics'
+import { CustomerToolbar } from './customer-toolbar'
 
 export function AdminCustomers() {
-  const { search, page, setSearch, setPage } = useStoreAdminCustomers()
+  const { search, page, buyer, sort, direction, setPage } = useStoreAdminCustomers()
   const debouncedSearch = useDebouncedValue(search)
-  const { data, error, isLoading, isValidating, mutate } = useAdminCustomers(adminCustomersQuery(debouncedSearch, page))
+  const query = adminCustomersQuery(debouncedSearch, page, { buyer, sort, direction })
+  const directory = useAdminCustomers(query)
+  const metrics = useAdminCustomerMetrics()
 
-  // Private records stay hidden once access is lost, even if SWR still holds them.
-  const restricted = error?.status === 401 || error?.status === 403
-  const customers = restricted ? undefined : data?.data
+  const denied = [directory.error, metrics.error].find(
+    (error) => error?.status === 401 || error?.status === 403,
+  )
+  const busy = directory.isValidating || metrics.isValidating
+  const pending = search.trim() !== debouncedSearch.trim()
 
   function refresh() {
-    void mutate().catch(() => undefined)
+    void Promise.allSettled([directory.mutate(), metrics.mutate()])
   }
 
   return (
-    <div className='flex min-w-0 flex-col gap-6'>
-      <div className='flex flex-wrap items-start justify-between gap-4'>
-        <AdminPageHeader title='Customers' description='Customer profiles and their account purchases.' />
-        <Button variant='outline' className='h-10' disabled={isValidating} onClick={refresh}>
-          <RefreshCw aria-hidden='true' /> Refresh
+    <div className='@container flex min-w-0 flex-col gap-6'>
+      <div className='flex flex-wrap items-center justify-between gap-3'>
+        <AdminPageHeader title='Customers' />
+        <Button variant='outline' className='h-11' disabled={busy} onClick={refresh}>
+          <RefreshCw aria-hidden='true' />
+          {busy ? 'Refreshing…' : 'Refresh'}
         </Button>
       </div>
 
-      <div className='flex flex-wrap items-center justify-between gap-4'>
-        <label className='relative w-full sm:max-w-sm'>
-          <span className='sr-only'>Search customers by name, email or phone</span>
-          <Search aria-hidden='true' className='absolute top-3 left-3 size-4 text-muted-foreground' />
-          <Input
-            className='h-10 pl-10'
-            placeholder='Search customers'
-            maxLength={200}
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
+      {!denied && (
+        <>
+          <DirectoryMetrics
+            metrics={metrics.data?.data}
+            busy={metrics.isValidating}
+            error={metrics.error?.message}
+            onRetry={refresh}
           />
-        </label>
-        {customers && (
-          <p className='text-sm'>
-            {customers.total.toLocaleString('en-NG')} {customers.total === 1 ? 'customer' : 'customers'}
-          </p>
-        )}
-      </div>
+          <CustomerToolbar />
+        </>
+      )}
 
       <CustomersView
-        data={customers}
-        isLoading={isLoading}
-        busy={isValidating}
-        error={error?.message}
-        hasSearch={Boolean(debouncedSearch.trim())}
+        data={denied ? undefined : directory.data?.data}
+        isLoading={!denied && directory.isLoading}
+        busy={directory.isValidating || pending}
+        error={denied?.message ?? directory.error?.message}
+        hasSearch={Boolean(debouncedSearch.trim()) || buyer !== 'all'}
         onRetry={refresh}
         onPageChange={setPage}
       />

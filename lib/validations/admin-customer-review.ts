@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { AdminCustomer, AdminCustomerPage } from '@/types/admin-customers'
+import type { AdminCustomer, AdminCustomerPage, CustomerMetrics } from '@/types/admin-customers'
 import type { AdminReview, AdminReviewPage } from '@/types/admin-reviews'
 
 const date = z.iso.datetime({ offset: true })
@@ -9,6 +9,13 @@ const pagination = {
   page: z.number().int().positive(),
   page_size: z.number().int().min(1).max(100),
 }
+
+export const customerMetricsSchema: z.ZodType<CustomerMetrics> = z.object({
+  total_customers: z.number().int().nonnegative(),
+  new_customers: z.number().int().nonnegative(),
+  paying_customers: z.number().int().nonnegative(),
+  repeat_buyers: z.number().int().nonnegative(),
+})
 
 export const adminCustomerSchema: z.ZodType<AdminCustomer> = z.object({
   profile: z.object({

@@ -6,17 +6,17 @@
 
 ## Design references and adaptation
 
-- Customers: [Bagus Fikri / Fikri Studio, Ecomiq Dashboard Customers](https://dribbble.com/shots/26882595-Ecomiq-Dashboard-Customers-for-SaaS-Ecommerce). The actual artwork was inspected: title/toolbar above three equal-width bordered card columns; identity at the top, three purchase values in the middle, date/action footer. Unsupported overall statistics were omitted. Tablet uses two columns; mobile one.
-- Reviews: [Zafar, Manage Reviews — Preline UI Figma](https://dribbble.com/shots/21030385-Manage-Reviews-Preline-UI-Figma). Actual artwork inspected: status tabs and search/filter toolbar above a bordered table with product, reviewer, rating/comment, date, status and actions. Its aggregate rating/distribution panel was omitted because the API does not provide those global metrics.
+- The customer directory uses a table with compact rows on narrow screens. The earlier card design has been retired. The four counts cover all customer accounts and stay fixed when searching or filtering.
+- Paying customers have at least one currently paid account order. Repeat buyers have two or more. New accounts joined in the past 30 rolling days (UTC). Guest orders never contribute. The list counts every account order and includes delivery in paid totals.
 - Customer details uses matching card hierarchy and the existing admin details conventions. No separate customer-details artwork was successfully verified; do not claim an exact recreation of that screen. Existing 0210 Gold typography, theme, sidebar and header are preserved. No generated dashboard artwork was used.
 
 ## 1. Start with these files
 
 | Responsibility | File |
 |---|---|
-| Customer directory controller | `components/admin/customers/customers-preview.tsx` |
+| Customer directory controller | `components/admin/customers/admin-customers.tsx` |
 | Directory loading/error/empty/data presentation | `components/admin/customers/customers-view.tsx` |
-| Customer card and authoritative summary values | `components/admin/customers/customer-card.tsx`, `customer-summary.tsx` |
+| Customer table, controls and global counts | `components/admin/customers/customer-table.tsx`, `customer-toolbar.tsx`, `directory-metrics.tsx` |
 | Customer detail controller | `components/admin/customers/customer-detail-preview.tsx` |
 | Contact and purchase-summary presentation, loading/error | `components/admin/customers/customer-detail-view.tsx` |
 | Customer order history | `components/admin/customers/customer-orders.tsx` |
@@ -38,7 +38,8 @@ Browser requests always use the same-origin proxy. These paths map automatically
 
 | Browser request | Purpose |
 |---|---|
-| `GET /api/admin/customers?q=ada&page=1&page_size=24` | Customer-role profiles and purchase summaries |
+| `GET /api/admin/customer-metrics` | Global customer counts for administrators |
+| `GET /api/admin/customers?q=ada&page=1&page_size=24&buyer=repeat&sort=paid_total&direction=desc` | Search name, email or phone. Filter by paid order count with all, unpaid, once, paying or repeat. Sort by joined (default), name, orders, paid_orders or paid_total, using asc or desc (default). |
 | `GET /api/admin/customers/{customer_id}` | Profile and summary; ID is an **opaque identity string**, not necessarily UUID |
 | `GET /api/admin/orders?customer_id={customer_id}&page=1&page_size=24` | That account's saved order history |
 | `GET /api/admin/reviews?status=pending&q=pendant&rating=5&page=1&page_size=24` | Review moderation queue |

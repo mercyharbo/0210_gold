@@ -11,6 +11,7 @@ from app.api.review_docs import REVIEW_MESSAGES
 from app.api.routes import account_operations
 from app.db.session import get_db_session
 from app.main import create_app
+from app.schemas.customer_directory import CustomerMetrics
 from app.schemas.account import CustomerData, Page
 from app.schemas.reviews import AdminReviewData
 from app.services import reviews
@@ -32,8 +33,10 @@ def api(monkeypatch):
     monkeypatch.setattr(reviews, 'listing', listing)
     monkeypatch.setattr(reviews, 'moderate', moderate)
     monkeypatch.setattr(account_operations, 'customer_summary', AsyncMock(return_value=CUSTOMER))
-    monkeypatch.setattr(account_operations, 'page_rows', AsyncMock(return_value=([SimpleNamespace(id='opaque')],
-        {'total': 1, 'page': 1, 'page_size': 24})))
+    monkeypatch.setattr(account_operations, 'customer_page', AsyncMock(return_value={
+        'items': [CUSTOMER], 'total': 1, 'page': 1, 'page_size': 24}))
+    monkeypatch.setattr(account_operations, 'customer_metrics', AsyncMock(return_value={
+        'total_customers': 128, 'new_customers': 12, 'paying_customers': 68, 'repeat_buyers': 24}))
     with TestClient(app) as client:
         yield client, profile, listing, moderate
 
@@ -66,10 +69,9 @@ def test_moderation_and_customer_messages_and_cookie_csrf(api):
     response = client.get('/v1/admin/customers?q=100%25_')
     assert response.json()['message'] == ACCOUNT_MESSAGES['listAdminCustomers']
     assert response.json()['data']['total'] == 1
-    query = account_operations.page_rows.await_args.args[1]
-    sql = str(query.compile())
-    assert 'created_at DESC' in sql and 'app_profiles.id' in sql
-    assert '%100\\%\\_%' in query.compile().params.values()
+    assert account_operations.customer_page.await_args.args[1:] == (1, 24, '100%_', 'all', 'joined', 'desc')
+    for query in ['buyer=unknown', 'sort=unknown', 'direction=unknown']:
+        assert client.get('/v1/admin/customers?' + query).status_code == 422
     assert client.get('/v1/admin/customers?q=' + 'a' * 201).status_code == 422
     assert client.patch(f'/v1/admin/reviews/{identifier}', json={'status': 'pending'}).status_code == 422
     assert client.patch(f'/v1/admin/reviews/{identifier}', json={'status': 'approved', 'moderation_note': 'a' * 2001}).status_code == 422
@@ -84,6 +86,7 @@ def test_admin_examples_match_models_and_include_security_and_filters(api):
     client, _, _, _ = api
     schema = client.get('/openapi.json').json()
     for path, method, model in [
+        ('/v1/admin/customer-metrics', 'get', CustomerMetrics),
         ('/v1/admin/customers', 'get', Page[CustomerData]),
         ('/v1/admin/customers/{identifier}', 'get', CustomerData),
         ('/v1/admin/reviews', 'get', Page[AdminReviewData]),
@@ -99,3 +102,17 @@ def test_admin_examples_match_models_and_include_security_and_filters(api):
     assert {'q', 'rating', 'status'} <= {parameter['name'] for parameter in operation['parameters']}
     assert 'customer' not in schema['components']['schemas']['ReviewData']['properties']
     assert 'moderation_note' not in schema['components']['schemas']['PublicReview']['properties']
+
+
+def test_directory_access_and_metrics_example(api):
+    client, profile, _, _ = api
+    path = '/v1/admin/customer-metrics'
+    schema = client.get('/openapi.json').json()['paths']
+    assert client.get(path).json() == schema[path]['get']['responses']['200']['content']['application/json']['example']
+    directory = '/v1/admin/customers'
+    assert client.get(directory + '?page=0').json() == schema[directory]['get']['responses']['422']['content']['application/json']['example']
+    profile.role = 'customer'
+    for url in [path, directory]:
+        assert client.get(url).status_code == 403
+    client.app.dependency_overrides.pop(current_profile)
+    assert client.get(path).status_code == 401

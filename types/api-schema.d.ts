@@ -1471,6 +1471,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/customer-metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read customer directory metrics
+         * @description Requires a verified Neon identity and database-owned admin or super_admin role. Read-only counts across all customer profiles regardless of search or pagination. New means joined within 30 rolling days (UTC). Paying and repeat counts overlap and use currently paid account orders only. Guest orders are excluded. Empty counts are zero.
+         */
+        get: operations["getAdminCustomerMetrics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/customers": {
         parameters: {
             query?: never;
@@ -1480,7 +1500,7 @@ export interface paths {
         };
         /**
          * Search customer profiles and order summaries
-         * @description Requires a verified Neon identity and database-owned admin or super_admin role. Read-only customer-role profiles. Search q matches name, email or phone literally, case-insensitively. Newest joined first with ID tie-breaker. order_count includes all account-owned orders; paid_order_count and paid_total use currently paid account orders, including delivery. NGN amounts are two-decimal strings. Guest orders are not attached by email. No identity credentials, password access or role mutations.
+         * @description Requires a verified Neon identity and database-owned admin or super_admin role. Read-only customer profiles. Filters combine before pagination. Total is the matching count. Order count includes all account orders. Paid counts and totals include only currently paid account orders including delivery, in two-decimal NGN strings. Guests excluded. Example query ?buyer=repeat&sort=paid_total&direction=desc&page=1&page_size=24.
          */
         get: operations["listAdminCustomers"];
         put?: never;
@@ -2202,6 +2222,20 @@ export interface components {
             /** Status */
             status: number;
             data: components["schemas"]["CustomerData"];
+            /** Message */
+            message?: string | null;
+        };
+        /** ApiSuccess[CustomerMetrics] */
+        ApiSuccess_CustomerMetrics_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["CustomerMetrics"];
             /** Message */
             message?: string | null;
         };
@@ -2995,6 +3029,29 @@ export interface components {
              * @description Sum of currently paid orders in NGN, two decimal places.
              */
             paid_total: string;
+        };
+        /** CustomerMetrics */
+        CustomerMetrics: {
+            /**
+             * Total Customers
+             * @description All customer-role profiles.
+             */
+            total_customers: number;
+            /**
+             * New Customers
+             * @description Joined in the last 30 rolling days, inclusive, UTC.
+             */
+            new_customers: number;
+            /**
+             * Paying Customers
+             * @description At least one currently paid account order, all time.
+             */
+            paying_customers: number;
+            /**
+             * Repeat Buyers
+             * @description At least two currently paid account orders, all time.
+             */
+            repeat_buyers: number;
         };
         /** DatabaseHealth */
         DatabaseHealth: {
@@ -20182,6 +20239,115 @@ export interface operations {
             };
         };
     };
+    getAdminCustomerMetrics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Customer metrics loaded.",
+                     *       "data": {
+                     *         "total_customers": 128,
+                     *         "new_customers": 12,
+                     *         "paying_customers": 68,
+                     *         "repeat_buyers": 24
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_CustomerMetrics_"];
+                };
+            };
+            /** @description Sign in to continue. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Sign in to continue."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Administrator access is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Administrator access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request could not be completed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description This service is temporarily unavailable. Please contact support. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DATABASE_NOT_CONFIGURED",
+                     *         "message": "This service is temporarily unavailable. Please contact support."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     listAdminCustomers: {
         parameters: {
             query?: {
@@ -20189,7 +20355,14 @@ export interface operations {
                 page?: number;
                 /** @description Items per page; maximum 100. */
                 page_size?: number;
+                /** @description Literal case-insensitive name, email or phone match. */
                 q?: string | null;
+                /** @description Paid orders: unpaid 0, paying 1+, once 1, repeat 2+. */
+                buyer?: "all" | "unpaid" | "paying" | "once" | "repeat";
+                /** @description Sort by join date, case-insensitive name, or order summary. */
+                sort?: "joined" | "name" | "orders" | "paid_orders" | "paid_total";
+                /** @description Primary sort direction. Ties use ascending profile ID. */
+                direction?: "asc" | "desc";
             };
             header?: never;
             path?: never;
@@ -20236,7 +20409,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiSuccess_Page_CustomerData__"];
                 };
             };
-            /** @description Valid customer authentication or same-browser guest access is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -20248,14 +20421,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Email verification or administrator access is required. */
+            /** @description Administrator access is required. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -20267,52 +20440,14 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "FORBIDDEN",
-                     *         "message": "Email verification or administrator access is required."
+                     *         "message": "Administrator access is required."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The requested resource was not found or does not belong to this customer. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 404,
-                     *       "error": {
-                     *         "code": "ORDER_NOT_FOUND",
-                     *         "message": "The requested resource was not found or does not belong to this customer."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-            /** @description Quote, stock, idempotency key or order state conflicts with the request. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 409,
-                     *       "error": {
-                     *         "code": "ORDER_CONFLICT",
-                     *         "message": "Quote, stock, idempotency key or order state conflicts with the request."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-            /** @description Invalid fields; see error.fieldErrors. */
+            /** @description The request contains invalid fields. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -20324,31 +20459,12 @@ export interface operations {
                      *       "status": 422,
                      *       "error": {
                      *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; see error.fieldErrors.",
+                     *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "items.0.quantity": [
-                     *             "Quantity must be a positive whole number."
+                     *           "query.page": [
+                     *             "Input should be greater than or equal to 1"
                      *           ]
                      *         }
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-            /** @description Too many requests. Please wait before trying again. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 429,
-                     *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
-                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -20374,7 +20490,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Database or payment provider is unavailable or not configured. */
+            /** @description This service is temporarily unavailable. Please contact support. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -20385,8 +20501,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *         "code": "DATABASE_NOT_CONFIGURED",
+                     *         "message": "This service is temporarily unavailable. Please contact support."
                      *       }
                      *     }
                      */

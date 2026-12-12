@@ -26,9 +26,9 @@ const ui = (entries) => Object.fromEntries(Object.entries(entries).map(([file, n
 // Controllers with mocked SWR reads and store state; child components are stubbed by name.
 export function readUi() {
   const keys = [], orderOptions = []
-  const reads = { customers: {}, customer: {}, orders: {}, reviews: {} }
+  const reads = { metrics: {}, customers: {}, customer: {}, orders: {}, reviews: {} }
   const store = {
-    customers: { search: '', page: 1, orderPage: 1, setSearch() {}, setPage() {}, setOrderPage() {} },
+    customers: { buyer: 'all', sort: 'joined', direction: 'desc', search: '', page: 1, orderPage: 1, setSearch() {}, setPage() {}, setOrderPage() {} },
     reviews: { search: '', status: 'pending', rating: 'all', page: 1, selectedId: null, moderation: null,
       setSearch() {}, setStatus() {}, setPage() {} },
   }
@@ -37,6 +37,7 @@ export function readUi() {
     'next/link': { default: 'Link' },
     '@/hooks/use-debounced-value': { useDebouncedValue: (value) => value },
     '@/hooks/use-admin-endpoint': {
+      useAdminCustomerMetrics: () => reads.metrics,
       useAdminCustomers: (query) => { keys.push(`customers:${query}`); return reads.customers },
       useAdminCustomer: () => reads.customer,
       useAdminOrders: (query, options) => { keys.push(`orders:${query}`); orderOptions.push(options); return reads.orders },
@@ -45,6 +46,8 @@ export function readUi() {
     '@/stores/hooks/use-admin-customers': { useStoreAdminCustomers: () => store.customers },
     '@/stores/hooks/use-admin-reviews': { useStoreAdminReviews: () => store.reviews },
     '@/components/admin/admin-page-header': { AdminPageHeader: 'Header' },
+    './directory-metrics': { DirectoryMetrics: 'Metrics' },
+    './customer-toolbar': { CustomerToolbar: 'Toolbar' },
     './customers-view': { CustomersView: 'Customers' },
     './customer-detail-view': { CustomerDetailView: 'Detail' },
     './customer-orders': { CustomerOrders: 'Orders' },

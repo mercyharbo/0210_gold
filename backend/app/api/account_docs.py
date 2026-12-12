@@ -16,6 +16,7 @@ ERRORS = {key: value for key, value in RESPONSES.items() if key not in (400, 413
 
 PRIVATE = "Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. "
 ACCOUNT_MESSAGES = {
+    "getAdminCustomerMetrics": "Customer metrics loaded.",
     "listAdminCustomers": "Customers loaded.",
     "getAdminCustomer": "Customer loaded.",
     "transitionOrderFulfilment": "Order delivery status updated.",
@@ -38,3 +39,21 @@ PROFILE_UPDATE_EXAMPLE = {
         "created_at": "2026-11-18T12:00:00Z", "updated_at": "2026-11-23T12:00:00Z",
     },
 }
+
+
+def directory_error(status, code, message, **details):
+    return {"model": ApiFailure, "description": message, "content": {"application/json": {"example": {
+        "success": False, "status": status, "error": {"code": code, "message": message, **details},
+    }}}}
+
+
+DIRECTORY_ERRORS = {
+    401: directory_error(401, "UNAUTHENTICATED", "Sign in to continue."),
+    403: directory_error(403, "FORBIDDEN", "Administrator access is required."),
+    500: ERRORS[500],
+    503: directory_error(503, "DATABASE_NOT_CONFIGURED", "This service is temporarily unavailable. Please contact support."),
+}
+DIRECTORY_VALIDATION = directory_error(
+    422, "VALIDATION_ERROR", "The request contains invalid fields.",
+    fieldErrors={"query.page": ["Input should be greater than or equal to 1"]},
+)

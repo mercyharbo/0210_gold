@@ -1,4 +1,5 @@
 import { isReviewReadKey } from '@/lib/reviews/review-reads'
+import type { CustomerControls } from '@/types/admin-customers'
 import type { ReviewFilter } from '@/types/admin-reviews'
 
 const PAGE_SIZE = '24'
@@ -8,11 +9,18 @@ function searchTerm(search: string) {
   return search.trim().slice(0, 200)
 }
 
-export function adminCustomersQuery(search: string, page: number) {
+export function adminCustomersQuery(search: string, page: number, controls?: CustomerControls) {
   const query = new URLSearchParams({ page: String(page), page_size: PAGE_SIZE })
   const q = searchTerm(search)
 
   if (q) query.set('q', q)
+  if (controls && controls.buyer !== 'all') {
+    query.set('buyer', controls.buyer)
+  }
+  if (controls && (controls.sort !== 'joined' || controls.direction !== 'desc')) {
+    query.set('sort', controls.sort)
+    query.set('direction', controls.direction)
+  }
   return query.toString()
 }
 

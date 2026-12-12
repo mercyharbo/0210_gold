@@ -180,3 +180,9 @@ Use the `nextjs-api-state` skill for frontend request and state architecture.
 - Follow `docs/weekly-reviews/README.md` for the Monday private content review. Scheduled work may write review documentation only: no application changes, deployment, database/payment operations, commit, push or external publication.
 - Every newly implemented page must include a metadata/indexing review, accessibility checks and applicable consent-aware analytics verification in the same scope. Use `docs/storefront-seo-analytics.md` and existing shared SEO/analytics helpers; do not install parallel tags or emit checkout/purchase events from unfinished workflows.
 - Keep indexing and analytics disabled by default. Enable indexing only for the confirmed launch domain; load GA4 only after explicit opt-in. Keep private/auth/admin activity, raw queries/referrers and sensitive information out of analytics, and preserve browser zoom.
+
+# Git commits and pushes
+
+- After completing and verifying requested changes, commit and push the task files using the user's configured Git identity. Leave unrelated changes out.
+- Do not add the assistant as an author, committer, co-author or contributor. Omit AI attribution trailers.
+- Respect explicit instructions to hold changes locally and the scheduled review restrictions above.

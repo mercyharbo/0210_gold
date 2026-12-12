@@ -53,6 +53,8 @@ def add_account_examples(schema):
         "bulkModerateProductReviews": ({"review_ids": [ID], "status": "approved"},
             [{**ADMIN_REVIEW, "status": "approved", "moderated_by": "admin_example"}]),
         "listOwnedOrderHistory": (None, page(order)), "listAdminCustomers": (None, page(CUSTOMER)),
+        "getAdminCustomerMetrics": (None, {"total_customers": 128, "new_customers": 12,
+                                           "paying_customers": 68, "repeat_buyers": 24}),
         "getAdminCustomer": (None, CUSTOMER),
         "transitionOrderFulfilment": ({"status": "processing"}, {**admin_order, "status": "paid", "fulfilment_status": "processing",
             "fulfilment_history": [{"status": "processing", "carrier": None, "tracking_reference": None,
