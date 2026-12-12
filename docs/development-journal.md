@@ -471,3 +471,10 @@ Record meaningful outcomes, not every command. Keep credentials, customer inform
 
 - Applied h-11 and rounded-md to the horizontal Reviews tab list and rounded to each trigger. Narrow layouts keep the tabs in one scrollable row. Shared tab defaults remain unchanged.
 - The focused review queue test, ESLint and Tailwind class merge check passed. Browser appearance remains unverified.
+
+## 2026-12-12 — Product review visibility
+
+- Public reviews and ratings remain independent of private eligibility. A verified buyer with a paid account order can reveal the form and edit their own review. Account and product checks prevent reusing mismatched private results. Compact star controls use labelled native radio inputs in both editors.
+- Added GET /v1/account/reviews/{product_id}/eligibility with private no-store responses, shared paid-purchase checks, OpenAPI examples and regenerated types. Deploy backend first. No database migration required.
+- Passed 26 focused backend tests and 39 frontend tests, focused ESLint, TypeScript and the production build. Corrected a UUID validation example and a Windows text encoding issue, then reran the affected checks. Starlette reported an existing TestClient deprecation warning.
+- No browser or production database checks performed. Keyboard, touch spacing and live sign-in remain unverified. No metadata or analytics changes. The project API state rules were followed directly because nextjs-api-state was unavailable.

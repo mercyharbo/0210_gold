@@ -25,11 +25,11 @@ export function ReviewFields({ form, idPrefix }: {
       >
         <legend className='pb-3 text-sm font-medium'>Your rating</legend>
 
-        <div className='flex flex-wrap gap-2'>
+        <div className='flex w-fit items-center'>
           {[1, 2, 3, 4, 5].map((value) => (
             <label
               key={value}
-              className='relative flex size-11 cursor-pointer items-center justify-center hover:bg-gray-50 has-focus-visible:ring-2 has-focus-visible:ring-primary has-disabled:cursor-not-allowed has-disabled:opacity-60'
+              className='relative flex h-11 w-7 cursor-pointer items-center justify-center hover:text-primary has-focus-visible:outline-2 has-focus-visible:outline-primary has-disabled:cursor-not-allowed has-disabled:opacity-60'
             >
               <input
                 type='radio'
@@ -42,7 +42,7 @@ export function ReviewFields({ form, idPrefix }: {
                 onChange={() => rating.onChange(value)}
                 onBlur={rating.onBlur}
               />
-              <Star aria-hidden='true' className='size-5' fill={value <= rating.value ? 'currentColor' : 'none'} />
+              <Star aria-hidden='true' className='size-6' fill={value <= rating.value ? 'currentColor' : 'none'} />
             </label>
           ))}
         </div>

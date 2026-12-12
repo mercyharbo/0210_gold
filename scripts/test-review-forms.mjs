@@ -6,28 +6,60 @@ import { PRODUCT_ID, accountReview, find, findAll, reviewHarness } from './helpe
 
 const values = { rating: 5, comment: 'The piece matches the description.' }
 
-test('product form shows account states and only renders the form for a signed-in account', () => {
+const props = { productId: PRODUCT_ID, accountId: 'account' }
+
+function openForm(h) {
+  const view = h.productForm(props)
+  assert.equal(find(view, 'form'), undefined)
+  find(view, 'Button').props.onClick()
+  return h.productForm(props)
+}
+
+test('guests and unavailable accounts get public reviews without a prompt or private form', () => {
   const h = reviewHarness()
-  h.reads.account = { error: { status: 401, message: 'Sign in.' }, isLoading: false, mutate: async () => {} }
-  let view = h.productForm({ productId: PRODUCT_ID })
-  assert.ok(findAll(view, (node) => node.type === 'Link' && node.props.href === '/login').length)
-  assert.equal(find(view, 'form'), undefined)
+  for (const account of [{ isLoading: true }, {}, ...[401, 403, 503].map((status) => ({
+    error: { status }, data: { data: { id: 'account' } },
+  }))]) {
+    h.reads.account = account
+    const page = h.reviews({ productId: PRODUCT_ID, productSlug: 'ring' })
+    assert.ok(find(page, 'ReviewList'))
+    assert.equal(find(page, 'ReviewForm'), undefined)
+    assert.doesNotMatch(JSON.stringify(page), /Sign in|Write a review|Only signed-in/)
+  }
+})
 
-  h.reads.account = { error: { status: 403, message: 'Verify your email first.' }, isLoading: false, mutate: async () => {} }
-  view = h.productForm({ productId: PRODUCT_ID })
-  assert.match(JSON.stringify(view), /Verify your email first/)
-  assert.equal(find(view, 'form'), undefined)
+test('eligibility must be confirmed for this account and product before showing any controls', () => {
+  const h = reviewHarness()
+  const eligible = h.reads.eligibility
+  for (const read of [{}, { ...eligible, isLoading: true }, { ...eligible, isValidating: true },
+    { ...eligible, error: { status: 503 } }, { data: { data: { ...eligible.data.data, eligible: false } } }]) {
+    h.reads.eligibility = read
+    assert.equal(h.productForm(props), null)
+  }
+  h.reads.eligibility = eligible
+  assert.equal(h.productForm({ ...props, accountId: 'other' }), null)
+  assert.equal(h.productForm({ ...props, productId: 'other' }), null)
+  assert.equal(find(h.productForm(props), 'Button').props.children, 'Write a review')
+  assert.ok(find(openForm(h), 'form'))
+})
 
-  h.reads.account = { isLoading: true, mutate: async () => {} }
-  assert.match(JSON.stringify(h.productForm({ productId: PRODUCT_ID })), /Checking your account/)
-
-  h.reads.account = { error: { status: 503, message: 'Service unavailable.' }, isLoading: false, mutate: async () => {} }
-  assert.equal(find(h.productForm({ productId: PRODUCT_ID }), 'ApiFeedback').props.message, 'Service unavailable.')
+test('editing prefills only the signed-in customer rating and comment', async () => {
+  for (const status of ['pending', 'approved', 'rejected']) {
+    const h = reviewHarness()
+    h.reads.eligibility.data.data.review = { ...accountReview, status }
+    assert.equal(find(h.productForm(props), 'Button').props.children, 'Edit your review')
+    const editor = openForm(h)
+    assert.deepEqual(h.resets, [{ rating: accountReview.rating, comment: accountReview.comment }])
+    await find(editor, 'form').props.onSubmit(values)
+    assert.deepEqual(h.calls, [['put', `/account/reviews/${PRODUCT_ID}`, values]])
+    assert.equal(find(h.productForm(props), 'form'), undefined)
+    assert.ok(h.refreshes[0](`/api/account/reviews/${PRODUCT_ID}/eligibility`))
+  }
 })
 
 test('product form PUTs only rating and comment, reports moderation status and refreshes reads', async () => {
   const h = reviewHarness()
-  const submit = find(h.productForm({ productId: PRODUCT_ID }), 'form').props.onSubmit
+  const submit = find(openForm(h), 'form').props.onSubmit
   await submit(values)
   assert.deepEqual(h.calls, [['put', `/account/reviews/${PRODUCT_ID}`, values]])
   assert.match(h.toasts[0][0], /^Your review has been saved\. It will appear on the product page after approval\.$/)
@@ -36,21 +68,21 @@ test('product form PUTs only rating and comment, reports moderation status and r
 
   const approved = reviewHarness()
   approved.request.execute = async () => ({ message: 'Your review has been saved.', data: { ...accountReview, status: 'approved' } })
-  await find(approved.productForm({ productId: PRODUCT_ID }), 'form').props.onSubmit(values)
+  await find(openForm(approved), 'form').props.onSubmit(values)
   assert.match(approved.toasts[0][0], /published/)
 })
 
 test('purchase, permission and field failures keep the draft and never claim success', async () => {
   const h = reviewHarness()
   h.request.execute = async () => { throw new h.ApiError({ status: 403, code: 'PURCHASE_REQUIRED', message: 'Buy this product before reviewing it.' }) }
-  await find(h.productForm({ productId: PRODUCT_ID }), 'form').props.onSubmit(values)
+  await find(openForm(h), 'form').props.onSubmit(values)
   assert.deepEqual(h.toasts, [['Buy this product before reviewing it.', 'failure']])
   assert.equal(h.resets.length + h.refreshes.length, 0)
 
   const invalid = reviewHarness()
   invalid.request.execute = async () => { throw new invalid.ApiError({ status: 422, code: 'VALIDATION_ERROR', message: 'Check the review.',
     fieldErrors: { rating: ['Choose a rating.'], comment: ['Write your review.'] } }) }
-  await find(invalid.productForm({ productId: PRODUCT_ID }), 'form').props.onSubmit(values)
+  await find(openForm(invalid), 'form').props.onSubmit(values)
   assert.deepEqual(invalid.errors, [
     ['rating', { message: 'Choose a rating.' }, { shouldFocus: true }],
     ['comment', { message: 'Write your review.' }, { shouldFocus: false }],
@@ -61,7 +93,7 @@ test('purchase, permission and field failures keep the draft and never claim suc
 test('a failed refresh after a saved review warns without repeating the PUT', async () => {
   const h = reviewHarness()
   h.swr.mutate = async () => { throw new Error('refresh failed') }
-  await find(h.productForm({ productId: PRODUCT_ID }), 'form').props.onSubmit(values)
+  await find(openForm(h), 'form').props.onSubmit(values)
   assert.equal(h.calls.filter(([method]) => method === 'put').length, 1)
   assert.equal(h.toasts[0][1], 'success')
   assert.deepEqual(h.toasts.at(-1), ['Your review was saved, but refreshing reviews failed. Please refresh the page.', 'warning'])

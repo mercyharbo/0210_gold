@@ -1,6 +1,7 @@
 from app.schemas.envelope import ApiFailure
 
 REVIEW_MESSAGES = {
+    "getProductReviewEligibility": "Review eligibility checked.",
     "listOwnedReviews": "Your reviews loaded.",
     "writePurchasedProductReview": "Your review has been saved.",
     "deleteOwnedProductReview": "Review removed.",
@@ -29,3 +30,20 @@ REVIEW_VALIDATION = {"model": ApiFailure, "description": "Invalid review rating 
             "message": "The request contains invalid fields.",
             "fieldErrors": {"rating": ["Input should be greater than or equal to 1"]}},
     }}}}
+
+
+def eligibility_error(status, code, message, **details):
+    return {"model": ApiFailure, "description": message, "content": {"application/json": {"example": {
+        "success": False, "status": status, "error": {"code": code, "message": message, **details},
+    }}}}
+
+
+ELIGIBILITY_ERRORS = {
+    401: eligibility_error(401, "UNAUTHENTICATED", "Sign in to continue."),
+    403: eligibility_error(403, "EMAIL_NOT_VERIFIED", "Verify your email before continuing."),
+    404: eligibility_error(404, "PRODUCT_NOT_FOUND", "Product was not found."),
+    409: eligibility_error(409, "PROFILE_NOT_INITIALIZED", "Initialize your profile to continue."),
+    422: eligibility_error(422, "VALIDATION_ERROR", "The request contains invalid fields.",
+                           fieldErrors={"path.product_id": ["Input should be a valid UUID, invalid length: found 3"]}),
+    503: eligibility_error(503, "DATABASE_NOT_CONFIGURED", "This service is temporarily unavailable. Please contact support."),
+}

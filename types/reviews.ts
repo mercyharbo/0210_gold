@@ -1,6 +1,7 @@
 import type { components } from './api-schema'
 import type { CatalogProduct } from './catalog'
 
+export type ReviewEligibility = components['schemas']['ReviewEligibility']
 export type AccountReview = components['schemas']['ReviewData']
 export type ReviewFormValues = components['schemas']['ReviewBody']
 export type PublicProductReviews = components['schemas']['PublicReviewPage']

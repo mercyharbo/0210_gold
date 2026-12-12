@@ -17,13 +17,11 @@ export function ProductReviews({ productId, productSlug }: {
 
   const { data, error, isLoading, isValidating, mutate } = useProductReviews(productSlug, page)
   const account = useAccountProfile()
+  const accountId = account.data?.data?.id
 
   return (
     <section aria-labelledby='product-reviews-heading' className='flex min-w-0 flex-col gap-6 border-t border-gray-200 pt-8'>
-      <div className='flex flex-col gap-2'>
-        <h2 id='product-reviews-heading' className='text-2xl font-semibold'>Customer reviews</h2>
-        <p className='text-sm leading-6'>Read experiences from customers who purchased this piece.</p>
-      </div>
+      <h2 id='product-reviews-heading' className='text-2xl font-semibold'>Customer reviews</h2>
 
       <ProductReviewList
         reviewResults={data?.data}
@@ -34,7 +32,13 @@ export function ProductReviews({ productId, productSlug }: {
         onPageChange={(nextPage) => setSelectedPage({ slug: productSlug, page: nextPage })}
       />
 
-      <ProductReviewForm key={`${productId}:${account.data?.data?.id ?? 'guest'}`} productId={productId} />
+      {accountId && !account.error && !account.isLoading && (
+        <ProductReviewForm
+          key={`${productId}:${accountId}`}
+          productId={productId}
+          accountId={accountId}
+        />
+      )}
     </section>
   )
 }

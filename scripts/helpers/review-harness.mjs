@@ -22,6 +22,7 @@ export function reviewHarness() {
   let index = 0
 
   const reads = {
+    eligibility: { data: { data: { account_id: 'account', product_id: PRODUCT_ID, eligible: true, review: null } } },
     account: { data: { data: { id: 'account' } }, isLoading: false, mutate: async () => {} },
     publicReviews: { data: undefined, isLoading: false, isValidating: false, mutate: async () => { calls.push(['public-retry']) } },
     accountReviews: { data: undefined, isLoading: false, isValidating: false, mutate: async () => { calls.push(['account-retry']) } },
@@ -56,6 +57,7 @@ export function reviewHarness() {
     'react-hook-form': { useForm: () => form, useWatch: () => undefined },
     '@hookform/resolvers/zod': { zodResolver: () => null },
     '@/hooks/use-account-endpoint': {
+      useReviewEligibility: (productId) => { keys.push(['eligibility', productId]); return reads.eligibility },
       useAccountProfile: () => reads.account,
       useAccountReviews: (page) => { keys.push(['account', page]); return reads.accountReviews },
     },

@@ -52,7 +52,7 @@ export function ProductReviewList({ reviewResults, isLoading = false, isRetrying
       )}
 
       {reviewResults && reviewResults.total === 0 && (
-        <p className='text-sm'>No reviews yet. Approved customer reviews will appear here.</p>
+        <p className='text-sm'>No reviews yet</p>
       )}
 
       {reviewResults && reviewResults.total > 0 && (

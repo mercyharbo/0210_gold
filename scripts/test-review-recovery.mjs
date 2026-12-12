@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { accountReview, PRODUCT_ID, reviewHarness, find, findAll } from './helpers/review-harness.mjs'
+import { accountReview, PRODUCT_ID, reviewHarness, find } from './helpers/review-harness.mjs'
 
 test('review read schemas reject malformed records and invalid rating summaries', () => {
   const { accountReviewPageSchema, publicProductReviewsSchema } = reviewHarness().load('lib/validations/review-read.ts')
@@ -43,13 +43,24 @@ test('private authorization errors suppress stale review records and editing con
   }
 })
 
-test('account refresh failures keep the review editor visible but block another submission', async () => {
+test('private read failures hide an open editor, retain the draft and never leak to another account', () => {
   const h = reviewHarness()
-  h.reads.account.error = { status: 503, message: 'Temporarily unavailable.' }
-  const tree = h.productForm({ productId: PRODUCT_ID })
-  assert.ok(find(tree, 'form'))
-  assert.equal(findAll(tree, (node) => node.type === 'Button' && node.props.type === 'submit')[0].props.disabled, true)
-  await find(tree, 'form').props.onSubmit({ rating: 4, comment: 'Draft remains.' })
-  assert.equal(h.calls.length, 0)
-  assert.equal(h.resets.length, 0)
+  const props = { productId: PRODUCT_ID, accountId: 'account' }
+  find(h.productForm(props), 'Button').props.onClick()
+  assert.ok(find(h.productForm(props), 'form'))
+  h.reads.eligibility.error = { status: 503, message: 'Temporarily unavailable.' }
+  assert.equal(h.productForm(props), null)
+  delete h.reads.eligibility.error
+  assert.equal(h.productForm({ ...props, accountId: 'other' }), null)
+  assert.ok(find(h.productForm(props), 'form'))
+  assert.equal(h.calls.length + h.resets.length, 0)
+})
+
+test('eligibility schema rejects reviews for another product or ineligible accounts', () => {
+  const schema = reviewHarness().load('lib/validations/review-read.ts').reviewEligibilitySchema
+  const record = { account_id: 'account', product_id: PRODUCT_ID, eligible: true, review: accountReview }
+  assert.ok(schema.safeParse(record).success)
+  assert.ok(schema.safeParse({ ...record, eligible: false, review: null }).success)
+  assert.equal(schema.safeParse({ ...record, eligible: false }).success, false)
+  assert.equal(schema.safeParse({ ...record, review: { ...accountReview, product_id: 'other' } }).success, false)
 })

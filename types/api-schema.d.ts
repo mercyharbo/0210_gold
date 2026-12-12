@@ -1247,6 +1247,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/account/reviews/{product_id}/eligibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check whether you can write or edit a product review
+         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Read-only. A backend session or bearer token is required. A guest cookie is insufficient. Only a currently paid account order for this product qualifies. Otherwise returns 200 with eligible=false and review=null. Eligible buyers receive their own review if present, including pending or rejected content without moderation notes. Submission always checks the purchase again.
+         */
+        get: operations["getProductReviewEligibility"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/account/reviews/{product_id}": {
         parameters: {
             query?: never;
@@ -2530,6 +2550,20 @@ export interface components {
             /** Status */
             status: number;
             data: components["schemas"]["ReviewData"];
+            /** Message */
+            message?: string | null;
+        };
+        /** ApiSuccess[ReviewEligibility] */
+        ApiSuccess_ReviewEligibility_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["ReviewEligibility"];
             /** Message */
             message?: string | null;
         };
@@ -4108,6 +4142,27 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** ReviewEligibility */
+        ReviewEligibility: {
+            /**
+             * Account Id
+             * @description Authenticated profile ID for matching private responses to the active account.
+             */
+            account_id: string;
+            /**
+             * Product Id
+             * Format: uuid
+             * @description Requested product UUID.
+             */
+            product_id: string;
+            /**
+             * Eligible
+             * @description True when this account owns a paid order for this product.
+             */
+            eligible: boolean;
+            /** @description Own review in any moderation state, or null if absent or ineligible. */
+            review: components["schemas"]["ReviewData"] | null;
         };
         /** ReviewProduct */
         ReviewProduct: {
@@ -17748,6 +17803,208 @@ export interface operations {
                      *       "error": {
                      *         "code": "DEPENDENCY_UNAVAILABLE",
                      *         "message": "Database or payment provider is unavailable or not configured."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getProductReviewEligibility: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Product UUID, not a slug or review ID. */
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Review eligibility checked.",
+                     *       "data": {
+                     *         "account_id": "identity_example",
+                     *         "product_id": "00000000-0000-4000-8000-000000000001",
+                     *         "eligible": true,
+                     *         "review": {
+                     *           "rating": 5,
+                     *           "comment": "The pendant matches the description and arrived safely.",
+                     *           "id": "00000000-0000-4000-8000-000000000001",
+                     *           "product_id": "00000000-0000-4000-8000-000000000001",
+                     *           "status": "pending",
+                     *           "verified_purchase": true,
+                     *           "created_at": "2026-11-18T12:00:00Z",
+                     *           "updated_at": "2026-11-18T12:00:00Z"
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_ReviewEligibility_"];
+                };
+            };
+            /** @description Sign in to continue. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Sign in to continue."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Verify your email before continuing. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "EMAIL_NOT_VERIFIED",
+                     *         "message": "Verify your email before continuing."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Product was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 404,
+                     *       "error": {
+                     *         "code": "PRODUCT_NOT_FOUND",
+                     *         "message": "Product was not found."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Initialize your profile to continue. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "PROFILE_NOT_INITIALIZED",
+                     *         "message": "Initialize your profile to continue."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "The request contains invalid fields.",
+                     *         "fieldErrors": {
+                     *           "path.product_id": [
+                     *             "Input should be a valid UUID, invalid length: found 3"
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Too many requests. Please wait before trying again. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request could not be completed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description This service is temporarily unavailable. Please contact support. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DATABASE_NOT_CONFIGURED",
+                     *         "message": "This service is temporarily unavailable. Please contact support."
                      *       }
                      *     }
                      */

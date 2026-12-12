@@ -15,15 +15,30 @@ def data(row, admin=False):
     return (AdminReviewData if admin else ReviewData).model_validate(row, from_attributes=True)
 
 
-async def put(session, customer_id, product_id, body):
-    await advisory(session, f"review:{customer_id}:{product_id}")
+async def has_paid_purchase(session, customer_id, product_id):
     if not await session.get(Product, product_id):
         reject("PRODUCT_NOT_FOUND", "Product was not found.", 404)
     paid = await session.scalar(select(OrderItem.id).join(Order).where(Order.customer_id == customer_id,
         Order.status == "paid", OrderItem.product_id == product_id).limit(1))
-    if not paid:
+    return paid is not None
+
+
+def owned_review(customer_id, product_id):
+    return select(Review).where(Review.customer_id == customer_id, Review.product_id == product_id)
+
+
+async def eligibility(session, customer_id, product_id):
+    eligible = await has_paid_purchase(session, customer_id, product_id)
+    row = await session.scalar(owned_review(customer_id, product_id)) if eligible else None
+    return {"account_id": customer_id, "product_id": product_id, "eligible": eligible,
+            "review": data(row) if row else None}
+
+
+async def put(session, customer_id, product_id, body):
+    await advisory(session, f"review:{customer_id}:{product_id}")
+    if not await has_paid_purchase(session, customer_id, product_id):
         reject("PURCHASE_REQUIRED", "A paid order containing this product is required.", 403)
-    row = await session.scalar(select(Review).where(Review.customer_id == customer_id, Review.product_id == product_id)
+    row = await session.scalar(owned_review(customer_id, product_id)
         .with_for_update().execution_options(populate_existing=True))
     if row and row.rating == body.rating and row.comment == body.comment:
         return data(row)

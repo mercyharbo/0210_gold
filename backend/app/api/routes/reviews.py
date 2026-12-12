@@ -1,12 +1,12 @@
 from uuid import UUID
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Path, Query, Response
 from app.api.account_docs import Admin, Customer, Session, ERRORS, PRIVATE, ADMIN, PageNumber, PageSize
 from app.schemas.account import Page
 from app.schemas.catalog import Deleted
 from app.schemas.envelope import ApiSuccess
-from app.schemas.reviews import AdminReviewData, BulkModeration, ModerationBody, PublicReviewPage, ReviewBody, ReviewData, ReviewStatus
+from app.schemas.reviews import AdminReviewData, BulkModeration, ModerationBody, PublicReviewPage, ReviewBody, ReviewData, ReviewEligibility, ReviewStatus
 from app.services import reviews
-from app.api.review_docs import REVIEW_MESSAGES, PURCHASE_REQUIRED, REVIEW_VALIDATION, REVIEW_NOT_FOUND
+from app.api.review_docs import ELIGIBILITY_ERRORS, REVIEW_MESSAGES, PURCHASE_REQUIRED, REVIEW_VALIDATION, REVIEW_NOT_FOUND
 
 router = APIRouter(tags=["product reviews"], responses=ERRORS)
 
@@ -16,6 +16,20 @@ router = APIRouter(tags=["product reviews"], responses=ERRORS)
 async def owned_list(session: Session, customer: Customer, page: PageNumber = 1, page_size: PageSize = 24):
     return ApiSuccess(status=200, data=await reviews.listing(session, page, page_size, customer_id=customer.id),
         message=REVIEW_MESSAGES["listOwnedReviews"])
+
+
+@router.get("/account/reviews/{product_id}/eligibility", response_model=ApiSuccess[ReviewEligibility],
+            operation_id="getProductReviewEligibility", responses=ELIGIBILITY_ERRORS,
+            summary="Check whether you can write or edit a product review",
+            description=PRIVATE + "Read-only. A backend session or bearer token is required. A guest cookie is insufficient. "
+            "Only a currently paid account order for this product qualifies. Otherwise returns 200 with eligible=false "
+            "and review=null. Eligible buyers receive their own review if present, including pending or rejected content "
+            "without moderation notes. Submission always checks the purchase again.")
+async def eligibility(session: Session, customer: Customer, response: Response,
+                      product_id: UUID = Path(description="Product UUID, not a slug or review ID.")):
+    response.headers["Cache-Control"] = "private, no-store"
+    result = await reviews.eligibility(session, customer.id, str(product_id))
+    return ApiSuccess(status=200, data=result, message=REVIEW_MESSAGES["getProductReviewEligibility"])
 
 
 @router.put("/account/reviews/{product_id}", response_model=ApiSuccess[ReviewData], operation_id="writePurchasedProductReview",

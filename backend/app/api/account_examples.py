@@ -43,6 +43,8 @@ def add_account_examples(schema):
             "display_price": {"amount": 120000, "currency": "NGN", "available": True, "reason": None, "karat": None},
             "image_url": None, "image_alt": None, "available": True, "created_at": "2026-11-18T12:00:00Z"})),
         "addWishlistProduct": (None, {"changed": 1}), "removeWishlistProduct": (None, {"changed": 1}),
+        "getProductReviewEligibility": (None, {"account_id": PROFILE["id"], "product_id": ID,
+                                               "eligible": True, "review": REVIEW}),
         "listOwnedReviews": (None, page(REVIEW)), "writePurchasedProductReview": (REVIEW_BODY, REVIEW),
         "deleteOwnedProductReview": (None, {"deleted": True}),
         "listApprovedProductReviews": (None, {**page({**REVIEW_BODY, "id": ID, "author_name": "Ada",

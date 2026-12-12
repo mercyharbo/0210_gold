@@ -22,6 +22,13 @@ class ReviewData(ReviewBody):
     updated_at: datetime
 
 
+class ReviewEligibility(StrictBody):
+    account_id: str = Field(description="Authenticated profile ID for matching private responses to the active account.")
+    product_id: UUID = Field(description="Requested product UUID.")
+    eligible: bool = Field(description="True when this account owns a paid order for this product.")
+    review: ReviewData | None = Field(description="Own review in any moderation state, or null if absent or ineligible.")
+
+
 class PublicReview(ReviewBody):
     id: str
     author_name: str = Field(description="Given name only; never an email address.")

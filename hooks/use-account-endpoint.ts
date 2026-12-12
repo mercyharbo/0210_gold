@@ -8,9 +8,9 @@ import type { AccountAddress } from '@/lib/validations/account-address'
 import type { AccountProfile, PreferencesBody, WishlistResponse } from '@/types/account'
 import type { AccountOrderPage } from '@/types/account'
 import { accountOrderPageSchema } from '@/lib/validations/account-order'
-import { accountReviewsKey } from '@/lib/reviews/review-reads'
-import type { AccountReviewPage } from '@/types/reviews'
-import { accountReviewPageSchema } from '@/lib/validations/review-read'
+import { accountReviewsKey, reviewEligibilityKey } from '@/lib/reviews/review-reads'
+import type { AccountReviewPage, ReviewEligibility } from '@/types/reviews'
+import { accountReviewPageSchema, reviewEligibilitySchema } from '@/lib/validations/review-read'
 
 export const accountProfileKey = '/api/account/profile'
 export const accountWishlistKey = '/api/account/wishlist'
@@ -50,6 +50,16 @@ export function useAccountWishlist(page = 1, enabled = true) {
 export function useAccountPreferences() {
   return useApiRead<PreferencesBody>(accountPreferencesKey, {
     schema: accountPreferencesSchema,
+    shouldRetryOnError: false,
+  })
+}
+
+export function useReviewEligibility(productId: string | null) {
+  return useApiRead<ReviewEligibility>(productId ? reviewEligibilityKey(productId) : null, {
+    schema: reviewEligibilitySchema,
+    keepPreviousData: false,
+    revalidateOnMount: true,
+    revalidateOnFocus: true,
     shouldRetryOnError: false,
   })
 }

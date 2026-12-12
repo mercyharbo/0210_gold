@@ -1,14 +1,12 @@
 'use client'
 
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useSWRConfig } from 'swr'
 
-import Link from '@/components/storefront/navigation-link'
-import { ApiFeedback } from '@/components/ui/api-feedback'
 import { Button } from '@/components/ui/button'
-import { useAccountProfile } from '@/hooks/use-account-endpoint'
+import { useReviewEligibility } from '@/hooks/use-account-endpoint'
 import { useApiRequest } from '@/hooks/use-api-request'
 import { isReviewReadKey } from '@/lib/reviews/review-reads'
 import { reviewFieldErrors, reviewFormSchema, reviewStatusNote } from '@/lib/validations/review'
@@ -18,11 +16,12 @@ import { ReviewFields } from './review-fields'
 
 const emptyReview: ReviewFormValues = { rating: 0, comment: '' }
 
-export function ProductReviewForm({ productId }: { productId: string }) {
+export function ProductReviewForm({ productId, accountId }: { productId: string; accountId: string }) {
   const id = useId()
   const { toast } = useToast()
   const { mutate } = useSWRConfig()
-  const account = useAccountProfile()
+  const [open, setOpen] = useState(false)
+  const eligibility = useReviewEligibility(productId)
   const { execute, loading } = useApiRequest<AccountReview, ReviewFormValues>()
 
   const form = useForm<ReviewFormValues>({
@@ -32,11 +31,25 @@ export function ProductReviewForm({ productId }: { productId: string }) {
     shouldFocusError: true,
   })
 
-  const accountStatus = account.error?.status
-  const isSignedIn = Boolean(account.data?.data) && accountStatus !== 401 && accountStatus !== 403
+  const access = eligibility.data?.data
+  const existing = access?.review
+  const allowed = !eligibility.error &&
+    !eligibility.isLoading &&
+    access?.eligible &&
+    access.account_id === accountId &&
+    access.product_id === productId
+
+  function startReview() {
+    if (existing) {
+      form.reset({ rating: existing.rating, comment: existing.comment })
+    }
+    setOpen(true)
+  }
 
   async function onSubmit(values: ReviewFormValues) {
-    if (loading || account.error || !account.data?.data) return
+    if (!allowed || !open || loading) {
+      return
+    }
 
     let savedReview: AccountReview | undefined
 
@@ -58,6 +71,7 @@ export function ProductReviewForm({ productId }: { productId: string }) {
     }
 
     form.reset(emptyReview)
+    setOpen(false)
 
     // A refresh failure never repeats or reports a failed write.
     try {
@@ -67,54 +81,44 @@ export function ProductReviewForm({ productId }: { productId: string }) {
     }
   }
 
+  if (!allowed || (!open && eligibility.isValidating)) {
+    return null
+  }
+
+  const title = existing ? 'Edit your review' : 'Write a review'
+
   return (
-    <section aria-labelledby={`${id}-heading`} className='flex min-w-0 flex-col gap-5 border border-gray-200 p-5 sm:p-6'>
-      <div className='flex flex-col gap-2'>
-        <h3 id={`${id}-heading`} className='text-lg font-semibold'>Write a review</h3>
-        <p className='text-sm leading-6'>
-          Only signed-in, verified customers who bought this product through their account can submit a review. New and edited reviews require approval before publication.
-        </p>
-      </div>
-
-      {account.isLoading && !account.data && !account.error && (
-        <p role='status' className='text-sm'>Checking your account...</p>
-      )}
-
-      {accountStatus === 401 && (
-        <div className='flex flex-col items-start gap-3'>
-          <p className='text-sm'>Sign in to the account you used to buy this piece to write a review.</p>
-          <Button asChild variant='outline' className='rounded-none'>
-            <Link href='/login'>Sign in</Link>
-          </Button>
-        </div>
-      )}
-
-      {accountStatus === 403 && <p className='text-sm'>{account.error?.message}</p>}
-
-      {account.error && accountStatus !== 401 && accountStatus !== 403 && (
-        <ApiFeedback
-          error
-          message={account.error.message}
-          onRetry={() => void account.mutate().catch(() => undefined)}
-          isRetrying={account.isValidating}
-        />
-      )}
-
-      {isSignedIn && (
+    <div className='flex min-w-0 flex-col items-start gap-4'>
+      <Button
+        type='button'
+        variant='outline'
+        className='h-11 rounded-none'
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        disabled={loading}
+        onClick={open ? () => {
+          form.reset(emptyReview)
+          setOpen(false)
+        } : startReview}
+      >
+        {open ? 'Cancel' : title}
+      </Button>
+      {open && (
         <form
+          id={id}
+          aria-label={title}
           onSubmit={form.handleSubmit(onSubmit)}
           noValidate
-          className='flex min-w-0 flex-col gap-5'
+          className='flex w-full max-w-xl flex-col gap-5'
         >
           <fieldset disabled={loading} className='flex min-w-0 flex-col gap-5'>
             <ReviewFields form={form} idPrefix={id} />
           </fieldset>
-
-          <Button type='submit' disabled={loading || Boolean(account.error)} className='self-start rounded-none'>
-            {loading ? 'Submitting...' : 'Submit review'}
+          <Button type='submit' disabled={loading} className='h-11 self-start rounded-none'>
+            {loading ? 'Saving...' : existing ? 'Save changes' : 'Submit review'}
           </Button>
         </form>
       )}
-    </section>
+    </div>
   )
 }

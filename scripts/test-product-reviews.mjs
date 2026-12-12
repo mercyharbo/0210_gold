@@ -14,6 +14,8 @@ const publicItem = {
 test('read keys encode slugs, paginate and match only review reads', () => {
   const reads = sourceLoader()('lib/reviews/review-reads.ts')
   assert.equal(reads.productReviewsKey('gold ring/18k', 2), '/api/catalog/products/gold%20ring%2F18k/reviews?page=2&page_size=24')
+  assert.equal(reads.reviewEligibilityKey(PRODUCT_ID), `/api/account/reviews/${PRODUCT_ID}/eligibility`)
+  assert.ok(reads.isReviewReadKey(reads.reviewEligibilityKey(PRODUCT_ID)))
   assert.equal(reads.isReviewReadKey('/api/account/reviews?page=1&page_size=24'), true)
   assert.equal(reads.isReviewReadKey(reads.productReviewsKey('ring', 1)), true)
   for (const key of ['/api/account/profile', '/api/catalog/products/ring', '/api/account/reviews-extra', null]) {

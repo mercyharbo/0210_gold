@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { AccountReviewPage, PublicProductReviews } from '@/types/reviews'
+import type { AccountReviewPage, PublicProductReviews, ReviewEligibility } from '@/types/reviews'
 
 const review = z.object({
   id: z.string().min(1),
@@ -22,11 +22,20 @@ export const publicProductReviewsSchema: z.ZodType<PublicProductReviews> = z.obj
   rating_count: z.number().int().nonnegative(),
 })
 
+const accountReview = review.extend({
+  product_id: z.string().min(1),
+  status: z.enum(['pending', 'approved', 'rejected']),
+  updated_at: z.iso.datetime({ offset: true }),
+})
+
 export const accountReviewPageSchema: z.ZodType<AccountReviewPage> = z.object({
   ...pagination,
-  items: z.array(review.extend({
-    product_id: z.string().min(1),
-    status: z.enum(['pending', 'approved', 'rejected']),
-    updated_at: z.iso.datetime({ offset: true }),
-  })),
+  items: z.array(accountReview),
 })
+
+export const reviewEligibilitySchema: z.ZodType<ReviewEligibility> = z.object({
+  account_id: z.string().min(1),
+  product_id: z.uuid(),
+  eligible: z.boolean(),
+  review: accountReview.nullable(),
+}).refine(({ eligible, review, product_id }) => !review || (eligible && review.product_id === product_id))
