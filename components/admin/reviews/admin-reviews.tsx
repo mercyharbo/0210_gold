@@ -44,8 +44,15 @@ export function AdminReviews() {
       </div>
 
       <Tabs value={status} onValueChange={(value) => { if (statuses.includes(value as ReviewFilter)) setStatus(value as ReviewFilter) }}>
-        <TabsList className='h-auto max-w-full flex-wrap justify-start'>
-          {statuses.map((value) => <TabsTrigger key={value} value={value}>{value[0].toUpperCase() + value.slice(1)}</TabsTrigger>)}
+        <TabsList
+          aria-label='Review status'
+          className='max-w-full justify-start overflow-x-auto rounded-md p-1 group-data-horizontal/tabs:h-11'
+        >
+          {statuses.map((value) => (
+            <TabsTrigger key={value} value={value} className='h-full rounded px-2 text-xs sm:px-4 sm:text-sm'>
+              {value[0].toUpperCase() + value.slice(1)}
+            </TabsTrigger>
+          ))}
         </TabsList>
         <TabsContent value={status} className='flex min-w-0 flex-col gap-5 pt-4'>
           <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>

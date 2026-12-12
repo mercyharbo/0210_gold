@@ -466,3 +466,8 @@ Record meaningful outcomes, not every command. Keep credentials, customer inform
 - Replaced the shared metrics strip with individually bordered cards on the directory and detail screens. On narrow layouts the paid amount spans both columns and order history uses labelled rows. Both private reads hide their cached content on an authorization failure.
 - All 18 focused customer and review tests passed, including static rendering and access checks. Focused ESLint and the Next.js production build with TypeScript passed. The existing private robots settings and analytics exclusions remain unchanged.
 - Browser layout, keyboard interaction, clipboard behavior, rendered contrast and live integration remain unverified. The project request and state rules were used directly because nextjs-api-state was unavailable.
+
+## 2026-12-12 — Review status tabs
+
+- Applied h-11 and rounded-md to the horizontal Reviews tab list and rounded to each trigger. Narrow layouts keep the tabs in one scrollable row. Shared tab defaults remain unchanged.
+- The focused review queue test, ESLint and Tailwind class merge check passed. Browser appearance remains unverified.
