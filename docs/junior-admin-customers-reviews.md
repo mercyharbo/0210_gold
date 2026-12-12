@@ -6,9 +6,9 @@
 
 ## Design references and adaptation
 
-- The customer directory uses a table with compact rows on narrow screens. The earlier card design has been retired. The four counts cover all customer accounts and stay fixed when searching or filtering.
+- The customer directory uses a table with compact rows on narrow screens. Only the four metrics use individual cards. Customer records are rows. The four counts cover all customer accounts and stay fixed when searching or filtering.
 - Paying customers have at least one currently paid account order. Repeat buyers have two or more. New accounts joined in the past 30 rolling days (UTC). Guest orders never contribute. The list counts every account order and includes delivery in paid totals.
-- Customer details uses matching card hierarchy and the existing admin details conventions. No separate customer-details artwork was successfully verified; do not claim an exact recreation of that screen. Existing 0210 Gold typography, theme, sidebar and header are preserved. No generated dashboard artwork was used.
+- Customer details shows contact links and ID copying, then separate Total paid, Orders and Paid orders cards. The history links to each order using its first saved item and full reference. Payment and delivery remain separate on small screens. If either read returns 401 or 403 the page hides both records.
 
 ## 1. Start with these files
 
@@ -19,7 +19,7 @@
 | Customer table, controls and global counts | `components/admin/customers/customer-table.tsx`, `customer-toolbar.tsx`, `directory-metrics.tsx` |
 | Customer detail controller | `components/admin/customers/customer-detail-preview.tsx` |
 | Contact and purchase-summary presentation, loading/error | `components/admin/customers/customer-detail-view.tsx` |
-| Customer order history | `components/admin/customers/customer-orders.tsx` |
+| Customer order history | `components/admin/customers/customer-orders.tsx`, `customer-order-table.tsx` |
 | Review controller, search and status tabs | `components/admin/reviews/reviews-preview.tsx` |
 | Review table and row menu | `components/admin/reviews/reviews-table.tsx`, `review-actions.tsx` |
 | Rating filter sheet | `components/admin/reviews/review-filters.tsx` |

@@ -22,7 +22,7 @@ export function AdminCustomerDetail({ customerId }: { customerId: string }) {
     { keepPreviousData: false },
   )
   const ordersRestricted = ordersRead.error?.status === 401 || ordersRead.error?.status === 403
-  const orders = ordersRestricted ? undefined : ordersRead.data?.data
+  const accessLost = customer && ordersRestricted
 
   // The next customer starts on the first page of their own history.
   useEffect(() => () => setOrderPage(1), [customerId, setOrderPage])
@@ -36,21 +36,21 @@ export function AdminCustomerDetail({ customerId }: { customerId: string }) {
   }
 
   return (
-    <div className='flex min-w-0 flex-col gap-6'>
-      <Button asChild variant='ghost' className='w-fit'>
+    <div className='@container flex min-w-0 flex-col gap-6'>
+      <Button asChild variant='ghost' className='h-11 w-fit'>
         <Link href='/admin/customers'><ArrowLeft aria-hidden='true' /> Back to customers</Link>
       </Button>
 
       <CustomerDetailView
-        customer={customer}
+        customer={accessLost ? undefined : customer}
         isLoading={customerRead.isLoading}
-        error={customerRead.error?.message}
-        onRetry={customerRead.error?.status === 404 ? undefined : retryCustomer}
+        error={accessLost ? ordersRead.error?.message : customerRead.error?.message}
+        onRetry={accessLost ? retryOrders : customerRead.error?.status === 404 ? undefined : retryCustomer}
       />
 
-      {customer && (
+      {customer && !accessLost && (
         <CustomerOrders
-          data={orders}
+          data={ordersRead.data?.data}
           isLoading={ordersRead.isLoading}
           busy={ordersRead.isValidating}
           error={ordersRead.error?.message}

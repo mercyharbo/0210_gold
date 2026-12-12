@@ -459,3 +459,10 @@ Record meaningful outcomes, not every command. Keep credentials, customer inform
 - Added GET /v1/admin/customer-metrics separately to preserve opaque customer IDs. Grouped account orders before pagination, with two list queries regardless of row count. Updated contracts, examples and generated types. Deploy the API before the UI. No schema migration required.
 - Automated checks passed for 11 backend cases with SQLite and TestClient, 15 frontend cases, focused ESLint and the production Next.js build including TypeScript. Red on white measured 4.97 to 1 and black on white 21 to 1. Reviewed search labels, sort semantics, loading and access loss in source. Existing private robots metadata remains inherited and no analytics were added.
 - Pending checks include browser layout, keyboard and screen reader behavior, zoom, rendered contrast, live PostgreSQL and authenticated integration. No deployment or production operations performed. The nextjs-api-state skill was unavailable, so the repository request and state rules guided integration.
+
+## 2026-12-12 — Customer detail redesign and separate metrics
+
+- Admins can identify an account, contact the customer, copy their ID and recognize an order from its first product, quantity and reference. The detail header and order history use existing SWR reads and the admin Inter typeface. No API or database changes.
+- Replaced the shared metrics strip with individually bordered cards on the directory and detail screens. On narrow layouts the paid amount spans both columns and order history uses labelled rows. Both private reads hide their cached content on an authorization failure.
+- All 18 focused customer and review tests passed, including static rendering and access checks. Focused ESLint and the Next.js production build with TypeScript passed. The existing private robots settings and analytics exclusions remain unchanged.
+- Browser layout, keyboard interaction, clipboard behavior, rendered contrast and live integration remain unverified. The project request and state rules were used directly because nextjs-api-state was unavailable.
