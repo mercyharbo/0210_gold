@@ -485,3 +485,8 @@ Record meaningful outcomes, not every command. Keep credentials, customer inform
 - Retained admin Inter for consistent labels and forms. Used aligned sections and a keyboard-accessible sheet with labelled checkboxes. Verified the inherited private robots configuration and existing admin route guard in source. No analytics added. The project state rules were followed directly because nextjs-api-state was unavailable.
 - Passed the navigation, gold-rate and proxy tests (19), including a focused rerun for the new protected route. Local component checks covered sample count, search, role filtering, duplicate email detection, adds and edits, permission modes and settings fields. Focused ESLint and the Next.js production build including TypeScript passed.
 - Browser layout, keyboard and screen-reader behavior remain for visual review. No live gold-rate changes or external access changes were made.
+
+## 2026-12-12 — Settings and User roles developer handoff
+
+- Added [the integration guide](admin-settings-user-roles.md). Verified six routes and operation IDs against the deployed read-only OpenAPI schema. The three user-access routes and their permission policy are proposals only.
+- Checked local links, Swagger operation anchors and JSON syntax. Validated the two existing write examples against the FastAPI models. No application changes, live writes or authorization changes.
