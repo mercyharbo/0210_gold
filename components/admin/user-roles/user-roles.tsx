@@ -1,50 +1,55 @@
 'use client'
 
 import { Plus, Search } from 'lucide-react'
-import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { ApiFeedback } from '@/components/ui/api-feedback'
 import { Input } from '@/components/ui/input'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useAdminAccess, useAdminUsers } from '@/hooks/use-admin-endpoint'
+import { useDebouncedValue } from '@/hooks/use-debounced-value'
+import { filterRoles, roleLabels } from '@/lib/admin/permissions'
+import { adminUsersQuery } from '@/lib/admin/user-roles-query'
+import { useStoreAdminUserRoles } from '@/stores/hooks/use-admin-user-roles'
+import type { RoleFilter } from '@/types/admin-user-roles'
 import { AdminPageHeader } from '../admin-page-header'
-import { CustomerInitials } from '../customer-review-shared'
-import { roles, type Member } from './permission-fields'
 import { RoleEditor } from './role-editor'
+import { UserRolesLoading } from './user-roles-loading'
+import { UserRolesTable } from './user-roles-table'
 
 export function UserRoles() {
-  const [members, setMembers] = useState<Member[]>([{
-    name: 'Ada Okafor',
-    email: 'ada@example.com',
-    role: 'Admin',
-    permissions: ['Dashboard:View', 'Orders:View', 'Orders:Manage delivery', 'Customers:View'],
-  }])
-  const [search, setSearch] = useState('')
-  const [role, setRole] = useState('All roles')
+  const { search, role, page, setSearch, setRole, setPage, reset } = useStoreAdminUserRoles()
+  const debouncedSearch = useDebouncedValue(search)
 
-  const term = search.trim().toLowerCase()
-  const results = members.filter((member) =>
-    (role === 'All roles' || member.role === role) &&
-    [member.name, member.email].some((text) => text.toLowerCase().includes(term)),
-  )
+  const access = useAdminAccess()
+  const currentAccess = access.data?.data
+  const isSuperAdmin = currentAccess?.role === 'super_admin'
+  const users = useAdminUsers(isSuperAdmin ? adminUsersQuery({ search: debouncedSearch, role, page }) : null)
+  const denied = [access.error, users.error].find((error) => error?.status === 401 || error?.status === 403)
+  const directory = denied ? undefined : users.data?.data
+  const busy = users.isValidating || search.trim() !== debouncedSearch.trim()
 
-  function emailTaken(email: string, current?: Member) {
-    return members.some((member) => member !== current && member.email.toLowerCase() === email.toLowerCase())
+  function retry() {
+    void Promise.allSettled([access.mutate(), users.mutate()])
   }
 
-  function clearFilters() {
-    setSearch('')
-    setRole('All roles')
+  if (access.isLoading && !currentAccess) {
+    return <UserRolesLoading />
   }
 
-  function apply(updated: Member, current?: Member) {
-    setMembers((rows) => current ? rows.map((row) => row === current ? updated : row) : [...rows, updated])
-    clearFilters()
+  if (!currentAccess || !isSuperAdmin || denied) {
+    const message = denied?.message ?? access.error?.message ?? 'Only a super admin can manage user roles.'
+    return (
+      <div className='@container flex min-w-0 flex-col gap-6'>
+        <AdminPageHeader title='User roles' />
+        <ApiFeedback error message={message} onRetry={access.error && !denied ? retry : undefined} />
+      </div>
+    )
   }
 
   return (
     <div className='@container flex min-w-0 flex-col gap-6'>
       <div className='flex flex-wrap items-center justify-between gap-4'>
-        <AdminPageHeader title='User roles' description='Preview only. Changes reset on reload.' />
-        <RoleEditor onApply={apply} emailTaken={emailTaken}>
+        <AdminPageHeader title='User roles' description='Grant admin access to existing accounts.' />
+        <RoleEditor currentId={currentAccess.id}>
           <Button className='h-11 rounded-md'>
             <Plus aria-hidden='true' /> Add admin
           </Button>
@@ -67,62 +72,27 @@ export function UserRoles() {
           aria-label='Filter by role'
           className='h-11 rounded-md border border-input bg-background px-3 text-sm @md:min-w-40'
           value={role}
-          onChange={(event) => setRole(event.target.value)}
+          onChange={(event) => setRole(event.target.value as RoleFilter)}
         >
-          <option>All roles</option>
-          {roles.map((name) => <option key={name}>{name}</option>)}
+          <option value='all'>All roles</option>
+          {filterRoles.map((name) => <option key={name} value={name}>{roleLabels[name]}</option>)}
         </select>
       </div>
 
-      {results.length ? (
-        <Table aria-label='User roles' className='table-fixed @2xl:table-auto'>
-          <TableHeader className='bg-muted/60'>
-            <TableRow>
-              <TableHead scope='col' className='px-3 text-foreground/75'>Name</TableHead>
-              <TableHead scope='col' className='hidden text-foreground/75 @2xl:table-cell'>Email</TableHead>
-              <TableHead scope='col' className='hidden text-foreground/75 @md:table-cell'>Role</TableHead>
-              <TableHead scope='col' className='w-20 px-3 text-right text-foreground/75'>Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {results.map((member) => (
-              <TableRow key={member.email}>
-                <TableCell className='px-3 whitespace-normal'>
-                  <div className='flex items-center gap-3'>
-                    <span aria-hidden='true' className='hidden @md:block'>
-                      <CustomerInitials name={member.name} />
-                    </span>
-                    <div className='flex min-w-0 flex-col gap-1 wrap-anywhere'>
-                      <span className='font-medium'>{member.name}</span>
-                      <span className='text-xs text-foreground/75 @2xl:hidden'>{member.email}</span>
-                      <span className='text-xs @md:hidden'>{member.role}</span>
-                    </div>
-                  </div>
-                </TableCell>
-                <TableCell className='hidden max-w-xs whitespace-normal wrap-anywhere @2xl:table-cell'>
-                  {member.email}
-                </TableCell>
-                <TableCell className='hidden @md:table-cell'>{member.role}</TableCell>
-                <TableCell className='px-3 text-right'>
-                  <RoleEditor
-                    member={member}
-                    emailTaken={(email) => emailTaken(email, member)}
-                    onApply={(updated) => apply(updated, member)}
-                  >
-                    <Button variant='ghost' className='h-11 rounded-md' aria-label={`Edit ${member.name}`}>
-                      Edit
-                    </Button>
-                  </RoleEditor>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      ) : (
-        <div role='status' className='flex flex-col items-center gap-3 py-12 text-sm'>
-          <p>No users match your filters.</p>
-          <Button variant='outline' className='h-11 rounded-md' onClick={clearFilters}>Clear filters</Button>
-        </div>
+      {users.error && directory && (
+        <ApiFeedback error message='The latest update failed. Showing the last loaded users.' onRetry={retry} />
+      )}
+      {users.error && !directory && <ApiFeedback error message={users.error.message} onRetry={retry} />}
+      {!directory && !users.error && <UserRolesLoading table />}
+      {directory && (
+        <UserRolesTable
+          data={directory}
+          currentId={currentAccess.id}
+          busy={busy}
+          hasFilters={Boolean(debouncedSearch.trim()) || role !== 'all'}
+          onClearFilters={reset}
+          onPageChange={setPage}
+        />
       )}
     </div>
   )

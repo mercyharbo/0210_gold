@@ -16,6 +16,9 @@ import { adminCustomerKey, adminReviewsKey } from '@/lib/admin/customer-review-q
 import { adminCustomerPageSchema, adminCustomerSchema, adminReviewPageSchema, customerMetricsSchema } from '@/lib/validations/admin-customer-review'
 import type { AdminCustomer, AdminCustomerPage, CustomerMetrics } from '@/types/admin-customers'
 import type { AdminReviewPage } from '@/types/admin-reviews'
+import { adminAccessKey, adminUsersKey } from '@/lib/admin/user-roles-query'
+import { adminAccessSchema, adminUserPageSchema } from '@/lib/validations/admin-user-roles'
+import type { AdminAccess, AdminUserPage } from '@/types/admin-user-roles'
 
 export const adminCheckKey = '/api/admin/auth-check'
 
@@ -107,6 +110,18 @@ export function useAdminCustomer(id: string | null) {
 export function useAdminReviews(query: string) {
   return useApiRead<AdminReviewPage>(adminReviewsKey(query), {
     schema: adminReviewPageSchema,
+    shouldRetryOnError: false,
+  })
+}
+
+export function useAdminAccess() {
+  return useApiRead<AdminAccess>(adminAccessKey, { schema: adminAccessSchema, shouldRetryOnError: false })
+}
+
+export function useAdminUsers(query: string | null) {
+  return useApiRead<AdminUserPage>(query === null ? null : adminUsersKey(query), {
+    schema: adminUserPageSchema,
+    keepPreviousData: true,
     shouldRetryOnError: false,
   })
 }
