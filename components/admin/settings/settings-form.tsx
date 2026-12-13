@@ -1,105 +1,103 @@
-import { useForm } from 'react-hook-form'
+import { useMemo } from 'react'
+import { useForm, type Resolver } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useSWRConfig } from 'swr'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Field, FieldError, FieldLabel } from '@/components/ui/field'
+import { FieldError } from '@/components/ui/field'
+import { useApiRequest } from '@/hooks/use-api-request'
+import { catalogSettingsKey, useCatalogSettings } from '@/hooks/use-catalog-endpoint'
+import { ApiError } from '@/lib/api/client'
+import {
+  deliverySettingsSchema, generalSettingsSchema, pickStoreSettings, sectionValues, settingsFields,
+  type DeliverySettingsValues, type GeneralSettingsValues, type SettingsSection, type StoreSettings,
+} from '@/lib/validations/admin-settings'
+import { useToast } from '@/stores/hooks/use-toast'
+import { SettingsFields } from './settings-fields'
 
-const general = {
-  name: '0210 Gold',
-  email: 'support@example.com',
-  phone: '',
-  address: '',
-  hours: 'Monday to Friday, 9 am to 5 pm',
-}
+export type SettingsFormValues = Partial<GeneralSettingsValues & DeliverySettingsValues>
 
-const delivery = { fee: '5000', threshold: '0' }
-type Values = typeof general & typeof delivery
-
-export function SettingsForm({ section }: { section: 'general' | 'delivery' }) {
+export function SettingsForm({ section, settings }: { section: SettingsSection; settings: StoreSettings }) {
   const isGeneral = section === 'general'
-  const form = useForm<Values>({ defaultValues: isGeneral ? general : delivery })
+  const values = useMemo(() => sectionValues(section, settings), [section, settings])
+  const form = useForm<SettingsFormValues>({
+    // Each tab validates only its own fields; both schemas produce a subset of SettingsFormValues.
+    resolver: zodResolver(isGeneral ? generalSettingsSchema : deliverySettingsSchema) as Resolver<SettingsFormValues>,
+    values,
+    resetOptions: { keepDirtyValues: true },
+    mode: 'onBlur',
+    shouldFocusError: true,
+  })
   const { errors, isDirty } = form.formState
 
-  function field(name: keyof Values, label: string, placeholder?: string) {
-    const id = `setting-${name}`
-    const money = name === 'fee' || name === 'threshold'
-    const error = errors[name]
+  const { data: latest } = useCatalogSettings()
+  const { execute, loading } = useApiRequest<StoreSettings, StoreSettings>()
+  const { mutate, cache } = useSWRConfig()
+  const { toast } = useToast()
 
-    return (
-      <Field data-invalid={Boolean(error)} className='min-w-0 gap-2'>
-        <FieldLabel htmlFor={id}>{label}</FieldLabel>
-        <Input
-          id={id}
-          className='h-11 rounded-md'
-          type={name === 'email' ? 'email' : name === 'phone' ? 'tel' : 'text'}
-          inputMode={money ? 'decimal' : undefined}
-          placeholder={placeholder}
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${id}-error` : undefined}
-          {...form.register(name, {
-            validate: (value) => {
-              if (money && !/^\d+(\.\d{1,2})?$/.test(value)) {
-                return 'Enter a non-negative amount with up to two decimal places.'
-              }
-              if (name === 'name' && !value.trim()) {
-                return 'Enter the store name.'
-              }
-              if (name === 'email' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-                return 'Enter a valid email address.'
-              }
-              return true
-            },
-          })}
-        />
-        <FieldError id={`${id}-error`}>{error?.message}</FieldError>
-      </Field>
-    )
-  }
+  const submit = form.handleSubmit(async (edited) => {
+    if (loading) return
+
+    // Merge this tab's edits into the latest saved settings so every other field is preserved.
+    const payload = { ...pickStoreSettings(latest?.data ?? settings), ...edited }
+    let saved
+
+    try {
+      saved = await execute('put', '/admin/settings', payload)
+      if (!saved.data) throw new Error('Settings confirmation is unavailable.')
+    } catch (failure: unknown) {
+      if (failure instanceof ApiError && failure.fieldErrors) {
+        let focused = false
+        for (const name of settingsFields[section]) {
+          const message = failure.fieldErrors[name]?.[0]
+          if (message) {
+            form.setError(name, { message }, { shouldFocus: !focused })
+            focused = true
+          }
+        }
+        if (!focused) form.setError('root', { message: Object.values(failure.fieldErrors).flat().join(' ') })
+      }
+      toast(failure instanceof Error ? failure.message : 'Unable to save settings.', 'failure')
+      return
+    }
+
+    form.reset(sectionValues(section, saved.data))
+    toast(saved.message || 'Settings saved.', 'success')
+
+    try {
+      await mutate(catalogSettingsKey, saved, { revalidate: false })
+      await mutate(catalogSettingsKey)
+      if (cache.get(catalogSettingsKey)?.error) throw new Error('Refresh failed')
+    } catch {
+      toast('Settings were saved, but refreshing them failed. Reload to see the latest values.', 'warning')
+    }
+  })
 
   return (
     <form
       noValidate
       autoComplete='off'
-      onSubmit={form.handleSubmit((values) => form.reset(values))}
+      onSubmit={submit}
       className='flex flex-col divide-y divide-border border-t border-border'
     >
-      {isGeneral ? (
-        <>
-          <section className='grid gap-5 py-6 @2xl:grid-cols-3'>
-            <h2 className='text-base font-semibold'>Store details</h2>
-            <div className='flex min-w-0 flex-col gap-5 @2xl:col-span-2'>
-              {field('name', 'Store name')}
-              {field('address', 'Store address', 'Street, city and state')}
-              {field('hours', 'Business hours')}
-            </div>
-          </section>
-          <section className='grid gap-5 py-6 @2xl:grid-cols-3'>
-            <h2 className='text-base font-semibold'>Customer support</h2>
-            <div className='grid min-w-0 gap-5 @2xl:col-span-2 @3xl:grid-cols-2'>
-              {field('email', 'Support email')}
-              {field('phone', 'Phone number', '+234')}
-            </div>
-          </section>
-        </>
-      ) : (
-        <section className='grid gap-5 py-6 @2xl:grid-cols-3'>
-          <h2 className='text-base font-semibold'>Delivery fees</h2>
-          <div className='flex min-w-0 flex-col gap-5 @2xl:col-span-2'>
-            {field('fee', 'Local delivery fee (₦)')}
-            <div className='flex flex-col gap-2'>
-              {field('threshold', 'Free delivery threshold (₦)')}
-              <p className='text-xs text-foreground/75'>Set to 0 to disable free delivery.</p>
-            </div>
-          </div>
-        </section>
-      )}
+      <fieldset disabled={loading} className='flex min-w-0 flex-col divide-y divide-border'>
+        <SettingsFields section={section} form={form} />
+      </fieldset>
 
       <div className='flex flex-wrap items-center justify-between gap-4 py-5'>
-        <p className='text-sm text-foreground/75'>Preview only. Changes reset on reload.</p>
-        <div className='flex flex-wrap gap-2'>
-          <Button type='button' variant='outline' className='h-11 rounded-md' disabled={!isDirty} onClick={() => form.reset()}>
+        <FieldError>{errors.root?.message}</FieldError>
+        <div className='ml-auto flex flex-wrap gap-2'>
+          <Button
+            type='button'
+            variant='outline'
+            className='h-11 rounded-md'
+            disabled={!isDirty || loading}
+            onClick={() => form.reset()}
+          >
             Discard
           </Button>
-          <Button type='submit' className='h-11 rounded-md' disabled={!isDirty}>Save changes</Button>
+          <Button type='submit' className='h-11 rounded-md' disabled={!isDirty || loading}>
+            {loading ? 'Saving...' : 'Save changes'}
+          </Button>
         </div>
       </div>
     </form>

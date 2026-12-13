@@ -3,7 +3,7 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { AdminPageHeader } from '../admin-page-header'
 import { AdminGoldRates } from '../gold-rates'
-import { SettingsForm } from './settings-form'
+import { SettingsSection } from './settings-section'
 
 export function AdminSettings() {
   return (
@@ -22,10 +22,10 @@ export function AdminSettings() {
         </TabsList>
 
         <TabsContent value='General' forceMount className='data-[state=inactive]:hidden'>
-          <SettingsForm section='general' />
+          <SettingsSection section='general' />
         </TabsContent>
         <TabsContent value='Delivery' forceMount className='data-[state=inactive]:hidden'>
-          <SettingsForm section='delivery' />
+          <SettingsSection section='delivery' />
         </TabsContent>
         <TabsContent value='Gold rates'>
           <AdminGoldRates />
