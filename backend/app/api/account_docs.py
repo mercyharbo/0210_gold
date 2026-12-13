@@ -5,11 +5,20 @@ from app.api.commerce_docs import RESPONSES
 from app.db.session import get_db_session
 from app.models.profile import Profile
 from app.schemas.envelope import ApiFailure
-from app.services.identity import current_profile, require_admin
+from app.services.identity import admin_permissions, current_profile, require_admin, require_permission
 
 Session = Annotated[AsyncSession, Depends(get_db_session)]
 Customer = Annotated[Profile, Depends(current_profile)]
+# Any admin or super_admin, for personal admin features such as their notification inbox.
 Admin = Annotated[Profile, Depends(require_admin)]
+Granted = Annotated[frozenset[str], Depends(admin_permissions)]
+
+
+def Allowed(*permissions: str):
+    """An administrator holding any one of permissions (super_admin always passes)."""
+    return Annotated[Profile, Depends(require_permission(*permissions))]
+
+
 PageNumber = Annotated[int, Query(ge=1, description="One-based page number.")]
 PageSize = Annotated[int, Query(ge=1, le=100, description="Items per page; maximum 100.")]
 ERRORS = {key: value for key, value in RESPONSES.items() if key not in (400, 413)}

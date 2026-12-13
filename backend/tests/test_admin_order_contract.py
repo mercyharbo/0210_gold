@@ -1,3 +1,5 @@
+from app.core.permissions import ALL_PERMISSIONS
+from app.services.identity import admin_permissions
 from copy import deepcopy
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -32,6 +34,7 @@ def api(monkeypatch):
     monkeypatch.setattr(admin_orders, "read_order", read)
     app.dependency_overrides[get_db_session] = database
     app.dependency_overrides[current_profile] = identity
+    app.dependency_overrides[admin_permissions] = lambda: ALL_PERMISSIONS  # holds every permission
     with TestClient(app) as client:
         yield client, session, profile, read
 

@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, String, func
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -23,3 +23,14 @@ class Profile(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now(),
     )
+
+
+class ProfilePermission(Base):
+    """One granted administrator permission. Only meaningful while the profile role is admin."""
+
+    __tablename__ = "app_profile_permissions"
+
+    profile_id: Mapped[str] = mapped_column(
+        String(255), ForeignKey("app_profiles.id", ondelete="CASCADE"), primary_key=True,
+    )
+    permission: Mapped[str] = mapped_column(String(64), primary_key=True)

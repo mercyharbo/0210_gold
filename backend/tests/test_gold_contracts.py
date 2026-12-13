@@ -1,3 +1,5 @@
+from app.core.permissions import ALL_PERMISSIONS
+from app.services.identity import admin_permissions
 from io import StringIO
 from pathlib import Path
 from types import SimpleNamespace
@@ -32,6 +34,7 @@ def test_rates_are_private_and_old_public_path_is_retired():
             return SimpleNamespace(id="fixture", role="admin")
 
         app.dependency_overrides[current_profile] = profile
+        app.dependency_overrides[admin_permissions] = lambda: ALL_PERMISSIONS  # holds every permission
         result = client.get("/v1/admin/gold-rates")
         assert result.status_code == 200 and result.json()["message"] == "Supplier rates loaded."
         app.dependency_overrides.pop(current_profile)

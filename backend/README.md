@@ -117,7 +117,9 @@ follow that document for the current backend branch.
 Phase 5 product-sales APIs and their integration boundary are documented in
 [docs/phase5.md](docs/phase5.md).
 
-- Run `python -m alembic upgrade head` before starting the backend.
+- Run `python -m alembic upgrade head` before starting the backend. Migration
+  `0011_admin_permissions` grants every existing admin all permissions; manage
+  access afterwards as the `INITIAL_ADMIN_EMAIL` super admin on User roles.
 - `neon.ts` declares the `catalog-images` public-read bucket. Run `neon config
   plan --branch phase2-auth` before `neon deploy --branch phase2-auth`. Apply
   only to the intended development branch; no paid service is declared.

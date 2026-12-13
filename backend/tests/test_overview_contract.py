@@ -1,3 +1,5 @@
+from app.core.permissions import ALL_PERMISSIONS
+from app.services.identity import admin_permissions
 from copy import deepcopy
 from decimal import Decimal
 from types import SimpleNamespace
@@ -28,6 +30,7 @@ def api(monkeypatch):
     read = AsyncMock(return_value=AdminOverview.model_validate(admin_overview.EXAMPLE["data"]))
     monkeypatch.setattr(admin_overview, "read_overview", read)
     app.dependency_overrides[current_profile] = profile
+    app.dependency_overrides[admin_permissions] = lambda: ALL_PERMISSIONS  # holds every permission
     app.dependency_overrides[get_db_session] = database
     with TestClient(app) as client:
         yield client, identity, read

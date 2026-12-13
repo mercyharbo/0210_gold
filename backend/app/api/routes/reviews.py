@@ -1,12 +1,17 @@
 from uuid import UUID
 from fastapi import APIRouter, Path, Query, Response
-from app.api.account_docs import Admin, Customer, Session, ERRORS, PRIVATE, ADMIN, PageNumber, PageSize
+from app.api.account_docs import Allowed, Granted, Customer, Session, ERRORS, PRIVATE, ADMIN, PageNumber, PageSize
 from app.schemas.account import Page
 from app.schemas.catalog import Deleted
 from app.schemas.envelope import ApiSuccess
 from app.schemas.reviews import AdminReviewData, BulkModeration, ModerationBody, PublicReviewPage, ReviewBody, ReviewData, ReviewEligibility, ReviewStatus
 from app.services import reviews
+from app.services.identity import ensure_permission
 from app.api.review_docs import ELIGIBILITY_ERRORS, REVIEW_MESSAGES, PURCHASE_REQUIRED, REVIEW_VALIDATION, REVIEW_NOT_FOUND
+
+
+def decision_permission(status: str) -> str:
+    return "reviews.approve" if status == "approved" else "reviews.reject"
 
 router = APIRouter(tags=["product reviews"], responses=ERRORS)
 
@@ -63,7 +68,7 @@ async def public(slug: str, session: Session, page: PageNumber = 1, page_size: P
 
 @router.get("/admin/reviews", response_model=ApiSuccess[Page[AdminReviewData]], operation_id="listModerationReviews",
     summary="Search and inspect reviews", description=ADMIN + "Newest first with ID tie-breaker. Optional status, exact rating and literal case-insensitive q over comment, current reviewer name/email or product name; filters combine before counting/pagination. Current customer/product summaries and private notes are administrator-only. Null summaries/thumbnails mean unavailable metadata, not historical snapshots.")
-async def admin_list(session: Session, admin: Admin, page: PageNumber = 1, page_size: PageSize = 24,
+async def admin_list(session: Session, admin: Allowed("reviews.view"), page: PageNumber = 1, page_size: PageSize = 24,
     status: ReviewStatus | None = None, q: str | None = Query(None, max_length=200),
     rating: int | None = Query(None, ge=1, le=5)):
     return ApiSuccess(status=200, data=await reviews.listing(session, page, page_size, status=status, admin=True, q=q, rating=rating),
@@ -73,7 +78,9 @@ async def admin_list(session: Session, admin: Admin, page: PageNumber = 1, page_
 @router.patch("/admin/reviews/{identifier}", response_model=ApiSuccess[AdminReviewData], operation_id="moderateProductReview",
     responses={404: REVIEW_NOT_FOUND},
     summary="Approve or reject a review", description=ADMIN + "Cookie writes require trusted Origin and X-CSRF-Token. Path uses review UUID, not product ID. JSON status approved/rejected and optional private moderation_note, at most 2000 trimmed characters; omitted or null clears the note. Records moderator and notifies the customer without disclosing the note. Identical retry causes no additional notification. Returns current customer/product summaries; 404 REVIEW_NOT_FOUND for missing reviews. No customer comment editing or deletion.")
-async def moderate(identifier: UUID, body: ModerationBody, session: Session, admin: Admin):
+async def moderate(identifier: UUID, body: ModerationBody, session: Session,
+                   admin: Allowed("reviews.approve", "reviews.reject"), granted: Granted):
+    ensure_permission(granted, decision_permission(body.status))
     rows = await reviews.moderate(session, [str(identifier)], body, admin.id)
     return ApiSuccess(status=200, data=rows[0], message=REVIEW_MESSAGES["moderateProductReview"])
 
@@ -81,6 +88,8 @@ async def moderate(identifier: UUID, body: ModerationBody, session: Session, adm
 @router.post("/admin/reviews/bulk-moderate", response_model=ApiSuccess[list[AdminReviewData]], operation_id="bulkModerateProductReviews",
     responses={404: REVIEW_NOT_FOUND},
     summary="Moderate up to 100 reviews atomically", description=ADMIN + "Cookie writes require trusted Origin and X-CSRF-Token. JSON 1–100 unique review UUIDs plus status approved/rejected and optional private note, at most 2000 trimmed characters; omitted/null clears the note. All IDs must exist; otherwise 404 REVIEW_NOT_FOUND and no change. Stable locking order; repeat decisions are harmless. Returns enriched administrator review records. Notes never appear in customer notifications or public responses.")
-async def bulk(body: BulkModeration, session: Session, admin: Admin):
+async def bulk(body: BulkModeration, session: Session,
+               admin: Allowed("reviews.approve", "reviews.reject"), granted: Granted):
+    ensure_permission(granted, decision_permission(body.status))
     return ApiSuccess(status=200, data=await reviews.moderate(session, [str(value) for value in body.review_ids], body, admin.id),
         message=REVIEW_MESSAGES["bulkModerateProductReviews"])

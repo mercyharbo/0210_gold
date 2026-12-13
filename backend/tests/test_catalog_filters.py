@@ -1,3 +1,5 @@
+from app.core.permissions import ALL_PERMISSIONS
+from app.services.identity import admin_permissions
 from decimal import Decimal
 
 import pytest
@@ -57,6 +59,7 @@ async def test_query_models_envelopes_and_actual_validation(monkeypatch):
     previous = app.dependency_overrides.copy()
     app.dependency_overrides[get_db_session] = database
     app.dependency_overrides[current_profile] = administrator
+    app.dependency_overrides[admin_permissions] = lambda: ALL_PERMISSIONS  # holds every permission
     monkeypatch.setattr(catalog, "product_page", listing)
     monkeypatch.setattr(admin_products, "product_page", listing)
     try:
