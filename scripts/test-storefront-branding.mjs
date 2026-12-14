@@ -39,20 +39,16 @@ test('newsletter stays visible for guest and authenticated account states and op
     assert.equal(newsletterOpen, true)
     const html = renderToStaticMarkup(element)
     assert.match(html, /0210 Gold/)
-    assert.match(html, /0210 GOLD/)
+    assert.match(html, /src="\/brand\/0210\.svg"/)
     assert.doesNotMatch(html, /FM LUXE|text-\[20vw\]/)
   }
   assert.equal(accountReads, 0, 'newsletter visibility needs no new account/session request')
 })
 
-test('footer brand stays plain text aligned within the footer content width', () => {
-  const footer = StorefrontFooter({})
-  const text = findElement(footer, (node) => node.type === 'p' && node.props.children === '0210 GOLD')
-  assert.ok(text)
-  assert.match(footer.props.className, /@container/)
-  assert.match(text.props.className, /w-full/)
-  assert.ok(text.props.className.includes('[text-align-last:justify]'))
-  assert.equal(findElement(footer, (node) => node.type === 'svg'), undefined)
+test('footer uses the full-width decorative 0210 vector with its original proportions', () => {
+  const html = renderToStaticMarkup(StorefrontFooter({}))
+  assert.match(html, /<img[^>]*alt=""[^>]*width="609"[^>]*height="220"[^>]*class="[^"]*h-auto w-full/)
+  assert.match(html, /src="\/brand\/0210\.svg"/)
 })
 
 test('profile tabs suppress only their shared decoration and retain scroll/focus behavior', () => {
@@ -73,4 +69,31 @@ test('analytics uses the new display brand but consent storage keeps its existin
   assert.equal(item.item_brand, '0210 Gold')
   assert.equal(item.item_id, 'same-id')
   assert.equal(load('lib/analytics/consent.ts').consentStorageKey, 'fm-luxe-analytics-consent')
+})
+
+test('brand variants preserve the original SVG dimensions and palette', () => {
+  const { BrandLogo } = load('components/brand-logo.tsx')
+  const theme = fs.readFileSync('app/globals.css', 'utf8')
+  assert.match(theme, /--primary: #580E24;/i)
+  assert.match(theme, /--ring: var\(--primary\)/)
+  for (const [variant, color] of [
+    ['primary', '#580e24'], ['stacked', '#580e24'], ['inverse', '#fcfaf7'], ['print', '#000000'],
+  ]) {
+    const { src, width, height } = BrandLogo({ variant, className: 'h-auto' }).props
+    const svg = fs.readFileSync('public' + src, 'utf8')
+    assert.ok(svg.includes('viewBox="0 0 ' + width + ' ' + height + '"'))
+    assert.ok(svg.includes(color))
+  }
+})
+
+test('waybill prints the black jewellery mark and escapes customer input', () => {
+  const receipt = sourceLoader({
+    '@/components/index/shop/shop-data': { formatNaira: String },
+  })('components/admin/order-receipt.ts')
+  const html = receipt.createOrderReceiptHtml({
+    id: 'example', order_number: 1, created_at: '2026-12-14', order_items: [], customer_name: '<sample>',
+  })
+  assert.match(html, /src="\/brand\/0210-gold-black\.svg"/)
+  assert.match(html, /&lt;sample&gt;/)
+  assert.doesNotMatch(html, /<sample>/)
 })

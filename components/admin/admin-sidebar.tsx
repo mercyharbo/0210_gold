@@ -1,5 +1,6 @@
 'use client'
 
+import { BrandLogo } from '@/components/brand-logo'
 import {
   FolderTree,
   Images,
@@ -88,16 +89,17 @@ export function AdminSidebar() {
       <SidebarHeader className='flex h-16 flex-row items-center justify-start bg-primary pr-4 pl-7 text-primary-foreground group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:justify-center'>
         <Link
           href='/admin'
-          className='text-lg font-bold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-foreground group-data-[collapsible=icon]:hidden'
+          aria-label='0210 Gold dashboard'
+          className='inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-foreground group-data-[collapsible=icon]:hidden'
         >
-          0210 Gold
+          <BrandLogo variant='inverse' alt='' className='h-auto w-28' />
         </Link>
         <Link
           href='/admin'
           aria-label='0210 Gold dashboard'
           className='hidden size-9 shrink-0 items-center justify-center rounded-lg bg-background text-sm font-bold text-primary shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground group-data-[collapsible=icon]:flex'
         >
-          G
+          <BrandLogo variant='stacked' alt='' className='h-7 w-auto' />
         </Link>
       </SidebarHeader>
 

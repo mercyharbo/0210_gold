@@ -505,3 +505,9 @@ Record meaningful outcomes, not every command. Keep credentials, customer inform
 - Fixed missing permission validation and restricted media operations to the stored image kind. Updated stale health and checkout test fixtures. Regenerated types from local OpenAPI.
 - Isolated checks passed (276 backend, 51 opt-in skips, 288 non-browser frontend, changed-file ESLint and production build including TypeScript). Executed Alembic 0011 SQL with bound grants on temporary PGlite profiles and verified 25 admin grants, zero for other roles and downgrade. No external database migration.
 - Full ESLint found 18 errors and 8 warnings in unchanged files. Live sessions, deployment, real database upgrade and browser checks remain unverified. Apply 0011 before enabling permission-dependent clients.
+
+## 2026-12-14 — 0210 website identity
+
+- Replaced the primary red with #580E24. Kept white primary text and the shared focus token. Added original 0210 vectors for the storefront, account and error layouts, admin sidebar and printed order documents. The existing homepage header still overlays photography. Business names, order data, metadata, private indexing and consent handling are unchanged.
+- Verified artwork view boxes and colours, black waybill mark and escaping, 1080-square SVG and 180-square Apple icon routes, changed-file ESLint, 290 non-browser frontend tests and production build with TypeScript. White on burgundy measures 13.97:1 and ivory 13.41:1.
+- Browser layouts, image-background contrast, keyboard, zoom, screen reader and physical print output remain for visual and manual review. No live account or production database checks.

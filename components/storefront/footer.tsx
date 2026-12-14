@@ -1,5 +1,6 @@
 'use client'
 
+import { BrandLogo } from '@/components/brand-logo'
 import Link from '@/components/storefront/navigation-link'
 
 import { useStoreSettings } from '@/hooks/use-home-endpoint'
@@ -131,12 +132,7 @@ export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
         )}
       </nav>
 
-      <p
-        aria-hidden='true'
-        className='pointer-events-none w-full select-none whitespace-nowrap text-[18cqw] font-semibold leading-[.8] [text-align-last:justify]'
-      >
-        0210 GOLD
-      </p>
+      <BrandLogo alt='' className='pointer-events-none h-auto w-full select-none' />
     </footer>
   )
 }

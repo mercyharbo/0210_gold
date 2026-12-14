@@ -1,5 +1,6 @@
 'use client'
 
+import { BrandLogo } from '@/components/brand-logo'
 import { Heart, Menu, Search, ShoppingCart } from 'lucide-react'
 import { Suspense } from 'react'
 import Link from '@/components/storefront/navigation-link'
@@ -95,9 +96,9 @@ export function StorefrontHeader() {
         <Link
           href='/'
           aria-label='0210 Gold home'
-          className='justify-self-start whitespace-nowrap text-2xl font-semibold leading-none lg:justify-self-center max-[390px]:text-xl'
+          className='flex h-11 min-w-0 items-center justify-self-start lg:justify-self-center'
         >
-          0210 Gold
+          <BrandLogo alt='' className='h-auto w-20 max-w-full sm:w-24 lg:w-28' />
         </Link>
 
         <nav aria-label='Shopping navigation' className='flex items-center justify-end gap-4 lg:gap-6 max-[390px]:gap-2'>

@@ -1,5 +1,6 @@
 'use client'
 
+import { BrandLogo } from '@/components/brand-logo'
 import Image from 'next/image'
 import Link from '@/components/storefront/navigation-link'
 import { useEffect, useRef } from 'react'
@@ -115,7 +116,7 @@ export function StorefrontMenu() {
         </nav>
 
         <nav aria-label='Company navigation' className='flex flex-col items-start gap-4 font-medium'>
-          <p className='text-xs text-primary'>0210 Gold</p>
+          <BrandLogo className='h-auto w-16' />
 
           <Link href='/about' onClick={reset}>About</Link>
           <Link href='/contact' onClick={reset}>Contact Us</Link>
