@@ -1,3 +1,5 @@
+from app.core.permissions import ALL_PERMISSIONS
+from app.services.identity import admin_permissions
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -28,6 +30,7 @@ def api(monkeypatch):
         return profile
     app.dependency_overrides[get_db_session] = database
     app.dependency_overrides[current_profile] = identity
+    app.dependency_overrides[admin_permissions] = lambda: ALL_PERMISSIONS  # holds every permission
     listing = AsyncMock(return_value={'items': [ADMIN_REVIEW], 'total': 1, 'page': 1, 'page_size': 24})
     moderate = AsyncMock(return_value=[ADMIN_REVIEW])
     monkeypatch.setattr(reviews, 'listing', listing)

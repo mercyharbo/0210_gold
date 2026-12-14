@@ -1,3 +1,5 @@
+from app.core.permissions import ALL_PERMISSIONS
+from app.services.identity import admin_permissions
 from datetime import datetime, timezone
 from io import BytesIO
 from types import SimpleNamespace
@@ -42,6 +44,7 @@ def banners():
 
     app.dependency_overrides[get_db_session] = database
     app.dependency_overrides[current_profile] = admin
+    app.dependency_overrides[admin_permissions] = lambda: ALL_PERMISSIONS  # holds every permission
     image = Media(id=str(uuid4()), object_key="banner/example.webp", kind="banner", owner_id="test-admin",
                   content_type="image/webp", size=32, complete=True)
     db.add(image)

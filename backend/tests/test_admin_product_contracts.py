@@ -1,3 +1,5 @@
+from app.core.permissions import ALL_PERMISSIONS
+from app.services.identity import admin_permissions
 from unittest.mock import AsyncMock
 
 import pytest
@@ -25,6 +27,7 @@ async def test_product_messages_payloads_and_conflicts(monkeypatch):
     previous = app.dependency_overrides.copy()
     app.dependency_overrides[get_db_session] = database
     app.dependency_overrides[current_profile] = admin
+    app.dependency_overrides[admin_permissions] = lambda: ALL_PERMISSIONS  # holds every permission
     result = ProductData.model_validate(PRODUCT_RESPONSE)
     save = AsyncMock(return_value=result)
     monkeypatch.setattr(admin_products, "save", save)

@@ -8,7 +8,21 @@ from app.core.config import get_settings
 from app.models.media import Media, MediaLink
 from app.schemas.media import UploadBody
 from app.services.catalog import fail
+from app.services.identity import ensure_permission
 from app.services.storage import is_image, public_url, storage_call
+
+
+UPLOAD_MODULES = {"product": "products", "category": "categories", "banner": "hero_banners"}
+
+
+def allowed_kinds(granted: frozenset[str]) -> set[str]:
+    return {kind for kind, module in UPLOAD_MODULES.items()
+            if granted.intersection({f"{module}.create", f"{module}.edit"})}
+
+
+def require_media_kind(kind: str, granted: frozenset[str]) -> None:
+    module = UPLOAD_MODULES[kind]
+    ensure_permission(granted, f"{module}.create", f"{module}.edit")
 
 
 def pending_key(media: Media):
@@ -30,10 +44,11 @@ async def begin_upload(session: AsyncSession, owner_id: str, body: UploadBody):
     return {"media_id": media.id, "upload_url": url, "headers": {"Content-Type": body.content_type}, "expires_in": 300}
 
 
-async def complete_upload(session: AsyncSession, identifier: str):
+async def complete_upload(session: AsyncSession, identifier: str, granted: frozenset[str]):
     media = await session.scalar(select(Media).where(Media.id == identifier).with_for_update())
     if not media:
         fail("NOT_FOUND", "Upload was not found.", 404)
+    require_media_kind(media.kind, granted)
     bucket = get_settings().catalog_bucket
     if not media.complete:
         head = await storage_call("head_object", Bucket=bucket, Key=pending_key(media))
@@ -55,10 +70,11 @@ async def complete_upload(session: AsyncSession, identifier: str):
     return {"media_id": media.id, "url": public_url(media.object_key)}
 
 
-async def delete_media(session: AsyncSession, identifier: str):
+async def delete_media(session: AsyncSession, identifier: str, granted: frozenset[str]):
     media = await session.scalar(select(Media).where(Media.id == identifier).with_for_update())
     if not media:
         fail("NOT_FOUND", "Image was not found.", 404)
+    require_media_kind(media.kind, granted)
     if await session.scalar(select(exists().where(MediaLink.media_id == identifier))):
         fail("MEDIA_IN_USE", "Remove this image from its catalog record before deleting it.", 409)
     for key in (media.object_key, pending_key(media)):
@@ -68,12 +84,12 @@ async def delete_media(session: AsyncSession, identifier: str):
     return {"deleted": True}
 
 
-async def cleanup(session: AsyncSession):
+async def cleanup(session: AsyncSession, granted: frozenset[str]):
     cutoff = datetime.now(timezone.utc) - timedelta(days=1)
-    rows = (await session.scalars(select(Media.id).where(Media.created_at < cutoff,
+    rows = (await session.scalars(select(Media.id).where(Media.kind.in_(allowed_kinds(granted)), Media.created_at < cutoff,
         ~exists().where(MediaLink.media_id == Media.id)).limit(100))).all()
     deleted = 0
     for identifier in rows:
-        await delete_media(session, identifier)
+        await delete_media(session, identifier, granted)
         deleted += 1
     return {"deleted": deleted}

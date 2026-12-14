@@ -6,7 +6,7 @@ from app.db.session import get_db_session
 from app.schemas.admin_overview import AdminOverview, OverviewPeriod
 from app.schemas.envelope import ApiSuccess
 from app.services.admin_overview import read_overview
-from app.services.identity import require_admin
+from app.services.identity import require_permission
 
 MESSAGE = "Store overview loaded."
 EXAMPLE = {
@@ -25,7 +25,7 @@ EXAMPLE = {
         "attention": {"awaiting_preparation": 0, "payment_reviews": 0, "low_stock_products": 0},
     },
 }
-router = APIRouter(tags=["admin overview"], dependencies=[Depends(require_admin)])
+router = APIRouter(tags=["admin overview"], dependencies=[Depends(require_permission("dashboard.view"))])
 
 
 @router.get("/admin/overview", response_model=ApiSuccess[AdminOverview], operation_id="getAdminOverview",

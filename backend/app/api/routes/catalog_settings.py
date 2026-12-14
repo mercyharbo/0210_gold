@@ -8,7 +8,7 @@ from app.models.catalog import GoldRate, StoreSettings
 from app.schemas.catalog_settings import RateBody, RateData, SettingsBody
 from app.schemas.envelope import ApiSuccess
 from app.services.catalog import fail
-from app.services.identity import require_admin
+from app.services.identity import require_permission
 
 router = APIRouter(tags=["catalog settings"], responses=ERRORS)
 
@@ -21,7 +21,8 @@ async def settings(session: AsyncSession = Depends(get_db_session)):
 
 
 @router.put("/admin/settings", response_model=ApiSuccess[SettingsBody], operation_id="replaceStoreSettings",
-            dependencies=[Depends(require_admin)], summary="Replace store configuration",
+            dependencies=[Depends(require_permission("settings.update"))],
+            summary="Replace store configuration",
             description="Requires administrator. Full JSON replacement. Amounts are NGN; FX rates are NGN per unit of foreign currency. Does not configure payments, notifications, sessions or MFA.")
 async def update_settings(body: SettingsBody, session: AsyncSession = Depends(get_db_session)):
     row = await session.get(StoreSettings, 1)
@@ -30,18 +31,20 @@ async def update_settings(body: SettingsBody, session: AsyncSession = Depends(ge
         session.add(row)
     row.values = body.model_dump(mode="json")
     await session.commit()
-    return ApiSuccess(status=200, data=body)
+    return ApiSuccess(status=200, message="Settings saved.", data=body)
 
 
 @router.get("/admin/gold-rates", response_model=ApiSuccess[list[RateData]], operation_id="getGoldRates",
-            dependencies=[Depends(require_admin)], summary="Read private supplier rates", description="Administrator only. Manually configured NGN per gram for 18k/22k/24k. Empty until configured; missing karats are unavailable. UTC update timestamps. No provider sync; raw supplier rates are not public.")
+            dependencies=[Depends(require_permission("gold_rates.view"))],
+            summary="Read private supplier rates", description="Administrator only. Manually configured NGN per gram for 18k/22k/24k. Empty until configured; missing karats are unavailable. UTC update timestamps. No provider sync; raw supplier rates are not public.")
 async def gold_rates(session: AsyncSession = Depends(get_db_session)):
     rows = (await session.scalars(select(GoldRate).order_by(GoldRate.karat))).all()
     return ApiSuccess(status=200, message="Supplier rates loaded.", data=[RateData(karat=row.karat, rate=row.rate, updated_at=row.updated_at) for row in rows])
 
 
 @router.put("/admin/gold-rates", response_model=ApiSuccess[list[RateData]], operation_id="replaceGoldRates",
-            dependencies=[Depends(require_admin)], summary="Set manual gold rates",
+            dependencies=[Depends(require_permission("gold_rates.update"))],
+            summary="Set manual gold rates",
             description="Requires administrator. Replace all configured rates, NGN per gram, positive decimals. Omitted unused karats become unavailable. Returns 409 if replacement removes required active-product rates or invalidates Starting from price variation. Correct or unpublish affected products first. No external pricing service is called.")
 async def update_rates(body: RateBody, session: AsyncSession = Depends(get_db_session)):
     from app.services.catalog_publication import validate_rate_replacement

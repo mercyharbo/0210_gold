@@ -1,35 +1,51 @@
 'use client'
 
+import { useAdminAccess } from '@/hooks/use-admin-endpoint'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { AdminPageHeader } from '../admin-page-header'
 import { AdminGoldRates } from '../gold-rates'
-import { SettingsForm } from './settings-form'
+import { SettingsSection } from './settings-section'
 
 export function AdminSettings() {
+  const { data, error } = useAdminAccess()
+  const permissions = data?.data?.permissions
+  if (!permissions || error) return null
+
+  const tabs = [
+    { name: 'General', module: 'settings', content: <SettingsSection section='general' /> },
+    { name: 'Delivery', module: 'settings', content: <SettingsSection section='delivery' /> },
+    { name: 'Gold rates', module: 'gold_rates', content: <AdminGoldRates /> },
+  ] as const
+  const visible = tabs.filter(({ module }) => permissions.includes(`${module}.view`))
+  if (!visible.length) return null
+
   return (
     <div className='@container flex min-w-0 max-w-4xl flex-col gap-6'>
       <AdminPageHeader title='Settings' />
-      <Tabs defaultValue='General' className='gap-6'>
+      <Tabs key={visible[0].name} defaultValue={visible[0].name} className='gap-6'>
         <TabsList
           aria-label='Settings'
           className='max-w-full justify-start overflow-x-auto rounded-md p-1 group-data-horizontal/tabs:h-11'
         >
-          {['General', 'Delivery', 'Gold rates'].map((tab) => (
+          {visible.map(({ name: tab }) => (
             <TabsTrigger key={tab} value={tab} className='h-full rounded px-2 text-xs @sm:px-5 @sm:text-sm'>
               {tab}
             </TabsTrigger>
           ))}
         </TabsList>
 
-        <TabsContent value='General' forceMount className='data-[state=inactive]:hidden'>
-          <SettingsForm section='general' />
-        </TabsContent>
-        <TabsContent value='Delivery' forceMount className='data-[state=inactive]:hidden'>
-          <SettingsForm section='delivery' />
-        </TabsContent>
-        <TabsContent value='Gold rates'>
-          <AdminGoldRates />
-        </TabsContent>
+        {visible.map(({ name, module, content }) => (
+          <TabsContent
+            key={name}
+            value={name}
+            forceMount={module === 'settings' ? true : undefined}
+            className='data-[state=inactive]:hidden'
+          >
+            <fieldset className='min-w-0' disabled={!permissions.includes(`${module}.update`)}>
+              {content}
+            </fieldset>
+          </TabsContent>
+        ))}
       </Tabs>
     </div>
   )

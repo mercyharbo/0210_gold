@@ -5,6 +5,7 @@ import type { CatalogCategory, CatalogPage, CatalogPrice, CatalogSettings } from
 import { productReviewsKey } from '@/lib/reviews/review-reads'
 import type { PublicProductReviews } from '@/types/reviews'
 import { publicProductReviewsSchema } from '@/lib/validations/review-read'
+import { storeSettingsSchema } from '@/lib/validations/admin-settings'
 
 export function useCatalogProducts(queryString: string, serverProductResults?: CatalogPage) {
   return useApiRead<CatalogPage>(`/api/catalog/products?${queryString}`, { initialData: serverProductResults, shouldRetryOnError: false })
@@ -23,8 +24,10 @@ export function useCatalogCategories() {
   return useApiRead<CatalogCategory[]>('/api/catalog/categories', { shouldRetryOnError: false })
 }
 
+export const catalogSettingsKey = '/api/catalog/settings'
+
 export function useCatalogSettings() {
-  return useApiRead<CatalogSettings>('/api/catalog/settings', { shouldRetryOnError: false })
+  return useApiRead<CatalogSettings>(catalogSettingsKey, { schema: storeSettingsSchema, shouldRetryOnError: false })
 }
 
 export function useCatalogPrice(slug: string, karat: string | null, goldOptionId?: string | null, weight?: number | null, enabled = true) {

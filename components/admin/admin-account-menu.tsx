@@ -13,11 +13,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { SignOutButton } from '@/components/auth/neon/sign-out-button'
-import { useAdminCheck } from '@/hooks/use-admin-endpoint'
+import { canOpenAdminPage } from '@/lib/admin/page-access'
+import { useAdminAccess, useAdminCheck } from '@/hooks/use-admin-endpoint'
 import { profileDisplayName } from '@/lib/validations/account-profile'
 
 export function AdminAccountMenu() {
   const { data, error } = useAdminCheck(true)
+  const access = useAdminAccess()
+  const showSettings = !access.error && canOpenAdminPage(access.data?.data, '/admin/settings')
   const profile = error && [401, 403].includes(error.status) ? undefined : data?.data
   const name = profile ? profileDisplayName(profile).trim() : ''
 
@@ -39,13 +42,14 @@ export function AdminAccountMenu() {
           <AccountMenuIdentity name={name} email={profile?.email} />
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href='/admin/settings'>
-            <Settings aria-hidden='true' className='size-4' />
-            Settings
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
+        {showSettings && (
+          <DropdownMenuItem asChild>
+            <Link href='/admin/settings'>
+              <Settings aria-hidden='true' className='size-4' />
+              Settings
+            </Link>
+          </DropdownMenuItem>
+        )}
         <SignOutButton asMenuItem />
       </DropdownMenuContent>
     </DropdownMenu>

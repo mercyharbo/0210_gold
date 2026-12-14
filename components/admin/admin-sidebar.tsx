@@ -27,6 +27,9 @@ import {
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
 
+import { useAdminAccess } from '@/hooks/use-admin-endpoint'
+import { canOpenAdminPage } from '@/lib/admin/page-access'
+
 const navItems = [
   {
     title: 'Dashboard',
@@ -77,6 +80,8 @@ const navItems = [
 
 export function AdminSidebar() {
   const pathname = usePathname()
+  const { data, error } = useAdminAccess()
+  const links = navItems.filter(({ href }) => !error && canOpenAdminPage(data?.data, href))
 
   return (
     <Sidebar collapsible='icon' className='border-r border-primary bg-primary font-sans'>
@@ -100,7 +105,7 @@ export function AdminSidebar() {
         <SidebarGroup className='group-data-[collapsible=icon]:px-0'>
           <SidebarGroupContent>
             <SidebarMenu className='gap-1.5 px-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:items-center'>
-              {navItems.map((item) => {
+              {links.map((item) => {
                 const isActive =
                   item.href === '/admin'
                     ? pathname === '/admin'

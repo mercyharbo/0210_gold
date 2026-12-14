@@ -6,8 +6,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth.tokens import require_subject
 from app.core.config import get_settings
 from app.core.errors import AppError
+from app.core.permissions import ALL_PERMISSIONS
 from app.db.session import get_db_session
-from app.models.profile import Profile
+from app.models.profile import Profile, ProfilePermission
 from app.schemas.auth import BootstrapBody
 
 
@@ -51,4 +52,52 @@ async def current_profile(
 async def require_admin(profile: Profile = Depends(current_profile)) -> Profile:
     if profile.role not in {"admin", "super_admin"}:
         raise AppError(code="FORBIDDEN", message="Administrator access is required.", status_code=403)
+    return profile
+
+
+async def effective_permissions(session: AsyncSession, profile: Profile) -> frozenset[str]:
+    """Super admins hold everything, admins hold their stored keys and customers hold nothing."""
+    if profile.role == "super_admin":
+        return ALL_PERMISSIONS
+    if profile.role != "admin":
+        return frozenset()
+    rows = await session.scalars(
+        select(ProfilePermission.permission).where(ProfilePermission.profile_id == profile.id)
+    )
+    return frozenset(rows.all()) & ALL_PERMISSIONS
+
+
+async def admin_permissions(
+    profile: Profile = Depends(require_admin),
+    session: AsyncSession = Depends(get_db_session),
+) -> frozenset[str]:
+    return await effective_permissions(session, profile)
+
+
+def ensure_permission(granted: frozenset[str], *keys: str) -> None:
+    """Raise 403 unless at least one of keys was granted."""
+    if not granted.intersection(keys):
+        raise AppError(code="FORBIDDEN", message="You do not have permission to do this.", status_code=403)
+
+
+def require_permission(*keys: str):
+    """Dependency allowing an administrator who holds any one of keys; returns their profile."""
+    unknown = set(keys) - ALL_PERMISSIONS
+    if not keys or unknown:
+        raise ValueError(f"Unknown permissions: {sorted(unknown)}")
+
+    async def check(
+        profile: Profile = Depends(require_admin),
+        granted: frozenset[str] = Depends(admin_permissions),
+    ) -> Profile:
+        ensure_permission(granted, *keys)
+        return profile
+
+    check.permissions = keys  # Lets tests prove every admin route declares a permission.
+    return check
+
+
+async def require_super_admin(profile: Profile = Depends(require_admin)) -> Profile:
+    if profile.role != "super_admin":
+        raise AppError(code="FORBIDDEN", message="Only a super admin can manage user access.", status_code=403)
     return profile

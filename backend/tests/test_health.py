@@ -38,7 +38,7 @@ async def test_health_returns_versioned_success_envelope() -> None:
         "data": {
             "service": "0210 Gold API",
             "version": "0.1.0",
-            "environment": "development",
+            "environment": get_settings().app_env,
             "database": {"status": "connected"},
         },
         "message": "API is healthy.",
@@ -62,6 +62,6 @@ async def test_health_reports_missing_database_configuration(monkeypatch) -> Non
         "status": 503,
         "error": {
             "code": "DATABASE_NOT_CONFIGURED",
-            "message": "The database connection is not configured.",
+            "message": "This service is temporarily unavailable. Please contact support.",
         },
     }

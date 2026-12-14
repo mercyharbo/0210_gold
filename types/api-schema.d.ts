@@ -513,12 +513,16 @@ export interface paths {
          *     timestamps with timezone, compared as UTC instants. Omitted bounds are unbounded.
          *     Extra sorts: stock_asc, stock_desc and updated_desc.
          *     Example: `?status=draft&category_active=false&stock_max=5&sort=updated_desc`.
+         *
+         *     Required permission: products.view (super_admin always passes).
          */
         get: operations["listAdminProducts"];
         put?: never;
         /**
          * Create a product
          * @description Requires administrator and cookie CSRF for browser writes. JSON fixed or starting_from pricing only. Gold-priced products require uses_gold_options=true. Configure one whole-gram range per carat (18k/22k/24k): weight_grams=1, max_weight_grams 1..999999999 and shared piece stock. Exact-weight rows remain supported for compatibility, but modes cannot be mixed. Stock/carats and exact/from presentation are derived by the backend; no making charge applies. Publication requires positive calculated prices and supplier rates for every carat. Images reference completed uploads. Invalid fields return 422 and slug conflicts return 409.
+         *
+         *     Required permission: products.create (super_admin always passes).
          */
         post: operations["createProduct"];
         delete?: never;
@@ -537,17 +541,23 @@ export interface paths {
         /**
          * Read a product for editing
          * @description Requires administrator. UUID identifier. Includes uses_gold_options and confirmed gold_options with stable IDs, carat, exact gram weight, stock and stock available after holds. Legacy single-weight products remain supported.
+         *
+         *     Required permission: products.view (super_admin always passes).
          */
         get: operations["getAdminProduct"];
         /**
          * Replace a product
          * @description Requires administrator and cookie CSRF for browser writes. Full replacement including images and gold_options. Preserve returned option IDs and expected_stock; stale stock returns 409 STOCK_CHANGED. Exact options may convert to one range per carat (weight_grams=1, max_weight_grams 1..999999999 and explicit shared piece stock). Saved gold drafts may switch to configured price: is_gold_karat_priced=false, uses_gold_options=false, positive NGN price, explicit stock and empty gold_options. Unexpired holds block the switch (409 STOCK_RESERVED). Active/archived gold records must first be saved as drafts (409 GOLD_MODE_LOCKED); submitting draft status and a mode change together does not bypass this. Old options are retired, not deleted; historical snapshots/order amounts and reservation references remain unchanged. Range-to-exact gold conversion remains blocked (409 GOLD_RANGE_LOCKED). Active holds block bound changes/retirement or stock below holds. Publication validates every price/rate; failed writes preserve data/images.
+         *
+         *     Required permission: products.edit (super_admin always passes).
          */
         put: operations["replaceProduct"];
         post?: never;
         /**
          * Delete a product
          * @description Requires administrator. Active stock reservations return 409. Weight-option products with recorded reservations/orders must be archived instead (409 ARCHIVE_REQUIRED), preserving option references. Historical order snapshots are preserved. Detached images are retained for safe cleanup after 24 hours.
+         *
+         *     Required permission: products.delete (super_admin always passes).
          */
         delete: operations["deleteProduct"];
         options?: never;
@@ -565,12 +575,16 @@ export interface paths {
         /**
          * List categories for administration
          * @description Requires admin or super_admin. Includes unpublished records.
+         *
+         *     Required permission: categories.view or products.view (super_admin always passes).
          */
         get: operations["listAdminCategorys"];
         put?: never;
         /**
          * Create a category
          * @description Requires administrator. JSON body; images must reference completed managed uploads. Unique slugs return 409 on conflict.
+         *
+         *     Required permission: categories.create (super_admin always passes).
          */
         post: operations["createCategory"];
         delete?: never;
@@ -589,17 +603,23 @@ export interface paths {
         /**
          * Read a category for editing
          * @description Requires administrator. Identifier is a catalog UUID.
+         *
+         *     Required permission: categories.view (super_admin always passes).
          */
         get: operations["getAdminCategory"];
         /**
          * Replace a category
          * @description Requires administrator. Full replacement including ordered images and options. Previous images remain intact if validation or saving fails.
+         *
+         *     Required permission: categories.edit (super_admin always passes).
          */
         put: operations["replaceCategory"];
         post?: never;
         /**
          * Delete a category
          * @description Requires administrator. Referenced categories return 409. Detached images are retained for cleanup after 24 hours.
+         *
+         *     Required permission: categories.delete (super_admin always passes).
          */
         delete: operations["deleteCategory"];
         options?: never;
@@ -617,12 +637,16 @@ export interface paths {
         /**
          * List banners for administration
          * @description Requires admin or super_admin. Complete list including inactive records. Ordered ascending by display order, creation date and ID. No pagination or search parameters.
+         *
+         *     Required permission: hero_banners.view (super_admin always passes).
          */
         get: operations["listAdminBanners"];
         put?: never;
         /**
          * Create a banner
          * @description Admin/super_admin only. Cookie writes require trusted Origin and X-CSRF-Token; bearer auth is also supported. application/json: title 1–200 characters, description 1–5000, internal route up to 300, is_active boolean (default false), nonnegative integer sort_order (default 0), exactly one completed banner-kind image with media_id UUID and alt 1–300 characters. Routes start with one slash and contain only supported path/query/fragment characters; external URLs, protocol-relative links and backslashes are rejected. Image upload permits JPEG/PNG/WebP/AVIF up to 8 MiB. Lower display orders appear first. Invalid fields/media return 422 with field errors; writes are atomic. New banners default inactive. Activation must be explicit.
+         *
+         *     Required permission: hero_banners.create (super_admin always passes).
          */
         post: operations["createBanner"];
         delete?: never;
@@ -641,17 +665,23 @@ export interface paths {
         /**
          * Read a banner for editing
          * @description Requires administrator. Identifier is a banner UUID; missing banners return 404 NOT_FOUND.
+         *
+         *     Required permission: hero_banners.view (super_admin always passes).
          */
         get: operations["getAdminBanner"];
         /**
          * Replace a banner
          * @description Admin/super_admin only. Cookie writes require trusted Origin and X-CSRF-Token; bearer auth is also supported. application/json: title 1–200 characters, description 1–5000, internal route up to 300, is_active boolean (default false), nonnegative integer sort_order (default 0), exactly one completed banner-kind image with media_id UUID and alt 1–300 characters. Routes start with one slash and contain only supported path/query/fragment characters; external URLs, protocol-relative links and backslashes are rejected. Image upload permits JPEG/PNG/WebP/AVIF up to 8 MiB. Lower display orders appear first. Invalid fields/media return 422 with field errors; writes are atomic. Full replacement, not PATCH. Previous image remains attached if validation or saving fails. Missing ID returns 404.
+         *
+         *     Required permission: hero_banners.edit (super_admin always passes).
          */
         put: operations["replaceBanner"];
         post?: never;
         /**
          * Delete a banner
          * @description Requires administrator. Cookie writes require a trusted Origin and X-CSRF-Token. UUID identifier, no body. Removes the banner only; detached media remains eligible for existing cleanup after 24 hours. Missing banners return 404.
+         *
+         *     Required permission: hero_banners.delete (super_admin always passes).
          */
         delete: operations["deleteBanner"];
         options?: never;
@@ -690,6 +720,8 @@ export interface paths {
         /**
          * Replace store configuration
          * @description Requires administrator. Full JSON replacement. Amounts are NGN; FX rates are NGN per unit of foreign currency. Does not configure payments, notifications, sessions or MFA.
+         *
+         *     Required permission: settings.update (super_admin always passes).
          */
         put: operations["replaceStoreSettings"];
         post?: never;
@@ -709,11 +741,15 @@ export interface paths {
         /**
          * Read private supplier rates
          * @description Administrator only. Manually configured NGN per gram for 18k/22k/24k. Empty until configured; missing karats are unavailable. UTC update timestamps. No provider sync; raw supplier rates are not public.
+         *
+         *     Required permission: gold_rates.view (super_admin always passes).
          */
         get: operations["getGoldRates"];
         /**
          * Set manual gold rates
          * @description Requires administrator. Replace all configured rates, NGN per gram, positive decimals. Omitted unused karats become unavailable. Returns 409 if replacement removes required active-product rates or invalidates Starting from price variation. Correct or unpublish affected products first. No external pricing service is called.
+         *
+         *     Required permission: gold_rates.update (super_admin always passes).
          */
         put: operations["replaceGoldRates"];
         post?: never;
@@ -735,6 +771,8 @@ export interface paths {
         /**
          * Authorize an image upload
          * @description Admin/super_admin only. Cookie writes require trusted Origin and X-CSRF-Token. JSON kind/content_type/size: returns a 5-minute presigned PUT URL. Upload the raw file directly with the returned Content-Type header and exact declared byte length. Up to 5 MiB for product/category or 8 MiB for banners; JPEG/PNG/WebP/AVIF only. Completion is required before attaching. Oversize/invalid fields return 422; unavailable storage returns 503.
+         *
+         *     Required permission: products.create or products.edit or categories.create or categories.edit or hero_banners.create or hero_banners.edit (super_admin always passes).
          */
         post: operations["authorizeImageUpload"];
         delete?: never;
@@ -754,7 +792,9 @@ export interface paths {
         put?: never;
         /**
          * Validate and finalize an upload
-         * @description Admin/super_admin only. Cookie writes require trusted Origin and X-CSRF-Token. UUID identifier, no body. Validates object size, content type and file signature; copies to an immutable public key. Idempotent retries return the existing final image. Invalid files return 422 and cannot be attached; missing media returns 404; unavailable storage returns 503.
+         * @description Admin/super_admin only. Cookie writes require trusted Origin and X-CSRF-Token. Requires create or edit for the stored image kind. UUID identifier, no body. Validates object size, content type and file signature; copies to an immutable public key. Idempotent retries return the existing final image. Invalid files return 422 and cannot be attached; missing media returns 404; unavailable storage returns 503.
+         *
+         *     Required permission: products.create or products.edit or categories.create or categories.edit or hero_banners.create or hero_banners.edit (super_admin always passes).
          */
         post: operations["completeImageUpload"];
         delete?: never;
@@ -775,7 +815,9 @@ export interface paths {
         post?: never;
         /**
          * Delete an unused managed image
-         * @description Administrator only. Cannot delete an image still referenced by any catalog record (409). Accepts managed media IDs, never arbitrary URLs or keys.
+         * @description Requires create or edit for the stored image kind. Cannot delete an image still referenced by any catalog record (409). Accepts managed media IDs, never arbitrary URLs or keys.
+         *
+         *     Required permission: products.create or products.edit or categories.create or categories.edit or hero_banners.create or hero_banners.edit (super_admin always passes).
          */
         delete: operations["deleteManagedImage"];
         options?: never;
@@ -794,7 +836,9 @@ export interface paths {
         put?: never;
         /**
          * Clean abandoned images
-         * @description Administrator only. No body. Deletes at most 100 managed uploads older than 24 hours with no catalog references; safe to repeat. Does not delete referenced images.
+         * @description Only processes kinds for which the caller has create or edit. No body. Deletes at most 100 managed uploads older than 24 hours with no catalog references; safe to repeat. Does not delete referenced images.
+         *
+         *     Required permission: products.create or products.edit or categories.create or categories.edit or hero_banners.create or hero_banners.edit (super_admin always passes).
          */
         post: operations["cleanupUnusedImages"];
         delete?: never;
@@ -977,6 +1021,8 @@ export interface paths {
         /**
          * Inspect and filter orders
          * @description Admin/super_admin with verified identity; existing cookie or bearer authentication. No body. All supplied filters combine with AND before counting and pagination. q is literal case-insensitive reference, recipient-name or email search; percent/underscore are not wildcards. status includes effective expiry. Delivery filters include paid orders only. date_from/date_to are inclusive creation dates in Africa/Lagos, converted to UTC boundaries; reversed or unsupported ranges return 422 field errors. Defaults: newest first, page=1, page_size=24 (maximum 100). Amount sorting uses authoritative stored NGN totals, with creation-date/ID tie-breakers; date sorting uses ID ties. Includes account and guest records without linking them by email. Existing customer_id filtering is preserved. Response includes immutable snapshots, contact, fulfilment actor history and payment audit; never public. Read access retains existing expired-order normalization and hold release. No new payment or fulfilment actions.
+         *
+         *     Required permission: orders.view or customers.view_order_history (super_admin always passes).
          */
         get: operations["listAdminOrders"];
         put?: never;
@@ -997,6 +1043,8 @@ export interface paths {
         /**
          * Read an order and payment audit
          * @description Admin/super_admin only; cookie or bearer authentication. No body. UUID identifier; 404 for a missing order. Immutable purchase snapshots plus nullable current catalog image_url/image_alt per item (not purchase-time images). Saved NGN monetary strings, contact, ordered payment attempts, fulfilment actor history and audit entries. Reads retain existing expiry normalization/hold release. Payment success cannot be set by editing status.
+         *
+         *     Required permission: orders.view (super_admin always passes).
          */
         get: operations["getAdminOrder"];
         put?: never;
@@ -1019,6 +1067,8 @@ export interface paths {
         /**
          * Reconcile payment against Bachs
          * @description Admin/super_admin only; cookie or bearer authentication. Cookie writes require a trusted Origin and X-CSRF-Token, attached automatically by useApiRequest. UUID payment-attempt identifier. No body and no caller-supplied status. Explicit provider read, never session creation or arbitrary mark-paid. Fetches the known sandbox session using server credentials; checks reference, gross NGN amount and confirmed charge. Returns the updated full order. Records actor and handles expiry/late payments idempotently. Missing attempts return 404 PAYMENT_NOT_FOUND; no known session returns 409 PAYMENT_OUTCOME_UNKNOWN. Provider-reference conflicts return 409 PROVIDER_REFERENCE_MISMATCH. Provider/configuration failures return safe 503 errors. Unknown initiation requires recovery using its original idempotency key first.
+         *
+         *     Required permission: orders.reconcile_payments (super_admin always passes).
          */
         post: operations["reconcileBachsPayment"];
         delete?: never;
@@ -1037,6 +1087,8 @@ export interface paths {
         /**
          * Read the store overview
          * @description Admin/super_admin with verified identity only; cookie session or bearer authentication. No body. period is 7d, 30d (default), or 90d including today in Africa/Lagos; today is partial. First verified payment_received audit per currently paid NGN order defines receipt date and amount, including delivery. Paid counts/AOV/top products use that cohort; orders placed/recent orders use creation date. AOV rounds half-up to 2 decimals; empty metrics are zero. Top five products rank by quantity then item amount; recent five orders are newest first. Attention counts are current, independent of period. Available stock subtracts only unexpired held reservations. No provider calls, database writes, financial reconciliation, visitor tracking or profit calculations. Sandbox only. Amounts are decimal strings in NGN; timestamps are UTC. Responses must not be cached publicly.
+         *
+         *     Required permission: dashboard.view (super_admin always passes).
          */
         get: operations["getAdminOverview"];
         put?: never;
@@ -1321,6 +1373,8 @@ export interface paths {
         /**
          * Search and inspect reviews
          * @description Requires a verified Neon identity and database-owned admin or super_admin role. Newest first with ID tie-breaker. Optional status, exact rating and literal case-insensitive q over comment, current reviewer name/email or product name; filters combine before counting/pagination. Current customer/product summaries and private notes are administrator-only. Null summaries/thumbnails mean unavailable metadata, not historical snapshots.
+         *
+         *     Required permission: reviews.view (super_admin always passes).
          */
         get: operations["listModerationReviews"];
         put?: never;
@@ -1347,6 +1401,8 @@ export interface paths {
         /**
          * Approve or reject a review
          * @description Requires a verified Neon identity and database-owned admin or super_admin role. Cookie writes require trusted Origin and X-CSRF-Token. Path uses review UUID, not product ID. JSON status approved/rejected and optional private moderation_note, at most 2000 trimmed characters; omitted or null clears the note. Records moderator and notifies the customer without disclosing the note. Identical retry causes no additional notification. Returns current customer/product summaries; 404 REVIEW_NOT_FOUND for missing reviews. No customer comment editing or deletion.
+         *
+         *     Required permission: reviews.approve or reviews.reject (super_admin always passes).
          */
         patch: operations["moderateProductReview"];
         trace?: never;
@@ -1363,6 +1419,8 @@ export interface paths {
         /**
          * Moderate up to 100 reviews atomically
          * @description Requires a verified Neon identity and database-owned admin or super_admin role. Cookie writes require trusted Origin and X-CSRF-Token. JSON 1–100 unique review UUIDs plus status approved/rejected and optional private note, at most 2000 trimmed characters; omitted/null clears the note. All IDs must exist; otherwise 404 REVIEW_NOT_FOUND and no change. Stable locking order; repeat decisions are harmless. Returns enriched administrator review records. Notes never appear in customer notifications or public responses.
+         *
+         *     Required permission: reviews.approve or reviews.reject (super_admin always passes).
          */
         post: operations["bulkModerateProductReviews"];
         delete?: never;
@@ -1501,6 +1559,8 @@ export interface paths {
         /**
          * Read customer directory metrics
          * @description Requires a verified Neon identity and database-owned admin or super_admin role. Read-only counts across all customer profiles regardless of search or pagination. New means joined within 30 rolling days (UTC). Paying and repeat counts overlap and use currently paid account orders only. Guest orders are excluded. Empty counts are zero.
+         *
+         *     Required permission: customers.view (super_admin always passes).
          */
         get: operations["getAdminCustomerMetrics"];
         put?: never;
@@ -1521,6 +1581,8 @@ export interface paths {
         /**
          * Search customer profiles and order summaries
          * @description Requires a verified Neon identity and database-owned admin or super_admin role. Read-only customer profiles. Filters combine before pagination. Total is the matching count. Order count includes all account orders. Paid counts and totals include only currently paid account orders including delivery, in two-decimal NGN strings. Guests excluded. Example query ?buyer=repeat&sort=paid_total&direction=desc&page=1&page_size=24.
+         *
+         *     Required permission: customers.view (super_admin always passes).
          */
         get: operations["listAdminCustomers"];
         put?: never;
@@ -1541,6 +1603,8 @@ export interface paths {
         /**
          * Read a customer profile and order summary
          * @description Requires a verified Neon identity and database-owned admin or super_admin role. Identity ID is an opaque string, not necessarily UUID. Missing and non-customer profiles return 404 CUSTOMER_NOT_FOUND. No body. Paid total is a two-decimal NGN string including delivery; guest orders are excluded. Read paginated account-owned orders using GET /v1/admin/orders?customer_id={identifier}.
+         *
+         *     Required permission: customers.view (super_admin always passes).
          */
         get: operations["getAdminCustomer"];
         put?: never;
@@ -1563,6 +1627,8 @@ export interface paths {
         /**
          * Advance fulfilment of a paid order
          * @description Requires a verified Neon identity and database-owned admin or super_admin role. Cookie writes require trusted Origin and X-CSRF-Token, supplied automatically by useApiRequest. UUID order identifier. JSON status moves unfulfilled → processing → shipped → delivered. Shipped requires carrier (1–100 characters) and tracking_reference (1–200); other transitions must omit them. Invalid fields return 422. Returns the full updated order. Repeated identical transitions return the existing order; skipped/backward steps (INVALID_FULFILMENT_TRANSITION), changed replay tracking (TRACKING_CONFLICT) or unpaid orders (ORDER_NOT_PAID) return 409. Missing orders return 404 ORDER_NOT_FOUND. No payment, refund or inventory mutation. Locks and validates before writing; stores actor/history and creates a customer notification atomically.
+         *
+         *     Required permission: orders.manage_delivery (super_admin always passes).
          */
         post: operations["transitionOrderFulfilment"];
         delete?: never;
@@ -1583,8 +1649,70 @@ export interface paths {
         /**
          * Advance up to 100 paid orders atomically
          * @description Requires a verified Neon identity and database-owned admin or super_admin role. JSON unique order_ids plus transition status/tracking. Validates every order before updates; one missing/invalid order fails the entire batch. No payment confirmation or restocking through this interface.
+         *
+         *     Required permission: orders.manage_delivery (super_admin always passes).
          */
         post: operations["bulkTransitionOrderFulfilment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read your administrator role and permissions
+         * @description Requires a verified Neon identity (cookie session or bearer token). Cookie writes require a trusted Origin and X-CSRF-Token, attached automatically by useApiRequest. Any admin or super_admin. No body. Returns the caller's role and effective permissions: super_admin holds every permission, admin holds the stored set. Use it to show or hide admin controls; FastAPI still enforces every permission on each admin endpoint. Customers receive 403.
+         */
+        get: operations["getAdminAccess"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search users and their access
+         * @description Requires a verified Neon identity (cookie session or bearer token). Cookie writes require a trusted Origin and X-CSRF-Token, attached automatically by useApiRequest. super_admin only; admins and customers receive 403. Read-only. Optional q is a literal case-insensitive name/email match (percent and underscore are not wildcards); optional role is exact. Filters combine before counting. Sorted by case-insensitive name, then ID. Defaults page=1, page_size=24 (maximum 100). Includes customers so an existing account can be promoted.
+         */
+        get: operations["listAdminUsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users/{identifier}/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Assign or remove administrator access
+         * @description Requires a verified Neon identity (cookie session or bearer token). Cookie writes require a trusted Origin and X-CSRF-Token, attached automatically by useApiRequest. super_admin only. Path uses the URL-encoded opaque identity ID. Full replacement of role and permissions; identical retries are harmless. role admin requires at least one permission and every module action requires that module's view key. role customer requires an empty list and removes admin access while keeping the account, orders and reviews. super_admin cannot be assigned here. Changing your own access or a super_admin's access returns 403 ACCESS_CHANGE_FORBIDDEN. Unknown users return 404 USER_NOT_FOUND; unknown or inconsistent permissions return 422 with fieldErrors.permissions. Changes apply on the user's next request. No account creation, invitation, name, email or password changes.
+         */
+        put: operations["replaceUserAccess"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1595,6 +1723,20 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AccessBody */
+        AccessBody: {
+            /**
+             * Role
+             * @description admin grants the listed permissions; customer removes all admin access. super_admin cannot be assigned through the API.
+             * @enum {string}
+             */
+            role: "admin" | "customer";
+            /**
+             * Permissions
+             * @description Complete replacement set of module.action keys. Every action requires its module's view key. Must be empty for customer and non-empty for admin.
+             */
+            permissions?: ("dashboard.view" | "products.view" | "products.create" | "products.edit" | "products.delete" | "categories.view" | "categories.create" | "categories.edit" | "categories.delete" | "hero_banners.view" | "hero_banners.create" | "hero_banners.edit" | "hero_banners.delete" | "orders.view" | "orders.manage_delivery" | "orders.reconcile_payments" | "customers.view" | "customers.view_order_history" | "reviews.view" | "reviews.approve" | "reviews.reject" | "gold_rates.view" | "gold_rates.update" | "settings.view" | "settings.update")[];
+        };
         /** ActionData */
         ActionData: {
             /**
@@ -1793,6 +1935,25 @@ export interface components {
             postal_code?: string | null;
             /** Delivery Notes */
             delivery_notes?: string | null;
+        };
+        /** AdminAccess */
+        AdminAccess: {
+            /**
+             * Id
+             * @description Current administrator's opaque identity ID.
+             */
+            id: string;
+            /**
+             * Role
+             * @description super_admin holds every permission, admin holds the listed permissions and customer holds none.
+             * @enum {string}
+             */
+            role: "customer" | "admin" | "super_admin";
+            /**
+             * Permissions
+             * @description Effective permissions in catalogue order.
+             */
+            permissions: ("dashboard.view" | "products.view" | "products.create" | "products.edit" | "products.delete" | "categories.view" | "categories.create" | "categories.edit" | "categories.delete" | "hero_banners.view" | "hero_banners.create" | "hero_banners.edit" | "hero_banners.delete" | "orders.view" | "orders.manage_delivery" | "orders.reconcile_payments" | "customers.view" | "customers.view_order_history" | "reviews.view" | "reviews.approve" | "reviews.reject" | "gold_rates.view" | "gold_rates.update" | "settings.view" | "settings.update")[];
         };
         /** AdminOrderData */
         AdminOrderData: {
@@ -2037,6 +2198,43 @@ export interface components {
              */
             actor_id: string;
         };
+        /** AdminUser */
+        AdminUser: {
+            /**
+             * Id
+             * @description Opaque identity ID. URL-encode it in paths.
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Email */
+            email: string;
+            /**
+             * Role
+             * @description super_admin holds every permission, admin holds the listed permissions and customer holds none.
+             * @enum {string}
+             */
+            role: "customer" | "admin" | "super_admin";
+            /**
+             * Permissions
+             * @description Effective permissions in catalogue order.
+             */
+            permissions: ("dashboard.view" | "products.view" | "products.create" | "products.edit" | "products.delete" | "categories.view" | "categories.create" | "categories.edit" | "categories.delete" | "hero_banners.view" | "hero_banners.create" | "hero_banners.edit" | "hero_banners.delete" | "orders.view" | "orders.manage_delivery" | "orders.reconcile_payments" | "customers.view" | "customers.view_order_history" | "reviews.view" | "reviews.approve" | "reviews.reject" | "gold_rates.view" | "gold_rates.update" | "settings.view" | "settings.update")[];
+        };
+        /** AdminUserPage */
+        AdminUserPage: {
+            /** Items */
+            items: components["schemas"]["AdminUser"][];
+            /**
+             * Total
+             * @description Matching users before pagination.
+             */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
         /** ApiFailure */
         ApiFailure: {
             /**
@@ -2074,6 +2272,20 @@ export interface components {
             /** Status */
             status: number;
             data: components["schemas"]["AddressData"];
+            /** Message */
+            message?: string | null;
+        };
+        /** ApiSuccess[AdminAccess] */
+        ApiSuccess_AdminAccess_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["AdminAccess"];
             /** Message */
             message?: string | null;
         };
@@ -2130,6 +2342,34 @@ export interface components {
             /** Status */
             status: number;
             data: components["schemas"]["AdminReviewData"];
+            /** Message */
+            message?: string | null;
+        };
+        /** ApiSuccess[AdminUserPage] */
+        ApiSuccess_AdminUserPage_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["AdminUserPage"];
+            /** Message */
+            message?: string | null;
+        };
+        /** ApiSuccess[AdminUser] */
+        ApiSuccess_AdminUser_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["AdminUser"];
             /** Message */
             message?: string | null;
         };
@@ -21371,6 +21611,617 @@ export interface operations {
                      *       "error": {
                      *         "code": "ORDER_NOT_FOUND",
                      *         "message": "The requested resource was not found or does not belong to this customer."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Quote, stock, idempotency key or order state conflicts with the request. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "ORDER_CONFLICT",
+                     *         "message": "Quote, stock, idempotency key or order state conflicts with the request."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Invalid fields; see error.fieldErrors. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "Invalid fields; see error.fieldErrors.",
+                     *         "fieldErrors": {
+                     *           "items.0.quantity": [
+                     *             "Quantity must be a positive whole number."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Too many requests. Please wait before trying again. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request could not be completed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Database or payment provider is unavailable or not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getAdminAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Access loaded.",
+                     *       "data": {
+                     *         "id": "identity_example",
+                     *         "role": "admin",
+                     *         "permissions": [
+                     *           "dashboard.view",
+                     *           "orders.view",
+                     *           "orders.manage_delivery"
+                     *         ]
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_AdminAccess_"];
+                };
+            };
+            /** @description Valid customer authentication or same-browser guest access is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Email verification or administrator access is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Email verification or administrator access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The requested resource was not found or does not belong to this customer. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 404,
+                     *       "error": {
+                     *         "code": "ORDER_NOT_FOUND",
+                     *         "message": "The requested resource was not found or does not belong to this customer."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Quote, stock, idempotency key or order state conflicts with the request. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "ORDER_CONFLICT",
+                     *         "message": "Quote, stock, idempotency key or order state conflicts with the request."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Invalid fields; see error.fieldErrors. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "Invalid fields; see error.fieldErrors.",
+                     *         "fieldErrors": {
+                     *           "items.0.quantity": [
+                     *             "Quantity must be a positive whole number."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Too many requests. Please wait before trying again. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request could not be completed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Database or payment provider is unavailable or not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    listAdminUsers: {
+        parameters: {
+            query?: {
+                /** @description One-based page number. */
+                page?: number;
+                /** @description Items per page; maximum 100. */
+                page_size?: number;
+                /** @description Literal case-insensitive name or email match. */
+                q?: string | null;
+                /** @description Exact role. Omit for every role. */
+                role?: ("customer" | "admin" | "super_admin") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Users loaded.",
+                     *       "data": {
+                     *         "items": [
+                     *           {
+                     *             "id": "identity_example",
+                     *             "name": "Ada Okafor",
+                     *             "email": "ada@example.com",
+                     *             "role": "admin",
+                     *             "permissions": [
+                     *               "dashboard.view",
+                     *               "orders.view",
+                     *               "orders.manage_delivery",
+                     *               "customers.view"
+                     *             ]
+                     *           }
+                     *         ],
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "page_size": 24
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_AdminUserPage_"];
+                };
+            };
+            /** @description Valid customer authentication or same-browser guest access is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Email verification or administrator access is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Email verification or administrator access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The requested resource was not found or does not belong to this customer. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 404,
+                     *       "error": {
+                     *         "code": "ORDER_NOT_FOUND",
+                     *         "message": "The requested resource was not found or does not belong to this customer."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Quote, stock, idempotency key or order state conflicts with the request. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "ORDER_CONFLICT",
+                     *         "message": "Quote, stock, idempotency key or order state conflicts with the request."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Invalid fields; see error.fieldErrors. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "Invalid fields; see error.fieldErrors.",
+                     *         "fieldErrors": {
+                     *           "items.0.quantity": [
+                     *             "Quantity must be a positive whole number."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Too many requests. Please wait before trying again. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request could not be completed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Database or payment provider is unavailable or not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    replaceUserAccess: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                "X-CSRF-Token"?: string;
+            };
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /** @example {} */
+                "application/json": components["schemas"]["AccessBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Access updated.",
+                     *       "data": {
+                     *         "id": "identity_example",
+                     *         "name": "Ada Okafor",
+                     *         "email": "ada@example.com",
+                     *         "role": "admin",
+                     *         "permissions": [
+                     *           "dashboard.view",
+                     *           "orders.view",
+                     *           "orders.manage_delivery",
+                     *           "customers.view"
+                     *         ]
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_AdminUser_"];
+                };
+            };
+            /** @description Valid customer authentication or same-browser guest access is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Caller is not a super_admin (FORBIDDEN), or the target is the caller or a super_admin. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "ACCESS_CHANGE_FORBIDDEN",
+                     *         "message": "You cannot change your own access."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description No profile has this identity ID. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 404,
+                     *       "error": {
+                     *         "code": "USER_NOT_FOUND",
+                     *         "message": "User was not found."
                      *       }
                      *     }
                      */
