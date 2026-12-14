@@ -33,7 +33,7 @@ export function RoleEditor({ user, currentId, children }: Props) {
   const [lookup, setLookup] = useState('')
   const found = useAdminUsers(!user && lookup ? adminUsersQuery({ search: lookup, role: 'all', page: 1 }) : null)
   const match = found.data?.data?.items.find((item) => item.email.toLowerCase() === lookup.toLowerCase())
-  const target = user ?? (found.isValidating ? undefined : match)
+  const target = user ?? (found.error || found.isValidating ? undefined : match)
   const locked = target ? target.id === currentId || target.role === 'super_admin' : false
 
   const values = useMemo(() => formValues(target, !user), [target, user])

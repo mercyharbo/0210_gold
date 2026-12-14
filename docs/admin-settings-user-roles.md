@@ -59,7 +59,7 @@ Unchanged: [gold-rates.tsx](../components/admin/gold-rates.tsx). FastAPI now req
 |---|---|
 | `dashboard.view` | overview |
 | `products.*`, `categories.*`, `hero_banners.*` | matching list/read/create/replace/delete. The category list also accepts `products.view` because the product editor and filters need it. |
-| media uploads | `create` or `edit` for the upload's `kind`; completion, deletion and cleanup accept any of those six keys. |
+| media uploads | `create` or `edit` for the upload's `kind`; completion, deletion and cleanup check the stored image kind against the same permissions. |
 | `orders.view` / `manage_delivery` / `reconcile_payments` | order list and detail / fulfilment transitions / Bachs reconciliation |
 | `customers.view` / `view_order_history` | directory, metrics and profile / the order list filtered by `customer_id` (the full list needs `orders.view`) |
 | `reviews.view` / `approve` / `reject` | moderation list / PATCH or bulk with `approved` / with `rejected` |

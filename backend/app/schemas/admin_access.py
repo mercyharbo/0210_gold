@@ -15,7 +15,7 @@ class AccessBody(StrictBody):
     role: AssignableRole = Field(description="admin grants the listed permissions; customer removes all admin access. "
                                  "super_admin cannot be assigned through the API.")
     permissions: list[Permission] = Field(
-        default_factory=list, max_length=len(PERMISSIONS),
+        default_factory=list, validate_default=True, max_length=len(PERMISSIONS),
         description="Complete replacement set of module.action keys. Every action requires its module's view key. "
                     "Must be empty for customer and non-empty for admin.",
     )

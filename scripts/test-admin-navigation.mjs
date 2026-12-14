@@ -98,3 +98,21 @@ test('existing button logout still works and cache refresh failure does not undo
   assert.deepEqual(h.calls.at(-2), ['replace', '/login'])
   assert.deepEqual(h.calls.at(-1), ['router-refresh'])
 })
+
+test('navigation and direct routes follow the current grants across account changes', () => {
+  const h = adminUi()
+  const { canOpenAdminPage } = h.load('lib/admin/page-access.ts')
+  const { AdminSidebar } = h.load('components/admin/admin-sidebar.tsx')
+  const admin = { role: 'admin', permissions: ['products.view', 'gold_rates.view'] }
+  h.access.data.data = admin
+  const items = () => findAll(AdminSidebar(), (node) => node.type === 'SidebarMenuButton' && node.props.tooltip)
+    .map((node) => node.props.tooltip)
+  assert.deepEqual(items(), ['Products', 'Settings', 'View Store'])
+  assert.equal(canOpenAdminPage(admin, '/admin/products/example/edit'), false)
+  assert.equal(canOpenAdminPage(admin, '/admin/products/new'), false)
+  assert.equal(canOpenAdminPage(admin, '/admin/user-roles'), false)
+  assert.equal(canOpenAdminPage(admin, '/admin/products/example'), true)
+  h.access.error = { status: 403 }
+  assert.equal(items().includes('Products'), false)
+  assert.equal(canOpenAdminPage({ ...admin, role: 'customer' }, '/admin/products'), false)
+})

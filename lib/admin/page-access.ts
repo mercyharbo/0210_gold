@@ -1,0 +1,32 @@
+import type { AdminAccess, Permission } from '@/types/admin-user-roles'
+
+export function canOpenAdminPage(access: AdminAccess | undefined, path: string) {
+  if (!access || access.role === 'customer') return false
+  if (access.role === 'super_admin') return true
+
+  const [, , segment, id, mode] = path.split('/')
+  const has = (key: Permission) => access.permissions.includes(key)
+
+  switch (segment) {
+    case undefined:
+    case '':
+      return has('dashboard.view')
+    case 'settings':
+      return has('settings.view') || has('gold_rates.view')
+    case 'products':
+      if (id === 'new') return has('products.create')
+      return mode === 'edit' ? has('products.edit') : has('products.view')
+    case 'categories':
+      return has(id === 'new' ? 'categories.create' : id ? 'categories.edit' : 'categories.view')
+    case 'hero-banners':
+      return has(id === 'new' ? 'hero_banners.create' : id ? 'hero_banners.edit' : 'hero_banners.view')
+    case 'customers':
+      return has('customers.view')
+    case 'orders':
+      return has('orders.view')
+    case 'reviews':
+      return has('reviews.view')
+    default:
+      return false
+  }
+}

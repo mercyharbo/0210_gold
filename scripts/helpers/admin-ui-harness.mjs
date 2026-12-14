@@ -9,11 +9,12 @@ export function findAll(node, predicate) {
 export function adminUi() {
   let path = '/admin'
   const read = {}
+  const access = { data: { data: { role: 'super_admin', permissions: [] } } }
   const flags = []
   const stubs = {
     'next/navigation': { usePathname: () => path },
     'next/link': { default: 'Link' },
-    '@/hooks/use-admin-endpoint': { useAdminCheck: (enabled) => { flags.push(enabled); return read } },
+    '@/hooks/use-admin-endpoint': { useAdminAccess: () => access, useAdminCheck: (enabled) => { flags.push(enabled); return read } },
     '@/components/auth/neon/sign-out-button': { SignOutButton: 'SignOut' },
     './admin-account-menu': { AdminAccountMenu: 'AccountMenu' },
   }
@@ -26,7 +27,7 @@ export function adminUi() {
     AccountAvatar: 'AccountAvatar', AccountMenuIdentity: 'AccountMenuIdentity',
   }
   const load = sourceLoader(stubs)
-  return { load, read, flags, navigate: (value) => { path = value } }
+  return { load, read, access, flags, navigate: (value) => { path = value } }
 }
 
 export function signOutUi() {

@@ -21,7 +21,7 @@ export function UserRoles() {
 
   const access = useAdminAccess()
   const currentAccess = access.data?.data
-  const isSuperAdmin = currentAccess?.role === 'super_admin'
+  const isSuperAdmin = !access.error && currentAccess?.role === 'super_admin'
   const users = useAdminUsers(isSuperAdmin ? adminUsersQuery({ search: debouncedSearch, role, page }) : null)
   const denied = [access.error, users.error].find((error) => error?.status === 401 || error?.status === 403)
   const directory = denied ? undefined : users.data?.data

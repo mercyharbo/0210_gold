@@ -57,6 +57,7 @@ def test_access_body_rules():
     assert AccessBody(role="customer", permissions=[]).role == "customer"
     invalid = [
         {"role": "super_admin", "permissions": []},
+        {"role": "admin"},
         {"role": "admin", "permissions": []},
         {"role": "admin", "permissions": ["orders.view", "orders.view"]},
         {"role": "admin", "permissions": ["orders.manage_delivery"]},
@@ -156,3 +157,16 @@ async def test_listing_effective_permissions_and_updates():
     finally:
         db.close()
         engine.dispose()
+
+@pytest.mark.asyncio
+async def test_media_actions_check_the_stored_kind_before_storage():
+    from unittest.mock import AsyncMock
+    from app.services.media import allowed_kinds, complete_upload, delete_media
+
+    granted = frozenset({"categories.edit", "categories.view"})
+    assert allowed_kinds(granted) == {"category"}
+    session = SimpleNamespace(scalar=AsyncMock(return_value=SimpleNamespace(kind="product")))
+    for action in (complete_upload, delete_media):
+        with pytest.raises(AppError) as error:
+            await action(session, "image", granted)
+        assert error.value.code == "FORBIDDEN"

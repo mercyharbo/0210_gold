@@ -34,4 +34,3 @@ for module in (catalog, admin_products, admin_categories, admin_banners, catalog
 for module in (account, reviews, notifications, account_operations, admin_access):
     document_permissions(module.router)
     api_router.include_router(module.router)
-

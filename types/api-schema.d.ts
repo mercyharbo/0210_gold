@@ -792,7 +792,7 @@ export interface paths {
         put?: never;
         /**
          * Validate and finalize an upload
-         * @description Admin/super_admin only. Cookie writes require trusted Origin and X-CSRF-Token. UUID identifier, no body. Validates object size, content type and file signature; copies to an immutable public key. Idempotent retries return the existing final image. Invalid files return 422 and cannot be attached; missing media returns 404; unavailable storage returns 503.
+         * @description Admin/super_admin only. Cookie writes require trusted Origin and X-CSRF-Token. Requires create or edit for the stored image kind. UUID identifier, no body. Validates object size, content type and file signature; copies to an immutable public key. Idempotent retries return the existing final image. Invalid files return 422 and cannot be attached; missing media returns 404; unavailable storage returns 503.
          *
          *     Required permission: products.create or products.edit or categories.create or categories.edit or hero_banners.create or hero_banners.edit (super_admin always passes).
          */
@@ -815,7 +815,7 @@ export interface paths {
         post?: never;
         /**
          * Delete an unused managed image
-         * @description Administrator only. Cannot delete an image still referenced by any catalog record (409). Accepts managed media IDs, never arbitrary URLs or keys.
+         * @description Requires create or edit for the stored image kind. Cannot delete an image still referenced by any catalog record (409). Accepts managed media IDs, never arbitrary URLs or keys.
          *
          *     Required permission: products.create or products.edit or categories.create or categories.edit or hero_banners.create or hero_banners.edit (super_admin always passes).
          */
@@ -836,7 +836,7 @@ export interface paths {
         put?: never;
         /**
          * Clean abandoned images
-         * @description Administrator only. No body. Deletes at most 100 managed uploads older than 24 hours with no catalog references; safe to repeat. Does not delete referenced images.
+         * @description Only processes kinds for which the caller has create or edit. No body. Deletes at most 100 managed uploads older than 24 hours with no catalog references; safe to repeat. Does not delete referenced images.
          *
          *     Required permission: products.create or products.edit or categories.create or categories.edit or hero_banners.create or hero_banners.edit (super_admin always passes).
          */
