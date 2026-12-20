@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     )
 
     app_env: str = "development"
+    gold_market_enabled: bool = False
     app_name: str = "0210 Gold API"
     app_version: str = "0.1.0"
     api_v1_prefix: str = "/v1"

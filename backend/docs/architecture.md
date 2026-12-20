@@ -95,7 +95,7 @@ Use these six identifiers when reporting progress. Subtasks stay within their mi
 | ID | Scope | Status |
 | --- | --- | --- |
 | B01 | [Independent product variants, stock, SKUs and checkout](variants.md) | Implemented locally |
-| B02 | Approved gold rate provider, freshness and automatic updates | Pending |
+| B02 | [Gold market refresh, freshness and selling-rate approval](gold-market.md) | Implemented locally. Owner activation pending under B06. |
 | B03 | [Security and abuse prevention](security.md) | Implemented locally |
 | B04 | Transactional notifications and retry history | Pending |
 | B05 | Performance, background jobs, operational monitoring, backups and sustained load | Pending |
@@ -109,7 +109,7 @@ Use these six identifiers when reporting progress. Subtasks stay within their mi
 | Catalog | Category-family product codes, typed content, reusable guides, related selections | Implemented locally; see catalog-content.md |
 | Variants | Fixed-price size and colour combinations, variant SKUs and checkout | Implemented locally. Existing gold ranges retain shared stock. |
 | Gold pricing | Explicit purity configuration, fractional weights, audited manual rates, zero-default additions, approved selling-rate breakdown and private cost estimator | Implemented locally; see gold-pricing-v2.md |
-| Rate automation | Approved provider, reference-data intake/FX, freshness policy and automatic refresh execution | Pending |
+| Rate automation | Scheduled gold and FX intake, expiry and reviewed publication | Implemented locally. See [B02](gold-market.md) for activation. |
 | Availability | Supplier sourcing and physical stock | Implemented locally, including [external sales and adjustments](inventory.md) |
 | Orders | Acceptance, procurement, inspection and packaging | Implemented locally. See [procurement](procurement.md) |
 | Refunds | Full sandbox card refunds and transfer follow-up | Implemented locally. See [refunds](refunds.md) for verification gaps |

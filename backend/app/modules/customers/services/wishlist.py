@@ -1,7 +1,8 @@
 from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from app.modules.customers.models.account import Wishlist
-from app.modules.catalog.models.catalog import Category, GoldRate, Product, ProductOption
+from app.modules.catalog.models.catalog import Category, Product, ProductOption
+from app.modules.pricing.services.rate_reads import load_rates
 from app.modules.media.models.media import Media, MediaLink
 from app.modules.customers.services.account import page_rows
 from app.modules.orders.services.commerce_common import reject
@@ -31,7 +32,7 @@ async def listing(session, customer_id, page, page_size):
     products = {row.id: row for row in (await session.scalars(select(Product).where(Product.id.in_(ids)))).all()}
     categories = {row.id: row for row in (await session.scalars(select(Category).where(
         Category.id.in_([product.category_id for product in products.values()])))).all()}
-    rates = {row.karat: row.rate for row in (await session.scalars(select(GoldRate))).all()}
+    rates = await load_rates(session)
     options = (await session.scalars(select(ProductOption).where(ProductOption.product_id.in_(ids),
         ProductOption.kind == "gold_karats"))).all()
     media = (await session.execute(select(MediaLink, Media).join(Media).where(MediaLink.product_id.in_(ids))

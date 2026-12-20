@@ -35,6 +35,8 @@ async def replace_manual_rates(session, body, actor_id):
     await advisory(session, "catalog:gold-pricing")
     await enabled_purities(session, body.rates)
     current = {row.karat: row for row in (await session.scalars(select(GoldRate))).all()}
+    if any(row.expires_at is not None for row in current.values()):
+        conflict()
     proposed = []
     for karat, amount in body.rates.items():
         previous = current.get(karat)
@@ -53,7 +55,7 @@ async def replace_manual_rates(session, body, actor_id):
     await session.commit()
 
 
-async def set_manual_rate(session, karat, body, actor_id):
+async def set_manual_rate(session, karat, body, actor_id, *, expires_at=None):
     await advisory(session, "catalog:gold-pricing")
     await enabled_purities(session, [karat])
     if body.observed_at > datetime.now(timezone.utc) + timedelta(minutes=5):
@@ -65,11 +67,14 @@ async def set_manual_rate(session, karat, body, actor_id):
         conflict()
     proposed = SimpleNamespace(karat=karat, **body.model_dump(exclude={"expected_revision"}))
     await validate_rate_replacement(session, RateBook([row for row in rows if row.karat != karat] + [proposed]))
+    if expires_at is not None and expires_at <= datetime.now(timezone.utc):
+        conflict()
     revision = record_version(session, karat, body.rate, body, actor_id)
     row = current or GoldRate(karat=karat)
     for field in ("rate", "basis", "source_label", "observed_at"):
         setattr(row, field, getattr(body, field))
     row.revision = revision
+    row.expires_at = expires_at
     session.add(row)
     await session.commit()
     await session.refresh(row)

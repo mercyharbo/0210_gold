@@ -138,5 +138,6 @@ class GoldRate(Base):
     revision: Mapped[str | None] = mapped_column(String(36), default=lambda: str(uuid4()))
     basis: Mapped[str] = mapped_column(String(10), default="supplier", server_default="supplier")
     source_label: Mapped[str] = mapped_column(String(200), default="Legacy manual rate", server_default="Legacy manual rate")
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     observed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

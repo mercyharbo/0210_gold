@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-20 — B02 reviewed gold rates
+
+- Added an opt-in scheduled command, private observations, super-admin review and per-purity approval, expiry and manual override. See [B02 operations](../backend/docs/gold-market.md). Manual rates remain unchanged. No margin was selected.
+- A read-only request to Gold API and ExchangeRate-API parsed both timestamps and values. No provider data was published. The proposed 24-hour gold and 36-hour FX cutoffs require owner sign-off.
+- The first run exposed a PostgreSQL-only clock function in SQLite and a missing revision in the generated example. Both were corrected. The full isolated suite then passed 441 tests with three opt-in Bachs and Neon checks skipped and one Starlette deprecation warning. All five focused tests passed again with simultaneous refresh and approval, expired checkout rejection and restored manual pricing.
+- Pricing migration and production SQL checks passed in PostgreSQL WASM. Local PostgreSQL verified the new migration round trip. Alembic reported one head, `0020_gold_market`. The backend wheel built with the market modules. No remote migration, scheduler installation, activation or website changes.
+
 ## 2026-12-20 — B01 product variants
 
 - Added explicit configured-price size and colour rows, stable numeric SKU suffixes, image selections, revision checks, per-selection stock, filters, quotes, reservations, verified consumption, offline movements, returns and supplier inspection details. Preserved shared gold weight ranges and parent sourcing. Existing configured-price drafts require explicit conversion and exact stock distribution. No catalogue reset or automatic migration to variants.

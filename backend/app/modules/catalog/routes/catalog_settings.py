@@ -37,7 +37,7 @@ async def update_settings(body: SettingsBody, session: AsyncSession = Depends(ge
 
 @router.get("/admin/gold-rates", response_model=ApiSuccess[list[RateData]], operation_id="getGoldRates",
             dependencies=[Depends(require_permission("gold_rates.view"))],
-            summary="Read private configured gold rates", description="Requires gold_rates.view. NGN per gram of each enabled purity. Includes revision, supplier/selling basis and private provenance. No provider sync or public supplier rates. Use current revision for individual rate writes.")
+            summary="Read private configured gold rates", description="Requires gold_rates.view. NGN per gram of each enabled purity. Expired rates remain visible for editing. Includes revision, supplier/selling basis and private provenance. No provider sync or public supplier rates. Use current revision for individual rate writes.")
 async def gold_rates(session: AsyncSession = Depends(get_db_session)):
     rows = (await session.scalars(select(GoldRate).order_by(GoldRate.karat))).all()
     return ApiSuccess(status=200, message="Gold rates loaded.", data=[RateData.model_validate(row, from_attributes=True) for row in rows])
@@ -45,7 +45,7 @@ async def gold_rates(session: AsyncSession = Depends(get_db_session)):
 
 @router.put("/admin/gold-rates", response_model=ApiSuccess[list[RateData]], operation_id="replaceGoldRates",
             summary="Set manual gold rates",
-            description="Requires gold_rates.update. Compatibility full replacement with positive NGN per gram for enabled purities. Every set/removal is versioned. Retains existing supplier/selling basis, records Manual bulk update with unknown observation time. This endpoint has no optimistic revision precondition; prefer individual writes for stale-edit protection. Omitted rates become unavailable unless active products require them (409 ACTIVE_PRODUCT_RATE_CONFLICT). Disabled purity returns 422 GOLD_PURITY_DISABLED. No external service is called.")
+            description="Requires gold_rates.update. Returns 409 GOLD_RATE_CHANGED if any market rates remain. Override them individually first. Compatibility full replacement with positive NGN per gram for enabled purities. Every set/removal is versioned. Retains existing supplier/selling basis, records Manual bulk update with unknown observation time. This endpoint has no optimistic revision precondition; prefer individual writes for stale-edit protection. Omitted rates become unavailable unless active products require them (409 ACTIVE_PRODUCT_RATE_CONFLICT). Disabled purity returns 422 GOLD_PURITY_DISABLED. No external service is called.")
 async def update_rates(body: RateBody, session: AsyncSession = Depends(get_db_session),
                        actor: Profile = Depends(require_permission("gold_rates.update"))):
     await replace_manual_rates(session, body, actor.id)

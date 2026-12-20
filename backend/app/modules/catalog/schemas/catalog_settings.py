@@ -34,3 +34,4 @@ class RateData(CatalogBody):
     basis: Literal["supplier", "selling"] = "supplier"
     source_label: str = "Legacy manual rate"
     observed_at: datetime | None = None
+    expires_at: datetime | None = Field(default=None, description="Market cutoff. Null for manual rates. Expired rows remain editable but cannot price purchases.")

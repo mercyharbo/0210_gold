@@ -5,6 +5,7 @@ from app.modules.orders.models.commerce import Reservation
 from app.modules.catalog.models.variant import Variant
 from app.modules.catalog.schemas.catalog_filters import AdminProductFilters, ProductFilters
 from app.modules.orders.services.commerce_common import now
+from app.modules.pricing.services.rate_reads import usable_rate
 
 
 def variant_available():
@@ -33,7 +34,7 @@ def display_price_expression():
                           + weight * Product.retail_addition_per_gram
                           + metal * Product.retail_addition_percent / 100)
     minimum_rate = select(func.min(GoldRate.rate)).join(
-        ProductOption, ProductOption.value == GoldRate.karat).where(
+        ProductOption, ProductOption.value == GoldRate.karat).where(usable_rate(),
         ProductOption.product_id == Product.id, ProductOption.kind == "gold_karats").correlate(Product).scalar_subquery()
     gold_price = case((Product.gold_weight_grams != 0,
                       total(Product.gold_weight_grams, minimum_rate, Product.making_charge)), else_=None)
@@ -41,7 +42,7 @@ def display_price_expression():
         Reservation.gold_option_id == GoldOption.id, Reservation.status == "held",
         Reservation.expires_at > now()).correlate(GoldOption).scalar_subquery()
     option_price = select(func.min(total(GoldOption.weight_grams, GoldRate.rate))).select_from(GoldOption).join(
-        GoldRate, GoldRate.karat == GoldOption.karat).where(GoldOption.product_id == Product.id,
+        GoldRate, GoldRate.karat == GoldOption.karat).where(usable_rate(), GoldOption.product_id == Product.id,
         GoldOption.is_active.is_(True), or_(
             Product.availability_mode == "supplier",
             and_(Product.availability_mode == "owned_stock", GoldOption.stock > held))).correlate(Product).scalar_subquery()

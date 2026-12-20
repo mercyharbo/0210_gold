@@ -62,7 +62,7 @@ reads/price previews expose optional breakdowns without private rate metadata.
 Private: GET `/v1/admin/gold-purities`, PUT `/v1/admin/gold-purities/{karat}`,
 GET `/v1/admin/gold-rates`, PUT `/v1/admin/gold-rates/{karat}`,
 GET `/v1/admin/gold-rate-history`, POST `/v1/admin/gold-pricing/estimate`.
-Existing PUT `/v1/admin/gold-rates` remains full replacement with audited removals.
+Existing PUT `/v1/admin/gold-rates` remains full replacement with audited removals for manual-only books. Market rates require individual overrides.
 Read routes require gold_rates.view; mutations/estimation require gold_rates.update.
 Cookie requests retain existing trusted-origin and CSRF protections. Schemas,
 actual success messages and sanitized examples are generated through OpenAPI.
@@ -88,9 +88,8 @@ installation described in catalog-content.md:
 node tests/check_gold_pricing_migration.mjs
 ```
 
-Still pending: market feed/provider approval and automatic ingestion, verified
-business markup values/delivery allocation, rate expiry/refresh automation,
-supplier-backed inventory/order operations, live migration/provider checks and
-multi-connection concurrency/load evidence. Frontend code/types are deferred to
+See [B02 market refresh](gold-market.md) for automated ingestion, owner approval
+and expiry. Live activation, verified business costs and deployment checks
+remain pending. Frontend code/types are deferred to
 the owner/junior integration phase. No manual mark-paid or production payment
 activation is introduced.

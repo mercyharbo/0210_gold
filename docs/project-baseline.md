@@ -1,5 +1,11 @@
 # FM LUXE project baseline
 
+## B02 gold market rates — 2026-12-20
+
+B01, B02 and B03 are implemented locally. Three of the six [backend milestones](../backend/docs/architecture.md#backend-milestone-tracker) remain open. B04 covers transactional notifications, B05 covers performance and operations, and B06 covers launch verification.
+
+[Gold market review](../backend/docs/gold-market.md) requires migration `0020_gold_market`. Scheduled reference intake and owner approval default off. Before enabling, confirm the sources and limits, install the schedule, include required FX attribution and verify the workflow in the intended environment. Existing manual rates remain unchanged.
+
 ## B01 product variants — 2026-12-20
 
 B01 and B03 are implemented locally. Four of the six [backend milestones](../backend/docs/architecture.md#backend-milestone-tracker) remain open (B02, B04, B05 and B06).

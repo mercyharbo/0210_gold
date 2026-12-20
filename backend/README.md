@@ -1,6 +1,7 @@
 # 0210 Gold API
 
-Apply migration `0019_variants` before starting this version. See [B01 product variants](docs/variants.md) for stock, SKU and checkout contracts. Existing products retain their previous stock model.
+Apply migration `0020_gold_market` before starting this version. See [B02 gold rates](docs/gold-market.md) for the optional scheduled refresh and approval workflow. It defaults off.
+See [B01 product variants](docs/variants.md) for stock, SKU and checkout contracts. Existing products retain their previous stock model.
 
 For [B03 security and abuse prevention](docs/security.md), install updated dependencies and migrate through `0018_auth_limits` before deploying. Review proxy address handling and image codec support.
 
@@ -172,7 +173,7 @@ Phase 5 product-sales APIs and their integration boundary are documented in
   operations require a verified Neon JWT and database-owned admin role.
 - `/v1/admin/settings` accepts PUT; `/v1/admin/gold-rates` accepts GET/PUT. Rates are positive NGN
   per gram; omitted karats become unavailable. Fixed prices are exact configured
-  prices. New gold-option prices are selected weight × carat rate without markup;
+  prices. Gold-option prices use selected weight × alloy rate plus configured additions.
   legacy single-weight products retain their existing making charge. Decimal arithmetic
   rounds half up to whole naira. Price-on-request and missing rates return null
   amounts with explicit reason codes, never made-up fallback rates.

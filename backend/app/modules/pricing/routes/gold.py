@@ -54,7 +54,7 @@ async def purity(karat: Karat, body: PurityBody, session: Session):
             summary="Save a versioned manual gold rate", description=ADMIN +
             "Required update permission. JSON includes positive rate, basis, private source_label, observed_at with timezone, "
             "and expected_revision. Existing rates require their current revision; a new rate requires null. "
-            "This updates only the selected purity and appends an immutable history event with actor/time.",
+            "This clears market expiry and updates only the selected purity and appends an immutable history event with actor/time.",
             responses=responses("Gold rate saved.", RATE_DATA,
                 conflict=("GOLD_RATE_CHANGED", "Gold rates changed. Reload them before saving.")))
 async def rate(karat: Karat, body: Annotated[ManualRateBody, Body(openapi_examples={"newSellingRate": {"value": RATE_BODY}})],
