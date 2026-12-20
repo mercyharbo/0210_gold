@@ -71,7 +71,7 @@ export function HomeCollections({
                 {category.name}
               </h3>
               <Link
-                href={`/shop?category=${encodeURIComponent(category.slug)}`}
+                href={`/categories/${encodeURIComponent(category.slug)}`}
                 aria-label={`Shop ${category.name}`}
                 className='inline-flex min-h-11 w-fit items-center justify-center gap-2.5 bg-background px-4 text-sm font-medium leading-relaxed text-foreground transition-colors duration-200 hover:bg-primary hover:text-primary-foreground motion-reduce:transition-none'
               >

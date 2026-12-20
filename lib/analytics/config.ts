@@ -27,6 +27,10 @@ export function analyticsPage(pathname: string) {
     return { path: pathname, title: pages[pathname] }
   }
 
+  if (/^\/categories\/[a-z0-9-]+$/.test(pathname)) {
+    return { path: '/categories/[slug]', title: 'Collection' }
+  }
+
   // Product identity belongs in item_id; never send arbitrary URL segments.
   if (/^\/products\/[a-z0-9-]+$/.test(pathname)) {
     return { path: '/products/[slug]', title: 'Product details' }

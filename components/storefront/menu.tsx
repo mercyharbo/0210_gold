@@ -105,7 +105,7 @@ export function StorefrontMenu() {
           {categories.map((category) => (
             <Link
               key={category.id}
-              href={`/shop?category=${encodeURIComponent(category.slug)}`}
+              href={`/categories/${encodeURIComponent(category.slug)}`}
               onClick={reset}
             >
               {category.name}

@@ -1,34 +1,26 @@
+import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import type { CatalogPage } from '@/types/catalog'
 
-export function CatalogPagination({ productResults, isUpdatingProducts, onPageChange }: {
+export function CatalogPagination({ productResults, pageHref }: {
   productResults: CatalogPage
-  isUpdatingProducts: boolean
-  onPageChange: (pageNumber: number) => void
+  pageHref: (page: number) => string
 }) {
-  const { page: currentPage, page_size: productsPerPage, total: totalProducts } = productResults
+  const { page, page_size: pageSize, total } = productResults
+
+  function control(label: string, target: number, active: boolean) {
+    return (
+      <Button asChild={active} variant='outline' className='h-11 rounded-none border-foreground text-foreground' disabled={active ? undefined : true}>
+        {active ? <Link href={pageHref(target)} prefetch={false}>{label}</Link> : label}
+      </Button>
+    )
+  }
 
   return (
     <nav aria-label='Product pages' className='flex flex-wrap items-center justify-between gap-4 pt-6 text-sm'>
-      <Button
-        variant='outline'
-        className='h-11 rounded-none border-foreground text-foreground'
-        disabled={currentPage <= 1 || isUpdatingProducts}
-        onClick={() => onPageChange(currentPage - 1)}
-      >
-        Previous
-      </Button>
-
-      <span>{totalProducts} {totalProducts === 1 ? 'piece' : 'pieces'} · Page {currentPage}</span>
-
-      <Button
-        variant='outline'
-        className='h-11 rounded-none border-foreground text-foreground'
-        disabled={currentPage * productsPerPage >= totalProducts || isUpdatingProducts}
-        onClick={() => onPageChange(currentPage + 1)}
-      >
-        Next
-      </Button>
+      {control('Previous', page - 1, page > 1)}
+      <span aria-live='polite'>{total} {total === 1 ? 'piece' : 'pieces'} · Page {page}</span>
+      {control('Next', page + 1, page * pageSize < total)}
     </nav>
   )
 }

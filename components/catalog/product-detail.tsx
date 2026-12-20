@@ -59,7 +59,7 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
           </li>
           <li>
             <Link
-              href={`/shop?category=${encodeURIComponent(product.category.slug)}`}
+              href={`/categories/${encodeURIComponent(product.category.slug)}`}
               className='transition-colors hover:text-primary'
             >
               {product.category.name}

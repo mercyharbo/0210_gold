@@ -568,3 +568,9 @@ Record meaningful outcomes, not every command. Keep credentials, customer inform
 - **Pending external work:** selected-target migration, deployed backend smoke test, controlled Bachs sandbox acceptance/delivery exercise, real PostgreSQL concurrency/load verification, and eventual frontend integration. Refund resolution and procurement/receipt workflows remain additional backend scope. No production payments activated, business prices changed, test data reset or remote records deleted.
 
 - **Final local checks:** the physical-availability follow-up passed 22 focused supplier/gold tests; final OpenAPI/fulfilment checks passed 20 tests, including the documented acceptance failure messages; the final declared isolated backend wheel build passed. No frontend files were changed.
+
+## 2026-12-20 · Storefront SEO sprint 1
+
+- Added collection routes, links, paginated metadata, sitemap discovery, privacy-safe analytics paths and conservative product schema. See [audit and remaining checks](storefront-seo-sprint-1.md).
+- The focused Node suite passed 45 tests. Changed files passed ESLint and the local production build passed with indexing off. An isolated HTTP check with fixture data caught a missing pagination link during background refresh. After correction and rebuild, shop and collection links, product links, titles and page two navigation rendered in HTML.
+- The missing collection invoked the tested notFound boundary but the local server sent HTTP 200 with a missing-page title and prelaunch noindex. Verify the deployed status and robots metadata. No live indexing, browser layout, search performance or payment results verified.

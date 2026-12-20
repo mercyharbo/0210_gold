@@ -58,7 +58,7 @@ export function CatalogCollections({ categories }: { categories: CatalogCategory
                       hover:bg-primary hover:text-primary-foreground motion-reduce:transition-none'
                   >
                     <Link
-                      href={`/shop?category=${encodeURIComponent(category.slug)}`}
+                      href={`/categories/${encodeURIComponent(category.slug)}`}
                       aria-label={`Shop ${category.name}`}
                     >
                       Shop items
