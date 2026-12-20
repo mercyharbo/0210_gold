@@ -1,5 +1,16 @@
 # Development journal
 
+## F01 merge review
+
+- Reviewed feature/admin-categories at 5f5dc1e. Unified SKU display and search validation, reused the global tooltip provider and shared retry feedback, fixed long-name wrapping and hid cached rows after permission errors. No route, indexing or analytics changes.
+- Verified 21 focused tests, changed-file ESLint, TypeScript and the production build. Browser, keyboard and deployed API checks remain unverified. A trial full API regeneration reproduced 12 unrelated type errors. Restored the checked-in contract and documented S12 coordination in [F02 and F03](junior-category-skus.md).
+
+## 2026-12-20 — Admin category SKU visibility
+
+- Added the category SKU column, neutral configured-code badges, amber missing-code badges with an accessible tooltip, case-insensitive name/slug/SKU search and a matching six-column empty state and loading skeleton. Existing category actions, UUID operations and API hook remain unchanged; SKU codes are display-only.
+- The local backend OpenAPI contains `sku_code`, but regenerating the full frontend contract introduced unrelated API schemas and TypeScript failures in existing account/order/gold validators. Restored that broad generated diff and guard the response field as `unknown` at the category-list boundary rather than manually editing generated types or pulling unrelated contract fixes into this task. No backend source or endpoint changed; the local API was stopped after generation.
+- Focused ESLint, `npm run typecheck`, `npm run build` and `git diff --check` passed with the scoped change. No browser, deployed API, production data, commit or push was used. The shared generated category type remains stale until API contract generation can be integrated without unrelated drift.
+
 ## 2026-12-20 — B04 transactional notifications
 
 - Added a database queue, optional Resend worker, retry history and redacted status command for guest, account and staff order email. Added inbox alerts for new paid orders, declines, refund follow-up, inspection holds and packaging. Updated affected OpenAPI operation descriptions. See [worker operations](../backend/docs/order-email.md).
