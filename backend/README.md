@@ -231,6 +231,8 @@ code and request-ID diagnostics and return documented, sanitized messages.
 
 ## Supplier sourcing and merchant acceptance
 
+Apply `0017_external_sales` before running the API and payment workers. See [external sales and inventory](docs/inventory.md) for staff permissions, deposit handling and stock reconciliation.
+
 Migration `0016_procurement` adds [procurement and receipt inspection](docs/procurement.md).
 Grant orders.manage_procurement explicitly to authorised staff. Supplier orders
 require a passing inspection and packaging record before customer dispatch.

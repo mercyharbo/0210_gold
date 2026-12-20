@@ -43,7 +43,7 @@ router = APIRouter(tags=["admin overview"], dependencies=[Depends(require_permis
             "including delivery. Paid counts/AOV/top products use that cohort; orders placed/recent orders use "
             "creation date. AOV rounds half-up to 2 decimals; empty metrics are zero. Top five products rank by "
             "quantity then item amount; recent five orders are newest first. Attention counts are current, "
-            "independent of period. Available stock subtracts only unexpired held reservations. No provider calls, "
+            "independent of period. Low stock covers owned pieces only, subtracting unexpired holds. No provider calls, "
             "database writes, financial reconciliation, visitor tracking or profit calculations. Sandbox only. "
             "Amounts are decimal strings in NGN; timestamps are UTC. Responses must not be cached publicly.")
 async def overview(response: Response, period: OverviewPeriod = Query("30d", description="Inclusive reporting days."),

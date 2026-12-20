@@ -15,7 +15,9 @@ for key, expression in (("price", display_price_expression()), ("availability", 
         dialect=dialect(), compile_kwargs={"literal_binds": True}))
 refunds = [file for file in files if file.name.startswith("0015")]
 procurement = [file for file in files if file.name.startswith("0016")]
+external = [file for file in files if file.name.startswith("0017")]
 print(json.dumps({"baseline": capture(baseline), "upgrade": capture(current),
+                  "external": capture(external), "external_down": capture(external, "downgrade"),
                   "procurement": capture(procurement), "procurement_down": capture(procurement, "downgrade"),
                   "refunds": capture(refunds), "refund_down": capture(refunds, "downgrade"),
                   "downgrade": capture(current, "downgrade"), **queries}))

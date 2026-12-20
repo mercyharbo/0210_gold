@@ -73,4 +73,4 @@ def stock_query(instant):
     return select(func.count()).select_from(Product).join(Category, Product.category_id == Category.id).outerjoin(
         holds, holds.c.product_id == Product.id,
     ).where(Product.status == "active", Category.is_active.is_(True),
-            Product.stock - func.coalesce(holds.c.quantity, 0) <= 5)
+            Product.availability_mode == "owned_stock", Product.stock - func.coalesce(holds.c.quantity, 0) <= 5)

@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-20 — External sales and stock controls
+
+- Added seven staff inventory operations, explicit permissions, sale and receipt references, retry protection, deposit balances, full returns and cancellations, signed stock changes, threshold alerts and gross collection totals by Lagos date. External receipts cannot settle website orders. Closing a sale sends no money.
+- Owned selections deduct once at the first payment and respect website holds. Supplier sales leave owned counts untouched. Verified website consumption and aggregate catalogue stock changes enter history. Fixed-count edits now require expected_stock when changing quantity. Archive products with external history.
+- Verified 353 backend tests passed and 51 skipped with one existing Starlette warning. Eight new tests cover permissions, schema examples, deposits, retries, holds, supplier availability, alerts and stale edits. Isolated PostgreSQL WASM exercised migration 0017, uniqueness, overcollection and downgrade guards. Backend wheel built and included the inventory modules.
+- No live provider, remote migration, deployment, production load test or website integration. Catalogue edits with unchanged aggregate stock do not show per-option redistribution. See [staff operating notes](../backend/docs/inventory.md).
+
 ## 2026-12-05 — PR #2 review and integration
 
 - Reviewed product/account review PR #2 at f1c212f. Its original base was feature/preference-tab, already integrated into main; retargeted it to main and integrated current main into the feature branch, retaining the recent preferences, homepage and bundled-font fixes. Resolved the journal-only conflict by keeping both histories. Public read access, account-paid-purchase eligibility, CSRF, moderation and unchanged order/payment rules were checked against existing backend contracts.

@@ -18,6 +18,7 @@ from app.modules.orders.routes import admin_orders, acceptance
 from app.modules.reporting.routes import admin_overview
 from app.modules.payments.routes import payment_webhooks, refunds
 from app.modules.fulfilment.routes import procurement
+from app.modules.inventory.routes import ledger
 from app.modules.customers.routes import account
 from app.modules.reviews.routes import reviews
 from app.modules.notifications.routes import notifications
@@ -37,6 +38,8 @@ def document_permissions(router: APIRouter) -> None:
 
 
 api_router = APIRouter()
+document_permissions(ledger.router)
+api_router.include_router(ledger.router)
 document_permissions(procurement.router)
 api_router.include_router(procurement.router)
 document_permissions(refunds.router)

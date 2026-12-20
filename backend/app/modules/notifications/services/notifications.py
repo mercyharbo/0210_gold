@@ -4,8 +4,6 @@ from app.modules.customers.models.account import Notification
 from app.modules.identity.models.profile import Profile
 from app.modules.orders.models.commerce import Order
 from app.modules.payments.models.payments import PaymentAttempt
-from app.modules.catalog.models.catalog import Product
-from app.modules.orders.models.commerce import Reservation
 from app.modules.fulfilment.schemas.operations import NotificationData
 from app.modules.customers.services.account import page_rows
 from app.modules.orders.services.commerce_common import reject
@@ -29,10 +27,6 @@ async def payment_state(session, attempt_id):
     if order.status == "paid":
         if order.customer_id:
             await emit(session, order.customer_id, f"order:{order.id}:paid", "payment", "Payment confirmed for your order.", order.id)
-        products = (await session.scalars(select(Product).join(Reservation, Reservation.product_id == Product.id)
-            .where(Reservation.order_id == order.id, Reservation.availability_mode == "owned_stock", Product.stock == 0))).all()
-        for product in products:
-            await admins(session, f"order:{order.id}:empty:{product.id}", "low_stock", "A product is now out of stock.", product.id)
     elif order.status == "payment_review":
         await admins(session, f"order:{order.id}:review:{order.review_reason}", "payment_exception",
             "An order payment requires administrator review.", order.id)

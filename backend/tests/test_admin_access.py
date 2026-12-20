@@ -49,7 +49,8 @@ def test_every_admin_route_enforces_a_declared_permission(api):
 def test_migration_seed_matches_the_permission_catalogue():
     # The migration freezes its own copy so later catalogue edits cannot rewrite history.
     source = open("alembic/versions/0011_admin_permissions.py").read()
-    later = {"orders.manage_refunds", "orders.manage_procurement"}
+    later = {"orders.manage_refunds", "orders.manage_procurement", "inventory.view",
+             "inventory.record_sales", "inventory.adjust", "inventory.reports"}
     assert later <= set(PERMISSIONS)
     assert all(f'"{key}"' not in source for key in later)
     assert all(f'"{key}"' in source for key in set(PERMISSIONS) - later)

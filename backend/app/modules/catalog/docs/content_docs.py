@@ -65,6 +65,8 @@ CONTENT_DESCRIPTION = (
 )
 
 CONTENT_DESCRIPTION += PRODUCT_PRICING
+CONTENT_DESCRIPTION += (" Changing a fixed product count requires the previous top-level expected_stock. "
+                        "Stale changes return 409 STOCK_CHANGED. Aggregate stock changes enter inventory history.")
 
 CATEGORY_DESCRIPTION = (
     " Optional sku_code is 2–4 uppercase ASCII letters and immutable once assigned "

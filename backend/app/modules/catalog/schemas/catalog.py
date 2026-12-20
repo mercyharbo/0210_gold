@@ -104,6 +104,8 @@ class ProductFields(CatalogBody, ProductContent, GoldAdjustments):
 
 
 class ProductBody(ProductFields):
+    expected_stock: int | None = Field(None, ge=0, le=2147483647, strict=True,
+        description="Last-read piece count required to change existing shared stock. Gold options retain per-option checks.")
     pricing_type: ProductPricing = "fixed"
 
     @model_validator(mode="after")

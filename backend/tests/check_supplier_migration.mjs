@@ -62,6 +62,17 @@ try {
       VALUES ('i2','o2','p1','{"availability_mode":"supplier"}',1,100,0);
   `)
   await database.exec(sql.procurement)
+  await database.exec(sql.external)
+  await database.exec(`INSERT INTO inventory_external_sales
+    (id,reference,channel,product_id,snapshot,quantity,total,collected,status)
+    VALUES ('s1','EXT1','offline','p1','{}',1,100,50,'deposit')`)
+  await assert.rejects(database.exec("UPDATE inventory_external_sales SET collected=110"), /external_amounts/)
+  const movement = "INSERT INTO inventory_movements (id,sale_id,product_id,kind,stock_before,stock_after,amount,reason,receipt,request_key) VALUES "
+  await database.exec(movement + "('m1','s1','p1','sale',2,1,50,'sale','R1','key1')")
+  await assert.rejects(database.exec(movement + "('m2','s1','p1','balance',1,1,50,'balance','R1','key2')"), /unique/)
+  await assert.rejects(database.exec(movement + "('m3','s1','p1','balance',1,1,50,'balance','R2','key1')"), /unique/)
+  const externalGuard = sql.external_down.split(';')[0]
+  assert.equal(await value(externalGuard), true)
   assert.equal(await value("SELECT procurement_status FROM commerce_orders WHERE id='o2'"), 'pending')
   assert.equal(await value("SELECT procurement_status FROM commerce_orders WHERE id='o1'"), null)
   const event = "INSERT INTO commerce_procurement_events (order_id,sequence,request_key,actor_id,status,details) VALUES "
@@ -74,6 +85,9 @@ try {
   await database.exec('CREATE SCHEMA empty_case; SET search_path TO empty_case;')
   await database.exec(sql.baseline + sql.upgrade + sql.refunds + sql.procurement)
   assert.equal(await value(procurementGuard), false)
+  await database.exec(sql.external)
+  assert.equal(await value(externalGuard), false)
+  await database.exec(sql.external_down)
   await database.exec(sql.procurement_down)
   assert.equal(await value(refundGuard), false)
   await database.exec(sql.refund_down)

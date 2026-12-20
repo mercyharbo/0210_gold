@@ -15,3 +15,4 @@ __all__ = ["Profile", "ProfilePermission", "Banner", "Category", "CategoryPrefer
 
 from app.modules.orders.models.acceptance import OrderAcceptance
 from app.modules.payments.models.refunds import Refund
+from app.modules.inventory.models.ledger import ExternalSale, Movement

@@ -2,6 +2,7 @@ from sqlalchemy import func, select, update
 from collections import defaultdict
 from app.modules.catalog.models.catalog import Product, GoldOption
 from app.modules.orders.models.commerce import Reservation
+from app.modules.inventory.services.movements import log
 from app.modules.orders.services.commerce_common import now, reject
 
 
@@ -72,8 +73,12 @@ async def consume_order(session, order, products):
         return False
     for row in rows:
         if row.availability_mode == "owned_stock":
-            products[row.product_id].stock -= row.quantity
+            product = products[row.product_id]
+            before = product.stock
+            product.stock -= row.quantity
             if row.gold_option_id:
                 options[row.gold_option_id].stock -= row.quantity
+            await log(session, product, before, "website", "Verified website payment.",
+                      gold_option_id=row.gold_option_id, order_id=order.id)
         row.status = "consumed"
     return True

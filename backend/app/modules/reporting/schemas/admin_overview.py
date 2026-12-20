@@ -46,7 +46,7 @@ class OverviewOrder(StrictBody):
 class OverviewAttention(StrictBody):
     awaiting_preparation: int = Field(ge=0, description="Currently paid, unfulfilled orders, independent of period.")
     payment_reviews: int = Field(ge=0, description="Current payment_review orders, independent of period.")
-    low_stock_products: int = Field(ge=0, description="Active products in active categories with available stock <=5, subtracting unexpired held reservations.")
+    low_stock_products: int = Field(ge=0, description="Active owned-stock products in active categories with available stock <=5 after live holds.")
 
 
 class AdminOverview(StrictBody):

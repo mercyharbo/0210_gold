@@ -1,5 +1,9 @@
 # FM LUXE project baseline
 
+## External sales and inventory — 2026-12-20
+
+Migration `0017_external_sales` adds [offline and social sales](../backend/docs/inventory.md), deposit balances, stock movements and channel collections. Record each owned selection once when the first funds arrive. Balance payments leave inventory unchanged. Staff receipts are independent of Bachs website payments. Supplier products are excluded from low-stock counts. Website integration, live migration and simultaneous multi-connection testing remain pending.
+
 ## Supplier procurement and inspection — backend checkpoint
 
 Migration `0016_procurement` adds [staff procurement records](../backend/docs/procurement.md) for accepted supplier and mixed orders. Each shipment requires inspection of every supplier piece against the purchase snapshot and a packaging record before dispatch. A failed check holds the order until a complete reinspection passes. Staff record payments made externally. The backend sends no supplier payments. Existing accepted supplier orders awaiting dispatch start pending.
