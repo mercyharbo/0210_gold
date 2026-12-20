@@ -54,10 +54,27 @@ try {
   const refundGuard = sql.refund_down.split(';')[0]
   assert.equal(await value(refundGuard), true)
   assert.equal(await value("SELECT status FROM commerce_orders WHERE id='o1'"), 'paid')
+  await database.exec(`
+    INSERT INTO commerce_quotes (id,customer_id,request,snapshot,expires_at) VALUES ('q2','u1','{}','{}',now());
+    INSERT INTO commerce_orders (id,customer_id,quote_id,request_key,request_hash,customer_email,shipping,subtotal,delivery,total,currency,status,expires_at,acceptance_status)
+      VALUES ('o2','u1','q2','key2','hash','fixture@example.test','{}',100,0,100,'NGN','paid',now(),'accepted');
+    INSERT INTO commerce_order_items (id,order_id,product_id,snapshot,quantity,unit_price,position)
+      VALUES ('i2','o2','p1','{"availability_mode":"supplier"}',1,100,0);
+  `)
+  await database.exec(sql.procurement)
+  assert.equal(await value("SELECT procurement_status FROM commerce_orders WHERE id='o2'"), 'pending')
+  assert.equal(await value("SELECT procurement_status FROM commerce_orders WHERE id='o1'"), null)
+  const event = "INSERT INTO commerce_procurement_events (order_id,sequence,request_key,actor_id,status,details) VALUES "
+  await database.exec(event + "('o2',1,'key1','u1','ordered','{}')")
+  await assert.rejects(database.exec(event + "('o2',2,'key1','u1','ordered','{}')"), /unique/)
+  const procurementGuard = sql.procurement_down.split(';')[0]
+  assert.equal(await value(procurementGuard), true)
   const guard = sql.downgrade.slice(0, sql.downgrade.indexOf(';'))
   assert.equal(await value(guard), true)
   await database.exec('CREATE SCHEMA empty_case; SET search_path TO empty_case;')
-  await database.exec(sql.baseline + sql.upgrade + sql.refunds)
+  await database.exec(sql.baseline + sql.upgrade + sql.refunds + sql.procurement)
+  assert.equal(await value(procurementGuard), false)
+  await database.exec(sql.procurement_down)
   assert.equal(await value(refundGuard), false)
   await database.exec(sql.refund_down)
   assert.equal(await value(guard), false)

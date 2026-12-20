@@ -1,6 +1,6 @@
 """A merchant decision never confirms payment or performs a refund."""
 from sqlalchemy import select
-from app.modules.orders.models.commerce import Order
+from app.modules.orders.models.commerce import Order, OrderItem
 from app.modules.orders.models.acceptance import OrderAcceptance
 from app.modules.orders.services.commerce_common import reject
 from app.modules.notifications.services.notifications import emit
@@ -24,6 +24,9 @@ async def decide(session, identifier, body, actor_id):
     order.acceptance_status = body.decision
     if body.decision == "declined":
         order.refund_status = "requested"
+    elif await session.scalar(select(OrderItem.id).where(
+            OrderItem.order_id == identifier, OrderItem.snapshot["availability_mode"].as_string() == "supplier").limit(1)):
+        order.procurement_status = "pending"
     session.add(OrderAcceptance(order_id=identifier, decision=body.decision, note=body.note, actor_id=actor_id))
     if order.customer_id:
         message = ("Your order has been accepted." if body.decision == "accepted" else

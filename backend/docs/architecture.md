@@ -96,9 +96,9 @@ define duplicate persistence models.
 | Variants | Independently stocked sellable combinations and variant SKUs integrated with checkout | Pending |
 | Gold pricing | Explicit purity configuration, fractional weights, audited manual rates, zero-default additions, approved selling-rate breakdown and private cost estimator | Implemented locally; see gold-pricing-v2.md |
 | Rate automation | Approved provider, reference-data intake/FX, freshness policy and automatic refresh execution | Pending |
-| Availability | Supplier-backed commitments versus physical stock; external-sale adjustment audit | Pending |
-| Orders | Acceptance/procurement separate from money and fulfilment states; inspection records | Pending |
-| Refunds | Provider capability verification, repayment evidence and reconciliation | Pending |
+| Availability | Supplier sourcing and physical stock | Implemented locally. External-sale adjustment audit pending |
+| Orders | Acceptance, procurement, inspection and packaging | Implemented locally. See [procurement](procurement.md) |
+| Refunds | Full sandbox card refunds and transfer follow-up | Implemented locally. See [refunds](refunds.md) for verification gaps |
 | Reliability | Real PostgreSQL concurrency, query plans, provider retries, quotas, recovery and load thresholds | Pending |
 | Frontend/deployment | Contract generation, gradual UI integration, migration and deployment | Separate phase |
 

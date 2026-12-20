@@ -108,6 +108,7 @@ async def order_data(session, order, admin=False):
         decision = await session.scalar(select(OrderAcceptance).where(OrderAcceptance.order_id == order.id))
         data["acceptance"] = AcceptanceData.model_validate(decision, from_attributes=True) if decision else None
         from app.modules.orders.services.order_images import admin_item_images
+        data["procurement_status"] = getattr(order, "procurement_status", None)
         data["items"] = await admin_item_images(session, items)
         data["fulfilment_history"] = [AdminTransitionData.model_validate(row, from_attributes=True) for row in transitions]
         audit = (await session.scalars(select(PaymentAudit).where(PaymentAudit.order_id == order.id)

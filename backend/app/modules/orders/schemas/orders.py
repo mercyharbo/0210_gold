@@ -3,6 +3,7 @@ from typing import Literal
 from pydantic import Field
 from app.modules.orders.schemas.acceptance import AcceptanceData, AcceptanceStatus
 from app.modules.payments.schemas.refunds import RefundStatus
+from app.modules.fulfilment.schemas.procurement import Stage
 from app.modules.checkout.schemas.checkout import Naira, LineData, ShippingBody, StrictBody
 from app.modules.fulfilment.schemas.operations import AdminTransitionData, FulfilmentStatus, TransitionData
 
@@ -56,6 +57,7 @@ class AdminOrderItem(LineData):
 
 
 class AdminOrderData(OrderData):
+    procurement_status: Stage | None = Field(None, description="Internal supplier progress. Null if no workflow applies. Packaging is required before supplier dispatch to the customer.")
     acceptance: AcceptanceData | None = Field(None, description="Private actor, supplier note and decision timestamp; null before decision or for legacy orders.")
     items: list[AdminOrderItem]
     fulfilment_history: list[AdminTransitionData]

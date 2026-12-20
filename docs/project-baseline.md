@@ -1,5 +1,11 @@
 # FM LUXE project baseline
 
+## Supplier procurement and inspection — backend checkpoint
+
+Migration `0016_procurement` adds [staff procurement records](../backend/docs/procurement.md) for accepted supplier and mixed orders. Each shipment requires inspection of every supplier piece against the purchase snapshot and a packaging record before dispatch. A failed check holds the order until a complete reinspection passes. Staff record payments made externally. The backend sends no supplier payments. Existing accepted supplier orders awaiting dispatch start pending.
+
+The isolated backend suite, PostgreSQL WASM migration check and backend package build passed. Remote migration, deployment and real concurrency remain unverified. Website integration stays deferred.
+
 ## Declined order refunds — backend checkpoint
 
 Migration `0015_order_refunds` adds [full sandbox card refunds and reconciliation](../backend/docs/refunds.md). Declines open a case. Existing administrators need an explicit refund grant. NGN bank transfers stay open for independent repayment verification. The original payment remains recorded and delivery stays blocked. No website integration, production activation or manual completion is included.

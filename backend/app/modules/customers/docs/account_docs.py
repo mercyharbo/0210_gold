@@ -29,6 +29,7 @@ ACCOUNT_MESSAGES = {
     "listAdminCustomers": "Customers loaded.",
     "getAdminCustomer": "Customer loaded.",
     "transitionOrderFulfilment": "Order delivery status updated.",
+    "bulkTransitionOrderFulfilment": "Order delivery statuses updated.",
     "getCategoryPreferences": "Shopping preferences loaded.",
     "replaceCategoryPreferences": "Shopping preferences saved.",
     "listOwnedOrderHistory": "Order history loaded.",

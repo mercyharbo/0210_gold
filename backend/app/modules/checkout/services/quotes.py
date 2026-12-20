@@ -53,6 +53,8 @@ async def price_cart(session, body: QuoteBody, products=None):
                       "unit_price": str(unit), "line_total": str(unit * line.quantity)})
         if selected:
             lines[-1].update(gold_option_id=selected.id, weight_grams=format(grams, "f"))
+        elif product.availability_mode == "supplier" and chosen_karat and product.gold_weight_grams:
+            lines[-1]["weight_grams"] = format(product.gold_weight_grams, "f")
         if getattr(price, "breakdown", None) is not None:
             lines[-1]["price_breakdown"] = price.breakdown.model_dump(mode="json")
         metadata = rates.details.get(getattr(price, "karat", None))

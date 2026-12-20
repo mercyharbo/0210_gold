@@ -231,6 +231,11 @@ code and request-ID diagnostics and return documented, sanitized messages.
 
 ## Supplier sourcing and merchant acceptance
 
+Migration `0016_procurement` adds [procurement and receipt inspection](docs/procurement.md).
+Grant orders.manage_procurement explicitly to authorised staff. Supplier orders
+require a passing inspection and packaging record before customer dispatch.
+Review pending orders after migration and record actual completed steps.
+
 See [supplier availability and order acceptance](docs/supplier-availability.md) for migration
 `0014_supplier_acceptance`, sourcing fields, the acceptance queue/API, permission and
 CSRF requirements, immutable payment records and local verification commands. New

@@ -58,11 +58,11 @@ def add_account_examples(schema):
         "getAdminCustomerMetrics": (None, {"total_customers": 128, "new_customers": 12,
                                            "paying_customers": 68, "repeat_buyers": 24}),
         "getAdminCustomer": (None, CUSTOMER),
-        "transitionOrderFulfilment": ({"status": "processing"}, {**admin_order, "status": "paid", "fulfilment_status": "processing",
+        "transitionOrderFulfilment": ({"status": "processing"}, {**admin_order, "status": "paid", "acceptance_status": "accepted", "fulfilment_status": "processing",
             "fulfilment_history": [{"status": "processing", "carrier": None, "tracking_reference": None,
                                     "created_at": "2026-12-04T12:00:00Z", "actor_id": "admin_example"}]}),
         "bulkTransitionOrderFulfilment": ({"order_ids": [ID], "status": "processing"},
-            [{**admin_order, "status": "paid", "fulfilment_status": "processing"}]),
+            [{**admin_order, "status": "paid", "acceptance_status": "accepted", "fulfilment_status": "processing"}]),
     }
     for role in ("Customer", "Admin"):
         examples[f"list{role}Notifications"] = (None, page(NOTIFICATION))
@@ -73,6 +73,10 @@ def add_account_examples(schema):
             identifier = operation.get("operationId")
             if identifier not in examples:
                 continue
+            if identifier in {"transitionOrderFulfilment", "bulkTransitionOrderFulfilment"}:
+                operation["description"] += (
+                    " Shipping requires packaged status on every supplier order. "
+                    "409 PROCUREMENT_INCOMPLETE blocks the entire batch if any supplier order is unready.")
             body, data = examples[identifier]
             if body is not None:
                 operation["requestBody"]["content"]["application/json"]["example"] = deepcopy(body)

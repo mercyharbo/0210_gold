@@ -22,6 +22,8 @@ async def transition(session, identifiers, body, actor_id):
         if row.fulfilment_status == body.status:
             if body.status == "shipped" and (row.carrier != body.carrier or row.tracking_reference != body.tracking_reference):
                 reject("TRACKING_CONFLICT", "The repeated shipping transition has different tracking details.")
+        elif body.status == "shipped" and row.procurement_status not in (None, "packaged"):
+            reject("PROCUREMENT_INCOMPLETE", "Inspect and package all supplier pieces before dispatch.")
         elif NEXT.get(row.fulfilment_status) != body.status:
             reject("INVALID_FULFILMENT_TRANSITION", "Fulfilment must move forward one step at a time.")
     for row in rows:

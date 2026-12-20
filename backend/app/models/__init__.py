@@ -9,6 +9,7 @@ from app.modules.orders.models.commerce import Quote, Order, OrderItem, Reservat
 from app.modules.payments.models.payments import PaymentAttempt, PaymentAudit, WebhookEvent
 from app.modules.customers.models.account import Address, Wishlist, Review, Notification
 from app.modules.fulfilment.models.fulfilment import FulfilmentTransition
+from app.modules.fulfilment.models.procurement import ProcurementEvent
 
 __all__ = ["Profile", "ProfilePermission", "Banner", "Category", "CategoryPreference", "GoldRate", "GoldOption", "Product", "ProductOption", "StoreSettings", "Media", "MediaLink"]
 

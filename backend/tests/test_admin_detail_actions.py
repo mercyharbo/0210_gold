@@ -90,7 +90,7 @@ def test_action_endpoints_keep_cookie_csrf_and_unauthenticated_boundaries(api):
 
 @pytest.mark.asyncio
 async def test_fulfilment_requires_paid_forward_steps_and_identical_retries(monkeypatch):
-    row = SimpleNamespace(id=ORDER["id"], status="paid", acceptance_status="accepted", fulfilment_status="unfulfilled", customer_id=None,
+    row = SimpleNamespace(id=ORDER["id"], status="paid", acceptance_status="accepted", procurement_status=None, fulfilment_status="unfulfilled", customer_id=None,
                           carrier=None, tracking_reference=None)
     records = []
     session = SimpleNamespace(scalars=AsyncMock(return_value=SimpleNamespace(all=lambda: [row])),
@@ -146,7 +146,7 @@ async def test_concurrent_identical_delivery_actions_share_one_record_under_mock
     # Models transaction locking, not real PostgreSQL isolation or load behavior.
     lock = asyncio.Lock()
     records = []
-    row = SimpleNamespace(id=ORDER["id"], status="paid", acceptance_status="accepted", fulfilment_status="unfulfilled",
+    row = SimpleNamespace(id=ORDER["id"], status="paid", acceptance_status="accepted", procurement_status=None, fulfilment_status="unfulfilled",
                           customer_id=None, carrier=None, tracking_reference=None)
 
     class Session:

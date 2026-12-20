@@ -81,4 +81,5 @@ async def fulfil(identifier: UUID, body: TransitionBody, session: Session, admin
 @router.post("/admin/orders/bulk-fulfilment-transitions", response_model=ApiSuccess[list[AdminOrderData]], operation_id="bulkTransitionOrderFulfilment",
     responses={**ERRORS, 409: FULFILMENT_CONFLICT}, summary="Advance up to 100 paid orders atomically", description=ADMIN + "JSON unique order_ids plus transition status/tracking. Validates every order before updates; one missing/invalid order fails the entire batch. New orders must be accepted first (409 ORDER_NOT_ACCEPTED); pre-migration not_required orders retain their workflow. No payment confirmation or restocking through this interface.")
 async def bulk_fulfil(body: BulkTransition, session: Session, admin: Allowed("orders.manage_delivery")):
-    return ApiSuccess(status=200, data=await transition(session, [str(value) for value in body.order_ids], body, admin.id))
+    return ApiSuccess(status=200, message=ACCOUNT_MESSAGES["bulkTransitionOrderFulfilment"],
+                      data=await transition(session, [str(value) for value in body.order_ids], body, admin.id))
