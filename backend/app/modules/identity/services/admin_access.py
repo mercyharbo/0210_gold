@@ -1,6 +1,7 @@
 from sqlalchemy import delete, func, or_, select
 
 from app.core.errors import AppError
+from app.core.logging import get_logger
 from app.core.permissions import ALL_PERMISSIONS, ordered
 from app.modules.identity.models.profile import Profile, ProfilePermission
 from app.modules.identity.schemas.admin_access import AccessBody, AdminUser
@@ -51,7 +52,10 @@ async def update_access(session, actor: Profile, user_id: str, body: AccessBody)
     Every profile was created from a verified identity (see bootstrap_profile), so promotion needs no
     separate verification check. Self and super-admin edits are refused to prevent lockouts.
     """
-    profile = await session.scalar(select(Profile).where(Profile.id == user_id).with_for_update())
+    if actor.role != "super_admin":
+        raise AppError(code="ACCESS_CHANGE_FORBIDDEN", message="Only a super administrator can change access.", status_code=403)
+    profile = await session.scalar(select(Profile).where(Profile.id == user_id).with_for_update()
+                                   .execution_options(populate_existing=True))
     if not profile:
         raise AppError(code="USER_NOT_FOUND", message="User was not found.", status_code=404)
     if profile.id == actor.id:
@@ -61,8 +65,11 @@ async def update_access(session, actor: Profile, user_id: str, body: AccessBody)
                        status_code=403)
 
     await session.execute(delete(ProfilePermission).where(ProfilePermission.profile_id == profile.id))
+    previous = profile.role
     profile.role = body.role
     for permission in body.permissions:
         session.add(ProfilePermission(profile_id=profile.id, permission=permission))
     await session.commit()
+    get_logger(__name__).info("security access_changed previous_role=%s role=%s permission_count=%d",
+                              previous, body.role, len(body.permissions))
     return user_data(profile, set(body.permissions))

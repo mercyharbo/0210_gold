@@ -1,5 +1,11 @@
 # FM LUXE project baseline
 
+## B03 security and abuse prevention — 2026-12-20
+
+The [six-milestone backend tracker](../backend/docs/architecture.md#backend-milestone-tracker) supersedes earlier task counts. B03 is implemented locally. Five milestones remain open (B01, B02, B04, B05 and B06).
+
+[Security setup](../backend/docs/security.md) requires migration `0018_auth_limits` and the updated backend dependencies. Local checks cover account throttling, API limits, session revocation, access control, image validation and logging. Deployed proxy budgets, provider and storage behaviour and production migration remain B05/B06 checks.
+
 ## Backend reliability — 2026-12-20
 
 [Local PostgreSQL checks](../backend/docs/reliability.md) now cover concurrent checkouts, offline competition, balance collection races, duplicate signed events, rollback and retry, and connection exhaustion. The API defaults to a five-connection pool per worker with zero overflow and a five-second wait. The isolated suite passed 408 tests with three live checks skipped. Production capacity, deployment and real provider delivery remain unverified.

@@ -32,9 +32,9 @@ SESSION_EXAMPLE = {"success": True, "status": 200, "data": {
     "expires_at": "2026-11-29T10:00:00Z"}, "message": None}
 
 
-def success_example(data: dict):
+def success_example(data: dict, message: str | None = None):
     return {200: {"content": {"application/json": {"example": {
-        "success": True, "status": 200, "data": data, "message": None}}}}}
+        "success": True, "status": 200, "data": data, "message": message}}}}}
 
 
 def add_authentication_docs(schema: dict) -> dict:

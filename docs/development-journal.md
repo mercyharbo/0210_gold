@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-20 — B03 security and abuse prevention
+
+- Added shared PostgreSQL counters for six credential actions, worker-local peer limits, a 1 MiB JSON read cap, private response headers, safe denial logging and a second local session check after provider lookup. Retained the signed payment callback's independent size and replay controls. Added a super administrator service check for grant changes.
+- Added original-uploader enforcement, conditional reads and complete single-frame decoding up to 16 megapixels. Updated API messages, examples, tests, dependency requirements and the [security guide](../backend/docs/security.md). No website changes.
+- Isolated PostgreSQL checks verified migration upgrade and downgrade, concurrent attempts and session revocation. Earlier runs identified a log capture issue, two cache header regressions and an obsolete banner mock. After correction, 421 passed, three opt-in live checks skipped and one existing Starlette deprecation warning remained. After aligning authentication messages and examples, 33 focused checks passed. Package build, dependency check and Alembic head check passed.
+- No deployment, production migration, hosted identity/storage verification or live payments. Thresholds are initial defaults. Shared proxy traffic and decoder resource use need measurement in B05. Live service verification remains in B06.
+
 ## 2026-12-20 — Checkout reliability and recovery
 
 - Added validated per-worker database pool settings and a disposable loopback PostgreSQL runner. Test modules receive isolated schemas and explicit fixture permissions. Aligned lost-key payment tests with documented recovery of the same provider attempt and compared session expiry by instant across time zones.

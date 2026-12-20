@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock
 from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 from pydantic import ValidationError
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session as DatabaseSession
@@ -121,8 +122,14 @@ def test_upload_limits_completion_and_swagger_examples(banners, monkeypatch):
     assert response.status_code == 201 and response.json()["message"] == "Image upload authorized."
     assert client.post("/v1/admin/media/uploads", json={"kind": "product", "content_type": "image/webp", "size": 8 * 1024 * 1024}).status_code == 422
     assert client.post("/v1/admin/media/uploads", json={"kind": "banner", "content_type": "image/webp", "size": 8 * 1024 * 1024 + 1}).status_code == 422
-    storage.side_effect = [{"ContentLength": 8 * 1024 * 1024, "ContentType": "image/webp", "ETag": "fixture"},
-                           {"Body": BytesIO(b"RIFF0000WEBP" + b"0" * 20)}, {}, {}]
+    image = BytesIO()
+    Image.new("RGB", (8, 8)).save(image, format="WEBP")
+    size = image.tell()
+    image.seek(0)
+    storage.reset_mock()
+    response = client.post("/v1/admin/media/uploads", json={"kind": "banner", "content_type": "image/webp", "size": size})
+    storage.side_effect = [{"ContentLength": size, "ContentType": "image/webp", "ETag": "fixture"},
+                           {"Body": image}, {}, {}]
     identifier = response.json()["data"]["media_id"]
     complete = client.post(f"/v1/admin/media/{identifier}/complete")
     assert complete.status_code == 200 and complete.json()["message"] == "Image uploaded and validated."

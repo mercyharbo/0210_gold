@@ -26,11 +26,11 @@ async def upload(body: UploadBody, admin: Profile = Depends(media_writer),
 
 
 @router.post("/{identifier}/complete", response_model=ApiSuccess[MediaData], operation_id="completeImageUpload",
-             dependencies=[Depends(media_writer)], summary="Validate and finalize an upload",
-             description="Admin/super_admin only. Cookie writes require trusted Origin and X-CSRF-Token. Requires create or edit for the stored image kind. UUID identifier, no body. Validates object size, content type and file signature; copies to an immutable public key. Idempotent retries return the existing final image. Invalid files return 422 and cannot be attached; missing media returns 404; unavailable storage returns 503.", responses=completion_response)
-async def complete(identifier: UUID, granted: frozenset[str] = Depends(admin_permissions),
+             summary="Validate and finalize an upload",
+             description="Admin/super_admin only. Cookie writes require trusted Origin and X-CSRF-Token. Requires create or edit for the stored image kind. UUID identifier, no body. Only the original uploader can complete it. Validates size, type and full decoding of a single image up to 16 megapixels before copying to an immutable key. Idempotent retries return the existing final image. Invalid files return 422 and cannot be attached; missing media returns 404; unavailable storage returns 503.", responses=completion_response)
+async def complete(identifier: UUID, admin: Profile = Depends(media_writer), granted: frozenset[str] = Depends(admin_permissions),
                    session: AsyncSession = Depends(get_db_session)):
-    return ApiSuccess(status=200, message="Image uploaded and validated.", data=await complete_upload(session, str(identifier), granted))
+    return ApiSuccess(status=200, message="Image uploaded and validated.", data=await complete_upload(session, str(identifier), granted, admin.id))
 
 
 @router.delete("/{identifier}", response_model=ApiSuccess[Deleted], operation_id="deleteManagedImage",

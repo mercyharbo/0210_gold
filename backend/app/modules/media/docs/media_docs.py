@@ -13,6 +13,11 @@ completion_response = {200: {"model": ApiSuccess[MediaData], "description": "Ima
         "message": "Image uploaded and validated.", "data": {"media_id": ID,
             "url": "https://storage.example.com/catalog-images/banner/example.webp"}}}}}}
 
+completion_response[403] = catalog_failure(403, "FORBIDDEN", "Only the original uploader can complete this upload.")
+completion_response[422] = catalog_failure(422, "INVALID_IMAGE", "Upload a valid single image of at most 16 megapixels.",
+                                           {"file": ["Upload a valid single image of at most 16 megapixels."]})
+completion_response[422]["description"] += " Invalid identifiers return VALIDATION_ERROR."
+
 MEDIA_ERRORS = {
     401: catalog_failure(401, "UNAUTHENTICATED", "Sign in to continue."),
     403: catalog_failure(403, "FORBIDDEN", "Administrator access is required."),

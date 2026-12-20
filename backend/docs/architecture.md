@@ -67,8 +67,9 @@ define duplicate persistence models.
 
 - Brand: 0210 Gold. Fashion expansion is a design requirement; launch merchandise
   remains jewellery until real fashion products are introduced.
-- Full payment only. Deposits, instalments, pay on delivery, wallets and customer
-  stored balances are deferred.
+- Website checkout takes full payment only. Staff may record offline deposits
+  and later collections. Website instalments, pay on delivery, wallets and
+  customer stored balances remain deferred.
 - Published supplier-backed selections can be purchased before acceptance.
   Future availability must distinguish owned stock from supplier-backed sourcing.
   Do not claim supplier-backed listings are physical stock or unlimited inventory.
@@ -87,7 +88,20 @@ define duplicate persistence models.
 - Existing records were described as test data. That is not authorization to
   delete remote records, reset identities or discard migration history.
 
-## Remaining implementation checkpoints
+## Backend milestone tracker
+
+Use these six identifiers when reporting progress. Subtasks stay within their milestone. Deployment and website integration require separate authorization.
+
+| ID | Scope | Status |
+| --- | --- | --- |
+| B01 | Independent product variants, stock, SKUs and checkout | Pending |
+| B02 | Approved gold rate provider, freshness and automatic updates | Pending |
+| B03 | [Security and abuse prevention](security.md) | Implemented locally |
+| B04 | Transactional notifications and retry history | Pending |
+| B05 | Performance, background jobs, operational monitoring, backups and sustained load | Pending |
+| B06 | Final backend verification, deployed provider checks, contracts and launch readiness | Pending |
+
+## Implementation details
 
 | Checkpoint | Required work | Current status |
 | --- | --- | --- |
@@ -96,10 +110,10 @@ define duplicate persistence models.
 | Variants | Independently stocked sellable combinations and variant SKUs integrated with checkout | Pending |
 | Gold pricing | Explicit purity configuration, fractional weights, audited manual rates, zero-default additions, approved selling-rate breakdown and private cost estimator | Implemented locally; see gold-pricing-v2.md |
 | Rate automation | Approved provider, reference-data intake/FX, freshness policy and automatic refresh execution | Pending |
-| Availability | Supplier sourcing and physical stock | Implemented locally. External-sale adjustment audit pending |
+| Availability | Supplier sourcing and physical stock | Implemented locally, including [external sales and adjustments](inventory.md) |
 | Orders | Acceptance, procurement, inspection and packaging | Implemented locally. See [procurement](procurement.md) |
 | Refunds | Full sandbox card refunds and transfer follow-up | Implemented locally. See [refunds](refunds.md) for verification gaps |
-| Reliability | Real PostgreSQL concurrency, query plans, provider retries, quotas, recovery and load thresholds | Pending |
+| Reliability | [PostgreSQL concurrency and recovery](reliability.md) | Local checks passed. Operational limits and deployment verification remain under B05 and B06. |
 | Frontend/deployment | Contract generation, gradual UI integration, migration and deployment | Separate phase |
 
 Before activating new price rules, confirm actual supplier rate/cost inputs,

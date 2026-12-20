@@ -9,7 +9,8 @@ from app.modules.media.models.media import Media, MediaLink
 from app.modules.media.schemas.media import UploadBody
 from app.modules.catalog.services.catalog import fail
 from app.modules.identity.services.identity import ensure_permission
-from app.integrations.storage import is_image, public_url, storage_call
+from app.integrations.storage import public_url, storage_call
+from app.modules.media.services.image_validation import validate_upload
 
 
 UPLOAD_MODULES = {"product": "products", "category": "categories", "banner": "hero_banners"}
@@ -44,21 +45,20 @@ async def begin_upload(session: AsyncSession, owner_id: str, body: UploadBody):
     return {"media_id": media.id, "upload_url": url, "headers": {"Content-Type": body.content_type}, "expires_in": 300}
 
 
-async def complete_upload(session: AsyncSession, identifier: str, granted: frozenset[str]):
+async def complete_upload(session: AsyncSession, identifier: str, granted: frozenset[str], owner_id: str):
     media = await session.scalar(select(Media).where(Media.id == identifier).with_for_update())
     if not media:
         fail("NOT_FOUND", "Upload was not found.", 404)
     require_media_kind(media.kind, granted)
     bucket = get_settings().catalog_bucket
+    if media.owner_id != owner_id:
+        fail("FORBIDDEN", "Only the original uploader can complete this upload.", 403)
     if not media.complete:
         head = await storage_call("head_object", Bucket=bucket, Key=pending_key(media))
         if head["ContentLength"] != media.size or head.get("ContentType") != media.content_type:
             fail("INVALID_IMAGE", "Uploaded file does not match its declared size or type.", field="file")
-        response = await storage_call("get_object", Bucket=bucket, Key=pending_key(media), Range="bytes=0-31")
-        header = response["Body"].read(32)
-        response["Body"].close()
-        if not is_image(header, media.content_type):
-            fail("INVALID_IMAGE", "The file is not a supported image.", field="file")
+        staged = await storage_call("get_object", Bucket=bucket, Key=pending_key(media), IfMatch=head["ETag"])
+        await validate_upload(staged["Body"], media)
         # Copy to an immutable final key. Replaying the temporary PUT cannot alter a published image.
         await storage_call("copy_object", Bucket=bucket, Key=media.object_key,
                            CopySource={"Bucket": bucket, "Key": pending_key(media)},

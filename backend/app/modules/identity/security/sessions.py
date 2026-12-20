@@ -2,7 +2,7 @@ import secrets
 from datetime import datetime, timedelta
 
 from fastapi import Request, Response
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.identity.security.cookies import SESSION_COOKIE, clear_cookie, decrypt, digest, encrypt, now, set_cookie
@@ -57,6 +57,11 @@ async def resolve(request: Request, db: AsyncSession) -> tuple[AuthSession, neon
             await db.delete(record)
             await db.commit()
         raise
+    # A logout or password reset can revoke the row while Neon is responding.
+    record = await db.scalar(select(AuthSession).where(AuthSession.token_hash == digest(raw))
+                             .with_for_update().execution_options(populate_existing=True))
+    if not record or record.subject != user.id or min(record.expires_at, provider_expiry) <= now():
+        raise AppError(code="INVALID_SESSION", message="Your session is invalid or expired. Sign in again.", status_code=401)
     # Never extend the absolute backend expiry, even when Neon renews its session.
     record.expires_at = min(record.expires_at, provider_expiry)
     record.provider_credentials = encrypt(result.cookies)

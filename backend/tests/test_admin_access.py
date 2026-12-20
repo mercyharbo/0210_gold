@@ -172,5 +172,5 @@ async def test_media_actions_check_the_stored_kind_before_storage():
     session = SimpleNamespace(scalar=AsyncMock(return_value=SimpleNamespace(kind="product")))
     for action in (complete_upload, delete_media):
         with pytest.raises(AppError) as error:
-            await action(session, "image", granted)
+            await action(session, "image", granted, **({"owner_id": "staff"} if action is complete_upload else {}))
         assert error.value.code == "FORBIDDEN"

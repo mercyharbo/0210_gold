@@ -73,7 +73,7 @@ def validate_csrf(request: Request):
     validate_origin(request)
     cookie = request.cookies.get(CSRF_COOKIE, "")
     header = request.headers.get("x-csrf-token", "")
-    if cookie and header and secrets.compare_digest(cookie, header):
+    if cookie and header and cookie.isascii() and header.isascii() and secrets.compare_digest(cookie, header):
         try:
             payload = decrypt(cookie, ttl=3600)
             if payload.get("binding") == digest(request.cookies.get(SESSION_COOKIE, "")):

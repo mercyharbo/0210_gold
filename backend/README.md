@@ -1,5 +1,7 @@
 # 0210 Gold API
 
+For [B03 security and abuse prevention](docs/security.md), install updated dependencies and migrate through `0018_auth_limits` before deploying. Review proxy address handling and image codec support.
+
 See [commerce reliability](docs/reliability.md) for local PostgreSQL tests and the per-worker connection budget. Defaults are five connections, zero overflow and a five-second pool wait.
 
 The backend now uses business modules under `app/modules/`, with provider adapters

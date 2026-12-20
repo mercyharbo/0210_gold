@@ -23,7 +23,10 @@ def auth_settings(monkeypatch):
 
 
 @pytest.fixture
-async def auth_client(auth_settings):
+async def auth_client(auth_settings, monkeypatch):
+    from unittest.mock import AsyncMock
+    from app.modules.identity.security import throttle
+    monkeypatch.setattr(throttle, "check_attempt", AsyncMock())
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         yield client
 
