@@ -1,5 +1,7 @@
 # 0210 Gold API
 
+See [commerce reliability](docs/reliability.md) for local PostgreSQL tests and the per-worker connection budget. Defaults are five connections, zero overflow and a five-second pool wait.
+
 The backend now uses business modules under `app/modules/`, with provider adapters
 under `app/integrations/`. See [architecture and refactor status](docs/architecture.md)
 for the actual directory layout, dependency rules, confirmed launch decisions and

@@ -6,9 +6,9 @@ from app.main import app
 from app.integrations import bachs_provider
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="module")
 def commerce_database():
-    if os.getenv("RUN_COMMERCE_DB_TESTS") != "1":
+    if os.getenv("RUN_COMMERCE_DB_TESTS") not in {"1", "local"}:
         pytest.skip("Set RUN_COMMERCE_DB_TESTS=1 for isolated PostgreSQL commerce verification")
     harness = CommerceHarness()
     try:

@@ -1,5 +1,9 @@
 # FM LUXE project baseline
 
+## Backend reliability — 2026-12-20
+
+[Local PostgreSQL checks](../backend/docs/reliability.md) now cover concurrent checkouts, offline competition, balance collection races, duplicate signed events, rollback and retry, and connection exhaustion. The API defaults to a five-connection pool per worker with zero overflow and a five-second wait. The isolated suite passed 408 tests with three live checks skipped. Production capacity, deployment and real provider delivery remain unverified.
+
 ## External sales and inventory — 2026-12-20
 
 Migration `0017_external_sales` adds [offline and social sales](../backend/docs/inventory.md), deposit balances, stock movements and channel collections. Record each owned selection once when the first funds arrive. Balance payments leave inventory unchanged. Staff receipts are independent of Bachs website payments. Supplier products are excluded from low-stock counts. Website integration, live migration and simultaneous multi-connection testing remain pending.

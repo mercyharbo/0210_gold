@@ -26,12 +26,15 @@ def event(attempt, total, **changes):
         'created_at': '2026-11-13T12:00:00Z', 'environment': 'sandbox', 'data': data}
 
 
-def deliver(commerce, payload, status=200):
+def signed_request(payload):
     raw = json.dumps(payload, separators=(',', ':')).encode()
     timestamp = str(int(time.time()))
     signature = hmac.new(b'whsec_fixture', timestamp.encode() + b'.' + raw, hashlib.sha256).hexdigest()
-    return commerce.call('POST', 'webhooks/bachs', raw=raw, status=status,
-        headers={'X-Bachs-Signature-V2': f't={timestamp},v1={signature}', 'Content-Type': 'application/json'})
+    return dict(raw=raw, headers={'X-Bachs-Signature-V2': f't={timestamp},v1={signature}', 'Content-Type': 'application/json'})
+
+
+def deliver(commerce, payload, status=200):
+    return commerce.call('POST', 'webhooks/bachs', status=status, **signed_request(payload))
 
 
 def test_payment_initiation_reuses_exact_provider_request(commerce, monkeypatch):
@@ -45,7 +48,8 @@ def test_payment_initiation_reuses_exact_provider_request(commerce, monkeypatch)
     _, attempt = start(commerce, order, key)
     assert start(commerce, order, key)[1]['id'] == attempt['id']
     assert len(calls) == 1 and calls[0][0]['pricing'] == {'currency': 'NGN', 'amount': order['total']}
-    start(commerce, order, status=409)
+    assert start(commerce, order)[1]['id'] == attempt['id']
+    assert len(calls) == 1
     commerce.activate(commerce.other)
     start(commerce, order, status=404)
 
@@ -60,9 +64,10 @@ def test_uncertain_response_recovers_with_original_provider_key(commerce, monkey
     monkeypatch.setattr(bachs_provider, 'create_session', uncertain)
     order, key = commerce.order(), str(uuid4())
     start(commerce, order, key, status=503)
-    start(commerce, order, status=409)
-    assert start(commerce, order, key)[1]['status'] == 'pending'
-    assert calls[0] == calls[1]
+    recovered = start(commerce, order)[1]
+    assert recovered['status'] == 'pending'
+    assert start(commerce, order, key)[1]['id'] == recovered['id']
+    assert len(calls) == 2 and calls[0] == calls[1]
 
 
 def test_signed_success_deduplicates_and_preserves_success(commerce):

@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-20 — Checkout reliability and recovery
+
+- Added validated per-worker database pool settings and a disposable loopback PostgreSQL runner. Test modules receive isolated schemas and explicit fixture permissions. Aligned lost-key payment tests with documented recovery of the same provider attempt and compared session expiry by instant across time zones.
+- Initial integrated runs exposed outdated payment expectations, missing local database configuration, time-zone formatting differences and shared catalogue fixtures. After correcting the harness and tests, 408 passed, three live checks skipped and one warning remained. The backend wheel built successfully. The temporary server stopped after testing.
+- Verified three holds across twelve competing orders, one hold on repeated submission, one winner between staff and website orders, one final balance receipt across six submissions and one stock deduction across eight signed deliveries. An injected error after flushing stock rolled back the transaction. Pool saturation returned a safe 503 and the same checkout key succeeded after recovery.
+- Local PostgreSQL 17 and simulated Bachs only. No remote changes, live payments, website integration, sustained traffic benchmark or deployment. See [operating limits and test instructions](../backend/docs/reliability.md).
+
 ## 2026-12-20 — External sales and stock controls
 
 - Added seven staff inventory operations, explicit permissions, sale and receipt references, retry protection, deposit balances, full returns and cancellations, signed stock changes, threshold alerts and gross collection totals by Lagos date. External receipts cannot settle website orders. Closing a sale sends no money.

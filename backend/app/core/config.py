@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     api_v1_prefix: str = "/v1"
     database_url: str | None = None
     database_url_unpooled: str | None = None
+    db_pool_size: int = Field(default=5, ge=1, le=100)
+    db_max_overflow: int = Field(default=0, ge=0, le=100)
+    db_pool_timeout_seconds: int = Field(default=5, ge=1, le=60)
     cors_origins: str = "http://localhost:4000"
     log_level: str = "INFO"
     neon_auth_base_url: str | None = None
