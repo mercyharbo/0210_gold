@@ -8,6 +8,7 @@ from app.modules.pricing.services.pricing import calculate_price
 from app.integrations.storage import public_url
 from app.modules.catalog.schemas.catalog_filters import ProductFilters
 from app.modules.catalog.services.catalog_filters import product_query, product_ordering
+from app.modules.catalog.services.variants import read_variants, variant_price
 from app.modules.catalog.services.gold_options import read_options
 from app.modules.catalog.services.product_content import apply_content, content_maps
 from app.modules.pricing.services.rate_reads import load_rates
@@ -35,6 +36,7 @@ async def product_data(session, products, *, public=True):
         Category.id.in_({product.category_id for product in products})))).all()}
     rates = await load_rates(session)
     gold = await read_options(session, [product.id for product in products if product.uses_gold_options])
+    variants = await read_variants(session, products)
     items = []
     guides, related = await content_maps(session, products, public=public)
     for product in products:
@@ -48,6 +50,7 @@ async def product_data(session, products, *, public=True):
         data["category"] = {"name": category_row.name, "slug": category_row.slug}
         choices = [row for row in gold if row.product_id == product.id]
         data["gold_options"] = [{key: value for key, value in vars(row).items() if key != "product_id"} for row in choices]
-        data["display_price"] = calculate_price(product, rates, data["gold_karats"], gold_options=choices)
+        data["variants"] = variants[product.id]
+        data["display_price"] = variant_price(data["variants"]) if product.variant_revision else calculate_price(product, rates, data["gold_karats"], gold_options=choices)
         items.append(ProductData.model_validate(data))
     return items

@@ -41,14 +41,16 @@ async def listing(session, customer_id, page, page_size):
         images.setdefault(link.product_id, (public_url(image.object_key), link.alt))
     items = []
     from app.modules.catalog.services.gold_options import read_options
+    from app.modules.catalog.services.variants import read_variants, variant_price
+    variants = await read_variants(session, products.values())
     gold = await read_options(session, [row.id for row in products.values() if row.uses_gold_options])
     for row in rows:
         product = products[row.product_id]
-        price = calculate_price(product, rates, [option.value for option in options if option.product_id == product.id],
+        price = variant_price(variants[product.id]) if product.variant_revision else calculate_price(product, rates, [option.value for option in options if option.product_id == product.id],
             gold_options=[option for option in gold if option.product_id == product.id])
         image_url, image_alt = images.get(product.id, (None, None))
         items.append({"product_id": product.id, "name": product.name, "slug": product.slug,
             "display_price": price, "image_url": image_url, "image_alt": image_alt,
             "available": product.status == "active" and categories[product.category_id].is_active and
-                product.stock > 0 and price.available, "created_at": row.created_at})
+                (product.supplier_available if product.availability_mode == "supplier" else product.stock > 0) and price.available, "created_at": row.created_at})
     return {**meta, "items": items}

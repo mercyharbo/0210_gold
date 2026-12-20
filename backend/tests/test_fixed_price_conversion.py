@@ -96,6 +96,7 @@ def test_pricing_conflict_examples_match_error_contract():
     from app.modules.catalog.docs.product_messages import product_update_responses
     from app.schemas.envelope import ApiFailure
     examples = product_update_responses()[409]["content"]["application/json"]["examples"]
-    for example in examples.values():
+    for name, example in examples.items():
         parsed = ApiFailure.model_validate(example["value"])
-        assert parsed.status == 409 and "uses_gold_options" in parsed.error.field_errors
+        field = "variant_revision" if name == "variantRevision" else "uses_gold_options"
+        assert parsed.status == 409 and field in parsed.error.field_errors

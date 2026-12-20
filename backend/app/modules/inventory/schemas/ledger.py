@@ -42,6 +42,7 @@ class CloseBody(StrictBody):
 
 
 class Adjustment(StrictBody):
+    variant_id: UUID | None = Field(None, description="Required for a product with independent size or colour stock.")
     product_id: UUID
     gold_option_id: UUID | None = None
     kind: Literal["receipt", "correction"]
@@ -56,6 +57,7 @@ class Adjustment(StrictBody):
 
 
 class Selection(StrictBody):
+    variant_sku: str | None = None
     name: str
     sku: str | None
     availability_mode: Literal["owned_stock", "supplier"]
@@ -67,6 +69,7 @@ class Selection(StrictBody):
 
 
 class SaleData(StrictBody):
+    variant_id: UUID | None = None
     id: UUID
     channel: Channel
     reference: str
@@ -83,6 +86,7 @@ class SaleData(StrictBody):
 
 
 class MovementData(StrictBody):
+    variant_id: UUID | None = None
     id: UUID
     product_id: UUID
     gold_option_id: UUID | None = None

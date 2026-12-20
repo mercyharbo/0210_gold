@@ -18,15 +18,18 @@ def product_success(message: str, status=200, *, deleted=False):
 
 def product_update_responses():
     conflicts = {
-        "savedDraftRequired": ("GOLD_MODE_LOCKED", "Save this gold product as a draft before switching to configured pricing."),
-        "pendingHolds": ("STOCK_RESERVED", "Wait for pending order holds to clear before switching to configured pricing."),
+        "savedDraftRequired": ("GOLD_MODE_LOCKED", "uses_gold_options",
+                               "Save this gold product as a draft before switching to configured pricing."),
+        "pendingHolds": ("STOCK_RESERVED", "uses_gold_options",
+                         "Wait for pending order holds to clear before switching to configured pricing."),
+        "variantRevision": ("VARIANTS_CHANGED", "variant_revision", "Reload this product before editing variants."),
     }
     return {
         **product_success("Product updated successfully."),
         409: {"model": ApiFailure, "description": "Pricing mode, reserved stock, stale stock, slug or reference conflict.",
               "content": {"application/json": {"examples": {
                   name: {"value": {"success": False, "status": 409, "error": {
-                      "code": code, "message": message, "fieldErrors": {"uses_gold_options": [message]},
-                  }}} for name, (code, message) in conflicts.items()
+                      "code": code, "message": message, "fieldErrors": {field: [message]},
+                  }}} for name, (code, field, message) in conflicts.items()
               }}}},
     }

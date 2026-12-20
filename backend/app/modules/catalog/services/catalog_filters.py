@@ -2,8 +2,28 @@
 from sqlalchemy import case, func, select, and_, or_
 from app.modules.catalog.models.catalog import Category, GoldRate, Product, ProductOption, GoldOption
 from app.modules.orders.models.commerce import Reservation
+from app.modules.catalog.models.variant import Variant
 from app.modules.catalog.schemas.catalog_filters import AdminProductFilters, ProductFilters
 from app.modules.orders.services.commerce_common import now
+
+
+def variant_available():
+    held = select(func.coalesce(func.sum(Reservation.quantity), 0)).where(
+        Reservation.variant_id == Variant.id, Reservation.status == "held",
+        Reservation.expires_at > now()).correlate(Variant).scalar_subquery()
+    return or_(and_(Product.availability_mode == "supplier", Product.supplier_available.is_(True)),
+               and_(Product.availability_mode == "owned_stock", Variant.stock > held))
+
+
+def matching_variant(filters):
+    query = select(Variant.id).where(Variant.product_id == Product.id, Variant.is_active.is_(True))
+    if filters.size:
+        query = query.where(Variant.size == filters.size)
+    if filters.color:
+        query = query.where(Variant.color == filters.color)
+    if filters.in_stock is not None:
+        query = query.where(variant_available() if filters.in_stock else ~variant_available())
+    return query.correlate(Product).exists()
 
 
 def display_price_expression():
@@ -25,7 +45,10 @@ def display_price_expression():
         GoldOption.is_active.is_(True), or_(
             Product.availability_mode == "supplier",
             and_(Product.availability_mode == "owned_stock", GoldOption.stock > held))).correlate(Product).scalar_subquery()
+    variant_price = select(func.min(Variant.price)).where(
+        Variant.product_id == Product.id, Variant.is_active.is_(True), variant_available()).correlate(Product).scalar_subquery()
     return case((Product.pricing_type == "price_on_request", None),
+                (Product.variant_revision > 0, variant_price),
                 (Product.uses_gold_options.is_(True), option_price),
                 (Product.is_gold_karat_priced.is_(True), gold_price), else_=func.round(Product.price))
 
@@ -61,13 +84,16 @@ def product_query(filters: ProductFilters, *, public=True):
         if value is not None:
             query = query.where(select(ProductOption.id).where(ProductOption.product_id == Product.id,
                 ProductOption.kind == kind, ProductOption.value == value).exists())
+    if filters.size or filters.color:
+        query = query.where(or_(Product.variant_revision == 0, matching_variant(filters)))
     if filters.min_price is not None:
         query = query.where(price >= filters.min_price)
     if filters.max_price is not None:
         query = query.where(price <= filters.max_price)
     if filters.in_stock is not None:
         available = available_stock_expression()
-        query = query.where(available > 0 if filters.in_stock else available <= 0)
+        check = available > 0 if filters.in_stock else available <= 0
+        query = query.where(or_(Product.variant_revision > 0, check) if filters.size or filters.color else check)
     if not public and isinstance(filters, AdminProductFilters):
         if filters.status is not None:
             query = query.where(Product.status == filters.status)

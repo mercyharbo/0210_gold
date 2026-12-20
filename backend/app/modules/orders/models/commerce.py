@@ -82,7 +82,11 @@ class Reservation(Base):
     __tablename__ = "commerce_reservations"
     __table_args__ = (
         Index("reservation_legacy_unique", "order_id", "product_id", unique=True,
-              postgresql_where=text("gold_option_id IS NULL"), sqlite_where=text("gold_option_id IS NULL")),
+              postgresql_where=text("gold_option_id IS NULL AND variant_id IS NULL"),
+              sqlite_where=text("gold_option_id IS NULL AND variant_id IS NULL")),
+        Index("reservation_variant_unique", "order_id", "variant_id", unique=True,
+              postgresql_where=text("variant_id IS NOT NULL"), sqlite_where=text("variant_id IS NOT NULL")),
+        CheckConstraint("variant_id IS NULL OR gold_option_id IS NULL", name="commerce_reservations_selection"),
         Index("reservation_gold_unique", "order_id", "gold_option_id", unique=True,
               postgresql_where=text("gold_option_id IS NOT NULL"), sqlite_where=text("gold_option_id IS NOT NULL")),
         CheckConstraint("quantity > 0"),
@@ -95,6 +99,7 @@ class Reservation(Base):
     availability_mode: Mapped[str] = mapped_column(String(16), default="owned_stock", server_default="owned_stock")
     quantity: Mapped[int] = mapped_column(Integer)
     status: Mapped[str] = mapped_column(String(12), default="held")
+    variant_id: Mapped[str | None] = mapped_column(ForeignKey("catalog_variants.id", ondelete="RESTRICT"), index=True)
     gold_option_id: Mapped[str | None] = mapped_column(ForeignKey("catalog_gold_options.id", ondelete="RESTRICT"), index=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
 

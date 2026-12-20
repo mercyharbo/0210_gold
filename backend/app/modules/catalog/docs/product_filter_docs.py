@@ -8,6 +8,9 @@ category slug before counting/pagination. Both together use AND; matching slugs
 return an empty page. An unknown excluded slug excludes nothing.
 `q` searches product names literally,
 ignoring case. Option filters require membership without duplicating products.
+For variants, size and color must match the same selection. With either filter,
+in_stock tests a matching selection. Price filters still use the product-wide
+lowest purchasable variant price. Each variant lists its stock and gallery IDs.
 Price bounds are inclusive NGN amounts (not kobo), compared to the same rounded
 display price returned in each item. Gold products use their lowest priced
 available karat. `gold_karat` filters offered options; it does not change price.

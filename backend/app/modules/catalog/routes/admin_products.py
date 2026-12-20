@@ -46,7 +46,7 @@ async def update_product(identifier: UUID, body: ProductBody, session: AsyncSess
 
 @router.delete("/{identifier}", response_model=ApiSuccess[Deleted], operation_id="deleteProduct",
                dependencies=[Depends(require_permission("products.delete"))],
-               summary="Delete a product", description="Requires administrator. Active stock reservations return 409. Products with external sales and weight-option products with recorded reservations/orders must be archived instead (409 ARCHIVE_REQUIRED), preserving option references. Historical order snapshots are preserved. Detached images are retained for safe cleanup after 24 hours.",
+               summary="Delete a product", description="Requires administrator. Active stock reservations return 409. Products with variants, external sales and weight-option products with recorded reservations/orders must be archived instead (409 ARCHIVE_REQUIRED), preserving option references. Historical order snapshots are preserved. Detached images are retained for safe cleanup after 24 hours.",
                responses=product_success("Product deleted successfully.", deleted=True))
 async def delete_product(identifier: UUID, session: AsyncSession = Depends(get_db_session)):
     return ApiSuccess(status=200, message="Product deleted successfully.", data=await remove(session, "products", str(identifier)))

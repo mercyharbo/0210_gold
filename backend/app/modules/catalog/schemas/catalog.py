@@ -6,6 +6,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.modules.catalog.schemas.catalog_options import CategoryType, ProductLabel, ProductSize, ProductColor, ProductStatus, ProductPricing
 from app.modules.catalog.schemas.gold_options import GoldOptionBody, GoldOptionData
+from app.modules.catalog.schemas.variants import VariantBody, VariantData, derive_variants
 from app.modules.catalog.schemas.content import GuideData, ProductContent
 from app.modules.pricing.schemas.gold import GoldAdjustments, GoldBreakdown, Karat
 
@@ -68,6 +69,8 @@ class ProductFields(CatalogBody, ProductContent, GoldAdjustments):
 
     @model_validator(mode="after")
     def pricing(self):
+        if getattr(self, "variants", None) and isinstance(self, ProductBody):
+            derive_variants(self)
         if not self.is_gold_karat_priced and (self.show_gold_breakdown or self.retail_addition_fixed
                 or self.retail_addition_per_gram or self.retail_addition_percent):
             raise ValueError("Gold retail additions and breakdowns require gold-rate pricing.")
@@ -104,13 +107,16 @@ class ProductFields(CatalogBody, ProductContent, GoldAdjustments):
 
 
 class ProductBody(ProductFields):
+    variants: list[VariantBody] = Field(default_factory=list, max_length=100,
+        description="Full fixed-price selection list. Derives aggregate stock, price, sizes and colours.")
+    variant_revision: int = Field(0, ge=0, strict=True, description="Return the last saved revision on variant edits.")
     expected_stock: int | None = Field(None, ge=0, le=2147483647, strict=True,
         description="Last-read piece count required to change existing shared stock. Gold options retain per-option checks.")
     pricing_type: ProductPricing = "fixed"
 
     @model_validator(mode="after")
     def starting_price(self):
-        if self.pricing_type == "starting_from" and (not self.is_gold_karat_priced or (not self.uses_gold_options and len(self.gold_karats) < 2)):
+        if self.pricing_type == "starting_from" and not self.variants and (not self.is_gold_karat_priced or (not self.uses_gold_options and len(self.gold_karats) < 2)):
             raise ValueError("Starting from requires gold pricing with at least two selectable karats.")
         return self
 
@@ -148,6 +154,8 @@ class PriceData(BaseModel):
 
 
 class ProductData(ProductFields):
+    variants: list[VariantData] = Field(default_factory=list)
+    variant_revision: int = Field(0, ge=0, description="Zero for products without independent variants.")
     sku: str | None = Field(default=None, description="Server-assigned stable code; null on legacy products awaiting category setup. Never submit in writes.")
     care_guide: GuideData | None = None
     size_guide: GuideData | None = None

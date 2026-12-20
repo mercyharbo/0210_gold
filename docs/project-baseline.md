@@ -1,5 +1,11 @@
 # FM LUXE project baseline
 
+## B01 product variants — 2026-12-20
+
+B01 and B03 are implemented locally. Four of the six [backend milestones](../backend/docs/architecture.md#backend-milestone-tracker) remain open (B02, B04, B05 and B06).
+
+[Product variants](../backend/docs/variants.md) require migration `0019_variants`. Fixed-price products can opt into independent size and colour stock, SKUs, gallery selections and pricing. Website integration, live migrations and provider verification remain deferred. No existing products were converted.
+
 ## B03 security and abuse prevention — 2026-12-20
 
 The [six-milestone backend tracker](../backend/docs/architecture.md#backend-milestone-tracker) supersedes earlier task counts. B03 is implemented locally. Five milestones remain open (B01, B02, B04, B05 and B06).

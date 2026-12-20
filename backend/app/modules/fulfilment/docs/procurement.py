@@ -2,7 +2,8 @@ from app.modules.checkout.docs.commerce_docs import RESPONSES
 
 ACCESS = ("Verified admin or super_admin with orders.manage_procurement, via bearer or session cookie. "
           "UUID order identifier. Private supplier lines and chronological history with UTC timestamps. "
-          "Owned stock lines excluded. No supplier API calls or money movement. ")
+          "Saved variant ID, SKU, size and colour are included when present. Inspect against these details "
+          "when recording design_matches. Owned stock lines excluded. No supplier API calls or money movement. ")
 WRITE = ("Cookie writes require trusted Origin and X-CSRF-Token. Send JSON and Idempotency-Key. "
          "Identical retries return current progress. Changed payloads conflict. Paid accepted orders only. "
          "Record ordered, supplier_paid (external payment evidence only), in_transit to Nigeria, received, "

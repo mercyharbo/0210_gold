@@ -53,6 +53,13 @@ def add_catalog_examples(schema):
                     content.pop("example", None)
                     content["examples"] = {
                         "configured_price": {"value": example},
+                        "variants": {"summary": "Independent combinations with assigned gallery images", "value": {
+                            "name": "Pendant", "slug": "pendant", "category_id": ID, "description": "Polished pendant",
+                            "images": [IMAGE], "status": "active", "variants": [
+                                {"size": "s", "color": "gold", "price": "120000", "stock": 1, "image_ids": [ID],
+                                 **({"id": "00000000-0000-4000-8000-000000000002"} if method == "put" else {})},
+                                {"size": "m", "color": "gold", "price": "130000", "stock": 2}],
+                            **({"variant_revision": 1} if method == "put" else {})}},
                         "gold_range": {"summary": "One 1–20g range with three shared pieces", "value": {
                             **PRODUCT, "price": None, "is_gold_karat_priced": True, "uses_gold_options": True,
                             "gold_options": [{"karat": "18k", "weight_grams": "1", "max_weight_grams": 20, "stock": 3}]}}

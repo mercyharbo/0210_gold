@@ -76,7 +76,7 @@ async def listing(session: Session, admin: Allowed("orders.view", "customers.vie
 
 
 @router.get("/orders/{identifier}", response_model=ApiSuccess[AdminOrderData], operation_id="getAdminOrder",
-            summary="Read an order and payment audit", description="Admin/super_admin only; cookie or bearer authentication. No body. UUID identifier; 404 for a missing order. Immutable purchase snapshots plus nullable current catalog image_url/image_alt per item (not purchase-time images). Saved NGN monetary strings, contact, ordered payment attempts, fulfilment actor history and audit entries. Reads retain existing expiry normalization/hold release. Payment success cannot be set by editing status.")
+            summary="Read an order and payment audit", description="Admin/super_admin only; cookie or bearer authentication. No body. UUID identifier; 404 for a missing order. Immutable purchase snapshots plus nullable current variant or fallback catalog image_url/image_alt per item (not purchase-time images). Saved NGN monetary strings, contact, ordered payment attempts, fulfilment actor history and audit entries. Reads retain existing expiry normalization/hold release. Payment success cannot be set by editing status.")
 async def detail(identifier: UUID, session: Session, admin: Allowed("orders.view")):
     return ApiSuccess(status=200, message="Order details loaded.", data=await read_order(session, str(identifier), admin=True))
 

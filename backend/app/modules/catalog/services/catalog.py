@@ -12,6 +12,7 @@ from app.integrations.storage import public_url
 from app.modules.inventory.services.inventory import held_quantity
 from app.modules.catalog.services.gold_options import read_options, save_options
 from app.modules.catalog.services.product_content import apply_content, content_maps, preserve_content, save_related, validate_content
+from app.modules.catalog.services.variants import read_variants, save_variants, validate_mode, variant_price
 from app.modules.catalog.services.sku import allocate_sku, category_code
 from app.modules.pricing.services.rate_reads import load_rates
 from app.modules.pricing.services.product_policy import effective_pricing
@@ -57,7 +58,8 @@ async def output(session: AsyncSession, kind: str, item, *, public=True):
         data["category"] = {"name": category.name, "slug": category.slug}
         choices = await read_options(session, [item.id]) if item.uses_gold_options else []
         data["gold_options"] = [{key: value for key, value in vars(row).items() if key != "product_id"} for row in choices]
-        data["display_price"] = calculate_price(item, await rates(session), data["gold_karats"], gold_options=choices)
+        data["variants"] = (await read_variants(session, [item]))[item.id]
+        data["display_price"] = variant_price(data["variants"]) if item.variant_revision else calculate_price(item, await rates(session), data["gold_karats"], gold_options=choices)
         return ProductData.model_validate(data)
     return (CategoryData if kind == "categories" else BannerData).model_validate(data)
 
@@ -67,6 +69,7 @@ async def save(session: AsyncSession, kind: str, body, identifier: str | None = 
         if not identifier and body.is_gold_karat_priced and not body.uses_gold_options:
             fail("GOLD_OPTIONS_REQUIRED", "New gold products require confirmed carat and weight options.", field="uses_gold_options")
     item = None
+    held = 0
     if identifier:
         item = await record(session, kind, identifier)
         if kind in ("products", "categories"):
@@ -74,19 +77,21 @@ async def save(session: AsyncSession, kind: str, body, identifier: str | None = 
             item = await session.scalar(select(model).where(model.id == identifier)
                 .with_for_update().execution_options(populate_existing=True))
         if kind == "products":
-            if item.availability_mode == "owned_stock" and body.stock < await held_quantity(session, identifier):
+            held = await held_quantity(session, identifier)
+            if item.availability_mode == "owned_stock" and body.stock < held:
                 fail("STOCK_RESERVED", "Stock cannot be reduced below active order reservations.", 409, "stock")
     if kind == "products":
         from app.modules.inventory.services.availability import preserve_availability
         await preserve_availability(session, body, item)
+        validate_mode(body, item, held)
     previous_stock = item.stock if kind == "products" and item else 0
     if (kind == "products" and item and not item.uses_gold_options and not body.uses_gold_options
-            and item.stock != body.stock and body.expected_stock != item.stock):
+            and not body.variants and item.stock != body.stock and body.expected_stock != item.stock):
         fail("STOCK_CHANGED", "Reload the current stock before changing the piece count.", 409, "expected_stock")
     if kind == "products":
         from app.modules.catalog.services.catalog_publication import publication
         await publication(session, effective_pricing(body, item))
-    data = body.model_dump(mode="json", exclude={"images", "sizes", "colors", "gold_karats", "gold_options", "related_product_ids", "expected_stock"})
+    data = body.model_dump(mode="json", exclude={"images", "sizes", "colors", "gold_karats", "gold_options", "related_product_ids", "expected_stock", "variants", "variant_revision"})
     if kind == "products":
         category = await session.scalar(select(Category).where(Category.id == str(body.category_id)).with_for_update(read=True))
         if not category or (body.status == "active" and not category.is_active):
@@ -116,6 +121,8 @@ async def save(session: AsyncSession, kind: str, body, identifier: str | None = 
         await session.flush()
         if kind == "products":
             await save_related(session, item, body, creating=identifier is None)
+            if body.variants:
+                await save_variants(session, item, body, actor_id)
         if kind == "products" and (body.uses_gold_options or previous_gold_mode):
             await save_options(session, item, body, previous_gold_mode,
                 allow_fixed=previous_status == "draft" and not body.is_gold_karat_priced)
@@ -146,6 +153,8 @@ async def remove(session: AsyncSession, kind: str, identifier: str):
     item = await record(session, kind, identifier)
     if kind == "products":
         item = await session.scalar(select(Product).where(Product.id == identifier).with_for_update())
+        if getattr(item, "variant_revision", 0):
+            fail("ARCHIVE_REQUIRED", "Archive this product to preserve variant history.", 409)
         if await held_quantity(session, identifier):
             fail("STOCK_RESERVED", "This product has active order reservations and cannot be deleted.", 409)
         from app.modules.inventory.models.ledger import ExternalSale

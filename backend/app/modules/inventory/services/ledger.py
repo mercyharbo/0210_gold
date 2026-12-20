@@ -25,7 +25,7 @@ async def create(session, body, fields):
     if product.availability_mode != body.availability_mode:
         reject("STOCK_SOURCE_CHANGED", "Review the current product sourcing before recording this sale.")
     try:
-        option = await option_for(session, product, item.gold_option_id)
+        option = await option_for(session, product, item.gold_option_id, item.variant_id)
         quote, _ = await price_cart(session, CartQuoteBody(items=[item]), {product.id: product})
     except AppError as error:
         if error.field_errors:
@@ -34,19 +34,21 @@ async def create(session, body, fields):
         raise
     line = quote["items"][0]
     snapshot = {key: line.get(key) for key in ("name", "sku", "availability_mode", "weight_grams", "karat", "size", "color")}
+    snapshot["variant_sku"] = line.get("variant_sku")
     snapshot["unit_price"] = format(body.unit_price, ".2f")
     before = product.stock
     if body.availability_mode == "owned_stock":
         await change_stock(session, product, option, -item.quantity)
     total = body.unit_price * item.quantity
-    sale = ExternalSale(id=new_id(), product_id=product.id, gold_option_id=option.id if option else None,
+    sale = ExternalSale(id=new_id(), product_id=product.id, gold_option_id=line.get("gold_option_id"),
+                        variant_id=line.get("variant_id"),
                         channel=body.channel, reference=body.reference.upper(), snapshot=snapshot,
                         quantity=item.quantity, total=total, collected=body.amount,
                         status="completed" if body.amount == total else "deposit")
     session.add(sale)
     await session.flush()
     await log(session, product, before, "sale", "External sale recorded.", sale_id=sale.id,
-              gold_option_id=sale.gold_option_id, amount=body.amount, receipt=body.receipt.upper(), **fields)
+              variant_id=sale.variant_id, gold_option_id=sale.gold_option_id, amount=body.amount, receipt=body.receipt.upper(), **fields)
     return sale
 
 
@@ -57,7 +59,7 @@ async def update(session, identifier, body, fields):
         reject("SALE_NOT_FOUND", "External sale was not found.", 404)
     product = await product_for(session, sale.product_id)
     before = product.stock
-    fields.update(sale_id=sale.id, gold_option_id=sale.gold_option_id)
+    fields.update(sale_id=sale.id, gold_option_id=sale.gold_option_id, variant_id=sale.variant_id)
     if isinstance(body, CloseBody):
         required = "deposit" if body.action == "cancelled" else "completed"
         if sale.status != required:
@@ -65,7 +67,7 @@ async def update(session, identifier, body, fields):
         if body.restock:
             if sale.snapshot["availability_mode"] != "owned_stock":
                 reject("STOCK_SOURCE_CHANGED", "Supplier sales cannot restore owned stock.")
-            option = await option_for(session, product, sale.gold_option_id)
+            option = await option_for(session, product, sale.gold_option_id, sale.variant_id)
             await change_stock(session, product, option, sale.quantity)
         sale.status = body.action
         await log(session, product, before, body.action, body.reason, **fields)
@@ -82,11 +84,12 @@ async def update(session, identifier, body, fields):
 
 async def adjust(session, body, fields):
     product = await product_for(session, body.product_id)
-    option = await option_for(session, product, body.gold_option_id)
+    option = await option_for(session, product, body.gold_option_id, body.variant_id)
     before = product.stock
     await change_stock(session, product, option, body.change)
     return await log(session, product, before, body.kind, body.reason,
-                     gold_option_id=option.id if option else None, **fields)
+                     gold_option_id=option.id if body.gold_option_id else None,
+                     variant_id=option.id if body.variant_id else None, **fields)
 
 
 async def write(session, body, key, actor, identifier=None):

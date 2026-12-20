@@ -15,12 +15,14 @@ class ExternalSale(Base):
         CheckConstraint("channel IN ('instagram','whatsapp','offline')", name="external_channel"),
         CheckConstraint("status IN ('deposit','completed','returned','cancelled')", name="external_status"),
         Index("ix_external_queue", "status", "created_at"),
+        CheckConstraint("variant_id IS NULL OR gold_option_id IS NULL", name="inventory_external_sales_selection"),
     )
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     reference: Mapped[str] = mapped_column(String(100), unique=True)
     channel: Mapped[str] = mapped_column(String(16))
     product_id: Mapped[str] = mapped_column(ForeignKey("catalog_products.id", ondelete="RESTRICT"), index=True)
     gold_option_id: Mapped[str | None] = mapped_column(ForeignKey("catalog_gold_options.id", ondelete="RESTRICT"))
+    variant_id: Mapped[str | None] = mapped_column(ForeignKey("catalog_variants.id", ondelete="RESTRICT"))
     snapshot: Mapped[dict] = mapped_column(JSON)
     quantity: Mapped[int]
     total: Mapped[Decimal] = mapped_column(Numeric(18, 2))
@@ -46,6 +48,7 @@ class Movement(Base):
     # Historical identifiers survive catalogue retirement.
     product_id: Mapped[str] = mapped_column(String(36))
     gold_option_id: Mapped[str | None] = mapped_column(String(36))
+    variant_id: Mapped[str | None] = mapped_column(String(36))
     order_id: Mapped[str | None] = mapped_column(String(36))
     actor_id: Mapped[str | None] = mapped_column(String(255))
     kind: Mapped[str] = mapped_column(String(24))

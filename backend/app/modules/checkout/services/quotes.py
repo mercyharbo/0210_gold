@@ -4,6 +4,8 @@ from decimal import Decimal
 from sqlalchemy import select
 from app.modules.catalog.models.catalog import Category, Product, ProductOption, StoreSettings
 from app.modules.orders.models.commerce import Quote
+from app.modules.catalog.services.variants import read_variants
+from app.modules.checkout.services.variant_quote import variant_line
 from app.modules.catalog.schemas.catalog_settings import SettingsBody
 from app.modules.checkout.schemas.checkout import QuoteBody, QuoteData
 from app.modules.orders.services.commerce_common import now, reject
@@ -24,11 +26,16 @@ async def price_cart(session, body: QuoteBody, products=None):
     quantities = defaultdict(int)
     from app.modules.catalog.services.gold_options import read_options
     gold = await read_options(session, [row.id for row in products.values() if row.uses_gold_options])
+    variants = await read_variants(session, products.values())
     lines = []
     for index, line in enumerate(body.items):
         product = products.get(str(line.product_id))
         if not product or product.status != "active" or not categories[product.category_id].is_active:
             reject("PRODUCT_UNAVAILABLE", "This product is no longer available.", 422, f"items.{index}.product_id")
+        if getattr(product, "variant_revision", 0) or line.variant_id:
+            lines.append(variant_line(product, variants[product.id], line, index))
+            quantities[(product.id, str(line.variant_id))] += line.quantity
+            continue
         selected = next((option for option in gold if option.id == str(line.gold_option_id) and option.product_id == product.id), None)
         if product.uses_gold_options and (not selected or (line.karat and selected.karat != line.karat)):
             reject("GOLD_OPTION_REQUIRED", "Re-select an available carat and weight from this product's page.", 422, f"items.{index}.gold_option_id")
@@ -62,6 +69,8 @@ async def price_cart(session, body: QuoteBody, products=None):
             lines[-1]["pricing_rate_revision"] = metadata.revision
     for identifier, quantity in quantities.items():
         product_id = identifier[0] if isinstance(identifier, tuple) else identifier
+        if getattr(products[product_id], "variant_revision", 0):
+            continue
         if products[product_id].availability_mode == "supplier":
             if not products[product_id].supplier_available:
                 reject("SUPPLIER_UNAVAILABLE", "This selection is currently unavailable.", 409)

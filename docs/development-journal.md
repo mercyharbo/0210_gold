@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-20 — B01 product variants
+
+- Added explicit configured-price size and colour rows, stable numeric SKU suffixes, image selections, revision checks, per-selection stock, filters, quotes, reservations, verified consumption, offline movements, returns and supplier inspection details. Preserved shared gold weight ranges and parent sourcing. Existing configured-price drafts require explicit conversion and exact stock distribution. No catalogue reset or automatic migration to variants.
+- The first regression run identified two legacy deletion fixtures without variant metadata. Updated the archive check and validated both paths. Extended the pricing conflict example test for the separate stale variant field. The rerun passed 435 tests with three opt-in live checks skipped and one existing Starlette warning. PostgreSQL coverage included simultaneous orders, separate holds, payment replay, stale edits, supplier orders, price changes, deposit cancellation, retirement and reactivation. After adding supplier inspection fields, 20 focused checks passed.
+- PostgreSQL WASM tests passed for supplier and gold pricing migration chains, including 0019 constraints and downgrade safeguards. Alembic showed one head. The backend wheel built and contained the new modules. No website changes, remote database migration, deployed tests or real payments. See [B01 setup](../backend/docs/variants.md).
+
 ## 2026-12-20 — B03 security and abuse prevention
 
 - Added shared PostgreSQL counters for six credential actions, worker-local peer limits, a 1 MiB JSON read cap, private response headers, safe denial logging and a second local session check after provider lookup. Retained the signed payment callback's independent size and replay controls. Added a super administrator service check for grant changes.

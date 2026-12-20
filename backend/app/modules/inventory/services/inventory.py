@@ -1,6 +1,7 @@
 from sqlalchemy import func, select, update
 from collections import defaultdict
 from app.modules.catalog.models.catalog import Product, GoldOption
+from app.modules.catalog.models.variant import Variant
 from app.modules.orders.models.commerce import Reservation
 from app.modules.inventory.services.movements import log
 from app.modules.orders.services.commerce_common import now, reject
@@ -26,9 +27,13 @@ async def reserve(session, order, quantities, products):
     for product_id, quantity in quantities.items():
         option_id = product_id[1] if isinstance(product_id, tuple) else None
         identifier = product_id[0] if option_id else product_id
-        option = await session.get(GoldOption, option_id) if option_id else None
+        variant = bool(getattr(products[identifier], "variant_revision", 0))
+        if variant and not option_id:
+            reject("VARIANT_REQUIRED", "Select a current variant for this product.")
+        model, column = (Variant, Reservation.variant_id) if variant else (GoldOption, Reservation.gold_option_id)
+        option = await session.get(model, option_id) if option_id else None
         held = await session.scalar(select(func.coalesce(func.sum(Reservation.quantity), 0)).where(
-            Reservation.gold_option_id == option_id, Reservation.status == "held", Reservation.expires_at > now())) if option_id else await held_quantity(session, identifier)
+            column == option_id, Reservation.status == "held", Reservation.expires_at > now())) if option_id else await held_quantity(session, identifier)
         stock = option.stock if option else products[identifier].stock
         if option_id and (not option or not option.is_active or option.product_id != identifier):
             reject("GOLD_OPTION_UNAVAILABLE", "The selected weight is no longer available.")
@@ -37,7 +42,9 @@ async def reserve(session, order, quantities, products):
             reject("SUPPLIER_UNAVAILABLE", "This selection is currently unavailable.")
         if not supplier and quantity > stock - held:
             reject("INSUFFICIENT_STOCK", "Some items no longer have enough stock. Request a new quote.")
-        session.add(Reservation(order_id=order.id, availability_mode="supplier" if supplier else "owned_stock", product_id=identifier, gold_option_id=option_id, quantity=quantity,
+        session.add(Reservation(order_id=order.id, availability_mode="supplier" if supplier else "owned_stock",
+                                product_id=identifier, gold_option_id=None if variant else option_id,
+                                variant_id=option_id if variant else None, quantity=quantity,
                                 status="held", expires_at=order.expires_at))
 
 
@@ -58,6 +65,16 @@ async def consume_order(session, order, products):
     option_ids = sorted({row.gold_option_id for row in rows if row.gold_option_id})
     options = {row.id: row for row in (await session.scalars(select(GoldOption).where(
         GoldOption.id.in_(option_ids)).order_by(GoldOption.id).with_for_update().execution_options(populate_existing=True))).all()} if option_ids else {}
+    variant_ids = sorted({row.variant_id for row in rows if row.variant_id})
+    variants = {v.id: v for v in (await session.scalars(select(Variant).where(Variant.id.in_(variant_ids))
+        .order_by(Variant.id).with_for_update().execution_options(populate_existing=True))).all()} if variant_ids else {}
+    for row in rows:
+        if row.variant_id:
+            choice = variants.get(row.variant_id)
+            if not choice or not choice.is_active or choice.product_id != row.product_id:
+                return False
+            if row.availability_mode == "owned_stock" and choice.stock < row.quantity:
+                return False
     totals = defaultdict(int)
     for row in rows:
         if row.availability_mode == "owned_stock":
@@ -78,7 +95,10 @@ async def consume_order(session, order, products):
             product.stock -= row.quantity
             if row.gold_option_id:
                 options[row.gold_option_id].stock -= row.quantity
-            await log(session, product, before, "website", "Verified website payment.",
+            if row.variant_id:
+                variants[row.variant_id].stock -= row.quantity
+                product.variant_revision += 1
+            await log(session, product, before, "website", "Verified website payment.", variant_id=row.variant_id,
                       gold_option_id=row.gold_option_id, order_id=order.id)
         row.status = "consumed"
     return True

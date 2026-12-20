@@ -16,7 +16,10 @@ for key, expression in (("price", display_price_expression()), ("availability", 
 refunds = [file for file in files if file.name.startswith("0015")]
 procurement = [file for file in files if file.name.startswith("0016")]
 external = [file for file in files if file.name.startswith("0017")]
+variants = [file for file in files if file.name.startswith("0019")]
+auth = [file for file in files if file.name.startswith("0018")]
 print(json.dumps({"baseline": capture(baseline), "upgrade": capture(current),
+                  "variants": capture(auth + variants), "variant_down": capture(variants + auth, "downgrade"),
                   "external": capture(external), "external_down": capture(external, "downgrade"),
                   "procurement": capture(procurement), "procurement_down": capture(procurement, "downgrade"),
                   "refunds": capture(refunds), "refund_down": capture(refunds, "downgrade"),

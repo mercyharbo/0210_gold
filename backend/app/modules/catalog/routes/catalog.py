@@ -60,13 +60,19 @@ async def suggestions(slug: str, session: AsyncSession = Depends(get_db_session)
 
 
 @router.get("/products/{slug}/price", response_model=ApiSuccess[PriceData], operation_id="previewProductPrice",
-            summary="Calculate a selected-option price", description="Public read. Pass gold_option_id and optionally its matching karat. For a range, weight_grams selects a gram weight within 1..max_weight_grams; omitted weight previews the 1g minimum. Checkout requires an explicit range weight. Exact/legacy products reject weight_grams; other products reject gold_option_id. Invalid selection returns 422 INVALID_WEIGHT/INVALID_GOLD_OPTION. Missing selection returns the lowest purchasable price; sold-out options return available=false. NGN Decimal arithmetic rounded half up to whole naira. No reservation, provider call or public supplier rates. Approved selling-rate breakdowns are opt-in; supplier provenance is never included.",
+            summary="Calculate a selected-option price", description="Public read. Pass variant_id alone for an exact size/colour price. Unknown or mismatched variants return 422 INVALID_VARIANT. Pass gold_option_id and optionally its matching karat. For a range, weight_grams selects a gram weight within 1..max_weight_grams; omitted weight previews the 1g minimum. Checkout requires an explicit range weight. Exact/legacy products reject weight_grams; other products reject gold_option_id. Invalid selection returns 422 INVALID_WEIGHT/INVALID_GOLD_OPTION. Missing selection returns the lowest purchasable price; sold-out options return available=false. NGN Decimal arithmetic rounded half up to whole naira. No reservation, provider call or public supplier rates. Approved selling-rate breakdowns are opt-in; supplier provenance is never included.",
             responses={200: {"content": {"application/json": {"example": {"success": True, "status": 200,
                 "message": "Product price calculated.", "data": PRICE_EXAMPLE}}}}})
-async def price(slug: str, karat: Karat | None = None, gold_option_id: UUID | None = None,
+async def price(slug: str, variant_id: UUID | None = Query(None, description="Active fixed-price variant ID for this product."), karat: Karat | None = None, gold_option_id: UUID | None = None,
                 weight_grams: Decimal | None = Query(None, ge=1, le=999999999, max_digits=12, decimal_places=3,
                     description="Decimal grams per piece, up to three decimal places within the saved range; omit for exact-weight products."), session: AsyncSession = Depends(get_db_session)):
     item = await public_product(session, slug)
+    if variant_id or getattr(item, "variant_revision", 0):
+        from app.modules.catalog.services.variants import read_variants, variant_price
+        if karat or gold_option_id or weight_grams is not None:
+            fail("INVALID_VARIANT", "Choose a variant without gold options.", field="variant_id")
+        variants = await read_variants(session, [item])
+        return ApiSuccess(status=200, message="Product price calculated.", data=variant_price(variants[item.id], variant_id))
     karats = list((await session.scalars(select(ProductOption.value).where(
         ProductOption.product_id == item.id, ProductOption.kind == "gold_karats"))).all())
     if karat and karat not in karats:

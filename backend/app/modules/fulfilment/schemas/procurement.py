@@ -61,6 +61,10 @@ Action = Annotated[Ordered | Paid | Transit | Received | Inspection | Packaged, 
 
 
 class SupplierLine(StrictBody):
+    variant_id: UUID | None = None
+    variant_sku: str | None = None
+    size: str | None = None
+    color: str | None = None
     position: int
     name: str
     quantity: int

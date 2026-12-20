@@ -42,7 +42,7 @@ async def sales(session: Session, admin: Viewer, page: Number = 1, page_size: Si
 
 
 @router.post("/sales", operation_id="recordExternalSale", response_model=ApiSuccess[SaleData],
-             description=SALES + "One published selection per reference. Supply unique sale and receipt references. "
+             description=SALES + "One published selection per reference. Supply item.variant_id on variant products. Supply unique sale and receipt references. "
              "Total is quantity times agreed unit price. Full or partial collection removes owned pieces once, "
              "respecting web reservations. Supplier sales leave counts unchanged. Stale sourcing or stock conflicts.",
              responses=docs.responses("External sale recorded.", docs.SALE, write=True, field="amount"))
@@ -75,7 +75,7 @@ async def close(identifier: UUID, session: Session, admin: Seller, key: Key,
 
 @router.post("/adjustments", operation_id="adjustOwnedStock", response_model=ApiSuccess[MovementData],
              description=docs.ACCESS + docs.WRITE + "Requires inventory.adjust. Receive or correct owned pieces. "
-             "Include gold_option_id for option stock only. Cannot remove held pieces or exceed capacity.",
+             "Include variant_id for variant stock or gold_option_id for gold stock. Cannot remove held pieces or exceed capacity.",
              responses=docs.responses("Stock adjustment recorded.", docs.ENTRY, write=True, field="change"))
 async def adjust(session: Session, admin: Adjuster, key: Key, body: Annotated[Adjustment, Body(examples=[docs.ADJUST])]):
     data = await write(session, body, key, admin.id)

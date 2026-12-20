@@ -12,7 +12,7 @@ from app.modules.fulfilment.models.procurement import ProcurementEvent
 from app.modules.fulfilment.schemas.operations import TransitionBody
 from app.modules.fulfilment.schemas.procurement import Action
 from app.modules.fulfilment.services.fulfilment import transition
-from app.modules.fulfilment.services.procurement import advance
+from app.modules.fulfilment.services.procurement import advance, load
 from app.modules.orders.models.commerce import Order, OrderItem
 from app.modules.orders.schemas.acceptance import AcceptanceBody
 from app.modules.orders.services.acceptance import decide
@@ -39,6 +39,19 @@ async def mixed(paid):
     assert accepted.procurement_status == "pending"
     await transition(session, [order.id], TransitionBody(status="processing"), "staff")
     return db, session, order
+
+
+async def test_procurement_uses_saved_variant_selection(paid):
+    db, session, order = paid
+    identifier = uuid4()
+    snapshot = {**LINE, "availability_mode": "supplier", "variant_id": str(identifier),
+                "variant_sku": "0210-PD-0001-01", "size": "7.5", "color": "gold"}
+    db.add(OrderItem(order_id=order.id, quantity=1, unit_price=50, position=0, snapshot=snapshot))
+    db.flush()
+    await decide(session, order.id, AcceptanceBody(decision="accepted", note="Available"), "staff")
+    _, lines, _ = await load(session, order.id)
+    assert lines[0].variant_id == identifier and lines[0].variant_sku == snapshot["variant_sku"]
+    assert lines[0].size == "7.5" and lines[0].color == "gold"
 
 
 async def receive(session, order):

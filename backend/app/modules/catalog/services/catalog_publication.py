@@ -36,7 +36,7 @@ async def publication(session, body):
         enabled = set((await session.scalars(select(GoldPurity.karat).where(GoldPurity.is_active.is_(True)))).all())
         if any(karat not in enabled for karat in body.gold_karats):
             reject("GOLD_PURITY_DISABLED", "Enable every selected purity before saving this gold product.", 422, "gold_karats")
-    if body.status != "active":
+    if body.status != "active" or getattr(body, "variants", None):
         return
     rates = await load_rates(session)
     validate_prices(body, rates, body.gold_karats)

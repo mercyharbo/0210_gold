@@ -61,7 +61,14 @@ CONTENT_DESCRIPTION = (
     "Omitted new content fields retain existing values on replacement; send null/empty explicitly to clear. "
     "Legacy description/details remain separate. SKU is server-generated as 0210-CODE-0001, never accepted in writes. "
     "New products require a category SKU code (422 CATEGORY_SKU_REQUIRED); existing SKUs never change on recategorisation. "
-    "These are product-level codes for existing inventory; independently stocked variant purchasing is not enabled."
+    " Fixed-price products may instead supply 1–100 variants with a positive whole NGN price, stock and "
+    "size and/or color. All rows use the same dimensions. image_ids is an ordered selection from images. "
+    "Variant SKU suffixes are server-assigned. Parent stock, price, pricing_type, sizes and colors are derived. "
+    "On PUT send variant_revision and every retained ID. Stale edits return 409 VARIANTS_CHANGED. "
+    "A missing list returns 409 VARIANTS_REQUIRED. Omitted combinations retire only with zero stock and no holds "
+    "(409 VARIANT_IN_USE). Invalid combinations return 422 INVALID_VARIANT. Only configured-price drafts "
+    "without holds can convert by distributing the exact expected_stock (409 VARIANT_MODE_LOCKED or STOCK_CHANGED). "
+    "The storefront display price is the lowest currently purchasable amount, or unavailable if sold out."
 )
 
 CONTENT_DESCRIPTION += PRODUCT_PRICING

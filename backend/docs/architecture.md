@@ -94,7 +94,7 @@ Use these six identifiers when reporting progress. Subtasks stay within their mi
 
 | ID | Scope | Status |
 | --- | --- | --- |
-| B01 | Independent product variants, stock, SKUs and checkout | Pending |
+| B01 | [Independent product variants, stock, SKUs and checkout](variants.md) | Implemented locally |
 | B02 | Approved gold rate provider, freshness and automatic updates | Pending |
 | B03 | [Security and abuse prevention](security.md) | Implemented locally |
 | B04 | Transactional notifications and retry history | Pending |
@@ -107,7 +107,7 @@ Use these six identifiers when reporting progress. Subtasks stay within their mi
 | --- | --- | --- |
 | Structure | Domain ownership, provider separation, unchanged contracts | Implemented locally |
 | Catalog | Category-family product codes, typed content, reusable guides, related selections | Implemented locally; see catalog-content.md |
-| Variants | Independently stocked sellable combinations and variant SKUs integrated with checkout | Pending |
+| Variants | Fixed-price size and colour combinations, variant SKUs and checkout | Implemented locally. Existing gold ranges retain shared stock. |
 | Gold pricing | Explicit purity configuration, fractional weights, audited manual rates, zero-default additions, approved selling-rate breakdown and private cost estimator | Implemented locally; see gold-pricing-v2.md |
 | Rate automation | Approved provider, reference-data intake/FX, freshness policy and automatic refresh execution | Pending |
 | Availability | Supplier sourcing and physical stock | Implemented locally, including [external sales and adjustments](inventory.md) |

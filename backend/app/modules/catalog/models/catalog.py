@@ -65,6 +65,7 @@ class Product(CatalogRecord, Base):
     retail_addition_percent: Mapped[Decimal] = mapped_column(Numeric(5, 2), default=0, server_default="0")
     show_gold_breakdown: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     sku: Mapped[str | None] = mapped_column(String(40), unique=True)
+    variant_revision: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     product_type: Mapped[str] = mapped_column(String(20), default="other", server_default="other")
     audiences: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
     short_description: Mapped[str] = mapped_column(String(500), default="", server_default="")

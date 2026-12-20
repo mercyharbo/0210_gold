@@ -33,6 +33,8 @@ async def load(session, identifier, *, lock=False):
     items = (await session.scalars(select(OrderItem).where(OrderItem.order_id == identifier)
                                    .order_by(OrderItem.position))).all()
     lines = [SupplierLine(position=item.position, name=item.snapshot["name"], quantity=item.quantity,
+                          variant_id=item.snapshot.get("variant_id"), variant_sku=item.snapshot.get("variant_sku"),
+                          size=item.snapshot.get("size"), color=item.snapshot.get("color"),
                           karat=item.snapshot.get("karat"), weight_grams=item.snapshot.get("weight_grams"))
              for item in items if item.snapshot.get("availability_mode") == "supplier"]
     if not lines:

@@ -36,8 +36,12 @@ class ShippingBody(StrictBody):
 
 
 class CartLine(StrictBody):
+    model_config = ConfigDict(json_schema_extra={"examples": [{
+        "product_id": "00000000-0000-4000-8000-000000000001", "quantity": 1,
+        "variant_id": "00000000-0000-4000-8000-000000000002"}]})
+    variant_id: UUID | None = Field(None, description="Required for variant products. Omit gold fields. Size and colour are derived and must match if sent.")
     product_id: UUID
-    quantity: int = Field(ge=1, le=10000, strict=True, description="Number of pieces, not grams. Stock is checked against the selected gold option or legacy product, shared across its size/color choices.")
+    quantity: int = Field(ge=1, le=10000, strict=True, description="Number of pieces, not grams. Stock is checked against the selected variant, gold option or shared product.")
     size: str | None = Field(default=None, max_length=60)
     color: str | None = Field(default=None, max_length=60)
     karat: Karat | None = None
@@ -52,7 +56,9 @@ class CartQuoteBody(StrictBody):
 
     @model_validator(mode="after")
     def unique_lines(self):
-        keys = [(item.product_id, item.size, item.color, item.karat, item.gold_option_id, item.weight_grams) for item in self.items]
+        keys = [(item.product_id, item.variant_id) if item.variant_id else
+                (item.product_id, item.size, item.color, item.karat, item.gold_option_id, item.weight_grams)
+                for item in self.items]
         if len(keys) != len(set(keys)):
             raise ValueError("Merge identical product and option combinations into one line.")
         return self
@@ -72,6 +78,8 @@ class QuoteBody(CartQuoteBody):
 
 
 class LineData(StrictBody):
+    variant_id: UUID | None = None
+    variant_sku: str | None = Field(None, description="Saved selection code, separate from the parent SKU.")
     availability_mode: Literal["owned_stock", "supplier"] = Field("owned_stock", description="Purchase-time sourcing mode. Supplier purchases await merchant acceptance after payment; not physical stock or a delivery guarantee.")
     pricing_rate_revision: str | None = Field(default=None, description="Opaque saved rate revision; no private supplier amount/provenance. Historical lines may omit it.")
     price_breakdown: GoldBreakdown | None = None

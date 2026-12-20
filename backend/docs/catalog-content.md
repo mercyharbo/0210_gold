@@ -24,9 +24,8 @@ are retained. Failed product writes roll back allocation. Counters survive produ
 and category deletion. Committed product codes never change on recategorisation.
 Neither counting products nor client-generated codes is supported.
 
-These are product-level codes for the existing shared-stock model. They do not
-claim independent size/colour/weight variant stock. Variant SKU/purchasing is a
-separate coordinated inventory/checkout checkpoint.
+These remain the parent codes. See [B01 variants](variants.md) for independently
+stocked fixed-price combinations and server-assigned SKU suffixes.
 
 The migration recognises exact mapped category names/slugs, assigns family codes
 and deterministically numbers existing products by creation time/ID across each
