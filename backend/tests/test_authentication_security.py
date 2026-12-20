@@ -5,11 +5,12 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from app.auth import cookies
+from app.modules.identity.security import cookies
 from app.core.errors import AppError
 from app.main import app
-from app.models.auth_session import AuthSession, OAuthTransaction
-from app.services import auth_credentials, neon_auth
+from app.modules.identity.models.auth_session import AuthSession, OAuthTransaction
+from app.modules.identity.services import auth_credentials
+from app.integrations import neon_auth
 from test_authentication_contract import auth_client, auth_settings, csrf_headers
 from test_authentication_db import auth_db, login
 
@@ -43,7 +44,7 @@ def test_secure_cookie_policy_and_csrf_integrity(auth_settings):
 
 
 def test_google_accepts_only_provider_bootstrap_or_google(auth_settings):
-    from app.auth.oauth import valid_authorization_url
+    from app.modules.identity.security.oauth import valid_authorization_url
     assert valid_authorization_url("https://provider.invalid/auth/sign-in/social/init?token=example")
     assert valid_authorization_url("https://accounts.google.com/o/oauth2/v2/auth?example=1")
     assert not valid_authorization_url("https://evil.invalid/auth/sign-in/social/init?token=example")

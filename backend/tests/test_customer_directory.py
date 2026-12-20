@@ -3,9 +3,9 @@ from datetime import timedelta
 import pytest
 from sqlalchemy import event
 
-from app.models.commerce import Order
-from app.models.profile import Profile
-from app.services import customer_directory as directory
+from app.modules.orders.models.commerce import Order
+from app.modules.identity.models.profile import Profile
+from app.modules.customers.services import customer_directory as directory
 from gold_harness import NOW, fixture
 
 

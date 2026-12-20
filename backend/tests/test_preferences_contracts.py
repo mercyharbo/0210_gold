@@ -5,13 +5,13 @@ from uuid import UUID
 import pytest
 from fastapi.testclient import TestClient
 
-from app.api.account_docs import ACCOUNT_MESSAGES
+from app.modules.customers.docs.account_docs import ACCOUNT_MESSAGES
 from app.core.errors import AppError
 from app.db.session import get_db_session
 from app.main import create_app
-from app.schemas.account import PreferencesBody
-from app.services import account
-from app.services.identity import current_profile
+from app.modules.customers.schemas.account import PreferencesBody
+from app.modules.customers.services import account
+from app.modules.identity.services.identity import current_profile
 
 ID = "00000000-0000-4000-8000-000000000001"
 

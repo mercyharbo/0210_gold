@@ -9,9 +9,9 @@ from pydantic import ValidationError
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.main import app
-from app.schemas.checkout import QuoteBody
-from app.services.bachs_provider import configured, verify_webhook
-from app.services.locations import nigeria_locations
+from app.modules.checkout.schemas.checkout import QuoteBody
+from app.integrations.bachs_provider import configured, verify_webhook
+from app.modules.locations.services.locations import nigeria_locations
 from commerce_harness import SHIPPING
 
 

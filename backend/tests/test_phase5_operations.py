@@ -1,5 +1,5 @@
-from app.models.catalog import Product
-from app.models.commerce import Order
+from app.modules.catalog.models.catalog import Product
+from app.modules.orders.models.commerce import Order
 
 
 def test_reviews_require_purchase_moderation_and_private_notes(commerce):

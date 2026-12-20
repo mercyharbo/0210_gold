@@ -3,8 +3,8 @@ from datetime import date, datetime, timedelta, timezone
 import pytest
 
 from app.core.errors import AppError
-from app.models.commerce import Order
-from app.services.admin_order_filters import order_query, order_sort
+from app.modules.orders.models.commerce import Order
+from app.modules.orders.services.admin_order_filters import order_query, order_sort
 from test_overview_queries import NOW, database, order  # Disposable SQLite fixtures only.
 
 

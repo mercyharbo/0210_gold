@@ -5,11 +5,11 @@ from fastapi.routing import APIRoute
 from pydantic import ValidationError
 from app.core.errors import AppError
 from app.main import app
-from app.schemas.account import AddressCreate, ProfilePatch
-from app.schemas.catalog import ProductBody
-from app.schemas.operations import TransitionBody
-from app.schemas.reviews import ReviewBody
-from app.services.catalog_publication import validate_prices
+from app.modules.customers.schemas.account import AddressCreate, ProfilePatch
+from app.modules.catalog.schemas.catalog import ProductBody
+from app.modules.fulfilment.schemas.operations import TransitionBody
+from app.modules.reviews.schemas.reviews import ReviewBody
+from app.modules.catalog.services.catalog_publication import validate_prices
 from httpx import ASGITransport, AsyncClient
 
 

@@ -4,8 +4,8 @@ from types import SimpleNamespace
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from app.db.base import Base
-from app.models.catalog import Category, Product, ProductOption, GoldOption, GoldRate
-from app.models.commerce import Reservation
+from app.modules.catalog.models.catalog import Category, Product, ProductOption, GoldOption, GoldRate
+from app.modules.orders.models.commerce import Reservation
 
 PRODUCT = "00000000-0000-4000-8000-000000000001"
 FIRST = "00000000-0000-4000-8000-000000000002"

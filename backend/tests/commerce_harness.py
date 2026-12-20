@@ -12,11 +12,11 @@ from app.core.event_loop import new_event_loop
 from app.db.base import Base
 from app.db.session import get_db_session
 from app.main import app
-from app.models.catalog import Category, Product, StoreSettings
-from app.models.profile import Profile
-from app.services.commerce_common import now
-from app.services.identity import current_profile
-from app.services.checkout_owner import CheckoutOwner, checkout_owner_dependency
+from app.modules.catalog.models.catalog import Category, Product, StoreSettings
+from app.modules.identity.models.profile import Profile
+from app.modules.orders.services.commerce_common import now
+from app.modules.identity.services.identity import current_profile
+from app.modules.checkout.services.checkout_owner import CheckoutOwner, checkout_owner_dependency
 
 SHIPPING = {"name": "Checkout QA", "phone": "+2348012345678", "address": "12 Example Street",
             "state": "Lagos", "local_area": "Ikeja"}

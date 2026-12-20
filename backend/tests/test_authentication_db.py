@@ -6,14 +6,15 @@ import pytest
 from cryptography.fernet import Fernet
 from httpx import ASGITransport, AsyncClient
 
-from app.auth import cookies
-from app.auth.cookies import now
+from app.modules.identity.security import cookies
+from app.modules.identity.security.cookies import now
 from app.core.config import get_settings
 from app.db import session as database
 from app.db.session import get_db_session
 from app.main import app
-from app.models.auth_session import AuthSession, OAuthTransaction
-from app.services import identity, neon_auth
+from app.modules.identity.models.auth_session import AuthSession, OAuthTransaction
+from app.modules.identity.services import identity
+from app.integrations import neon_auth
 from test_authentication_contract import csrf_headers
 
 

@@ -13,11 +13,11 @@ from app.core.config import get_settings
 from app.core.event_loop import new_event_loop
 from app.db.session import get_engine, get_session_factory
 from app.main import app
-from app.models.catalog import Banner, Category, GoldRate, Product, StoreSettings
-from app.models.media import Media
-from app.models.profile import Profile
-from app.services.identity import require_admin
-from app.services.storage import storage_call
+from app.modules.catalog.models.catalog import Banner, Category, GoldRate, Product, StoreSettings
+from app.modules.media.models.media import Media
+from app.modules.identity.models.profile import Profile
+from app.modules.identity.services.identity import require_admin
+from app.integrations.storage import storage_call
 
 pytestmark = pytest.mark.skipif(os.getenv("RUN_NEON_CATALOG_TESTS") != "1", reason="Opt-in Neon integration test")
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=")

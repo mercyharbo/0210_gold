@@ -3,9 +3,9 @@ from datetime import timedelta
 import httpx
 import pytest
 
-from app.auth.cookies import now
+from app.modules.identity.security.cookies import now
 from app.core.errors import AppError
-from app.services import neon_auth
+from app.integrations import neon_auth
 from test_authentication_contract import auth_settings
 
 
@@ -76,7 +76,7 @@ def test_invalid_provider_session_cannot_authenticate(data):
 @pytest.mark.asyncio
 async def test_native_neon_uuid_is_normalized_to_application_subject():
     from uuid import UUID
-    from app.services.auth_credentials import subject_for_email
+    from app.modules.identity.services.auth_credentials import subject_for_email
 
     class Database:
         async def scalar(self, statement, parameters):

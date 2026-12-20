@@ -3,12 +3,12 @@ import pytest
 from cryptography.fernet import Fernet
 from httpx import ASGITransport, AsyncClient
 
-from app.auth.cookies import SESSION_COOKIE, decrypt, encrypt
+from app.modules.identity.security.cookies import SESSION_COOKIE, decrypt, encrypt
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.logging import RedactAuthQuery
 from app.main import app
-from app.services import neon_auth
+from app.integrations import neon_auth
 
 
 @pytest.fixture

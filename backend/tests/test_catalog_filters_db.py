@@ -6,10 +6,10 @@ from urllib.parse import urlencode
 
 import pytest
 from sqlalchemy import delete, select
-from app.models.catalog import Category, GoldRate, Product, ProductOption
-from app.models.commerce import Reservation
-from app.models.media import Media, MediaLink
-from app.services.commerce_common import now
+from app.modules.catalog.models.catalog import Category, GoldRate, Product, ProductOption
+from app.modules.orders.models.commerce import Reservation
+from app.modules.media.models.media import Media, MediaLink
+from app.modules.orders.services.commerce_common import now
 
 
 @pytest.fixture

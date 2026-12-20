@@ -3,9 +3,9 @@ from decimal import Decimal
 from pathlib import Path
 from uuid import uuid4
 from sqlalchemy import text
-from app.models.catalog import Product, ProductOption
-from app.models.profile import Profile
-from app.services.notifications import admins
+from app.modules.catalog.models.catalog import Product, ProductOption
+from app.modules.identity.models.profile import Profile
+from app.modules.notifications.services.notifications import admins
 from test_commerce_payments import deliver, event, start
 
 

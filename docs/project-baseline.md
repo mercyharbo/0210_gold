@@ -4,6 +4,12 @@
 
 Customers, customer details/order history and Reviews moderation now use live API reads, and single-review approve/reject saves are connected; the preview fixtures were removed. Bulk moderation remains unconnected. Isolated automated checks and the production build passed; real-backend, browser and visual checks remain pending (see the journal).
 
+## Backend catalog checkpoint — local implementation
+
+The approved domain refactor is followed by additive migration `0012_catalog_content_skus`: stable category-family product codes, structured product content, reusable care/sizing guides and a visibility-filtered suggestions API. Existing gold pricing/stock modes and verified payment rules remain unchanged. New quote/order lines include an optional saved product code; historical snapshots are preserved. Independently stocked variants, supplier-backed availability, new pricing rules, acceptance/procurement and refunds remain pending.
+
+Local evidence: 282 isolated backend tests passed, 51 opt-in database/provider tests skipped; actual Alembic SQL passed a local PostgreSQL WASM preservation/backfill/constraint check with 10,005 unique assigned codes. Backend wheel build passed. No remote migration, data reset, deployment or frontend integration occurred. Multi-connection PostgreSQL concurrency and production capacity remain unverified. The assignable frontend work is in [the catalog handoff](junior-catalog-content-integration.md), with migration prerequisites, API contracts, exact owning files and acceptance checks. Earlier matrix rows below are historical.
+
 ## 2026-12-05 admin Customers and Reviews preparation
 
 Customers directory/details and Reviews moderation presentation are now **UI previews only**, using explicitly labelled synthetic fixtures. Search, filters, pagination and dialogs work locally; moderation saves remain disabled. Existing admin noindex/analytics exclusions are preserved. No real customer/review read or write integration is claimed.

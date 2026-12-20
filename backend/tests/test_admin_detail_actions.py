@@ -1,5 +1,5 @@
 from app.core.permissions import ALL_PERMISSIONS
-from app.services.identity import admin_permissions
+from app.modules.identity.services.identity import admin_permissions
 from copy import deepcopy
 import asyncio
 from types import SimpleNamespace
@@ -9,14 +9,16 @@ import pytest
 from fastapi.testclient import TestClient
 from fastapi.routing import APIRoute
 
-from app.api.commerce_examples import ORDER
-from app.api.routes import admin_orders, account_operations
+from app.modules.checkout.docs.commerce_examples import ORDER
+from app.modules.orders.routes import admin_orders
+from app.modules.customers.routes import account_operations
 from app.core.errors import AppError
 from app.db.session import get_db_session
 from app.main import create_app
-from app.schemas.operations import TransitionBody
-from app.services import fulfilment, reconciliation
-from app.services.identity import current_profile
+from app.modules.fulfilment.schemas.operations import TransitionBody
+from app.modules.fulfilment.services import fulfilment
+from app.modules.payments.services import reconciliation
+from app.modules.identity.services.identity import current_profile
 
 
 @pytest.fixture

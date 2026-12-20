@@ -5,14 +5,15 @@ from types import SimpleNamespace
 import pytest
 from pydantic import ValidationError
 from app.core.errors import AppError
-from app.models.catalog import GoldOption
-from app.models.commerce import Reservation
-from app.schemas.catalog import ProductBody
-from app.schemas.checkout import CartQuoteBody
-from app.services import inventory, quotes
-from app.services.gold_options import read_options, save_options
-from app.services.pricing import calculate_price
-from app.services.catalog_filters import display_price_expression
+from app.modules.catalog.models.catalog import GoldOption
+from app.modules.orders.models.commerce import Reservation
+from app.modules.catalog.schemas.catalog import ProductBody
+from app.modules.checkout.schemas.checkout import CartQuoteBody
+from app.modules.inventory.services import inventory
+from app.modules.checkout.services import quotes
+from app.modules.catalog.services.gold_options import read_options, save_options
+from app.modules.pricing.services.pricing import calculate_price
+from app.modules.catalog.services.catalog_filters import display_price_expression
 from sqlalchemy import select
 from gold_harness import fixture, PRODUCT, FIRST, SECOND, NOW, unpaid_order
 

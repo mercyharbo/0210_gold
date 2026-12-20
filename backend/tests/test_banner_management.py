@@ -1,5 +1,5 @@
 from app.core.permissions import ALL_PERMISSIONS
-from app.services.identity import admin_permissions
+from app.modules.identity.services.identity import admin_permissions
 from datetime import datetime, timezone
 from io import BytesIO
 from types import SimpleNamespace
@@ -14,12 +14,12 @@ from sqlalchemy.pool import StaticPool
 from app.main import create_app
 from app.db.base import Base
 from app.db.session import get_db_session
-from app.models.catalog import Banner
-from app.models.media import Media, MediaLink
-from app.schemas.catalog import BannerBody, BannerData
+from app.modules.catalog.models.catalog import Banner
+from app.modules.media.models.media import Media, MediaLink
+from app.modules.catalog.schemas.catalog import BannerBody, BannerData
 from app.schemas.envelope import ApiSuccess
-from app.services.identity import current_profile
-from app.services import media
+from app.modules.identity.services.identity import current_profile
+from app.modules.media.services import media
 from gold_harness import Adapter
 
 

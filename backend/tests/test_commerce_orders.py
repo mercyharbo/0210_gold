@@ -4,9 +4,9 @@ from decimal import Decimal
 from uuid import uuid4
 
 from sqlalchemy import select
-from app.models.catalog import Product
-from app.models.commerce import Order, OrderItem, Quote, Reservation
-from app.services.commerce_common import now
+from app.modules.catalog.models.catalog import Product
+from app.modules.orders.models.commerce import Order, OrderItem, Quote, Reservation
+from app.modules.orders.services.commerce_common import now
 
 
 def test_authoritative_prices_and_uniform_delivery(commerce):

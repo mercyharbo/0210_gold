@@ -5,9 +5,9 @@ import time
 from uuid import uuid4
 
 import pytest
-from app.models.catalog import Product
-from app.models.commerce import Order
-from app.services import bachs_provider
+from app.modules.catalog.models.catalog import Product
+from app.modules.orders.models.commerce import Order
+from app.integrations import bachs_provider
 from commerce_harness import fake_checkout
 
 

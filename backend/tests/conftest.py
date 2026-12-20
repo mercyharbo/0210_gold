@@ -3,7 +3,7 @@ import pytest
 from commerce_harness import CommerceHarness, fake_checkout
 from app.core.config import get_settings
 from app.main import app
-from app.services import bachs_provider
+from app.integrations import bachs_provider
 
 
 @pytest.fixture(scope="session")

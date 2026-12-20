@@ -5,16 +5,16 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import TypeAdapter
 
-from app.api.account_docs import ACCOUNT_MESSAGES
-from app.api.commerce_examples import ORDER
-from app.api.routes import account_operations
+from app.modules.customers.docs.account_docs import ACCOUNT_MESSAGES
+from app.modules.checkout.docs.commerce_examples import ORDER
+from app.modules.customers.routes import account_operations
 from app.core.errors import AppError
 from app.db.session import get_db_session
 from app.main import create_app
-from app.schemas.account import Page
-from app.schemas.orders import OrderData
-from app.services.commerce_common import owned_order
-from app.services.identity import current_profile
+from app.modules.customers.schemas.account import Page
+from app.modules.orders.schemas.orders import OrderData
+from app.modules.orders.services.commerce_common import owned_order
+from app.modules.identity.services.identity import current_profile
 
 
 @pytest.fixture

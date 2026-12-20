@@ -6,13 +6,13 @@ from fastapi.testclient import TestClient
 from pydantic import TypeAdapter
 from unittest.mock import AsyncMock
 
-from app.api.address_docs import ADDRESS_MESSAGES
+from app.modules.customers.docs.address_docs import ADDRESS_MESSAGES
 from app.core.errors import AppError
 from app.db.session import get_db_session
 from app.main import create_app
-from app.schemas.account import AddressCreate, AddressData, AddressPatch
-from app.services import addresses
-from app.services.identity import current_profile
+from app.modules.customers.schemas.account import AddressCreate, AddressData, AddressPatch
+from app.modules.customers.services import addresses
+from app.modules.identity.services.identity import current_profile
 
 ID = "00000000-0000-4000-8000-000000000001"
 BODY = {"recipient_name": "Ada James", "phone": "08012345678", "address_line_1": "12 Example Road",

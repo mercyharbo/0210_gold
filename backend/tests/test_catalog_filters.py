@@ -1,5 +1,5 @@
 from app.core.permissions import ALL_PERMISSIONS
-from app.services.identity import admin_permissions
+from app.modules.identity.services.identity import admin_permissions
 from decimal import Decimal
 
 import pytest
@@ -8,9 +8,9 @@ from pydantic import ValidationError
 from app.core.errors import AppError
 from app.db.session import get_db_session
 from app.main import app
-from app.models.profile import Profile
-from app.schemas.catalog_filters import AdminProductFilters, ProductFilters
-from app.services.identity import current_profile
+from app.modules.identity.models.profile import Profile
+from app.modules.catalog.schemas.catalog_filters import AdminProductFilters, ProductFilters
+from app.modules.identity.services.identity import current_profile
 
 
 @pytest.mark.parametrize("values", [
@@ -47,7 +47,8 @@ def test_filter_defaults_and_timezone_validation():
 
 @pytest.mark.asyncio
 async def test_query_models_envelopes_and_actual_validation(monkeypatch):
-    from app.api.routes import catalog, admin_products
+    from app.modules.catalog.routes import catalog
+    from app.modules.catalog.routes import admin_products
     captured = []
     async def listing(session, *, public=True, filters):
         captured.append((public, filters))

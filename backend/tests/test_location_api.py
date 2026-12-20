@@ -4,8 +4,8 @@ from pydantic import ValidationError
 
 from app.db.session import get_db_session
 from app.main import create_app
-from app.schemas.account import AddressCreate
-from app.services.locations import nigeria_locations
+from app.modules.customers.schemas.account import AddressCreate
+from app.modules.locations.services.locations import nigeria_locations
 
 ADDRESS = {"recipient_name": "Ada James", "phone": "08012345678", "address_line_1": "12 Example Road"}
 

@@ -1,7 +1,7 @@
 import asyncio
 from uuid import uuid4
-from app.models.account import Address
-from app.models.catalog import Product
+from app.modules.customers.models.account import Address
+from app.modules.catalog.models.catalog import Product
 
 ADDRESS = {'recipient_name': 'Ada James', 'phone': '08012345678', 'address_line_1': '12 Example Road',
     'state': 'Lagos', 'local_area': 'Ikeja'}

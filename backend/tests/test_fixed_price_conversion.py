@@ -3,10 +3,12 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 import pytest
 from app.core.errors import AppError
-from app.models.catalog import GoldOption
-from app.models.commerce import OrderItem, Reservation
-from app.schemas.catalog import ProductBody
-from app.services import catalog, catalog_publication, inventory
+from app.modules.catalog.models.catalog import GoldOption
+from app.modules.orders.models.commerce import OrderItem, Reservation
+from app.modules.catalog.schemas.catalog import ProductBody
+from app.modules.catalog.services import catalog
+from app.modules.catalog.services import catalog_publication
+from app.modules.inventory.services import inventory
 from gold_harness import fixture, PRODUCT, FIRST, SECOND, CATEGORY, unpaid_order
 
 
@@ -91,7 +93,7 @@ async def test_converted_product_keeps_historical_option_deletion_protection(mon
 
 
 def test_pricing_conflict_examples_match_error_contract():
-    from app.api.product_messages import product_update_responses
+    from app.modules.catalog.docs.product_messages import product_update_responses
     from app.schemas.envelope import ApiFailure
     examples = product_update_responses()[409]["content"]["application/json"]["examples"]
     for example in examples.values():

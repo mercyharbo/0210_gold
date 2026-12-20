@@ -1,5 +1,20 @@
 # 0210 Gold API
 
+The backend now uses business modules under `app/modules/`, with provider adapters
+under `app/integrations/`. See [architecture and refactor status](docs/architecture.md)
+for the actual directory layout, dependency rules, confirmed launch decisions and
+remaining implementation checkpoints. Older implementation notes may refer to
+the previous `app/services`, `app/schemas` and `app/api/routes` feature locations.
+Entry points, HTTP paths, migration history and database tables are unchanged.
+
+**Next catalog checkpoint:** migration `0012_catalog_content_skus` adds product
+codes, structured content, reusable guides and suggestions. See the
+[backend contract and migration guide](docs/catalog-content.md) and
+[assignable frontend tasks](../docs/junior-catalog-content-integration.md).
+Apply the migration to a confirmed development target before running this newer
+catalog ORM revision. The structural-checkpoint compatibility statement above
+describes relocation only; this catalog checkpoint introduces additive contracts.
+
 Display branding and external `APP_NAME`/Neon email-name updates are documented in
 [the branding guide](../docs/branding-update.md). Revision `0007_store_brand` updates
 only the original default store name; apply it through the normal authorized migration workflow.

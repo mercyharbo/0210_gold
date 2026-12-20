@@ -11,11 +11,13 @@ from pydantic import ValidationError
 from starlette.requests import Request
 
 from app.core.errors import AppError
-from app.models.commerce import Order
-from app.schemas.checkout import CartQuoteBody, QuoteBody
-from app.services import checkout_owner as access, checkout_verification as verification, quotes
-from app.services.commerce_common import now
-from app.services.payment_attempts import return_url
+from app.modules.orders.models.commerce import Order
+from app.modules.checkout.schemas.checkout import CartQuoteBody, QuoteBody
+from app.modules.checkout.services import checkout_owner as access
+from app.modules.checkout.services import checkout_verification as verification
+from app.modules.checkout.services import quotes
+from app.modules.orders.services.commerce_common import now
+from app.modules.payments.services.payment_attempts import return_url
 
 ID = "00000000-0000-4000-8000-000000000001"
 ITEMS = [{"product_id": ID, "quantity": 2}]
@@ -89,7 +91,8 @@ async def test_guest_reuse_expiry_and_csrf(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_cart_prices_on_server_and_leaves_delivery_unknown(monkeypatch):
-    product = SimpleNamespace(id=ID, category_id="category", status="active", name="Ring", slug="ring", stock=10, uses_gold_options=False)
+    product = SimpleNamespace(id=ID, category_id="category", status="active", name="Ring", slug="ring", stock=10,
+                              uses_gold_options=False, sku=None)
     results = [[SimpleNamespace(id="category", is_active=True)], [], []]
     session = SimpleNamespace(scalars=AsyncMock(side_effect=[SimpleNamespace(all=lambda rows=rows: rows) for rows in results]))
     monkeypatch.setattr(quotes, "held_quantity", AsyncMock(return_value=0))
@@ -97,6 +100,7 @@ async def test_cart_prices_on_server_and_leaves_delivery_unknown(monkeypatch):
     data, _ = await quotes.price_cart(session, CartQuoteBody(items=ITEMS), {ID: product})
     assert data["subtotal"] == "246.90" and data["items"][0]["line_total"] == "246.90"
     assert data["total"] is None and data["delivery"] is None
+    assert data["items"][0]["sku"] is None
 
 
 @pytest.mark.asyncio

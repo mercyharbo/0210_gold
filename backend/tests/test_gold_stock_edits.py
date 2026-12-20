@@ -3,9 +3,9 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 import pytest
 from app.core.errors import AppError
-from app.models.catalog import GoldOption
-from app.services import catalog
-from app.services.gold_options import save_options
+from app.modules.catalog.models.catalog import GoldOption
+from app.modules.catalog.services import catalog
+from app.modules.catalog.services.gold_options import save_options
 from gold_harness import fixture, FIRST
 
 

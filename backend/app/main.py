@@ -12,10 +12,10 @@ from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.logging import configure_logging, get_logger
 from app.schemas.envelope import ApiFailure, ErrorDetail
-from app.api.catalog_examples import add_catalog_examples
-from app.api.commerce_examples import add_commerce_examples
-from app.api.account_examples import add_account_examples
-from app.api.authentication_docs import add_authentication_docs
+from app.modules.catalog.docs.catalog_examples import add_catalog_examples
+from app.modules.checkout.docs.commerce_examples import add_commerce_examples
+from app.modules.customers.docs.account_examples import add_account_examples
+from app.modules.identity.docs.authentication_docs import add_authentication_docs
 
 logger = get_logger(__name__)
 

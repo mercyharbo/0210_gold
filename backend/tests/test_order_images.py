@@ -7,10 +7,10 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
 from app.db.base import Base
-from app.models.media import Media, MediaLink
-from app.services import order_images
-from app.services.orders import order_data
-from app.api.commerce_examples import ORDER
+from app.modules.media.models.media import Media, MediaLink
+from app.modules.orders.services import order_images
+from app.modules.orders.services.orders import order_data
+from app.modules.checkout.docs.commerce_examples import ORDER
 
 
 @pytest.mark.asyncio

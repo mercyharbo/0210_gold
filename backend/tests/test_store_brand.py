@@ -6,7 +6,7 @@ import sqlalchemy as sa
 
 from app.core.config import Settings
 from app.main import create_app
-from app.schemas.catalog_settings import SettingsBody
+from app.modules.catalog.schemas.catalog_settings import SettingsBody
 
 
 @pytest.fixture

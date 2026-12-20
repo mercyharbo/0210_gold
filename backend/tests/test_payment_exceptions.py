@@ -1,6 +1,6 @@
 from uuid import uuid4
 
-from app.models.catalog import Product
+from app.modules.catalog.models.catalog import Product
 from test_commerce_payments import deliver, event, start
 
 
