@@ -6,12 +6,12 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from httpx import ASGITransport, AsyncClient
 
-from app.auth import tokens
+from app.modules.identity.security import tokens
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.main import app
-from app.models.profile import Profile
-from app.services.identity import current_profile, require_admin
+from app.modules.identity.models.profile import Profile
+from app.modules.identity.services.identity import current_profile, require_admin
 
 
 @pytest.fixture
@@ -79,7 +79,7 @@ async def test_admin_role_is_allowed():
 
 def test_bootstrap_cannot_accept_role_or_email():
     from pydantic import ValidationError
-    from app.schemas.auth import BootstrapBody
+    from app.modules.identity.schemas.auth import BootstrapBody
     with pytest.raises(ValidationError):
         BootstrapBody.model_validate({"role": "super_admin", "email": "admin@example.invalid"})
 

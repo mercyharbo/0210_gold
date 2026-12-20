@@ -1,5 +1,6 @@
 'use client'
 
+import { BrandLogo } from '@/components/brand-logo'
 import Link from 'next/link'
 import { ArrowLeft, Copy, RefreshCw } from 'lucide-react'
 import { z } from 'zod'
@@ -51,6 +52,7 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
       {valid && !order && !error && !isLoading && <ApiFeedback message='Order details are unavailable.' onRetry={refresh} />}
       {order && status && (
         <>
+          <BrandLogo variant='print' alt='0210 Gold' className='hidden h-auto w-28 print:block' />
           <header className='flex min-w-0 flex-col gap-4'>
             <div className='flex flex-wrap items-start justify-between gap-4'>
               <div className='flex min-w-0 flex-col gap-3'>

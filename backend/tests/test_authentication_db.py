@@ -1,19 +1,20 @@
 """Opt-in tests use the existing disposable PostgreSQL schema harness."""
 import secrets
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import pytest
 from cryptography.fernet import Fernet
 from httpx import ASGITransport, AsyncClient
 
-from app.auth import cookies
-from app.auth.cookies import now
+from app.modules.identity.security import cookies
+from app.modules.identity.security.cookies import now
 from app.core.config import get_settings
 from app.db import session as database
 from app.db.session import get_db_session
 from app.main import app
-from app.models.auth_session import AuthSession, OAuthTransaction
-from app.services import identity, neon_auth
+from app.modules.identity.models.auth_session import AuthSession, OAuthTransaction
+from app.modules.identity.services import identity
+from app.integrations import neon_auth
 from test_authentication_contract import csrf_headers
 
 
@@ -76,7 +77,7 @@ def test_login_restore_permissions_logout_and_rotation(auth_db):
             assert "HttpOnly" in first.headers["set-cookie"] and "SameSite=lax" in first.headers["set-cookie"]
             restored = (await client.get("/v1/auth/session")).json()["data"]
             assert restored["profile"]["role"] == "customer"
-            assert restored["expires_at"] == first.json()["data"]["expires_at"]
+            assert datetime.fromisoformat(restored["expires_at"]) == datetime.fromisoformat(first.json()["data"]["expires_at"])
             assert (await client.get("/v1/auth/me")).status_code == 200
             assert (await client.get("/v1/admin/auth-check")).status_code == 403
             assert (await client.get("/v1/auth/me", headers={"Authorization": "Bearer invalid"})).status_code == 401

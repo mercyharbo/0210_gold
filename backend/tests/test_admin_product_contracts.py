@@ -1,5 +1,5 @@
 from app.core.permissions import ALL_PERMISSIONS
-from app.services.identity import admin_permissions
+from app.modules.identity.services.identity import admin_permissions
 from unittest.mock import AsyncMock
 
 import pytest
@@ -7,10 +7,10 @@ from httpx import ASGITransport, AsyncClient
 from app.main import app
 from app.core.errors import AppError
 from app.db.session import get_db_session
-from app.models.profile import Profile
-from app.schemas.catalog import ProductData
-from app.services.identity import current_profile
-from app.api.product_messages import PRODUCT_RESPONSE
+from app.modules.identity.models.profile import Profile
+from app.modules.catalog.schemas.catalog import ProductData
+from app.modules.identity.services.identity import current_profile
+from app.modules.catalog.docs.product_messages import PRODUCT_RESPONSE
 
 ID = "00000000-0000-4000-8000-000000000001"
 BODY = {"name": "Contract example", "slug": "contract-example", "category_id": ID,
@@ -19,7 +19,7 @@ BODY = {"name": "Contract example", "slug": "contract-example", "category_id": I
 
 @pytest.mark.asyncio
 async def test_product_messages_payloads_and_conflicts(monkeypatch):
-    from app.api.routes import admin_products
+    from app.modules.catalog.routes import admin_products
     async def database():
         yield None
     async def admin():

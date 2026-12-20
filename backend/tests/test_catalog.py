@@ -6,12 +6,12 @@ from httpx import ASGITransport, AsyncClient
 from pydantic import ValidationError
 
 from app.main import app
-from app.models.catalog import Product
-from app.models.profile import Profile
-from app.schemas.catalog import BannerBody, ProductBody
-from app.services.identity import current_profile
-from app.services.pricing import calculate_price
-from app.services.storage import is_image
+from app.modules.catalog.models.catalog import Product
+from app.modules.identity.models.profile import Profile
+from app.modules.catalog.schemas.catalog import BannerBody, ProductBody
+from app.modules.identity.services.identity import current_profile
+from app.modules.pricing.services.pricing import calculate_price
+from app.integrations.storage import is_image
 
 
 def product(**changes):

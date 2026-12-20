@@ -1,6 +1,7 @@
 from collections.abc import AsyncIterator
 from functools import lru_cache
 
+from sqlalchemy.engine import URL
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -8,13 +9,14 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.core.errors import AppError
 
 
 @lru_cache
 def get_engine() -> AsyncEngine:
-    database_url = get_settings().sqlalchemy_database_url
+    settings = get_settings()
+    database_url = settings.sqlalchemy_database_url
 
     if not database_url:
         raise AppError(
@@ -23,8 +25,15 @@ def get_engine() -> AsyncEngine:
             status_code=503,
         )
 
+    return build_engine(database_url, settings)
+
+
+def build_engine(database_url: str | URL, settings: Settings) -> AsyncEngine:
     return create_async_engine(
         database_url,
+        pool_size=settings.db_pool_size,
+        max_overflow=settings.db_max_overflow,
+        pool_timeout=settings.db_pool_timeout_seconds,
         pool_pre_ping=True,
         pool_recycle=300,
         connect_args={"connect_timeout": 10},

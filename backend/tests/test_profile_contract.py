@@ -1,12 +1,12 @@
 from unittest.mock import AsyncMock
 import pytest
 from httpx import ASGITransport, AsyncClient
-from app.api.account_docs import PROFILE_UPDATE_EXAMPLE
+from app.modules.customers.docs.account_docs import PROFILE_UPDATE_EXAMPLE
 from app.db.session import get_db_session
 from app.main import create_app
-from app.schemas.auth import ProfileData
-from app.services import account
-from app.services.identity import current_profile
+from app.modules.identity.schemas.auth import ProfileData
+from app.modules.customers.services import account
+from app.modules.identity.services.identity import current_profile
 
 
 @pytest.fixture

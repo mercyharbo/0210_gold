@@ -1,5 +1,5 @@
 from app.core.permissions import ALL_PERMISSIONS
-from app.services.identity import admin_permissions
+from app.modules.identity.services.identity import admin_permissions
 from io import StringIO
 from pathlib import Path
 from types import SimpleNamespace
@@ -11,9 +11,10 @@ from alembic.migration import MigrationContext
 from alembic.operations import Operations
 from app.main import create_app
 from app.db.session import get_db_session
-from app.services.identity import current_profile
-from app.services import catalog_publication, catalog
-from app.schemas.catalog import ProductBody, ProductData
+from app.modules.identity.services.identity import current_profile
+from app.modules.catalog.services import catalog_publication
+from app.modules.catalog.services import catalog
+from app.modules.catalog.schemas.catalog import ProductBody, ProductData
 from app.core.errors import AppError
 from gold_harness import fixture, PRODUCT, CATEGORY, FIRST
 
@@ -36,7 +37,7 @@ def test_rates_are_private_and_old_public_path_is_retired():
         app.dependency_overrides[current_profile] = profile
         app.dependency_overrides[admin_permissions] = lambda: ALL_PERMISSIONS  # holds every permission
         result = client.get("/v1/admin/gold-rates")
-        assert result.status_code == 200 and result.json()["message"] == "Supplier rates loaded."
+        assert result.status_code == 200 and result.json()["message"] == "Gold rates loaded."
         app.dependency_overrides.pop(current_profile)
         client.cookies.set("fmluxe_session", "opaque-fixture")
         assert client.put("/v1/admin/gold-rates", json={"rates": {"18k": "140000"}}).status_code == 403

@@ -1,5 +1,5 @@
 from app.core.permissions import ALL_PERMISSIONS
-from app.services.identity import admin_permissions
+from app.modules.identity.services.identity import admin_permissions
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -7,17 +7,17 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import TypeAdapter
 
-from app.api.account_examples import ADMIN_REVIEW, CUSTOMER
-from app.api.account_docs import ACCOUNT_MESSAGES
-from app.api.review_docs import REVIEW_MESSAGES
-from app.api.routes import account_operations
+from app.modules.customers.docs.account_examples import ADMIN_REVIEW, CUSTOMER
+from app.modules.customers.docs.account_docs import ACCOUNT_MESSAGES
+from app.modules.reviews.docs.review_docs import REVIEW_MESSAGES
+from app.modules.customers.routes import account_operations
 from app.db.session import get_db_session
 from app.main import create_app
-from app.schemas.customer_directory import CustomerMetrics
-from app.schemas.account import CustomerData, Page
-from app.schemas.reviews import AdminReviewData
-from app.services import reviews
-from app.services.identity import current_profile
+from app.modules.customers.schemas.customer_directory import CustomerMetrics
+from app.modules.customers.schemas.account import CustomerData, Page
+from app.modules.reviews.schemas.reviews import AdminReviewData
+from app.modules.reviews.services import reviews
+from app.modules.identity.services.identity import current_profile
 
 
 @pytest.fixture

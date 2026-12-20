@@ -7,11 +7,11 @@ import pytest
 from sqlalchemy import create_engine, event
 
 from app.main import create_app  # Registers the existing model graph.
-from app.models.catalog import Category, Product
-from app.models.commerce import Order, OrderItem, Reservation
-from app.models.payments import PaymentAudit
-from app.services import overview_queries as queries
-from app.services.admin_overview import reporting_window
+from app.modules.catalog.models.catalog import Category, Product
+from app.modules.orders.models.commerce import Order, OrderItem, Reservation
+from app.modules.payments.models.payments import PaymentAudit
+from app.modules.reporting.services import overview_queries as queries
+from app.modules.reporting.services.admin_overview import reporting_window
 
 NOW = datetime(2026, 12, 3, 12, tzinfo=timezone.utc)
 

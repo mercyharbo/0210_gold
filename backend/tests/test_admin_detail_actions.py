@@ -1,5 +1,5 @@
 from app.core.permissions import ALL_PERMISSIONS
-from app.services.identity import admin_permissions
+from app.modules.identity.services.identity import admin_permissions
 from copy import deepcopy
 import asyncio
 from types import SimpleNamespace
@@ -9,14 +9,16 @@ import pytest
 from fastapi.testclient import TestClient
 from fastapi.routing import APIRoute
 
-from app.api.commerce_examples import ORDER
-from app.api.routes import admin_orders, account_operations
+from app.modules.checkout.docs.commerce_examples import ORDER
+from app.modules.orders.routes import admin_orders
+from app.modules.customers.routes import account_operations
 from app.core.errors import AppError
 from app.db.session import get_db_session
 from app.main import create_app
-from app.schemas.operations import TransitionBody
-from app.services import fulfilment, reconciliation
-from app.services.identity import current_profile
+from app.modules.fulfilment.schemas.operations import TransitionBody
+from app.modules.fulfilment.services import fulfilment
+from app.modules.payments.services import reconciliation
+from app.modules.identity.services.identity import current_profile
 
 
 @pytest.fixture
@@ -88,7 +90,7 @@ def test_action_endpoints_keep_cookie_csrf_and_unauthenticated_boundaries(api):
 
 @pytest.mark.asyncio
 async def test_fulfilment_requires_paid_forward_steps_and_identical_retries(monkeypatch):
-    row = SimpleNamespace(id=ORDER["id"], status="paid", fulfilment_status="unfulfilled", customer_id=None,
+    row = SimpleNamespace(id=ORDER["id"], status="paid", acceptance_status="accepted", procurement_status=None, fulfilment_status="unfulfilled", customer_id=None,
                           carrier=None, tracking_reference=None)
     records = []
     session = SimpleNamespace(scalars=AsyncMock(return_value=SimpleNamespace(all=lambda: [row])),
@@ -144,7 +146,7 @@ async def test_concurrent_identical_delivery_actions_share_one_record_under_mock
     # Models transaction locking, not real PostgreSQL isolation or load behavior.
     lock = asyncio.Lock()
     records = []
-    row = SimpleNamespace(id=ORDER["id"], status="paid", fulfilment_status="unfulfilled",
+    row = SimpleNamespace(id=ORDER["id"], status="paid", acceptance_status="accepted", procurement_status=None, fulfilment_status="unfulfilled",
                           customer_id=None, carrier=None, tracking_reference=None)
 
     class Session:

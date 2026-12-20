@@ -1,22 +1,27 @@
 """Real PostgreSQL tests in a disposable schema, never public application tables."""
 import asyncio
+import os
 from datetime import timedelta
 from decimal import Decimal
 from uuid import uuid4
 
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.engine import URL
+from sqlalchemy.ext.asyncio import async_sessionmaker
+from app.db.session import build_engine
+from app.core.permissions import ALL_PERMISSIONS
 from app.core.config import get_settings
 from app.core.event_loop import new_event_loop
 from app.db.base import Base
 from app.db.session import get_db_session
 from app.main import app
-from app.models.catalog import Category, Product, StoreSettings
-from app.models.profile import Profile
-from app.services.commerce_common import now
-from app.services.identity import current_profile
-from app.services.checkout_owner import CheckoutOwner, checkout_owner_dependency
+from app.modules.catalog.models.catalog import Category, Product, StoreSettings
+from app.modules.pricing.models.gold import GoldPurity
+from app.modules.identity.models.profile import Profile, ProfilePermission
+from app.modules.orders.services.commerce_common import now
+from app.modules.identity.services.identity import current_profile
+from app.modules.checkout.services.checkout_owner import CheckoutOwner, checkout_owner_dependency
 
 SHIPPING = {"name": "Checkout QA", "phone": "+2348012345678", "address": "12 Example Street",
             "state": "Lagos", "local_area": "Ikeja"}
@@ -37,8 +42,14 @@ class CommerceHarness:
     async def start(self):
         settings = get_settings()
         assert settings.app_env != "production"
-        assert "neon.tech" in (settings.sqlalchemy_migration_url or "")
-        self.root_engine = create_async_engine(settings.sqlalchemy_migration_url, connect_args={"connect_timeout": 10})
+        if os.getenv("RUN_COMMERCE_DB_TESTS") == "local":
+            url = URL.create("postgresql+psycopg", username="commerce_test", password=os.environ["COMMERCE_TEST_PASSWORD"],
+                             host="127.0.0.1", port=int(os.environ["COMMERCE_TEST_PORT"]), database="postgres")
+            settings = settings.model_copy(update=dict(db_pool_size=4, db_max_overflow=0, db_pool_timeout_seconds=2))
+        else:
+            url = settings.sqlalchemy_migration_url
+            assert "neon.tech" in (url or "")
+        self.root_engine = build_engine(url, settings)
         self.engine = self.root_engine.execution_options(schema_translate_map={None: self.schema})
         async with self.root_engine.begin() as connection:
             await connection.execute(text(f'CREATE SCHEMA "{self.schema}"'))
@@ -49,6 +60,9 @@ class CommerceHarness:
             self.category = Category(name="QA category", slug=f"qa-{uuid4()}", category_type="Gold")
             session.add_all([self.customer, self.other, self.admin, self.category,
                 StoreSettings(id=1, values={"local_shipping_fee": "5000.50", "free_shipping_threshold": "200000"})])
+            session.add_all(GoldPurity(karat=karat, is_active=True) for karat in ("18k", "22k", "24k"))
+            await session.flush()
+            session.add_all(ProfilePermission(profile_id=self.admin.id, permission=key) for key in ALL_PERMISSIONS)
             await session.commit()
 
     def activate(self, actor=None):

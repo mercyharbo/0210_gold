@@ -19,7 +19,10 @@ export function sourceLoader(stubs = {}) {
     const compiled = { exports: {} }
     const localRequire = (name) => {
       if (Object.hasOwn(stubs, name)) return stubs[name]
-      if (name.startsWith('@/')) return load(`${name.slice(2)}.ts`)
+      if (name.startsWith('@/')) {
+        const file = name.slice(2)
+        return load(fs.existsSync(file + '.ts') ? file + '.ts' : file + '.tsx')
+      }
       if (name.startsWith('.')) return load(path.resolve(path.dirname(resolved), `${name}.ts`))
       return require(name)
     }

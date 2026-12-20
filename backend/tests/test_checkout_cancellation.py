@@ -8,9 +8,9 @@ from sqlalchemy.dialects import postgresql
 
 from app.core.errors import AppError
 from app.main import app
-from app.services import orders
-from app.services.checkout_owner import CheckoutOwner
-from app.services.commerce_common import now
+from app.modules.orders.services import orders
+from app.modules.checkout.services.checkout_owner import CheckoutOwner
+from app.modules.orders.services.commerce_common import now
 
 
 def setup(monkeypatch, attempts, status="awaiting_payment"):

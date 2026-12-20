@@ -12,6 +12,16 @@ class RedactAuthQuery(logging.Filter):
         return True
 
 
+class SafeServerErrors(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        if record.exc_info and "Exception in ASGI application" in str(record.msg):
+            record.msg = "Unhandled ASGI request error"
+            record.args = ()
+            record.exc_info = None
+            record.exc_text = None
+        return True
+
+
 def configure_logging(level: str) -> None:
     dictConfig(
         {
@@ -36,7 +46,10 @@ def configure_logging(level: str) -> None:
     )
     # HTTP client URLs can contain short-lived storage signatures; never log them.
     logging.getLogger("httpx").setLevel(logging.WARNING)
-    logging.getLogger("uvicorn.access").addFilter(RedactAuthQuery())
+    for name, filter_type in (("uvicorn.access", RedactAuthQuery), ("uvicorn.error", SafeServerErrors)):
+        logger = logging.getLogger(name)
+        if not any(isinstance(item, filter_type) for item in logger.filters):
+            logger.addFilter(filter_type())
 
 
 def get_logger(name: str) -> logging.Logger:

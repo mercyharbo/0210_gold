@@ -3,9 +3,9 @@ from decimal import Decimal
 from pathlib import Path
 from uuid import uuid4
 from sqlalchemy import text
-from app.models.catalog import Product, ProductOption
-from app.models.profile import Profile
-from app.services.notifications import admins
+from app.modules.catalog.models.catalog import Product, ProductOption
+from app.modules.identity.models.profile import Profile
+from app.modules.notifications.services.notifications import admins
 from test_commerce_payments import deliver, event, start
 
 
@@ -100,7 +100,7 @@ def test_admin_stock_zero_crossing_notifies_once(commerce):
     product = commerce.product(stock=4)
     commerce.activate(commerce.admin)
     body = {'name': 'QA pendant', 'slug': f'qa-{uuid4()}', 'description': 'QA product',
-        'category_id': commerce.category.id, 'status': 'draft', 'stock': 0, 'price': '1000', 'images': []}
+        'category_id': commerce.category.id, 'status': 'draft', 'stock': 0, 'expected_stock': 4, 'price': '1000', 'images': []}
     commerce.call('PUT', f'admin/products/{product}', body)
     commerce.call('PUT', f'admin/products/{product}', body)
     messages = commerce.call('GET', 'admin/notifications')['data']['items']

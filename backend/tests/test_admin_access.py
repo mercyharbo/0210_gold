@@ -8,10 +8,10 @@ from app.core.errors import AppError
 from app.core.permissions import ALL_PERMISSIONS, PERMISSIONS
 from app.db.session import get_db_session
 from app.main import create_app
-from app.models.profile import Profile, ProfilePermission
-from app.schemas.admin_access import AccessBody
-from app.services import admin_access
-from app.services.identity import admin_permissions, current_profile, effective_permissions
+from app.modules.identity.models.profile import Profile, ProfilePermission
+from app.modules.identity.schemas.admin_access import AccessBody
+from app.modules.identity.services import admin_access
+from app.modules.identity.services.identity import admin_permissions, current_profile, effective_permissions
 from gold_harness import fixture
 
 # Personal or access-management routes that deliberately use role checks instead of a module permission.
@@ -49,7 +49,11 @@ def test_every_admin_route_enforces_a_declared_permission(api):
 def test_migration_seed_matches_the_permission_catalogue():
     # The migration freezes its own copy so later catalogue edits cannot rewrite history.
     source = open("alembic/versions/0011_admin_permissions.py").read()
-    assert all(f'"{key}"' in source for key in PERMISSIONS)
+    later = {"orders.manage_refunds", "orders.manage_procurement", "inventory.view",
+             "inventory.record_sales", "inventory.adjust", "inventory.reports"}
+    assert later <= set(PERMISSIONS)
+    assert all(f'"{key}"' not in source for key in later)
+    assert all(f'"{key}"' in source for key in set(PERMISSIONS) - later)
 
 
 def test_access_body_rules():
@@ -161,12 +165,12 @@ async def test_listing_effective_permissions_and_updates():
 @pytest.mark.asyncio
 async def test_media_actions_check_the_stored_kind_before_storage():
     from unittest.mock import AsyncMock
-    from app.services.media import allowed_kinds, complete_upload, delete_media
+    from app.modules.media.services.media import allowed_kinds, complete_upload, delete_media
 
     granted = frozenset({"categories.edit", "categories.view"})
     assert allowed_kinds(granted) == {"category"}
     session = SimpleNamespace(scalar=AsyncMock(return_value=SimpleNamespace(kind="product")))
     for action in (complete_upload, delete_media):
         with pytest.raises(AppError) as error:
-            await action(session, "image", granted)
+            await action(session, "image", granted, **({"owner_id": "staff"} if action is complete_upload else {}))
         assert error.value.code == "FORBIDDEN"

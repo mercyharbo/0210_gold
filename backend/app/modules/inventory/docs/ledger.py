@@ -1,0 +1,43 @@
+from app.modules.checkout.docs.commerce_docs import RESPONSES
+
+ACCESS = ("Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. "
+          "Use only non-sensitive business references and notes. ")
+WRITE = ("JSON and a unique Idempotency-Key per operation. Cookie writes require trusted Origin and X-CSRF-Token. "
+         "Same staff, key and payload return current sale or original adjustment. Changed retries conflict. "
+         "No online payment confirmation, refund or transfer. ")
+READ = "Requires inventory.view. Newest first, one-based pages, exact filters combined. No changes."
+PRODUCT = "00000000-0000-4000-8000-000000000001"
+ID = "00000000-0000-4000-8000-000000000002"
+CREATE = dict(item=dict(product_id=PRODUCT, quantity=1), reference="IG-021", channel="instagram",
+              availability_mode="owned_stock", unit_price="150000.00", amount="75000.00", receipt="RC-001")
+COLLECT = dict(receipt="RC-002", amount="75000.00")
+CLOSE = dict(action="cancelled", restock=True, reason="Piece released after cancellation.")
+ADJUST = dict(product_id=PRODUCT, kind="receipt", change=3, reason="Incoming stock checked.")
+SALE = dict(id=ID, reference="IG-021", channel="instagram", product_id=PRODUCT, quantity=1,
+            snapshot=dict(name="Stud earrings", sku="0210-ER-0001", availability_mode="owned_stock",
+                          unit_price="150000.00"), status="deposit", total="150000.00", collected="75000.00",
+            balance_due="75000.00", created_at="2026-12-20T12:00:00Z")
+ENTRY = dict(id=ID, product_id=PRODUCT, actor_id="staff_example", stock_before=3, stock_after=6,
+             kind="receipt", amount="0.00", reason=ADJUST["reason"], created_at=SALE["created_at"])
+CHANNELS = [dict(channel=name, basis="bachs_verified" if name == "website" else "staff_recorded",
+                 gross_collected="75000.00" if name == "instagram" else "0.00", receipts=int(name == "instagram"))
+            for name in ("website", "instagram", "whatsapp", "offline")]
+
+
+def responses(message, data, *, write=False, sale=False, field="query.page"):
+    docs = {code: RESPONSES[code] for code in (401, 403, 500, 503)}
+    docs[200] = {"content": {"application/json": {"example": {
+        "success": True, "status": 200, "message": message, "data": data}}}}
+    errors = [(422, "VALIDATION_ERROR", "The request contains invalid fields.")]
+    if write:
+        errors.append((409, "IDEMPOTENCY_CONFLICT", "This inventory key was already used for a different request."))
+        errors.append((404, "SALE_NOT_FOUND", "External sale was not found.") if sale else
+                      (404, "PRODUCT_NOT_FOUND", "Product was not found."))
+    for status, code, text in errors:
+        error = {"code": code, "message": text}
+        if status == 422:
+            error["fieldErrors"] = {field: ["Field required." if write or field == "query.date_from"
+                                           else "Input should be greater than or equal to 1."]}
+        docs[status] = {**RESPONSES[status], "description": text, "content": {"application/json": {
+            "example": {"success": False, "status": status, "error": error}}}}
+    return docs

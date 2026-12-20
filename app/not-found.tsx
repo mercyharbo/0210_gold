@@ -1,3 +1,4 @@
+import { BrandLogo } from '@/components/brand-logo'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
@@ -15,8 +16,8 @@ export default function NotFound() {
   return (
     <div className={`${generalSans.className} flex min-h-svh flex-col bg-background text-foreground`}>
       <header className='px-6 py-6'>
-        <Link href='/' aria-label='0210 Gold home' className='text-2xl font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary'>
-          0210 Gold
+        <Link href='/' aria-label='0210 Gold home' className='inline-flex focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary'>
+          <BrandLogo alt='' className='h-auto w-24' />
         </Link>
       </header>
       <main className='flex flex-1 items-center'>

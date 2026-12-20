@@ -1,3 +1,4 @@
+import { BrandLogo } from '@/components/brand-logo'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { getAuthProvider } from '@/lib/auth/provider'
@@ -18,9 +19,10 @@ export default async function PreviewLayout({
       <div className="mx-auto flex max-w-2xl flex-col gap-6">
         <Link
           href="/auth/preview/account"
-          className="text-sm underline underline-offset-4"
+          aria-label="0210 Gold account"
+          className="w-fit"
         >
-          0210 Gold account
+          <BrandLogo alt='' className='h-auto w-24' />
         </Link>
         {children}
       </div>

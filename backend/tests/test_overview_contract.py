@@ -1,5 +1,5 @@
 from app.core.permissions import ALL_PERMISSIONS
-from app.services.identity import admin_permissions
+from app.modules.identity.services.identity import admin_permissions
 from copy import deepcopy
 from decimal import Decimal
 from types import SimpleNamespace
@@ -8,12 +8,12 @@ from unittest.mock import AsyncMock
 import pytest
 from fastapi.testclient import TestClient
 
-from app.api.routes import admin_overview
+from app.modules.reporting.routes import admin_overview
 from app.db.session import get_db_session
 from app.main import create_app
-from app.schemas.admin_overview import AdminOverview
-from app.services.admin_overview import read_overview
-from app.services.identity import current_profile
+from app.modules.reporting.schemas.admin_overview import AdminOverview
+from app.modules.reporting.services.admin_overview import read_overview
+from app.modules.identity.services.identity import current_profile
 
 
 @pytest.fixture

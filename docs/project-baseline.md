@@ -1,8 +1,73 @@
 # FM LUXE project baseline
 
+## B04 transactional notifications — 2026-12-20
+
+B01 through B04 are implemented locally. Two of the six [backend milestones](../backend/docs/architecture.md#backend-milestone-tracker) remain open. B05 covers performance and operations. B06 covers launch verification.
+
+[Order notifications](../backend/docs/order-email.md) require migration `0021_order_email`. Emails for guests, account holders and operations default off. Live use requires a verified sender, authorized mailbox, sending credentials, scheduler and delivery checks. No account was provisioned or email sent.
+
+## B02 gold market rates — 2026-12-20
+
+B01, B02 and B03 are implemented locally. Three of the six [backend milestones](../backend/docs/architecture.md#backend-milestone-tracker) remain open. B04 covers transactional notifications, B05 covers performance and operations, and B06 covers launch verification.
+
+[Gold market review](../backend/docs/gold-market.md) requires migration `0020_gold_market`. Scheduled reference intake and owner approval default off. Before enabling, confirm the sources and limits, install the schedule, include required FX attribution and verify the workflow in the intended environment. Existing manual rates remain unchanged.
+
+## B01 product variants — 2026-12-20
+
+B01 and B03 are implemented locally. Four of the six [backend milestones](../backend/docs/architecture.md#backend-milestone-tracker) remain open (B02, B04, B05 and B06).
+
+[Product variants](../backend/docs/variants.md) require migration `0019_variants`. Fixed-price products can opt into independent size and colour stock, SKUs, gallery selections and pricing. Website integration, live migrations and provider verification remain deferred. No existing products were converted.
+
+## B03 security and abuse prevention — 2026-12-20
+
+The [six-milestone backend tracker](../backend/docs/architecture.md#backend-milestone-tracker) supersedes earlier task counts. B03 is implemented locally. Five milestones remain open (B01, B02, B04, B05 and B06).
+
+[Security setup](../backend/docs/security.md) requires migration `0018_auth_limits` and the updated backend dependencies. Local checks cover account throttling, API limits, session revocation, access control, image validation and logging. Deployed proxy budgets, provider and storage behaviour and production migration remain B05/B06 checks.
+
+## Backend reliability — 2026-12-20
+
+[Local PostgreSQL checks](../backend/docs/reliability.md) now cover concurrent checkouts, offline competition, balance collection races, duplicate signed events, rollback and retry, and connection exhaustion. The API defaults to a five-connection pool per worker with zero overflow and a five-second wait. The isolated suite passed 408 tests with three live checks skipped. Production capacity, deployment and real provider delivery remain unverified.
+
+## External sales and inventory — 2026-12-20
+
+Migration `0017_external_sales` adds [offline and social sales](../backend/docs/inventory.md), deposit balances, stock movements and channel collections. Record each owned selection once when the first funds arrive. Balance payments leave inventory unchanged. Staff receipts are independent of Bachs website payments. Supplier products are excluded from low-stock counts. Website integration, live migration and simultaneous multi-connection testing remain pending.
+
+## Supplier procurement and inspection — backend checkpoint
+
+Migration `0016_procurement` adds [staff procurement records](../backend/docs/procurement.md) for accepted supplier and mixed orders. Each shipment requires inspection of every supplier piece against the purchase snapshot and a packaging record before dispatch. A failed check holds the order until a complete reinspection passes. Staff record payments made externally. The backend sends no supplier payments. Existing accepted supplier orders awaiting dispatch start pending.
+
+The isolated backend suite, PostgreSQL WASM migration check and backend package build passed. Remote migration, deployment and real concurrency remain unverified. Website integration stays deferred.
+
+## Declined order refunds — backend checkpoint
+
+Migration `0015_order_refunds` adds [full sandbox card refunds and reconciliation](../backend/docs/refunds.md). Declines open a case. Existing administrators need an explicit refund grant. NGN bank transfers stay open for independent repayment verification. The original payment remains recorded and delivery stays blocked. No website integration, production activation or manual completion is included.
+
+Local evidence covers mocked provider responses, isolated API tests and PostgreSQL WASM migration checks. The configured Bachs account, remote migration, real concurrency and deployment remain unverified.
+
+## Supplier availability and acceptance checkpoint — local implementation
+
+Backend-only migration `0014_supplier_acceptance` adds explicit owned-stock versus supplier sourcing, merchant-controlled supplier availability, sourcing snapshots on reservations/order lines, and audited whole-order acceptance after verified full payment. Supplier purchases do not invent or consume physical stock. New orders require acceptance before delivery; pre-migration orders retain their prior delivery workflow. Admins can filter the paid acceptance queue. Private supplier notes stay out of owned order reads and customer notifications.
+
+Declining an order preserves the paid payment record, blocks delivery and flags refund follow-up; refund execution, replacements/credit, procurement/receipt tracking, supplier APIs and guest email delivery remain separate pending work. No frontend code or generated contracts were changed. Existing frontend handoff documents are drafts; website integration remains paused until backend work is complete.
+
+Verification: 322 isolated tests passed, 51 opt-in database/provider tests skipped, plus 22 focused follow-up tests after separating supplier holds from physical availability. The backend wheel built successfully. PostgreSQL WASM migration/SQL checks preserve historical records and enforce sourcing/decision constraints. Remote migration, actual Bachs/supplier operations, real multi-connection concurrency and deployed behavior remain unverified. See [the backend contract](../backend/docs/supplier-availability.md) and the development journal for evidence and limits. Earlier checkpoints below are historical.
+
+
+## Gold pricing checkpoint — local implementation
+
+Migration `0013_gold_pricing` adds explicit 1k..24k configuration (only existing 18k/22k/24k enabled initially), audited manual rates with private supplier versus approved selling basis, stale-edit revisions, decimal range selections, zero-default product retail additions and opt-in customer breakdowns. Private source labels and supplier values are excluded from public breakdowns. Catalog SQL filters, price previews and checkout share the calculation; existing order snapshots remain immutable. A private hypothetical cost estimator can compare target contributions without saving prices or charging money.
+
+No actual business markup, automatic feed, FX service, remote migration or production payment activation is configured. The owner requested the selling-rate privacy recommendation; actual supplier/fulfilment costs and margin remain unconfirmed. Frontend code/types remain unchanged; [the assignable pricing handoff](junior-gold-pricing-integration.md) specifies API contracts, exact decimal/permission handling, affected files and acceptance checks. Source implementation and isolated evidence do not establish production capacity.
+
 ## 2026-12-07 admin Customers and Reviews integration
 
 Customers, customer details/order history and Reviews moderation now use live API reads, and single-review approve/reject saves are connected; the preview fixtures were removed. Bulk moderation remains unconnected. Isolated automated checks and the production build passed; real-backend, browser and visual checks remain pending (see the journal).
+
+## Backend catalog checkpoint — local implementation
+
+The approved domain refactor is followed by additive migration `0012_catalog_content_skus`: stable category-family product codes, structured product content, reusable care/sizing guides and a visibility-filtered suggestions API. Existing gold pricing/stock modes and verified payment rules remain unchanged. New quote/order lines include an optional saved product code; historical snapshots are preserved. Independently stocked variants, supplier-backed availability, new pricing rules, acceptance/procurement and refunds remain pending.
+
+Local evidence: 282 isolated backend tests passed, 51 opt-in database/provider tests skipped; actual Alembic SQL passed a local PostgreSQL WASM preservation/backfill/constraint check with 10,005 unique assigned codes. Backend wheel build passed. No remote migration, data reset, deployment or frontend integration occurred. Multi-connection PostgreSQL concurrency and production capacity remain unverified. The assignable frontend work is in [the catalog handoff](junior-catalog-content-integration.md), with migration prerequisites, API contracts, exact owning files and acceptance checks. Earlier matrix rows below are historical.
 
 ## 2026-12-05 admin Customers and Reviews preparation
 

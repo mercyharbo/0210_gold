@@ -7,6 +7,7 @@ import { HomeProductCard } from '@/components/home/product-card'
 import { ApiFeedback } from '@/components/ui/api-feedback'
 import { Button } from '@/components/ui/button'
 import { useCatalogProducts } from '@/hooks/use-catalog-endpoint'
+import { collectionHref } from '@/lib/catalog/collection'
 import { catalogPageCopy } from '@/lib/catalog/browse-copy'
 import {
   browseHref,
@@ -30,6 +31,7 @@ export function CatalogBrowse({
   categories,
   query,
   catalogPath,
+  collection,
   productsLoadError,
   categoriesLoadError,
 }: {
@@ -37,6 +39,7 @@ export function CatalogBrowse({
   categories: CatalogCategory[]
   query: BrowseQuery
   catalogPath: BrowsePath
+  collection?: { slug: string; heading: string; description: string }
   productsLoadError?: string
   categoriesLoadError?: string
 }) {
@@ -57,7 +60,7 @@ export function CatalogBrowse({
   const productResults = productsResponse?.data ?? serverProductResults
   const isUpdatingProducts = isNavigating || isValidating
   const showProductLoading = isNavigating || (isLoading && !productResults)
-  const { heading, description } = catalogPageCopy[catalogPath]
+  const { heading, description } = collection ?? catalogPageCopy[catalogPath]
   const analyticsList = catalogPath === '/shop' ? 'shop' : 'new_arrivals'
   const productIds =
     productResults?.items.map((product) => product.id).join(',') || ''
@@ -77,9 +80,17 @@ export function CatalogBrowse({
     reset()
   }, [catalogPath, productQueryString, reset])
 
+  function destination(values: BrowseQuery) {
+    if (collection && values.category === collection.slug) return collectionHref(collection.slug, values)
+    if (catalogPath === '/shop' && !values.q && !values.category && values.sort === 'newest') {
+      return values.page === '1' ? '/shop' : '/shop?page=' + values.page
+    }
+    return browseHref(catalogPath, values)
+  }
+
   function handleNavigateCatalog(values: BrowseQuery) {
     startTransition(() => {
-      router.push(browseHref(catalogPath, values))
+      router.push(destination(values))
     })
   }
 
@@ -176,10 +187,7 @@ export function CatalogBrowse({
 
             <CatalogPagination
               productResults={productResults}
-              isUpdatingProducts={isUpdatingProducts}
-              onPageChange={(pageNumber) =>
-                handleNavigateCatalog({ ...query, page: String(pageNumber) })
-              }
+              pageHref={(page) => destination({ ...query, page: String(page) })}
             />
           </>
         )}

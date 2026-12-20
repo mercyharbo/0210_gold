@@ -3,11 +3,12 @@ from decimal import Decimal
 from unittest.mock import AsyncMock
 import pytest
 from app.core.errors import AppError
-from app.models.catalog import GoldRate
-from app.models.commerce import Order, Quote
-from app.schemas.checkout import QuoteBody, OrderBody
-from app.services import orders, quotes
-from app.services.checkout_owner import CheckoutOwner
+from app.modules.catalog.models.catalog import GoldRate
+from app.modules.orders.models.commerce import Order, Quote
+from app.modules.checkout.schemas.checkout import QuoteBody, OrderBody
+from app.modules.orders.services import orders
+from app.modules.checkout.services import quotes
+from app.modules.checkout.services.checkout_owner import CheckoutOwner
 from gold_harness import fixture, PRODUCT, FIRST, NOW
 
 

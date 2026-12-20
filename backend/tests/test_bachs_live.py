@@ -5,8 +5,8 @@ from uuid import uuid4
 import pytest
 from app.core.config import get_settings
 from app.main import app
-from app.models.profile import Profile
-from app.services import bachs_provider
+from app.modules.identity.models.profile import Profile
+from app.integrations import bachs_provider
 
 pytestmark = pytest.mark.skipif(os.getenv("RUN_BACHS_SANDBOX_TESTS") != "1",
     reason="Opt-in real Bachs sandbox smoke test")

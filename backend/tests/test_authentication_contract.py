@@ -3,12 +3,12 @@ import pytest
 from cryptography.fernet import Fernet
 from httpx import ASGITransport, AsyncClient
 
-from app.auth.cookies import SESSION_COOKIE, decrypt, encrypt
+from app.modules.identity.security.cookies import SESSION_COOKIE, decrypt, encrypt
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.logging import RedactAuthQuery
 from app.main import app
-from app.services import neon_auth
+from app.integrations import neon_auth
 
 
 @pytest.fixture
@@ -23,7 +23,10 @@ def auth_settings(monkeypatch):
 
 
 @pytest.fixture
-async def auth_client(auth_settings):
+async def auth_client(auth_settings, monkeypatch):
+    from unittest.mock import AsyncMock
+    from app.modules.identity.security import throttle
+    monkeypatch.setattr(throttle, "check_attempt", AsyncMock())
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         yield client
 

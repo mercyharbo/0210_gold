@@ -8,10 +8,11 @@ import pytest
 from bachs import BachsApiError, BachsConfigError, BachsTimeoutError
 
 from app.main import app
-from app.services import bachs_provider, payment_attempts
-from app.services.bachs_failures import ProviderFailure, provider_failure, validate_return_urls
-from app.services.checkout_owner import CheckoutOwner
-from app.services.commerce_common import now
+from app.integrations import bachs_provider
+from app.modules.payments.services import payment_attempts
+from app.integrations.bachs_failures import ProviderFailure, provider_failure, validate_return_urls
+from app.modules.checkout.services.checkout_owner import CheckoutOwner
+from app.modules.orders.services.commerce_common import now
 
 
 @pytest.mark.parametrize("url", ["http://localhost:4000/payment-status", "https://127.0.0.1/test", "https://10.0.0.1/test", "https://name:secret@shop.example/test"])

@@ -10,10 +10,10 @@ from sqlalchemy.dialects.postgresql import insert
 from app.core.config import get_settings
 from app.core.event_loop import new_event_loop
 from app.db.session import get_engine, get_session_factory
-from app.models.catalog import Banner, Category, Product
-from app.models.media import Media
-from app.models.profile import Profile
-from app.services.storage import storage_call
+from app.modules.catalog.models.catalog import Banner, Category, Product
+from app.modules.media.models.media import Media
+from app.modules.identity.models.profile import Profile
+from app.integrations.storage import storage_call
 
 
 async def fixture(action, email):

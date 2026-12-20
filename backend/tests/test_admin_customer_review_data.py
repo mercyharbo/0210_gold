@@ -8,13 +8,13 @@ from sqlalchemy import event
 
 from gold_harness import fixture, PRODUCT
 from app.core.errors import AppError
-from app.models.account import Review
-from app.models.media import Media, MediaLink
-from app.models.profile import Profile
-from app.schemas.reviews import ModerationBody, ReviewData
-from app.services import reviews
-from app.services.account import customer_summary
-from app.services.review_admin import admin_review_data
+from app.modules.customers.models.account import Review
+from app.modules.media.models.media import Media, MediaLink
+from app.modules.identity.models.profile import Profile
+from app.modules.reviews.schemas.reviews import ModerationBody, ReviewData
+from app.modules.reviews.services import reviews
+from app.modules.customers.services.account import customer_summary
+from app.modules.reviews.services.review_admin import admin_review_data
 
 NOW = datetime(2026, 12, 5, tzinfo=timezone.utc)
 
@@ -61,7 +61,7 @@ async def test_metadata_is_batched_and_thumbnail_selection_is_stable(records, mo
     db.add_all([MediaLink(id='z', media_id='m2', product_id=PRODUCT, alt='Second', position=0),
         MediaLink(id='a', media_id='m1', product_id=PRODUCT, alt='First', position=0)])
     db.commit()
-    monkeypatch.setattr('app.services.order_images.public_url', lambda key: f'https://images.example.com/{key}')
+    monkeypatch.setattr('app.modules.orders.services.order_images.public_url', lambda key: f'https://images.example.com/{key}')
     queries = []
     def capture(*args):
         queries.append(args[2])

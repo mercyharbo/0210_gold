@@ -10,9 +10,10 @@ CATALOG_ACTIONS = ("view", "create", "edit", "delete")
 MODULE_ACTIONS: dict[str, tuple[str, ...]] = {
     "dashboard": ("view",),
     "products": CATALOG_ACTIONS,
+    "inventory": ("view", "record_sales", "adjust", "reports"),
     "categories": CATALOG_ACTIONS,
     "hero_banners": CATALOG_ACTIONS,
-    "orders": ("view", "manage_delivery", "reconcile_payments"),
+    "orders": ("view", "manage_delivery", "reconcile_payments", "manage_refunds", "manage_procurement"),
     "customers": ("view", "view_order_history"),
     "reviews": ("view", "approve", "reject"),
     "gold_rates": ("view", "update"),

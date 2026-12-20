@@ -8,9 +8,16 @@ export async function generateMetadata({ searchParams }: {
   searchParams: Promise<BrowseSearchParams>
 }) {
   const filters = await searchParams
-  const filtered = ['q', 'category', 'sort', 'page'].some((key) => Boolean(filters[key]))
-
-  return publicMetadata('Shop gold jewellery', 'Explore the 0210 Gold jewellery collection.', '/shop', filtered)
+  const { query, serverProductResults } = await readBrowseContent(searchParams)
+  const filtered = Boolean(filters.q || filters.category || filters.sort ||
+    (filters.page && filters.page !== query.page) || !serverProductResults?.items.length)
+  const paginated = !filtered && query.page !== '1'
+  return publicMetadata(
+    'Shop gold jewellery' + (paginated ? ' – Page ' + query.page : ''),
+    'Explore the 0210 Gold jewellery collection.',
+    paginated ? '/shop?page=' + query.page : '/shop',
+    filtered,
+  )
 }
 
 export default async function ShopPage({ searchParams }: {

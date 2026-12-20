@@ -1,5 +1,36 @@
 # 0210 Gold API
 
+Apply migration `0021_order_email` before starting this version. See [B04 order email](docs/order-email.md) for the optional worker and retry history.
+See [B02 gold rates](docs/gold-market.md) for scheduled refresh and approval. Both integrations default off.
+See [B01 product variants](docs/variants.md) for stock, SKU and checkout contracts. Existing products retain their previous stock model.
+
+For [B03 security and abuse prevention](docs/security.md), install updated dependencies and migrate through `0018_auth_limits` before deploying. Review proxy address handling and image codec support.
+
+See [commerce reliability](docs/reliability.md) for local PostgreSQL tests and the per-worker connection budget. Defaults are five connections, zero overflow and a five-second pool wait.
+
+The backend now uses business modules under `app/modules/`, with provider adapters
+under `app/integrations/`. See [architecture and refactor status](docs/architecture.md)
+for the actual directory layout, dependency rules, confirmed launch decisions and
+remaining implementation checkpoints. Older implementation notes may refer to
+the previous `app/services`, `app/schemas` and `app/api/routes` feature locations.
+Entry points, HTTP paths, migration history and database tables are unchanged.
+
+**Next catalog checkpoint:** migration `0012_catalog_content_skus` adds product
+codes, structured content, reusable guides and suggestions. See the
+[backend contract and migration guide](docs/catalog-content.md) and
+[assignable frontend tasks](../docs/junior-catalog-content-integration.md).
+Apply the migration to a confirmed development target before running this newer
+catalog ORM revision. The structural-checkpoint compatibility statement above
+describes relocation only; this catalog checkpoint introduces additive contracts.
+
+**Gold pricing checkpoint:** migration `0013_gold_pricing` adds explicit purity
+configuration, versioned manual supplier/selling rates, zero-default retail
+additions, optional public selling-rate breakdowns and decimal range selection.
+See [the backend pricing guide](docs/gold-pricing-v2.md) and
+[owner/junior integration tasks](../docs/junior-gold-pricing-integration.md).
+It does not activate a market feed, publish supplier costs or choose a business
+markup. Apply to a confirmed development target before running this ORM revision.
+
 Display branding and external `APP_NAME`/Neon email-name updates are documented in
 [the branding guide](../docs/branding-update.md). Revision `0007_store_brand` updates
 only the original default store name; apply it through the normal authorized migration workflow.
@@ -143,7 +174,7 @@ Phase 5 product-sales APIs and their integration boundary are documented in
   operations require a verified Neon JWT and database-owned admin role.
 - `/v1/admin/settings` accepts PUT; `/v1/admin/gold-rates` accepts GET/PUT. Rates are positive NGN
   per gram; omitted karats become unavailable. Fixed prices are exact configured
-  prices. New gold-option prices are selected weight × carat rate without markup;
+  prices. Gold-option prices use selected weight × alloy rate plus configured additions.
   legacy single-weight products retain their existing making charge. Decimal arithmetic
   rounds half up to whole naira. Price-on-request and missing rates return null
   amounts with explicit reason codes, never made-up fallback rates.
@@ -205,3 +236,21 @@ hosted returns must be tested on the matching public frontend because cookies do
 not cross between localhost and Vercel. Restart the backend after changing its
 local Bachs callback configuration. Provider failures now log only safe status,
 code and request-ID diagnostics and return documented, sanitized messages.
+
+## Supplier sourcing and merchant acceptance
+
+Apply `0017_external_sales` before running the API and payment workers. See [external sales and inventory](docs/inventory.md) for staff permissions, deposit handling and stock reconciliation.
+
+Migration `0016_procurement` adds [procurement and receipt inspection](docs/procurement.md).
+Grant orders.manage_procurement explicitly to authorised staff. Supplier orders
+require a passing inspection and packaging record before customer dispatch.
+Review pending orders after migration and record actual completed steps.
+
+See [supplier availability and order acceptance](docs/supplier-availability.md) for migration
+`0014_supplier_acceptance`, sourcing fields, the acceptance queue/API, permission and
+CSRF requirements, immutable payment records and local verification commands. New
+paid orders must be accepted before delivery; legacy orders retain their workflow.
+Declined orders open a [refund case](docs/refunds.md) with migration
+`0015_order_refunds`. Eligible cards support full sandbox refunds. NGN transfers
+stay open for independent verification. See the guide for scopes and webhook setup.
+Frontend integration and generated website types are deferred during this backend phase.

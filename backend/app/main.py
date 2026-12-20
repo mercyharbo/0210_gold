@@ -10,12 +10,15 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.api.router import api_router
 from app.core.config import get_settings
 from app.core.errors import AppError
+from app.core.limit_docs import document_limits
+from app.core.request_limits import RequestLimits, rejected
+from app.modules.identity.security import throttle
 from app.core.logging import configure_logging, get_logger
 from app.schemas.envelope import ApiFailure, ErrorDetail
-from app.api.catalog_examples import add_catalog_examples
-from app.api.commerce_examples import add_commerce_examples
-from app.api.account_examples import add_account_examples
-from app.api.authentication_docs import add_authentication_docs
+from app.modules.catalog.docs.catalog_examples import add_catalog_examples
+from app.modules.checkout.docs.commerce_examples import add_commerce_examples
+from app.modules.customers.docs.account_examples import add_account_examples
+from app.modules.identity.docs.authentication_docs import add_authentication_docs
 
 logger = get_logger(__name__)
 
@@ -25,6 +28,7 @@ def error_response(error: ErrorDetail, status_code: int) -> JSONResponse:
     return JSONResponse(
         status_code=status_code,
         content=payload.model_dump(by_alias=True, exclude_none=True),
+        headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff"},
     )
 
 
@@ -43,6 +47,7 @@ def create_app() -> FastAPI:
         version=settings.app_version,
         lifespan=lifespan,
     )
+    app.add_middleware(RequestLimits, prefix=settings.api_v1_prefix)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
@@ -52,17 +57,15 @@ def create_app() -> FastAPI:
     )
     app.include_router(api_router, prefix=settings.api_v1_prefix)
 
-    @app.middleware("http")
-    async def private_auth_responses(request: Request, call_next):
-        response = await call_next(request)
-        if request.url.path.startswith(settings.api_v1_prefix + "/auth/") or "fmluxe_session" in request.cookies or "0210_checkout_guest" in request.cookies or request.url.path.startswith((settings.api_v1_prefix + "/orders", settings.api_v1_prefix + "/checkout", settings.api_v1_prefix + "/cart")):
-            response.headers["Cache-Control"] = "no-store"
-            response.headers["Referrer-Policy"] = "no-referrer"
-        return response
+    @app.exception_handler(413)
+    async def request_too_large(_: Request, exc: Exception):
+        return rejected(413)
+
     original_openapi = app.openapi
 
     def documented_openapi():
-        return add_authentication_docs(add_account_examples(add_commerce_examples(add_catalog_examples(original_openapi()))))
+        schema = add_authentication_docs(add_account_examples(add_commerce_examples(add_catalog_examples(original_openapi()))))
+        return document_limits(schema, settings.api_v1_prefix)
 
     app.openapi = documented_openapi
 
@@ -75,7 +78,7 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(AppError)
     async def handle_app_error(_: Request, exc: AppError) -> JSONResponse:
-        return error_response(
+        response = error_response(
             ErrorDetail(
                 code=exc.code,
                 message=exc.message,
@@ -83,6 +86,9 @@ def create_app() -> FastAPI:
             ),
             exc.status_code,
         )
+        if isinstance(exc, throttle.TooManyAttempts):
+            response.headers["Retry-After"] = str(throttle.WINDOW)
+        return response
 
     @app.exception_handler(RequestValidationError)
     async def handle_validation_error(
@@ -106,7 +112,7 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(Exception)
     async def handle_unexpected_error(_: Request, exc: Exception) -> JSONResponse:
-        logger.exception("Unhandled request error", exc_info=exc)
+        logger.error("Unhandled request error class=%s", type(exc).__name__)
         return error_response(
             ErrorDetail(
                 code="INTERNAL_SERVER_ERROR",

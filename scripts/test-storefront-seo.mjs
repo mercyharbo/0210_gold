@@ -144,3 +144,92 @@ test('missing product calls notFound; dependency failures remain errors rather t
   failure = new CatalogReadError(503)
   await assert.rejects(route.default(props), (error) => error === failure)
 })
+
+test('collections and shop expose distinct page URLs and protect filters and empty results', async (t) => {
+  environment(t, { SITE_URL: 'https://shop.example', SITE_INDEXABLE: 'true' })
+  let items = [{ slug: 'ring' }]
+  let unavailable = false
+  const routes = sourceLoader({
+    'server-only': {},
+    'next/navigation': { notFound() { throw Error('missing') }, unstable_rethrow() {} },
+    '@/components/catalog/browse': {},
+    './server': {
+      CatalogReadError: Error,
+      async readCatalog(path) {
+        if (path !== 'categories') return { items }
+        if (unavailable) throw Error('offline')
+        return [{ slug: 'rings', name: 'Rings', is_active: true }]
+      },
+    },
+  })
+  const collection = routes('app/(index)/categories/[slug]/page.tsx')
+  const props = (query = {}, slug = 'rings') => ({
+    params: Promise.resolve({ slug }), searchParams: Promise.resolve(query),
+  })
+  assert.equal((await collection.default(props())).props.query.category, 'rings')
+  for (const [route, path] of [[collection, '/categories/rings'], [routes('app/(index)/shop/page.tsx'), '/shop']]) {
+    const first = await route.generateMetadata(props())
+    const second = await route.generateMetadata(props({ page: '2' }))
+    assert.equal(first.robots.index, true)
+    assert.equal(second.robots.index, true)
+    assert.notEqual(first.title, second.title)
+    assert.equal(second.alternates.canonical, 'https://shop.example' + path + '?page=2')
+    for (const query of [{ q: 'test' }, { sort: 'name' }, { page: '-2' }, { category: 'other' }]) {
+      assert.equal((await route.generateMetadata(props(query))).robots.index, false)
+    }
+  }
+  items = []
+  assert.equal((await collection.generateMetadata(props())).robots.index, false)
+  await assert.rejects(collection.default(props({ page: '2' })), /missing/)
+  await assert.rejects(collection.default(props({}, 'unknown')), /missing/)
+  unavailable = true
+  await assert.rejects(collection.default(props()), /temporarily unavailable/)
+})
+
+test('sitemap lists a populated collection once across pages and analytics groups slugs', async (t) => {
+  environment(t, { SITE_URL: 'https://shop.example', SITE_INDEXABLE: 'true' })
+  const routes = sourceLoader({
+    '@/lib/catalog/server': { readCatalog: async (path) => ({
+      items: [{ slug: path.includes('page=1&') ? 'first' : 'second', category: { slug: 'rings' }, updated_at: '2026-01-01' }],
+      total: 2, page_size: 1,
+    }) },
+  })
+  const urls = (await routes('app/sitemap.ts').default()).map(({ url }) => url)
+  assert.equal(urls.filter(url => url.endsWith('/categories/rings')).length, 1)
+  assert.ok(urls.includes('https://shop.example/products/second'))
+  assert.equal(routes('lib/analytics/config.ts').analyticsPage('/categories/rings').path, '/categories/[slug]')
+})
+
+test('pagination renders a crawlable next link and disables previous on page one', async () => {
+  const { renderToStaticMarkup } = await import('react-dom/server')
+  const { collectionHref } = load('lib/catalog/collection.ts')
+  const { CatalogPagination } = load('components/catalog/pagination.tsx')
+  const html = renderToStaticMarkup(CatalogPagination({
+    productResults: { page: 1, total: 22, page_size: 12 },
+    pageHref: page => collectionHref('rings', { q: '', sort: 'newest', page: String(page) }),
+  }))
+  assert.match(html, /<a [^>]*href="\/categories\/rings\?page=2"[^>]*>Next<\/a>/)
+  assert.match(html, /<button [^>]*disabled[^>]*>Previous<\/button>/)
+})
+
+test('product schema uses a real SKU when present and only publishes fixed offers', async () => {
+  const product = { id: 'internal', images: [], pricing_type: 'fixed', display_price: { available: true, amount: '50000' } }
+  const route = sourceLoader({
+    'next/navigation': {}, '@/components/catalog/product-detail': {},
+    '@/lib/catalog/server': { readCatalog: async () => product },
+  })('app/(index)/products/[slug]/page.tsx')
+  async function schema() {
+    const view = await route.default({ params: Promise.resolve({ slug: 'ring' }) })
+    return JSON.parse(view.props.children[0].props.dangerouslySetInnerHTML.__html)
+  }
+  assert.equal((await schema()).sku, undefined)
+  assert.equal((await schema()).brand, undefined)
+  assert.equal((await schema()).offers.price, '50000')
+  product.sku = 'RNG-001'
+  product.uses_gold_options = true
+  assert.equal((await schema()).sku, 'RNG-001')
+  assert.equal((await schema()).offers, undefined)
+  product.uses_gold_options = false
+  product.pricing_type = 'starting_from'
+  assert.equal((await schema()).offers, undefined)
+})

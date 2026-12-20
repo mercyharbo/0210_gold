@@ -1,0 +1,101 @@
+from datetime import date
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Body, Depends, Header, Query
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db.session import get_db_session
+from app.modules.customers.schemas.account import Page
+from app.modules.identity.models.profile import Profile
+from app.modules.identity.services.identity import require_permission
+from app.modules.inventory.docs import ledger as docs
+from app.modules.inventory.models.ledger import ExternalSale, Movement
+from app.modules.inventory.schemas.ledger import (
+    Adjustment, Channel, ChannelData, CloseBody, Collection, MovementData, Reference, SaleBody, SaleData, Status,
+)
+from app.modules.inventory.services.ledger import write
+from app.modules.inventory.services.reads import channels, history
+from app.schemas.envelope import ApiSuccess
+
+router = APIRouter(prefix="/admin/inventory", tags=["inventory"])
+Session = Annotated[AsyncSession, Depends(get_db_session)]
+Viewer = Annotated[Profile, Depends(require_permission("inventory.view"))]
+Seller = Annotated[Profile, Depends(require_permission("inventory.record_sales"))]
+Adjuster = Annotated[Profile, Depends(require_permission("inventory.adjust"))]
+Reporter = Annotated[Profile, Depends(require_permission("inventory.reports"))]
+Key = Annotated[str, Header(alias="Idempotency-Key", min_length=8, max_length=128, pattern=r"^[A-Za-z0-9_.:-]+$")]
+Number = Annotated[int, Query(ge=1, le=10000000)]
+Size = Annotated[int, Query(ge=1, le=100)]
+SALES = docs.ACCESS + docs.WRITE + "Requires inventory.record_sales. "
+PAGE = dict(page=1, page_size=20, total=1)
+
+
+@router.get("/sales", operation_id="listExternalSales", response_model=ApiSuccess[Page[SaleData]],
+            description=docs.ACCESS + docs.READ + " Reference ignores case. Deposit means balance outstanding.",
+            responses=docs.responses("External sales loaded.", dict(**PAGE, items=[docs.SALE])))
+async def sales(session: Session, admin: Viewer, page: Number = 1, page_size: Size = 20,
+                channel: Channel | None = None, status: Status | None = None, reference: Reference | None = None):
+    data = await history(session, ExternalSale, page, page_size, channel=channel, status=status,
+                         reference=reference.upper() if reference else None)
+    return ApiSuccess(status=200, message="External sales loaded.", data=data)
+
+
+@router.post("/sales", operation_id="recordExternalSale", response_model=ApiSuccess[SaleData],
+             description=SALES + "One published selection per reference. Supply item.variant_id on variant products. Supply unique sale and receipt references. "
+             "Total is quantity times agreed unit price. Full or partial collection removes owned pieces once, "
+             "respecting web reservations. Supplier sales leave counts unchanged. Stale sourcing or stock conflicts.",
+             responses=docs.responses("External sale recorded.", docs.SALE, write=True, field="amount"))
+async def record(session: Session, admin: Seller, key: Key, body: Annotated[SaleBody, Body(examples=[docs.CREATE])]):
+    data = await write(session, body, key, admin.id)
+    return ApiSuccess(status=200, message="External sale recorded.", data=data)
+
+
+@router.post("/sales/{identifier}/collections", operation_id="collectExternalBalance", response_model=ApiSuccess[SaleData],
+             description=SALES + "Sale UUID. Unique receipt. Open deposits only. Overpayment conflicts. "
+             "Exact payoff completes sale. No further stock deduction.",
+             responses=docs.responses("Balance payment recorded.", dict(docs.SALE, collected="150000.00",
+                 balance_due="0.00", status="completed"), write=True, sale=True, field="amount"))
+async def collect(identifier: UUID, session: Session, admin: Seller, key: Key,
+                  body: Annotated[Collection, Body(examples=[docs.COLLECT])]):
+    data = await write(session, body, key, admin.id, str(identifier))
+    return ApiSuccess(status=200, message="Balance payment recorded.", data=data)
+
+
+@router.post("/sales/{identifier}/close", operation_id="closeExternalSale", response_model=ApiSuccess[SaleData],
+             description=SALES + "Sale UUID. Cancel a deposit or return a completed sale in full once. "
+             "Explicit restock restores owned pieces only. Prior collections remain in gross totals.",
+             responses=docs.responses("External sale closed.", dict(docs.SALE, status="cancelled", balance_due="0.00"),
+                                      write=True, sale=True, field="reason"))
+async def close(identifier: UUID, session: Session, admin: Seller, key: Key,
+                body: Annotated[CloseBody, Body(examples=[docs.CLOSE])]):
+    data = await write(session, body, key, admin.id, str(identifier))
+    return ApiSuccess(status=200, message="External sale closed.", data=data)
+
+
+@router.post("/adjustments", operation_id="adjustOwnedStock", response_model=ApiSuccess[MovementData],
+             description=docs.ACCESS + docs.WRITE + "Requires inventory.adjust. Receive or correct owned pieces. "
+             "Include variant_id for variant stock or gold_option_id for gold stock. Cannot remove held pieces or exceed capacity.",
+             responses=docs.responses("Stock adjustment recorded.", docs.ENTRY, write=True, field="change"))
+async def adjust(session: Session, admin: Adjuster, key: Key, body: Annotated[Adjustment, Body(examples=[docs.ADJUST])]):
+    data = await write(session, body, key, admin.id)
+    return ApiSuccess(status=200, message="Stock adjustment recorded.", data=data)
+
+
+@router.get("/movements", operation_id="listInventoryMovements", response_model=ApiSuccess[Page[MovementData]],
+            description=docs.ACCESS + docs.READ + " Filter by product or external sale UUID.",
+            responses=docs.responses("Inventory history loaded.", dict(**PAGE, items=[docs.ENTRY])))
+async def movements(session: Session, admin: Viewer, page: Number = 1, page_size: Size = 20,
+                    product_id: UUID | None = None, sale_id: UUID | None = None):
+    data = await history(session, Movement, page, page_size, product_id=product_id, sale_id=sale_id)
+    return ApiSuccess(status=200, message="Inventory history loaded.", data=data)
+
+
+@router.get("/channels", operation_id="getChannelCollections", response_model=ApiSuccess[list[ChannelData]],
+            description=docs.ACCESS + "Requires inventory.reports. Inclusive Lagos dates in order. Read-only gross "
+            "collections by receipt date including closed sales. First verified receipt per paid website order. "
+            "Separate staff receipts including deposits and balances. No deduction for refunds or returns.",
+            responses=docs.responses("Channel collections loaded.", docs.CHANNELS, field="query.date_from"))
+async def report(session: Session, admin: Reporter, date_from: date, date_to: date):
+    data = await channels(session, date_from, date_to)
+    return ApiSuccess(status=200, message="Channel collections loaded.", data=data)

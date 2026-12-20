@@ -1,16 +1,16 @@
 from decimal import Decimal
 
 import pytest
-from app.models.catalog import Category, Product
-from app.models.media import Media, MediaLink
-from app.schemas.catalog_filters import ProductFilters
-from app.services.catalog_page import product_page
+from app.modules.catalog.models.catalog import Category, Product
+from app.modules.media.models.media import Media, MediaLink
+from app.modules.catalog.schemas.catalog_filters import ProductFilters
+from app.modules.catalog.services.catalog_page import product_page
 from gold_harness import fixture, CATEGORY
 
 
 @pytest.mark.asyncio
 async def test_home_necklaces_and_other_features_are_disjoint_before_pagination(monkeypatch):
-    monkeypatch.setattr("app.services.catalog_page.public_url", lambda key: "https://storage.example.com/" + key)
+    monkeypatch.setattr("app.modules.catalog.services.catalog_page.public_url", lambda key: "https://storage.example.com/" + key)
     engine, db, session, original = fixture()
     try:
         original.status = "draft"

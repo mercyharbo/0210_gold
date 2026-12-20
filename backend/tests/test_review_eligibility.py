@@ -4,15 +4,15 @@ from unittest.mock import AsyncMock
 import pytest
 from fastapi.testclient import TestClient
 
-from app.api.account_examples import PROFILE, REVIEW
+from app.modules.customers.docs.account_examples import PROFILE, REVIEW
 from app.core.errors import AppError
 from app.db.session import get_db_session
 from app.main import create_app
-from app.models.account import Review
-from app.models.commerce import Order, OrderItem
-from app.models.profile import Profile
-from app.services import reviews
-from app.services.identity import current_profile
+from app.modules.customers.models.account import Review
+from app.modules.orders.models.commerce import Order, OrderItem
+from app.modules.identity.models.profile import Profile
+from app.modules.reviews.services import reviews
+from app.modules.identity.services.identity import current_profile
 from gold_harness import fixture, PRODUCT, NOW
 
 

@@ -35,15 +35,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     name: product.name,
     image: product.images.map((image) => image.url),
     description: product.description,
-    sku: product.id,
-    brand: { '@type': 'Brand', name: '0210 Gold' },
-    ...(product.display_price.available && product.display_price.amount !== null
+    sku: 'sku' in product && typeof product.sku === 'string' ? product.sku.trim() || undefined : undefined,
+    ...(product.pricing_type === 'fixed' && !product.uses_gold_options &&
+      product.display_price.available && product.display_price.amount !== null
       ? {
           offers: {
-            '@type': product.uses_gold_options ? 'AggregateOffer' : 'Offer',
+            '@type': 'Offer',
             priceCurrency: 'NGN',
-            ...(product.uses_gold_options ? { lowPrice: product.display_price.amount } : { price: product.display_price.amount }),
-            availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            price: product.display_price.amount,
           },
         }
       : {}),

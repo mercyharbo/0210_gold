@@ -3,8 +3,8 @@ from datetime import date, datetime, timedelta, timezone
 import pytest
 
 from app.core.errors import AppError
-from app.models.commerce import Order
-from app.services.admin_order_filters import order_query, order_sort
+from app.modules.orders.models.commerce import Order
+from app.modules.orders.services.admin_order_filters import order_query, order_sort
 from test_overview_queries import NOW, database, order  # Disposable SQLite fixtures only.
 
 
@@ -68,3 +68,11 @@ def test_amount_sorting_is_numeric_with_stable_ties_and_pagination(database):
     assert list(database.scalars(query.order_by(*order_sort("total_asc")))) == ["a", "c", "b"]
     assert list(database.scalars(query.order_by(*order_sort("total_desc")).offset(1).limit(2))) == ["a", "c"]
     assert list(database.scalars(query.order_by(*order_sort("oldest")))) == ["a", "b", "c"]
+
+
+def test_acceptance_queue_combines_decision_with_verified_payment(database):
+    for identifier, payment, decision in [("pending-paid", "paid", "pending"),
+            ("pending-unpaid", "awaiting_payment", "pending"), ("accepted", "paid", "accepted")]:
+        order(database, identifier, status=payment)
+        database.execute(Order.__table__.update().where(Order.id == identifier).values(acceptance_status=decision))
+    assert ids(database, status="paid", acceptance_status="pending") == ["pending-paid"]

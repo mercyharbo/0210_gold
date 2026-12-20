@@ -127,6 +127,8 @@ payloads, examples, headers, permissions, failures and response models.
 
 ## Verification
 
+Use the [local reliability runner](reliability.md) for isolated PostgreSQL checks without remote credentials. The separate opt-in commands below target configured external services.
+
 ```powershell
 .venv/Scripts/python.exe -m pytest
 $env:RUN_COMMERCE_DB_TESTS='1'

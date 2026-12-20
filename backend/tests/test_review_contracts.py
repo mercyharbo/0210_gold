@@ -7,16 +7,16 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import TypeAdapter
 
-from app.api.account_examples import REVIEW, REVIEW_BODY
-from app.api.commerce_examples import ID
-from app.api.review_docs import REVIEW_MESSAGES
+from app.modules.customers.docs.account_examples import REVIEW, REVIEW_BODY
+from app.modules.checkout.docs.commerce_examples import ID
+from app.modules.reviews.docs.review_docs import REVIEW_MESSAGES
 from app.core.errors import AppError
 from app.db.session import get_db_session
 from app.main import create_app
-from app.schemas.account import Page
-from app.schemas.reviews import PublicReviewPage, ReviewBody, ReviewData
-from app.services import reviews
-from app.services.identity import current_profile
+from app.modules.customers.schemas.account import Page
+from app.modules.reviews.schemas.reviews import PublicReviewPage, ReviewBody, ReviewData
+from app.modules.reviews.services import reviews
+from app.modules.identity.services.identity import current_profile
 
 
 @pytest.fixture

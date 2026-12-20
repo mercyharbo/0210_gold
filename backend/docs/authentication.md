@@ -41,7 +41,7 @@ Failures use the HTTP status and existing envelope:
 
 `400`: invalid/expired/used code, OAuth state or rejected request; `401`: invalid
 credentials/session; `403`: email verification, CSRF or permissions; `409`: existing
-account; `422`: field validation; `429`: provider rate limit; `503`: provider,
+account; `422`: field validation; `429`: [local or provider limits](security.md); `503`: provider,
 database or encryption configuration unavailable. Provider messages are sanitized.
 Do not automatically retry password/code submissions or email requests.
 

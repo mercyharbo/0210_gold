@@ -9,9 +9,9 @@ from pydantic import ValidationError
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.main import app
-from app.schemas.checkout import QuoteBody
-from app.services.bachs_provider import configured, verify_webhook
-from app.services.locations import nigeria_locations
+from app.modules.checkout.schemas.checkout import QuoteBody
+from app.integrations.bachs_provider import configured, verify_webhook
+from app.modules.locations.services.locations import nigeria_locations
 from commerce_harness import SHIPPING
 
 
@@ -21,7 +21,7 @@ def test_nigerian_dataset_is_bundled_and_complete():
 
 
 @pytest.mark.parametrize("change", [{"quantity": 0}, {"quantity": 1.5}, {"unit_price": 1},
-                                    {"quantity": True}, {"karat": "9k"}])
+                                    {"quantity": True}, {"karat": "25k"}])
 def test_cart_rejects_client_prices_and_invalid_quantities(change):
     with pytest.raises(ValidationError):
         QuoteBody.model_validate({"items": [{"product_id": str(uuid4()), "quantity": 1, **change}], "shipping": SHIPPING})
