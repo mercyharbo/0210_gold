@@ -1,5 +1,11 @@
 # FM LUXE project baseline
 
+## B04 transactional notifications — 2026-12-20
+
+B01 through B04 are implemented locally. Two of the six [backend milestones](../backend/docs/architecture.md#backend-milestone-tracker) remain open. B05 covers performance and operations. B06 covers launch verification.
+
+[Order notifications](../backend/docs/order-email.md) require migration `0021_order_email`. Emails for guests, account holders and operations default off. Live use requires a verified sender, authorized mailbox, sending credentials, scheduler and delivery checks. No account was provisioned or email sent.
+
 ## B02 gold market rates — 2026-12-20
 
 B01, B02 and B03 are implemented locally. Three of the six [backend milestones](../backend/docs/architecture.md#backend-milestone-tracker) remain open. B04 covers transactional notifications, B05 covers performance and operations, and B06 covers launch verification.

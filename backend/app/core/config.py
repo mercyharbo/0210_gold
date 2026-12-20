@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic import Field
+from pydantic import Field, SecretStr
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
 
@@ -20,6 +20,10 @@ class Settings(BaseSettings):
 
     app_env: str = "development"
     gold_market_enabled: bool = False
+    order_email_enabled: bool = False
+    order_email_from: str | None = None
+    order_email_admin: str | None = None
+    resend_api_key: SecretStr | None = None
     app_name: str = "0210 Gold API"
     app_version: str = "0.1.0"
     api_v1_prefix: str = "/v1"

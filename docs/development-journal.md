@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-20 — B04 transactional notifications
+
+- Added a database queue, optional Resend worker, retry history and redacted status command for guest, account and staff order email. Added inbox alerts for new paid orders, declines, refund follow-up, inspection holds and packaging. Updated affected OpenAPI operation descriptions. See [worker operations](../backend/docs/order-email.md).
+- The isolated full suite passed 445 tests with three opt-in Bachs and Neon checks skipped and one Starlette deprecation warning. After narrowing receipts to newly confirmed payments, 27 focused checks passed, including the migration round trip and downgrade guard. The six email tests passed again with a dedicated historical charge replay test. These runs overlap.
+- Verified concurrent worker claims, retry keys, stale message suppression and guest privacy with simulated HTTP and local databases. Alembic showed one head, `0021_order_email`. The package built and includes the worker. No website edits, remote migration, scheduler, live email or delivery confirmation.
+
 ## 2026-12-20 — B02 reviewed gold rates
 
 - Added an opt-in scheduled command, private observations, super-admin review and per-purity approval, expiry and manual override. See [B02 operations](../backend/docs/gold-market.md). Manual rates remain unchanged. No margin was selected.

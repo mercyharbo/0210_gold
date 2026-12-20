@@ -72,6 +72,6 @@ async def payment(identifier: UUID, request: Request, session: Session, request_
 
 
 @router.post("/orders/{identifier}/payment-verification", response_model=ApiSuccess[OrderData], operation_id="verifyOwnedPayment", openapi_extra=SECURITY,
-    summary="Verify an owned payment with Bachs", description="No body or browser status accepted. Owner and CSRF required. Fetches the known sandbox session server-side and checks reference, charge, amount and currency through existing reconciliation. Limited to one check per order per ten seconds. Returns public order data without administrator audit or customer identifiers.")
+    summary="Verify an owned payment with Bachs", description="No body or browser status accepted. Owner and CSRF required. Fetches the known sandbox session server-side and checks reference, charge, amount and currency through existing reconciliation. Confirmed payments notify account holders and staff, with optional email including guests. Limited to one check per order per ten seconds. Returns public order data without administrator audit or customer identifiers.")
 async def verify(identifier: UUID, request: Request, session: Session, owner: Owner, checkout_type: Mode = "signed_in"):
     return ApiSuccess(status=200, data=await verify_owned_payment(session, str(identifier), owner), message="Payment status checked.")

@@ -11,7 +11,7 @@ WRITE = ("Cookie writes require trusted Origin and X-CSRF-Token. Send JSON and I
          "and karat, omitting both for non-gold items. Quantity, design, weight or purity discrepancies "
          "produce 200 on_hold and block shipping until a complete reinspection passes. "
          "On hold the message is 'Inspection recorded. Dispatch is on hold.' "
-         "Packaging permits the existing customer shipping transition after processing. "
+         "Inspection holds alert staff. Packaging notifies account holders and permits shipping after processing. Optional email includes guests. "
          "409 IDEMPOTENCY_CONFLICT for changed retries, PROCUREMENT_LOCKED for ineligible orders, "
          "INVALID_PROCUREMENT_STEP for skipped or reversed steps. 422 INVALID_INSPECTION_LINES includes "
          "fieldErrors.lines for duplicate, missing or unrelated line positions.")

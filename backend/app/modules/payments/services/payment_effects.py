@@ -25,7 +25,7 @@ async def find_attempt(session, data):
 async def apply_event(session, attempt_id, event_type, data, event_id=None, actor_id=None, reconciliation=False):
     outcome = await _apply_event(session, attempt_id, event_type, data, event_id, actor_id, reconciliation)
     from app.modules.notifications.services.notifications import payment_state
-    await payment_state(session, attempt_id)
+    await payment_state(session, attempt_id, newly_paid=event_type == "collection.succeeded" and outcome == "applied")
     return outcome
 
 

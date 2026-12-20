@@ -6,6 +6,7 @@ from app.modules.catalog.models.content import ProductGuide, SkuCounter, Related
 from app.modules.catalog.models.variant import Variant
 from app.modules.pricing.models.gold import GoldPurity, GoldRateVersion
 from app.modules.pricing.models.market import MarketObservation
+from app.modules.notifications.models import OrderEmail
 from app.modules.media.models.media import Media, MediaLink
 from app.modules.orders.models.commerce import Quote, Order, OrderItem, Reservation, GuestCheckoutSession
 from app.modules.payments.models.payments import PaymentAttempt, PaymentAudit, WebhookEvent

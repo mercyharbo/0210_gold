@@ -3,6 +3,7 @@ from app.modules.orders.models.commerce import Order
 from app.modules.fulfilment.models.fulfilment import FulfilmentTransition
 from app.modules.orders.services.commerce_common import reject
 from app.modules.notifications.services.notifications import emit
+from app.modules.notifications.services.order_email import enqueue
 from app.modules.orders.services.orders import order_data
 
 NEXT = {"unfulfilled": "processing", "processing": "shipped", "shipped": "delivered"}
@@ -34,6 +35,7 @@ async def transition(session, identifiers, body, actor_id):
             row.carrier, row.tracking_reference = body.carrier, body.tracking_reference
         session.add(FulfilmentTransition(order_id=row.id, status=body.status, actor_id=actor_id,
             carrier=row.carrier, tracking_reference=row.tracking_reference))
+        await enqueue(session, row, body.status)
         if row.customer_id:
             await emit(session, row.customer_id, f"order:{row.id}:fulfilment:{body.status}", "fulfilment",
                 f"Your order is now {body.status}.", row.id)

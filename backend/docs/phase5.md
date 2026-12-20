@@ -99,7 +99,7 @@ prices remain whole NGN rounded half up.
 - Producers run in the originating transaction and deduplicate event/recipient
   pairs. Customers receive payment, fulfilment and review-decision notices.
   Administrators receive pending reviews, payment exceptions and zero-stock alerts
-  from successful payments or administrator stock edits. No email/SMS delivery.
+  from successful payments or administrator stock edits. See [B04](order-email.md) for optional order email. SMS remains outside scope.
 - `GET /v1/admin/customers`: customer-role directory, paginated and searchable
   using q across names, email and phone. Search wildcard characters are literal.
 - `GET /v1/admin/customers/{id}`: read-only profile, order counts and paid NGN

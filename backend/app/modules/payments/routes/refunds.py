@@ -18,7 +18,7 @@ Manager = Annotated[Profile, Depends(require_permission("orders.manage_refunds")
 
 ACCESS = ("Verified administrator or super administrator. Bearer or backend session. Cookie writes require trusted "
           "Origin and X-CSRF-Token. UUID order ID. Amounts are full NGN totals including delivery. UTC timestamps. "
-          "Only declined orders have cases. The original payment stays paid. Manual and review cases remain open. ")
+          "Writes can queue optional processing and confirmation email including guests, and alert staff to unresolved refunds. Only declined orders have cases. The original payment stays paid. Manual and review cases remain open. ")
 MESSAGES = {
     "requested": "Refund requested.",
     "submitting": "Refund submission is awaiting verification.",

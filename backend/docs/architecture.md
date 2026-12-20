@@ -97,7 +97,7 @@ Use these six identifiers when reporting progress. Subtasks stay within their mi
 | B01 | [Independent product variants, stock, SKUs and checkout](variants.md) | Implemented locally |
 | B02 | [Gold market refresh, freshness and selling-rate approval](gold-market.md) | Implemented locally. Owner activation pending under B06. |
 | B03 | [Security and abuse prevention](security.md) | Implemented locally |
-| B04 | Transactional notifications and retry history | Pending |
+| B04 | [Transactional notifications and retry history](order-email.md) | Implemented locally. Scheduling and live delivery verification remain under B05 and B06. |
 | B05 | Performance, background jobs, operational monitoring, backups and sustained load | Pending |
 | B06 | Final backend verification, deployed provider checks, contracts and launch readiness | Pending |
 

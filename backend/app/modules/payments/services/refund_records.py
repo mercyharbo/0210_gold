@@ -3,7 +3,8 @@ import re
 
 from sqlalchemy import select
 
-from app.modules.notifications.services.notifications import emit
+from app.modules.notifications.services.notifications import admins, emit
+from app.modules.notifications.services.order_email import enqueue
 from app.modules.orders.models.commerce import Order
 from app.modules.orders.services.commerce_common import reject
 from app.modules.payments.models.payments import PaymentAudit
@@ -43,6 +44,12 @@ async def record(session, order, row, status, actor=None, event=None):
         row.status = status
     session.add(PaymentAudit(order_id=order.id, kind=f"refund_{status}", amount=order.total,
                              currency=order.currency, actor_id=actor, event_id=event))
+    if status in ("processing", "confirmed"):
+        await enqueue(session, order, f"refund_{status}")
+    elif status in ("failed", "manual", "review"):
+        await enqueue(session, order, f"admin_refund_{status}")
+        await admins(session, f"order:{order.id}:refund:{status}:{row.sequence if row else 0}", "refund",
+                     "A refund requires administrator follow-up.", order.id)
     if status == "confirmed" and order.customer_id:
         await emit(session, order.customer_id, f"order:{order.id}:refund", "payment",
                    "Bachs has sent your full refund. Your bank may take time to post it.", order.id)

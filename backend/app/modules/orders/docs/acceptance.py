@@ -13,7 +13,7 @@ DESCRIPTION = (
     "changed replays or legacy/in-progress orders return 409 ACCEPTANCE_CONFLICT. No reversal or partial decision. "
     "Decline leaves payment paid, blocks delivery and sets refund_required=true for customer follow-up. "
     "It does not refund, cancel payment, restock, create store credit or notify guests by email. "
-    "Account holders receive an in-app notification. Response includes private decision actor/note/timestamp; "
+    "Account holders receive an in-app notification. Declines also alert staff. Optional email includes guests. Response includes private decision actor/note/timestamp; "
     "owned order responses expose only acceptance_status and refund_required, with no supplier notes. "
     "Amounts remain immutable NGN snapshots. Times are UTC ISO 8601."
 )

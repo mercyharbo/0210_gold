@@ -1,6 +1,7 @@
 from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert
 from app.modules.customers.models.account import Notification
+from app.modules.notifications.services.order_email import enqueue
 from app.modules.identity.models.profile import Profile
 from app.modules.orders.models.commerce import Order
 from app.modules.payments.models.payments import PaymentAttempt
@@ -21,13 +22,18 @@ async def admins(session, event_key, kind, message, resource_id):
         await emit(session, identifier, event_key, kind, message, resource_id, "admin")
 
 
-async def payment_state(session, attempt_id):
+async def payment_state(session, attempt_id, *, newly_paid):
     attempt = await session.get(PaymentAttempt, attempt_id)
     order = await session.get(Order, attempt.order_id)
-    if order.status == "paid":
+    if order.status == "paid" and newly_paid:
+        await enqueue(session, order, "paid")
+        if order.acceptance_status == "pending":
+            await enqueue(session, order, "admin_paid")
+            await admins(session, f"order:{order.id}:paid:admin", "order", "A paid order needs acceptance.", order.id)
         if order.customer_id:
             await emit(session, order.customer_id, f"order:{order.id}:paid", "payment", "Payment confirmed for your order.", order.id)
     elif order.status == "payment_review":
+        await enqueue(session, order, "admin_payment_review")
         await admins(session, f"order:{order.id}:review:{order.review_reason}", "payment_exception",
             "An order payment requires administrator review.", order.id)
 

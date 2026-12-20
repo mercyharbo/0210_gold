@@ -13,7 +13,7 @@ router = APIRouter(tags=["payment webhooks"])
 
 @router.post("/webhooks/bachs", response_model=ApiSuccess[WebhookResult], operation_id="receiveBachsWebhook",
              responses={key: value for key, value in RESPONSES.items() if key not in (401, 404, 422)},
-             summary="Receive signed Bachs sandbox events", description="Provider endpoint; no bearer token. Send directly to FastAPI. Reads untouched application/json bytes, maximum 256 KiB. Prefers V2 signatures with 300-second timestamp tolerance; supports legacy timestamp/signature headers. Validates configured merchant and sandbox environment. Stores event IDs and body hashes; retries are idempotent. collection.succeeded requires matching checkout, gross amount/currency and charge ID. checkout.completed alone never marks these positive-value orders paid.",
+             summary="Receive signed Bachs sandbox events", description="Provider endpoint; no bearer token. Send directly to FastAPI. Reads untouched application/json bytes, maximum 256 KiB. Prefers V2 signatures with 300-second timestamp tolerance; supports legacy timestamp/signature headers. Validates configured merchant and sandbox environment. Payment and refund changes can queue optional customer and staff email including guest updates. Stores event IDs and body hashes; retries are idempotent. collection.succeeded requires matching checkout, gross amount/currency and charge ID. checkout.completed alone never marks these positive-value orders paid.",
              openapi_extra={"requestBody": {"required": True, "content": {"application/json": {
                  "schema": {"$ref": "#/components/schemas/PaymentEvent"}}}}})
 async def webhook(request: Request, session: Annotated[AsyncSession, Depends(get_db_session)],

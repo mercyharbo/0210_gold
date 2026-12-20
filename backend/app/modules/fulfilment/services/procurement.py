@@ -1,4 +1,6 @@
 from sqlalchemy import select
+from app.modules.notifications.services.notifications import admins, emit
+from app.modules.notifications.services.order_email import enqueue
 
 from app.modules.fulfilment.models.procurement import ProcurementEvent
 from app.modules.fulfilment.schemas.procurement import History, ProcurementData, SupplierLine
@@ -67,6 +69,15 @@ async def advance(session, identifier, body, key, actor):
                              details=details, status=status)
     order.procurement_status = status
     session.add(event)
+    if status == "packaged":
+        await enqueue(session, order, "packaged")
+        if order.customer_id:
+            await emit(session, order.customer_id, f"order:{identifier}:packaged", "fulfilment",
+                       "Your order has been packaged.", identifier)
+    elif status == "on_hold":
+        await enqueue(session, order, "admin_on_hold")
+        await admins(session, f"order:{identifier}:hold:{event.sequence}", "order",
+                     "Order inspection needs attention.", identifier)
     await session.flush()
     await session.refresh(event)
     data = report(order, lines, [*events, event])

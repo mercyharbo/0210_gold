@@ -3,7 +3,8 @@ from sqlalchemy import select
 from app.modules.orders.models.commerce import Order, OrderItem
 from app.modules.orders.models.acceptance import OrderAcceptance
 from app.modules.orders.services.commerce_common import reject
-from app.modules.notifications.services.notifications import emit
+from app.modules.notifications.services.notifications import admins, emit
+from app.modules.notifications.services.order_email import enqueue
 from app.modules.orders.services.orders import order_data
 
 
@@ -24,10 +25,13 @@ async def decide(session, identifier, body, actor_id):
     order.acceptance_status = body.decision
     if body.decision == "declined":
         order.refund_status = "requested"
+        await enqueue(session, order, "admin_declined")
+        await admins(session, f"order:{identifier}:declined", "refund", "A declined order requires a refund.", identifier)
     elif await session.scalar(select(OrderItem.id).where(
             OrderItem.order_id == identifier, OrderItem.snapshot["availability_mode"].as_string() == "supplier").limit(1)):
         order.procurement_status = "pending"
     session.add(OrderAcceptance(order_id=identifier, decision=body.decision, note=body.note, actor_id=actor_id))
+    await enqueue(session, order, body.decision)
     if order.customer_id:
         message = ("Your order has been accepted." if body.decision == "accepted" else
                    "Your order could not be accepted. Please contact support to arrange your refund.")
