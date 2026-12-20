@@ -15,6 +15,7 @@ EVENT = {"id": "evt_example", "type": "collection.succeeded", "organization_id":
     "checkout_id": "chk_example", "reference": ID, "charge_id": "ch_example", "amount": "125000.00", "currency": "NGN", "status": "SUCCEEDED", "fee_bearer": "merchant"}}
 
 MESSAGES = {
+    "receiveBachsWebhook": "Bachs event received.",
     "getAdminOrder": "Order details loaded.",
     "reconcileBachsPayment": "Payment status checked.",
     "listAdminOrders": "Orders loaded.",
@@ -69,6 +70,13 @@ def add_commerce_examples(schema):
                 if path == "/v1/admin/orders":
                     data = {"items": [data], "total": 1, "page": 1, "page_size": 24}
             elif path.endswith("/bachs"):
+                operation["description"] += (
+                    " Signed refund.created, refund.paid and refund.failed require data.refund_id, charge_id and "
+                    "reference (local attempt UUID). Missing identifiers return 400. Unmatched events are recorded "
+                    "without changing orders. Matching events retrieve Bachs evidence before updating the case. "
+                    "Conflicting evidence returns 409 and provider unavailability returns 503 for redelivery.")
+                operation["x-refund-example"] = {**EVENT, "type": "refund.paid", "data": {
+                    "refund_id": "rfnd_example", "reference": ID, "charge_id": "ch_example", "status": "success"}}
                 body, data = EVENT, {"received": True, "outcome": "applied"}
             if body is not None:
                 operation["requestBody"]["content"]["application/json"]["example"] = body

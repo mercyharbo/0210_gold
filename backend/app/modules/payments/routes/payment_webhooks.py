@@ -26,4 +26,4 @@ async def webhook(request: Request, session: Annotated[AsyncSession, Depends(get
         if len(raw) > 256 * 1024:
             reject("WEBHOOK_TOO_LARGE", "Webhook body exceeds 256 KiB.", 413)
     result = await process_webhook(session, bytes(raw), request.headers)
-    return ApiSuccess(status=200, data=WebhookResult(**result))
+    return ApiSuccess(status=200, data=WebhookResult(**result), message="Bachs event received.")

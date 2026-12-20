@@ -11,6 +11,7 @@ from app.modules.orders.models.commerce import Order
 from app.modules.identity.models.profile import Profile
 from app.schemas.envelope import ApiSuccess
 from app.modules.orders.schemas.acceptance import AcceptanceStatus
+from app.modules.payments.schemas.refunds import RefundStatus
 from app.modules.orders.schemas.orders import AdminOrderData, AdminOrderPage, OrderStatus
 from app.modules.identity.services.identity import admin_permissions, ensure_permission, require_permission
 from app.modules.orders.services.orders import read_order
@@ -52,6 +53,7 @@ async def listing(session: Session, admin: Allowed("orders.view", "customers.vie
                   q: str | None = Query(None, max_length=200, description="Literal reference, recipient or email search."),
                   fulfilment_status: FulfilmentStatus | None = Query(None, description="Paid-order delivery state only."),
                   acceptance_status: AcceptanceStatus | None = Query(None, description="Merchant decision, independent of payment; combine pending with status=paid for the acceptance queue."),
+                  refund_status: RefundStatus | None = Query(None, description="Refund queue before pagination. Use manual for unsupported transfers, review for uncertain outcomes."),
                   checkout_type: CheckoutType | None = Query(None, description="Guest or signed-in ownership."),
                   date_from: date | None = Query(None, description="Inclusive Lagos creation date (YYYY-MM-DD)."),
                   date_to: date | None = Query(None, description="Inclusive Lagos creation date (YYYY-MM-DD)."),
@@ -60,6 +62,8 @@ async def listing(session: Session, admin: Allowed("orders.view", "customers.vie
     ensure_permission(granted, "orders.view", *(("customers.view_order_history",) if customer_id else ()))
     query = order_query(now(), status=status, customer_id=customer_id, q=q, fulfilment_status=fulfilment_status,
                         checkout_type=checkout_type, date_from=date_from, date_to=date_to, acceptance_status=acceptance_status)
+    if refund_status:
+        query = query.where(Order.refund_status == refund_status)
     total = await session.scalar(select(func.count()).select_from(query.subquery()))
     identifiers = list((await session.scalars(query.with_only_columns(Order.id).order_by(
         *order_sort(sort)).offset((page - 1) * page_size).limit(page_size))).all())

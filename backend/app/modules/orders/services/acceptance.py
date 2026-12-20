@@ -22,6 +22,8 @@ async def decide(session, identifier, body, actor_id):
     if order.acceptance_status != "pending" or order.fulfilment_status != "unfulfilled":
         reject("ACCEPTANCE_CONFLICT", "This order is not awaiting an acceptance decision.")
     order.acceptance_status = body.decision
+    if body.decision == "declined":
+        order.refund_status = "requested"
     session.add(OrderAcceptance(order_id=identifier, decision=body.decision, note=body.note, actor_id=actor_id))
     if order.customer_id:
         message = ("Your order has been accepted." if body.decision == "accepted" else

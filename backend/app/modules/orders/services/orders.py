@@ -91,7 +91,10 @@ async def order_data(session, order, admin=False):
     items = (await session.scalars(select(OrderItem).where(OrderItem.order_id == order.id).order_by(OrderItem.position))).all()
     attempts = (await session.scalars(select(PaymentAttempt).where(PaymentAttempt.order_id == order.id)
                                      .order_by(PaymentAttempt.created_at))).all()
-    data = dict(id=order.id, acceptance_status=order.acceptance_status, refund_required=order.acceptance_status == "declined", status=order.status, review_reason=order.review_reason,
+    refund_status = getattr(order, "refund_status", None)
+    data = dict(id=order.id, acceptance_status=order.acceptance_status, refund_status=refund_status,
+                refund_required=order.acceptance_status == "declined" and refund_status != "confirmed",
+                status=order.status, review_reason=order.review_reason,
                 checkout_type="guest" if getattr(order, "guest_session_id", None) else "signed_in",
                 items=[item.snapshot for item in items], shipping=order.shipping,
                 subtotal=order.subtotal, delivery=order.delivery, total=order.total, currency=order.currency,

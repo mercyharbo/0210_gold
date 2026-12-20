@@ -12,7 +12,7 @@ MODULE_ACTIONS: dict[str, tuple[str, ...]] = {
     "products": CATALOG_ACTIONS,
     "categories": CATALOG_ACTIONS,
     "hero_banners": CATALOG_ACTIONS,
-    "orders": ("view", "manage_delivery", "reconcile_payments"),
+    "orders": ("view", "manage_delivery", "reconcile_payments", "manage_refunds"),
     "customers": ("view", "view_order_history"),
     "reviews": ("view", "approve", "reject"),
     "gold_rates": ("view", "update"),

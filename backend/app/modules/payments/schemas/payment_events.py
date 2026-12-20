@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class PaymentEventData(BaseModel):
     model_config = ConfigDict(extra="ignore")
+    refund_id: str | None = Field(None, max_length=200, description="Required with charge_id and reference on refund events.")
     checkout_id: str | None = Field(default=None, max_length=200)
     reference: str | None = Field(default=None, max_length=200)
     charge_id: str | None = Field(default=None, max_length=200)

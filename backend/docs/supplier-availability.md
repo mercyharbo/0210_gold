@@ -1,5 +1,7 @@
 # Supplier availability and order acceptance
 
+This page describes migration 0014. The [refund workflow](refunds.md) added in 0015 supersedes the original follow-up limitations below. Decline opens a case. A separate authorised request can initiate a full sandbox card refund.
+
 This backend-only change supports immediate full payment for published supplier selections, followed by a merchant decision. It adds no supplier API, deposits, instalments, wallet, refund execution or delivery guarantee. Existing Bachs verification, ownership, CSRF and immutable totals remain authoritative.
 
 ## Product availability

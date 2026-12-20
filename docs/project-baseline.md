@@ -1,5 +1,11 @@
 # FM LUXE project baseline
 
+## Declined order refunds — backend checkpoint
+
+Migration `0015_order_refunds` adds [full sandbox card refunds and reconciliation](../backend/docs/refunds.md). Declines open a case. Existing administrators need an explicit refund grant. NGN bank transfers stay open for independent repayment verification. The original payment remains recorded and delivery stays blocked. No website integration, production activation or manual completion is included.
+
+Local evidence covers mocked provider responses, isolated API tests and PostgreSQL WASM migration checks. The configured Bachs account, remote migration, real concurrency and deployment remain unverified.
+
 ## Supplier availability and acceptance checkpoint — local implementation
 
 Backend-only migration `0014_supplier_acceptance` adds explicit owned-stock versus supplier sourcing, merchant-controlled supplier availability, sourcing snapshots on reservations/order lines, and audited whole-order acceptance after verified full payment. Supplier purchases do not invent or consume physical stock. New orders require acceptance before delivery; pre-migration orders retain their prior delivery workflow. Admins can filter the paid acceptance queue. Private supplier notes stay out of owned order reads and customer notifications.

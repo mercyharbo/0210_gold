@@ -29,7 +29,10 @@ async def process_webhook(session, raw, headers):
     row = WebhookEvent(id=event.id, body_hash=body_hash, event_type=event.type, outcome="ignored")
     session.add(row)
     await session.flush()
-    if event.type in EVENTS:
+    if event.type in {"refund.created", "refund.paid", "refund.failed"}:
+        from app.modules.payments.services.refunds import webhook
+        row.outcome = await webhook(session, event)
+    elif event.type in EVENTS:
         data = event.data.model_dump(exclude_none=True)
         attempt = await find_attempt(session, data)
         if not attempt:

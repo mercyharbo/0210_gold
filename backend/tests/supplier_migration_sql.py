@@ -13,5 +13,7 @@ queries = {}
 for key, expression in (("price", display_price_expression()), ("availability", available_stock_expression())):
     queries[key] = str(select(expression).where(Product.id == "p1").compile(
         dialect=dialect(), compile_kwargs={"literal_binds": True}))
+refunds = [file for file in files if file.name.startswith("0015")]
 print(json.dumps({"baseline": capture(baseline), "upgrade": capture(current),
+                  "refunds": capture(refunds), "refund_down": capture(refunds, "downgrade"),
                   "downgrade": capture(current, "downgrade"), **queries}))

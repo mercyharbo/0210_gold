@@ -235,5 +235,7 @@ See [supplier availability and order acceptance](docs/supplier-availability.md) 
 `0014_supplier_acceptance`, sourcing fields, the acceptance queue/API, permission and
 CSRF requirements, immutable payment records and local verification commands. New
 paid orders must be accepted before delivery; legacy orders retain their workflow.
-Declined paid orders require manual refund follow-up; no refund is executed here.
+Declined orders open a [refund case](docs/refunds.md) with migration
+`0015_order_refunds`. Eligible cards support full sandbox refunds. NGN transfers
+stay open for independent verification. See the guide for scopes and webhook setup.
 Frontend integration and generated website types are deferred during this backend phase.

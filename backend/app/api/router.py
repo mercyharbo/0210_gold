@@ -16,7 +16,7 @@ from app.modules.media.routes import media
 from app.modules.checkout.routes import commerce
 from app.modules.orders.routes import admin_orders, acceptance
 from app.modules.reporting.routes import admin_overview
-from app.modules.payments.routes import payment_webhooks
+from app.modules.payments.routes import payment_webhooks, refunds
 from app.modules.customers.routes import account
 from app.modules.reviews.routes import reviews
 from app.modules.notifications.routes import notifications
@@ -36,6 +36,8 @@ def document_permissions(router: APIRouter) -> None:
 
 
 api_router = APIRouter()
+document_permissions(refunds.router)
+api_router.include_router(refunds.router)
 api_router.include_router(locations_router)
 api_router.include_router(health_router, tags=["health"])
 api_router.include_router(auth_router)

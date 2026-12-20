@@ -49,7 +49,9 @@ def test_every_admin_route_enforces_a_declared_permission(api):
 def test_migration_seed_matches_the_permission_catalogue():
     # The migration freezes its own copy so later catalogue edits cannot rewrite history.
     source = open("alembic/versions/0011_admin_permissions.py").read()
-    assert all(f'"{key}"' in source for key in PERMISSIONS)
+    # Refunds require an explicit grant after release 0011.
+    assert '"orders.manage_refunds"' not in source
+    assert all(f'"{key}"' in source for key in set(PERMISSIONS) - {"orders.manage_refunds"})
 
 
 def test_access_body_rules():

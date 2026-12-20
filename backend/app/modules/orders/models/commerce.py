@@ -31,6 +31,8 @@ class Order(Base):
         UniqueConstraint("guest_session_id", "request_key", name="order_guest_request_key"),
         CheckConstraint("(customer_id IS NULL) <> (guest_session_id IS NULL)", name="order_checkout_owner"),
         CheckConstraint("subtotal >= 0 AND delivery >= 0 AND total > 0"),
+        CheckConstraint("refund_status IS NULL OR (acceptance_status='declined' AND refund_status IN "
+                        "('requested','submitting','processing','failed','confirmed','review','manual'))", name="order_refund_state"),
         CheckConstraint("status IN ('awaiting_payment','paid','cancelled','expired','payment_review')"),
         CheckConstraint("acceptance_status IN ('not_required','pending','accepted','declined')", name="order_acceptance_status"),
         CheckConstraint("fulfilment_status IN ('unfulfilled','processing','shipped','delivered')", name="order_fulfilment_status"),
@@ -50,6 +52,7 @@ class Order(Base):
     currency: Mapped[str] = mapped_column(String(3), default="NGN")
     status: Mapped[str] = mapped_column(String(24), default="awaiting_payment", index=True)
     review_reason: Mapped[str | None] = mapped_column(String(100))
+    refund_status: Mapped[str | None] = mapped_column(String(16), index=True)
     acceptance_status: Mapped[str] = mapped_column(String(16), default="not_required", server_default="not_required", index=True)
     fulfilment_status: Mapped[str] = mapped_column(String(20), default="unfulfilled", server_default="unfulfilled")
     carrier: Mapped[str | None] = mapped_column(String(100))
