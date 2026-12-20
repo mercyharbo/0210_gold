@@ -4,6 +4,8 @@ from decimal import Decimal
 from pydantic import Field
 
 from app.modules.catalog.schemas.catalog import CatalogBody, Karat, Money
+from app.modules.pricing.schemas.gold import PositiveRate
+from typing import Literal
 
 
 class SettingsBody(CatalogBody):
@@ -21,10 +23,14 @@ class SettingsBody(CatalogBody):
 
 
 class RateBody(CatalogBody):
-    rates: dict[Karat, Money] = Field(description="Positive NGN per gram. Send all configured karats; omitted rates are removed.")
+    rates: dict[Karat, PositiveRate] = Field(description="Positive NGN per gram of each enabled alloy. Full replacement; omitted unused rates are removed and recorded in history.")
 
 
 class RateData(CatalogBody):
     karat: Karat
     rate: Money
     updated_at: datetime
+    revision: str | None = None
+    basis: Literal["supplier", "selling"] = "supplier"
+    source_label: str = "Legacy manual rate"
+    observed_at: datetime | None = None

@@ -7,15 +7,20 @@ from app.modules.orders.services.commerce_common import now
 
 
 def display_price_expression():
+    def total(weight, rate, making=0):
+        metal = weight * rate
+        return func.round(metal + making + Product.retail_addition_fixed
+                          + weight * Product.retail_addition_per_gram
+                          + metal * Product.retail_addition_percent / 100)
     minimum_rate = select(func.min(GoldRate.rate)).join(
         ProductOption, ProductOption.value == GoldRate.karat).where(
         ProductOption.product_id == Product.id, ProductOption.kind == "gold_karats").correlate(Product).scalar_subquery()
     gold_price = case((Product.gold_weight_grams != 0,
-                      func.round(Product.gold_weight_grams * minimum_rate + Product.making_charge)), else_=None)
+                      total(Product.gold_weight_grams, minimum_rate, Product.making_charge)), else_=None)
     held = select(func.coalesce(func.sum(Reservation.quantity), 0)).where(
         Reservation.gold_option_id == GoldOption.id, Reservation.status == "held",
         Reservation.expires_at > now()).correlate(GoldOption).scalar_subquery()
-    option_price = select(func.min(func.round(GoldOption.weight_grams * GoldRate.rate))).join(
+    option_price = select(func.min(total(GoldOption.weight_grams, GoldRate.rate))).select_from(GoldOption).join(
         GoldRate, GoldRate.karat == GoldOption.karat).where(GoldOption.product_id == Product.id,
         GoldOption.is_active.is_(True), GoldOption.stock > held).correlate(Product).scalar_subquery()
     return case((Product.pricing_type == "price_on_request", None),

@@ -7,6 +7,7 @@ from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, 
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
+from app.modules.pricing.models.gold import KARAT_CONSTRAINT
 
 
 class CatalogRecord:
@@ -38,6 +39,7 @@ class Product(CatalogRecord, Base):
         CheckConstraint("status IN ('draft', 'active', 'archived')"),
         CheckConstraint("pricing_type IN ('fixed', 'starting_from', 'price_on_request')"),
         CheckConstraint("product_type IN ('jewellery','clothing','footwear','bag','accessory','other')", name="product_type"),
+        CheckConstraint("retail_addition_fixed >= 0 AND retail_addition_per_gram >= 0 AND retail_addition_percent BETWEEN 0 AND 100", name="gold_retail_additions"),
         CheckConstraint("(length_mm IS NULL OR length_mm > 0) AND (width_mm IS NULL OR width_mm > 0) AND (height_mm IS NULL OR height_mm > 0)", name="product_dimensions"),
     )
     name: Mapped[str] = mapped_column(String(200))
@@ -55,6 +57,10 @@ class Product(CatalogRecord, Base):
     note: Mapped[str | None] = mapped_column(Text)
     is_gold_karat_priced: Mapped[bool] = mapped_column(Boolean, default=False)
     uses_gold_options: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    retail_addition_fixed: Mapped[Decimal] = mapped_column(Numeric(16, 2), default=0, server_default="0")
+    retail_addition_per_gram: Mapped[Decimal] = mapped_column(Numeric(16, 2), default=0, server_default="0")
+    retail_addition_percent: Mapped[Decimal] = mapped_column(Numeric(5, 2), default=0, server_default="0")
+    show_gold_breakdown: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     sku: Mapped[str | None] = mapped_column(String(40), unique=True)
     product_type: Mapped[str] = mapped_column(String(20), default="other", server_default="other")
     audiences: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
@@ -75,7 +81,7 @@ class GoldOption(Base):
     __table_args__ = (
         UniqueConstraint("product_id", "karat", "weight_grams"),
         CheckConstraint("stock >= 0 AND weight_grams > 0"),
-        CheckConstraint("karat IN ('18k','22k','24k')"),
+        CheckConstraint(KARAT_CONSTRAINT, name="gold_option_karat_label"),
         CheckConstraint("max_weight_grams IS NULL OR (weight_grams = 1 AND max_weight_grams BETWEEN 1 AND 999999999)", name="gold_range_bounds"),
     )
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
@@ -121,7 +127,12 @@ class StoreSettings(Base):
 
 class GoldRate(Base):
     __tablename__ = "catalog_gold_rates"
-    __table_args__ = (CheckConstraint("rate > 0"), CheckConstraint("karat IN ('18k', '22k', '24k')"))
+    __table_args__ = (CheckConstraint("rate > 0"), CheckConstraint(KARAT_CONSTRAINT, name="gold_rate_karat_label"),
+                      CheckConstraint("basis IN ('supplier','selling')", name="gold_rate_basis"))
     karat: Mapped[str] = mapped_column(String(3), primary_key=True)
     rate: Mapped[Decimal] = mapped_column(Numeric(16, 2))
+    revision: Mapped[str | None] = mapped_column(String(36), default=lambda: str(uuid4()))
+    basis: Mapped[str] = mapped_column(String(10), default="supplier", server_default="supplier")
+    source_label: Mapped[str] = mapped_column(String(200), default="Legacy manual rate", server_default="Legacy manual rate")
+    observed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

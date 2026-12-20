@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.db.base import Base
 from app.modules.catalog.models.catalog import Category, Product, ProductOption, GoldOption, GoldRate
 from app.modules.orders.models.commerce import Reservation
+from app.modules.pricing.models.gold import GoldPurity
 
 PRODUCT = "00000000-0000-4000-8000-000000000001"
 FIRST = "00000000-0000-4000-8000-000000000002"
@@ -58,6 +59,7 @@ def fixture():
     engine = create_engine("sqlite://")
     Base.metadata.create_all(engine)
     db = Session(engine, expire_on_commit=False)
+    db.add_all(GoldPurity(karat=karat, is_active=True) for karat in ("18k", "22k", "24k"))
     db.add(Category(id=CATEGORY, name="Gold", slug="gold", category_type="Gold", is_active=True))
     product = Product(id=PRODUCT, name="Bracelet", slug="bracelet", category_id=CATEGORY, pricing_type="starting_from",
         is_gold_karat_priced=True, uses_gold_options=True, stock=4, status="active", description="Saved description",

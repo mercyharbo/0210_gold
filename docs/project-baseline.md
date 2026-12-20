@@ -1,5 +1,11 @@
 # FM LUXE project baseline
 
+## Gold pricing checkpoint — local implementation
+
+Migration `0013_gold_pricing` adds explicit 1k..24k configuration (only existing 18k/22k/24k enabled initially), audited manual rates with private supplier versus approved selling basis, stale-edit revisions, decimal range selections, zero-default product retail additions and opt-in customer breakdowns. Private source labels and supplier values are excluded from public breakdowns. Catalog SQL filters, price previews and checkout share the calculation; existing order snapshots remain immutable. A private hypothetical cost estimator can compare target contributions without saving prices or charging money.
+
+No actual business markup, automatic feed, FX service, remote migration or production payment activation is configured. The owner requested the selling-rate privacy recommendation; actual supplier/fulfilment costs and margin remain unconfirmed. Frontend code/types remain unchanged; [the assignable pricing handoff](junior-gold-pricing-integration.md) specifies API contracts, exact decimal/permission handling, affected files and acceptance checks. Source implementation and isolated evidence do not establish production capacity.
+
 ## 2026-12-07 admin Customers and Reviews integration
 
 Customers, customer details/order history and Reviews moderation now use live API reads, and single-review approve/reject saves are connected; the preview fixtures were removed. Bulk moderation remains unconnected. Isolated automated checks and the production build passed; real-backend, browser and visual checks remain pending (see the journal).

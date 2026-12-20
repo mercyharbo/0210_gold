@@ -37,10 +37,10 @@ def add_catalog_examples(schema):
                 continue
             if path == "/v1/admin/gold-rates" and method in {"get", "put"}:
                 operation["responses"]["200"]["content"]["application/json"]["example"] = {
-                    "success": True, "status": 200, "message": "Supplier rates loaded." if method == "get" else "Supplier rates saved.",
+                    "success": True, "status": 200, "message": "Gold rates loaded." if method == "get" else "Gold rates saved.",
                     "data": [{"karat": "18k", "rate": "140000.00", "updated_at": "2026-12-04T10:00:00Z"}]}
             example = deepcopy({"products": PRODUCT, "categories": CATEGORY, "banners": BANNER}.get(kind, {}))
-            if "requestBody" in operation and not path.startswith("/v1/admin/product-guides"):
+            if "requestBody" in operation and (kind or path.endswith(("/settings", "/gold-rates", "/uploads"))):
                 if path.endswith("/settings"):
                     example = {"store_name": "0210 Gold", "primary_currency": "NGN", "local_shipping_fee": "5000.00"}
                 elif path.endswith("/gold-rates"):

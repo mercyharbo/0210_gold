@@ -15,6 +15,14 @@ Apply the migration to a confirmed development target before running this newer
 catalog ORM revision. The structural-checkpoint compatibility statement above
 describes relocation only; this catalog checkpoint introduces additive contracts.
 
+**Gold pricing checkpoint:** migration `0013_gold_pricing` adds explicit purity
+configuration, versioned manual supplier/selling rates, zero-default retail
+additions, optional public selling-rate breakdowns and decimal range selection.
+See [the backend pricing guide](docs/gold-pricing-v2.md) and
+[owner/junior integration tasks](../docs/junior-gold-pricing-integration.md).
+It does not activate a market feed, publish supplier costs or choose a business
+markup. Apply to a confirmed development target before running this ORM revision.
+
 Display branding and external `APP_NAME`/Neon email-name updates are documented in
 [the branding guide](../docs/branding-update.md). Revision `0007_store_brand` updates
 only the original default store name; apply it through the normal authorized migration workflow.

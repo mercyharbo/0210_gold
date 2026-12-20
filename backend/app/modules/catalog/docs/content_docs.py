@@ -1,4 +1,5 @@
 from app.modules.catalog.docs.catalog_docs import ERRORS
+from app.modules.pricing.docs.gold import PRODUCT_PRICING
 
 GUIDE_BODY = {"kind": "care", "title": "Owner-approved care guide",
               "content_markdown": "Follow the care instructions supplied with your item.", "is_active": False}
@@ -62,6 +63,8 @@ CONTENT_DESCRIPTION = (
     "New products require a category SKU code (422 CATEGORY_SKU_REQUIRED); existing SKUs never change on recategorisation. "
     "These are product-level codes for existing inventory; independently stocked variant purchasing is not enabled."
 )
+
+CONTENT_DESCRIPTION += PRODUCT_PRICING
 
 CATEGORY_DESCRIPTION = (
     " Optional sku_code is 2–4 uppercase ASCII letters and immutable once assigned "

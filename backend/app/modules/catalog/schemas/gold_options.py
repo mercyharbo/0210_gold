@@ -1,13 +1,14 @@
 from decimal import Decimal
-from typing import Annotated, Literal
+from typing import Annotated
 from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from app.modules.pricing.schemas.gold import Karat
 
 
 class GoldOptionBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id: UUID | None = None
-    karat: Literal["18k", "22k", "24k"]
+    karat: Karat
     weight_grams: Annotated[Decimal, Field(gt=0, max_digits=12, decimal_places=3, examples=["2.125"])]
     max_weight_grams: int | None = Field(None, ge=1, le=999999999, strict=True,
         examples=[20],

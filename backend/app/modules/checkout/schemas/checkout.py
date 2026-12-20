@@ -5,6 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator, model_validator
 from app.modules.locations.services.locations import nigeria_locations
+from app.modules.pricing.schemas.gold import GoldBreakdown, Karat, SelectedWeight
 
 Naira = Annotated[Decimal, Field(ge=0, max_digits=18, decimal_places=2,
                                description="NGN decimal amount, e.g. 5000.50; never kobo.")]
@@ -39,11 +40,11 @@ class CartLine(StrictBody):
     quantity: int = Field(ge=1, le=10000, strict=True, description="Number of pieces, not grams. Stock is checked against the selected gold option or legacy product, shared across its size/color choices.")
     size: str | None = Field(default=None, max_length=60)
     color: str | None = Field(default=None, max_length=60)
-    karat: Literal["18k", "22k", "24k"] | None = None
+    karat: Karat | None = None
     gold_option_id: UUID | None = Field(None, description="Exact gold option or carat-range ID; required for option-priced products. Range purchases also require weight_grams. Amounts are calculated only by the backend.")
-    weight_grams: int | None = Field(None, ge=1, le=999999999, strict=True,
+    weight_grams: SelectedWeight | None = Field(None,
         examples=[5],
-        description="Required whole grams per piece for a range option. Backend validates the saved maximum and calculates price. Omit for exact/legacy options.")
+        description="Required decimal grams per piece for a range, 1..saved maximum with up to three decimal places. Prefer decimal strings. Quantity still counts pieces. Omit for exact/legacy options.")
 
 
 class CartQuoteBody(StrictBody):
@@ -71,6 +72,8 @@ class QuoteBody(CartQuoteBody):
 
 
 class LineData(StrictBody):
+    pricing_rate_revision: str | None = Field(default=None, description="Opaque saved rate revision; no private supplier amount/provenance. Historical lines may omit it.")
+    price_breakdown: GoldBreakdown | None = None
     sku: str | None = Field(default=None, max_length=40, description="Server-assigned product code captured when quoted/purchased. Null on unmapped or historical lines; never an input identifier.")
     gold_option_id: str | None = Field(None, description="Saved selected combination ID; null for historical/legacy lines.")
     weight_grams: Decimal | None = Field(None, description="Saved exact grams per piece; quantity is separate. Null for historical lines without this field.")

@@ -21,7 +21,7 @@ def test_nigerian_dataset_is_bundled_and_complete():
 
 
 @pytest.mark.parametrize("change", [{"quantity": 0}, {"quantity": 1.5}, {"unit_price": 1},
-                                    {"quantity": True}, {"karat": "9k"}])
+                                    {"quantity": True}, {"karat": "25k"}])
 def test_cart_rejects_client_prices_and_invalid_quantities(change):
     with pytest.raises(ValidationError):
         QuoteBody.model_validate({"items": [{"product_id": str(uuid4()), "quantity": 1, **change}], "shipping": SHIPPING})

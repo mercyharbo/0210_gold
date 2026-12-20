@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends
-from sqlalchemy import delete, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.catalog.docs.catalog_docs import ERRORS
@@ -7,8 +7,9 @@ from app.db.session import get_db_session
 from app.modules.catalog.models.catalog import GoldRate, StoreSettings
 from app.modules.catalog.schemas.catalog_settings import RateBody, RateData, SettingsBody
 from app.schemas.envelope import ApiSuccess
-from app.modules.catalog.services.catalog import fail
 from app.modules.identity.services.identity import require_permission
+from app.modules.identity.models.profile import Profile
+from app.modules.pricing.services.rate_writes import replace_manual_rates
 
 router = APIRouter(tags=["catalog settings"], responses=ERRORS)
 
@@ -36,24 +37,18 @@ async def update_settings(body: SettingsBody, session: AsyncSession = Depends(ge
 
 @router.get("/admin/gold-rates", response_model=ApiSuccess[list[RateData]], operation_id="getGoldRates",
             dependencies=[Depends(require_permission("gold_rates.view"))],
-            summary="Read private supplier rates", description="Administrator only. Manually configured NGN per gram for 18k/22k/24k. Empty until configured; missing karats are unavailable. UTC update timestamps. No provider sync; raw supplier rates are not public.")
+            summary="Read private configured gold rates", description="Requires gold_rates.view. NGN per gram of each enabled purity. Includes revision, supplier/selling basis and private provenance. No provider sync or public supplier rates. Use current revision for individual rate writes.")
 async def gold_rates(session: AsyncSession = Depends(get_db_session)):
     rows = (await session.scalars(select(GoldRate).order_by(GoldRate.karat))).all()
-    return ApiSuccess(status=200, message="Supplier rates loaded.", data=[RateData(karat=row.karat, rate=row.rate, updated_at=row.updated_at) for row in rows])
+    return ApiSuccess(status=200, message="Gold rates loaded.", data=[RateData.model_validate(row, from_attributes=True) for row in rows])
 
 
 @router.put("/admin/gold-rates", response_model=ApiSuccess[list[RateData]], operation_id="replaceGoldRates",
-            dependencies=[Depends(require_permission("gold_rates.update"))],
             summary="Set manual gold rates",
-            description="Requires administrator. Replace all configured rates, NGN per gram, positive decimals. Omitted unused karats become unavailable. Returns 409 if replacement removes required active-product rates or invalidates Starting from price variation. Correct or unpublish affected products first. No external pricing service is called.")
-async def update_rates(body: RateBody, session: AsyncSession = Depends(get_db_session)):
-    from app.modules.catalog.services.catalog_publication import validate_rate_replacement
-    await validate_rate_replacement(session, body.rates)
-    if any(rate <= 0 for rate in body.rates.values()):
-        fail("INVALID_RATE", "Gold rates must be above zero.", field="rates")
-    await session.execute(delete(GoldRate))
-    session.add_all(GoldRate(karat=karat, rate=rate) for karat, rate in body.rates.items())
-    await session.commit()
+            description="Requires gold_rates.update. Compatibility full replacement with positive NGN per gram for enabled purities. Every set/removal is versioned. Retains existing supplier/selling basis, records Manual bulk update with unknown observation time. This endpoint has no optimistic revision precondition; prefer individual writes for stale-edit protection. Omitted rates become unavailable unless active products require them (409 ACTIVE_PRODUCT_RATE_CONFLICT). Disabled purity returns 422 GOLD_PURITY_DISABLED. No external service is called.")
+async def update_rates(body: RateBody, session: AsyncSession = Depends(get_db_session),
+                       actor: Profile = Depends(require_permission("gold_rates.update"))):
+    await replace_manual_rates(session, body, actor.id)
     response = await gold_rates(session)
-    response.message = "Supplier rates saved."
+    response.message = "Gold rates saved."
     return response

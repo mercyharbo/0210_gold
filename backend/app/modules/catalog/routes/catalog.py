@@ -1,4 +1,5 @@
 from typing import Annotated
+from decimal import Decimal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
@@ -18,6 +19,7 @@ from app.modules.catalog.docs.product_filter_docs import PUBLIC_DESCRIPTION, PRO
 from app.modules.catalog.docs.banner_docs import banner_response
 from app.modules.catalog.docs.content_docs import CONTENT_DESCRIPTION
 from app.modules.catalog.services.recommendations import recommendations
+from app.modules.pricing.docs.gold import PRICE_EXAMPLE
 
 router = APIRouter(prefix="/catalog", tags=["catalog"], responses=ERRORS)
 
@@ -58,9 +60,12 @@ async def suggestions(slug: str, session: AsyncSession = Depends(get_db_session)
 
 
 @router.get("/products/{slug}/price", response_model=ApiSuccess[PriceData], operation_id="previewProductPrice",
-            summary="Calculate a selected-option price", description="Public read. Pass gold_option_id and optionally its matching karat. For a range, weight_grams selects a whole gram within 1..max_weight_grams; omitted weight previews the 1g minimum. Checkout requires an explicit range weight. Exact/legacy products reject weight_grams; other products reject gold_option_id. Invalid selection returns 422 INVALID_WEIGHT/INVALID_GOLD_OPTION. Missing selection returns the lowest purchasable price; sold-out options return available=false. NGN Decimal arithmetic rounded half up to whole naira. No reservation, provider call or public supplier rates.")
+            summary="Calculate a selected-option price", description="Public read. Pass gold_option_id and optionally its matching karat. For a range, weight_grams selects a gram weight within 1..max_weight_grams; omitted weight previews the 1g minimum. Checkout requires an explicit range weight. Exact/legacy products reject weight_grams; other products reject gold_option_id. Invalid selection returns 422 INVALID_WEIGHT/INVALID_GOLD_OPTION. Missing selection returns the lowest purchasable price; sold-out options return available=false. NGN Decimal arithmetic rounded half up to whole naira. No reservation, provider call or public supplier rates. Approved selling-rate breakdowns are opt-in; supplier provenance is never included.",
+            responses={200: {"content": {"application/json": {"example": {"success": True, "status": 200,
+                "message": "Product price calculated.", "data": PRICE_EXAMPLE}}}}})
 async def price(slug: str, karat: Karat | None = None, gold_option_id: UUID | None = None,
-                weight_grams: int | None = Query(None, ge=1, le=999999999, description="Whole grams per piece for the selected range; omit for exact-weight products."), session: AsyncSession = Depends(get_db_session)):
+                weight_grams: Decimal | None = Query(None, ge=1, le=999999999, max_digits=12, decimal_places=3,
+                    description="Decimal grams per piece, up to three decimal places within the saved range; omit for exact-weight products."), session: AsyncSession = Depends(get_db_session)):
     item = await public_product(session, slug)
     karats = list((await session.scalars(select(ProductOption.value).where(
         ProductOption.product_id == item.id, ProductOption.kind == "gold_karats"))).all())

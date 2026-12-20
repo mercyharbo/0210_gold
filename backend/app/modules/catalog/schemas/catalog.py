@@ -7,9 +7,9 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.modules.catalog.schemas.catalog_options import CategoryType, ProductLabel, ProductSize, ProductColor, ProductStatus, ProductPricing
 from app.modules.catalog.schemas.gold_options import GoldOptionBody, GoldOptionData
 from app.modules.catalog.schemas.content import GuideData, ProductContent
+from app.modules.pricing.schemas.gold import GoldAdjustments, GoldBreakdown, Karat
 
 Money = Annotated[Decimal, Field(ge=0, max_digits=16, decimal_places=2, description="NGN amount, not kobo.")]
-Karat = Literal["18k", "22k", "24k"]
 Slug = Annotated[str, Field(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", max_length=180)]
 
 
@@ -42,7 +42,7 @@ class CategoryBody(CatalogBody):
         return self
 
 
-class ProductFields(CatalogBody, ProductContent):
+class ProductFields(CatalogBody, ProductContent, GoldAdjustments):
     name: str = Field(min_length=1, max_length=200)
     slug: Slug
     category_id: UUID
@@ -55,17 +55,20 @@ class ProductFields(CatalogBody, ProductContent):
     details: list[Annotated[str, Field(max_length=500)]] = Field(default_factory=list, max_length=30)
     sizes: list[ProductSize] = Field(default_factory=list)
     colors: list[ProductColor] = Field(default_factory=list)
-    gold_karats: list[Karat] = Field(default_factory=list, max_length=3)
+    gold_karats: list[Karat] = Field(default_factory=list, max_length=24)
     gold_weight_grams: Annotated[Decimal, Field(gt=0, max_digits=12, decimal_places=3)] | None = None
     making_charge: Money = Decimal(0)
     note: str | None = Field(default=None, max_length=5000)
     is_gold_karat_priced: bool = False
     uses_gold_options: bool = Field(False, description="Explicit opt-in to gold option/range stock. Legacy products retain their mode until conversion. A previously saved draft can switch to configured pricing with a positive price, explicit shared piece stock and no unexpired holds; old options are retired, not deleted. Active gold records must first be saved as drafts.")
-    gold_options: list[GoldOptionBody] = Field(default_factory=list, max_length=100, description="Exact-weight rows or one whole-gram range per carat; do not mix modes. Range rows use weight_grams=1 and max_weight_grams, with shared piece stock across weights/sizes/colors. IDs retain carat/base weight; omitted rows are retired, not deleted. Active holds block conversion, retirement and bound changes. Existing IDs require expected_stock. Stock, selectable karats and price presentation are derived; no markup/making charge applies.")
+    gold_options: list[GoldOptionBody] = Field(default_factory=list, max_length=100, description="Exact-weight rows or one gram range per carat; do not mix modes. Range rows use weight_grams=1 and max_weight_grams, with shared piece stock across weights/sizes/colors. IDs retain carat/base weight; omitted rows are retired, not deleted. Active holds block conversion, retirement and bound changes. Existing IDs require expected_stock. Stock, selectable karats and price presentation are derived; no markup/making charge applies.")
     images: list[ImageInput] = Field(default_factory=list, max_length=8)
 
     @model_validator(mode="after")
     def pricing(self):
+        if not self.is_gold_karat_priced and (self.show_gold_breakdown or self.retail_addition_fixed
+                or self.retail_addition_per_gram or self.retail_addition_percent):
+            raise ValueError("Gold retail additions and breakdowns require gold-rate pricing.")
         if self.uses_gold_options:
             if not self.is_gold_karat_priced or not self.gold_options:
                 raise ValueError("Gold option pricing requires at least one confirmed carat/weight option.")
@@ -132,6 +135,7 @@ class CategoryData(CategoryBody):
 
 
 class PriceData(BaseModel):
+    breakdown: GoldBreakdown | None = None
     amount: int | None = Field(description="Whole NGN, rounded half up; null when on request or rates unavailable.")
     currency: Literal["NGN"] = "NGN"
     available: bool

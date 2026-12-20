@@ -94,7 +94,8 @@ define duplicate persistence models.
 | Structure | Domain ownership, provider separation, unchanged contracts | Implemented locally |
 | Catalog | Category-family product codes, typed content, reusable guides, related selections | Implemented locally; see catalog-content.md |
 | Variants | Independently stocked sellable combinations and variant SKUs integrated with checkout | Pending |
-| Gold pricing | Configurable verified purities, decimal weights, manual/assisted rate provenance, retail additions and customer breakdown | Pending |
+| Gold pricing | Explicit purity configuration, fractional weights, audited manual rates, zero-default additions, approved selling-rate breakdown and private cost estimator | Implemented locally; see gold-pricing-v2.md |
+| Rate automation | Approved provider, reference-data intake/FX, freshness policy and automatic refresh execution | Pending |
 | Availability | Supplier-backed commitments versus physical stock; external-sale adjustment audit | Pending |
 | Orders | Acceptance/procurement separate from money and fulfilment states; inspection records | Pending |
 | Refunds | Provider capability verification, repayment evidence and reconciliation | Pending |

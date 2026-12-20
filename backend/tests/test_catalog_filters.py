@@ -15,7 +15,7 @@ from app.modules.identity.services.identity import current_profile
 
 @pytest.mark.parametrize("values", [
     {"page": 0}, {"page_size": 101}, {"min_price": -1}, {"min_price": "NaN"},
-    {"label": "unknown"}, {"gold_karat": "14k"}, {"color": "purple"},
+    {"label": "unknown"}, {"gold_karat": "25k"}, {"color": "purple"},
     {"size": "invalid"}, {"category_type": "Food"}, {"sort": "stock_asc"},
     {"is_gold_karat_priced": "maybe"}, {"pricing_type": "price_on_request"},
 ])
@@ -75,7 +75,7 @@ async def test_query_models_envelopes_and_actual_validation(monkeypatch):
             assert response.status_code == 200
             assert captured[-1][0] is False
             assert captured[-1][1].category_active is False
-            for query, field in [("min_price=10&max_price=1", "max_price"), ("gold_karat=14k", "query.gold_karat"), ("page_size=101", "query.page_size")]:
+            for query, field in [("min_price=10&max_price=1", "max_price"), ("gold_karat=25k", "query.gold_karat"), ("page_size=101", "query.page_size")]:
                 response = await client.get("/v1/catalog/products?" + query)
                 assert response.status_code == 422
                 assert field in response.json()["error"]["fieldErrors"]

@@ -1,14 +1,20 @@
 from sqlalchemy import select
 from app.core.errors import AppError
-from app.modules.catalog.models.catalog import GoldRate, Product, ProductOption
+from app.modules.catalog.models.catalog import Product, ProductOption
 from app.modules.orders.services.commerce_common import advisory, reject
 from app.modules.pricing.services.pricing import calculate_price
+from app.modules.pricing.models.gold import GoldPurity
+from app.modules.pricing.services.rate_reads import load_rates
 
 
 def validate_prices(product, rates, karats):
     pricing_field = "gold_options" if getattr(product, "uses_gold_options", False) else "gold_karats"
     if product.is_gold_karat_priced and any(karat not in rates for karat in karats):
         reject("GOLD_RATE_REQUIRED", "Configure rates for every selectable karat before publication.", 422, pricing_field)
+    if getattr(product, "show_gold_breakdown", False) and any(
+        getattr(getattr(rates, "details", {}).get(karat), "basis", None) != "selling" for karat in karats
+    ):
+        reject("SELLING_RATE_REQUIRED", "Approve selling rates for every selected purity before publishing a price breakdown.", 422, "show_gold_breakdown")
     if getattr(product, "uses_gold_options", False):
         from types import SimpleNamespace
         choices = [SimpleNamespace(id=str(index), karat=row.karat, weight_grams=row.weight_grams,
@@ -26,9 +32,13 @@ def validate_prices(product, rates, karats):
 
 async def publication(session, body):
     await advisory(session, "catalog:gold-pricing")
+    if body.is_gold_karat_priced:
+        enabled = set((await session.scalars(select(GoldPurity.karat).where(GoldPurity.is_active.is_(True)))).all())
+        if any(karat not in enabled for karat in body.gold_karats):
+            reject("GOLD_PURITY_DISABLED", "Enable every selected purity before saving this gold product.", 422, "gold_karats")
     if body.status != "active":
         return
-    rates = {row.karat: row.rate for row in (await session.scalars(select(GoldRate))).all()}
+    rates = await load_rates(session)
     validate_prices(body, rates, body.gold_karats)
 
 

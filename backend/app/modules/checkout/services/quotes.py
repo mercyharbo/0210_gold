@@ -2,7 +2,7 @@ from collections import defaultdict
 from datetime import timedelta
 from decimal import Decimal
 from sqlalchemy import select
-from app.modules.catalog.models.catalog import Category, GoldRate, Product, ProductOption, StoreSettings
+from app.modules.catalog.models.catalog import Category, Product, ProductOption, StoreSettings
 from app.modules.orders.models.commerce import Quote
 from app.modules.catalog.schemas.catalog_settings import SettingsBody
 from app.modules.checkout.schemas.checkout import QuoteBody, QuoteData
@@ -10,6 +10,7 @@ from app.modules.orders.services.commerce_common import now, reject
 from app.modules.inventory.services.inventory import held_quantity
 from app.modules.pricing.services.pricing import calculate_price
 from app.modules.pricing.services.gold_weights import selected_weight
+from app.modules.pricing.services.rate_reads import load_rates
 
 
 async def price_cart(session, body: QuoteBody, products=None):
@@ -19,7 +20,7 @@ async def price_cart(session, body: QuoteBody, products=None):
     categories = {row.id: row for row in (await session.scalars(select(Category).where(
         Category.id.in_({row.category_id for row in products.values()})))).all()}
     options = (await session.scalars(select(ProductOption).where(ProductOption.product_id.in_(ids)))).all()
-    rates = {row.karat: row.rate for row in (await session.scalars(select(GoldRate))).all()}
+    rates = await load_rates(session)
     quantities = defaultdict(int)
     from app.modules.catalog.services.gold_options import read_options
     gold = await read_options(session, [row.id for row in products.values() if row.uses_gold_options])
@@ -52,6 +53,11 @@ async def price_cart(session, body: QuoteBody, products=None):
                       "unit_price": str(unit), "line_total": str(unit * line.quantity)})
         if selected:
             lines[-1].update(gold_option_id=selected.id, weight_grams=format(grams, "f"))
+        if getattr(price, "breakdown", None) is not None:
+            lines[-1]["price_breakdown"] = price.breakdown.model_dump(mode="json")
+        metadata = rates.details.get(getattr(price, "karat", None))
+        if metadata is not None:
+            lines[-1]["pricing_rate_revision"] = metadata.revision
     for identifier, quantity in quantities.items():
         product_id = identifier[0] if isinstance(identifier, tuple) else identifier
         available = next(row.available_stock for row in gold if row.id == identifier[1]) if isinstance(identifier, tuple) else products[product_id].stock - await held_quantity(session, product_id)

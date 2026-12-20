@@ -4,7 +4,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError
-from app.modules.catalog.models.catalog import Banner, Category, GoldRate, Product, ProductOption
+from app.modules.catalog.models.catalog import Banner, Category, Product, ProductOption
 from app.modules.media.models.media import Media, MediaLink
 from app.modules.catalog.schemas.catalog import BannerData, CategoryData, ProductData
 from app.modules.pricing.services.pricing import calculate_price
@@ -13,6 +13,8 @@ from app.modules.inventory.services.inventory import held_quantity
 from app.modules.catalog.services.gold_options import read_options, save_options
 from app.modules.catalog.services.product_content import apply_content, content_maps, preserve_content, save_related, validate_content
 from app.modules.catalog.services.sku import allocate_sku, category_code
+from app.modules.pricing.services.rate_reads import load_rates
+from app.modules.pricing.services.product_policy import effective_pricing
 
 MODELS = {"products": Product, "categories": Category, "banners": Banner}
 LINK_FIELDS = {"products": "product_id", "categories": "category_id", "banners": "banner_id"}
@@ -31,7 +33,7 @@ async def record(session: AsyncSession, kind: str, identifier: str):
 
 
 async def rates(session: AsyncSession) -> dict[str, Decimal]:
-    return {row.karat: row.rate for row in (await session.scalars(select(GoldRate))).all()}
+    return await load_rates(session)
 
 
 async def images(session: AsyncSession, kind: str, identifier: str):
@@ -64,8 +66,6 @@ async def save(session: AsyncSession, kind: str, body, identifier: str | None = 
     if kind == "products":
         if not identifier and body.is_gold_karat_priced and not body.uses_gold_options:
             fail("GOLD_OPTIONS_REQUIRED", "New gold products require confirmed carat and weight options.", field="uses_gold_options")
-        from app.modules.catalog.services.catalog_publication import publication
-        await publication(session, body)
     item = None
     if identifier:
         item = await record(session, kind, identifier)
@@ -77,6 +77,9 @@ async def save(session: AsyncSession, kind: str, body, identifier: str | None = 
             if body.stock < await held_quantity(session, identifier):
                 fail("STOCK_RESERVED", "Stock cannot be reduced below active order reservations.", 409, "stock")
     previous_stock = item.stock if kind == "products" and item else None
+    if kind == "products":
+        from app.modules.catalog.services.catalog_publication import publication
+        await publication(session, effective_pricing(body, item))
     data = body.model_dump(mode="json", exclude={"images", "sizes", "colors", "gold_karats", "gold_options", "related_product_ids"})
     if kind == "products":
         category = await session.scalar(select(Category).where(Category.id == str(body.category_id)).with_for_update(read=True))

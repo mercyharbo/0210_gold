@@ -56,7 +56,7 @@ async def test_different_weights_share_piece_stock_and_saved_prices(ranges):
 @pytest.mark.asyncio
 async def test_range_limits_missing_weights_and_aggregate_overstock(ranges):
     _, session, _ = ranges
-    for value in [0, -1, 1.5, True, "5", 1000000000]:
+    for value in [0, -1, "1.0001", True, "invalid", 1000000000]:
         with pytest.raises(ValidationError):
             CartQuoteBody(items=[line(value)])
     for rows in [[line(21)], [dict(product_id=PRODUCT, gold_option_id=FIRST, quantity=1)], [line(1, 2), line(20, 2)]]:

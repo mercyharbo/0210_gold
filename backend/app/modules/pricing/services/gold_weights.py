@@ -12,6 +12,7 @@ def selected_weight(option, weight, *, required=False, field="weight_grams"):
         return Decimal(1)
     if weight is None:
         reject("INVALID_WEIGHT", "Re-select this piece's weight on its product page.", 422, field)
-    if type(weight) is not int or not 1 <= weight <= maximum:
-        reject("INVALID_WEIGHT", f"Choose a whole weight from 1 to {maximum} grams.", 422, field)
+    valid = type(weight) is int or isinstance(weight, Decimal)
+    if not valid or not Decimal(weight).is_finite() or not 1 <= weight <= maximum or Decimal(weight).normalize().as_tuple().exponent < -3:
+        reject("INVALID_WEIGHT", f"Choose a weight from 1 to {maximum} grams with up to three decimal places.", 422, field)
     return Decimal(weight)

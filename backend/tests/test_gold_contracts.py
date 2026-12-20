@@ -37,7 +37,7 @@ def test_rates_are_private_and_old_public_path_is_retired():
         app.dependency_overrides[current_profile] = profile
         app.dependency_overrides[admin_permissions] = lambda: ALL_PERMISSIONS  # holds every permission
         result = client.get("/v1/admin/gold-rates")
-        assert result.status_code == 200 and result.json()["message"] == "Supplier rates loaded."
+        assert result.status_code == 200 and result.json()["message"] == "Gold rates loaded."
         app.dependency_overrides.pop(current_profile)
         client.cookies.set("fmluxe_session", "opaque-fixture")
         assert client.put("/v1/admin/gold-rates", json={"rates": {"18k": "140000"}}).status_code == 403

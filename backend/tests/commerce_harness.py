@@ -13,6 +13,7 @@ from app.db.base import Base
 from app.db.session import get_db_session
 from app.main import app
 from app.modules.catalog.models.catalog import Category, Product, StoreSettings
+from app.modules.pricing.models.gold import GoldPurity
 from app.modules.identity.models.profile import Profile
 from app.modules.orders.services.commerce_common import now
 from app.modules.identity.services.identity import current_profile
@@ -49,6 +50,7 @@ class CommerceHarness:
             self.category = Category(name="QA category", slug=f"qa-{uuid4()}", category_type="Gold")
             session.add_all([self.customer, self.other, self.admin, self.category,
                 StoreSettings(id=1, values={"local_shipping_fee": "5000.50", "free_shipping_threshold": "200000"})])
+            session.add_all(GoldPurity(karat=karat, is_active=True) for karat in ("18k", "22k", "24k"))
             await session.commit()
 
     def activate(self, actor=None):

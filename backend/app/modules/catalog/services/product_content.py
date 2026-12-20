@@ -5,6 +5,7 @@ from app.core.errors import AppError
 from app.modules.catalog.models.catalog import Product
 from app.modules.catalog.models.content import ProductGuide, RelatedProduct
 from app.modules.catalog.schemas.content import GuideData, ProductContent
+from app.modules.pricing.schemas.gold import GoldAdjustments
 
 
 def invalid(field, message):
@@ -15,7 +16,7 @@ def invalid(field, message):
 def preserve_content(data, body, existing):
     if existing is None:
         return
-    for field in ProductContent.model_fields:
+    for field in (*ProductContent.model_fields, *GoldAdjustments.model_fields):
         if field != "related_product_ids" and field not in body.model_fields_set:
             data.pop(field, None)
 
