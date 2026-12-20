@@ -27,10 +27,19 @@ export function CategoriesClient() {
   const searchInput = useRef<HTMLInputElement>(null)
   const query = search.trim().toLowerCase()
   const rows = (data?.data ?? []).filter(
-    (category) =>
-      !query ||
-      category.name.toLowerCase().includes(query) ||
-      category.slug.includes(query),
+    (category) => {
+      const skuCode: unknown = 'sku_code' in category
+        ? category.sku_code
+        : null
+
+      return (
+        !query ||
+        category.name.toLowerCase().includes(query) ||
+        category.slug.toLowerCase().includes(query) ||
+        (typeof skuCode === 'string' &&
+          skuCode.toLowerCase().includes(query))
+      )
+    },
   )
 
   async function handleDeleteCategories() {
@@ -97,7 +106,7 @@ export function CategoriesClient() {
           <Input
             ref={searchInput}
             aria-label='Search categories'
-            placeholder='Search categories...'
+            placeholder='Search by name, slug or SKU code...'
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             className='h-10 rounded-md bg-background pl-9'
