@@ -10,7 +10,7 @@ def calculate_price(product: Product, rates: dict[str, Decimal], karats: list[st
     if product.pricing_type == "price_on_request":
         return PriceData(amount=None, available=False, reason="PRICE_ON_REQUEST")
     if getattr(product, "uses_gold_options", False):
-        choices = [row for row in (gold_options or []) if row.karat in rates and row.available_stock > 0
+        choices = [row for row in (gold_options or []) if row.karat in rates and (getattr(product, "availability_mode", "owned_stock") == "supplier" or row.available_stock > 0)
                    and (karat is None or row.karat == karat) and (gold_option_id is None or row.id == gold_option_id)]
         if not choices:
             return PriceData(amount=None, available=False, reason="GOLD_OPTION_UNAVAILABLE", karat=karat)

@@ -32,6 +32,7 @@ class Order(Base):
         CheckConstraint("(customer_id IS NULL) <> (guest_session_id IS NULL)", name="order_checkout_owner"),
         CheckConstraint("subtotal >= 0 AND delivery >= 0 AND total > 0"),
         CheckConstraint("status IN ('awaiting_payment','paid','cancelled','expired','payment_review')"),
+        CheckConstraint("acceptance_status IN ('not_required','pending','accepted','declined')", name="order_acceptance_status"),
         CheckConstraint("fulfilment_status IN ('unfulfilled','processing','shipped','delivered')", name="order_fulfilment_status"),
     )
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
@@ -49,6 +50,7 @@ class Order(Base):
     currency: Mapped[str] = mapped_column(String(3), default="NGN")
     status: Mapped[str] = mapped_column(String(24), default="awaiting_payment", index=True)
     review_reason: Mapped[str | None] = mapped_column(String(100))
+    acceptance_status: Mapped[str] = mapped_column(String(16), default="not_required", server_default="not_required", index=True)
     fulfilment_status: Mapped[str] = mapped_column(String(20), default="unfulfilled", server_default="unfulfilled")
     carrier: Mapped[str | None] = mapped_column(String(100))
     tracking_reference: Mapped[str | None] = mapped_column(String(200))
@@ -77,11 +79,13 @@ class Reservation(Base):
         Index("reservation_gold_unique", "order_id", "gold_option_id", unique=True,
               postgresql_where=text("gold_option_id IS NOT NULL"), sqlite_where=text("gold_option_id IS NOT NULL")),
         CheckConstraint("quantity > 0"),
+        CheckConstraint("availability_mode IN ('owned_stock','supplier')", name="reservation_availability_mode"),
         CheckConstraint("status IN ('held','consumed','released')"),
     )
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     order_id: Mapped[str] = mapped_column(ForeignKey("commerce_orders.id", ondelete="CASCADE"), index=True)
     product_id: Mapped[str | None] = mapped_column(ForeignKey("catalog_products.id", ondelete="SET NULL"), index=True)
+    availability_mode: Mapped[str] = mapped_column(String(16), default="owned_stock", server_default="owned_stock")
     quantity: Mapped[int] = mapped_column(Integer)
     status: Mapped[str] = mapped_column(String(12), default="held")
     gold_option_id: Mapped[str | None] = mapped_column(ForeignKey("catalog_gold_options.id", ondelete="RESTRICT"), index=True)

@@ -48,7 +48,7 @@ async def price_cart(session, body: QuoteBody, products=None):
         inventory_key = (product.id, selected.id) if selected else product.id
         quantities[inventory_key] += line.quantity
         unit = Decimal(price.amount).quantize(Decimal("0.01"))
-        lines.append({"product_id": product.id, "sku": product.sku, "name": product.name, "slug": product.slug,
+        lines.append({"availability_mode": product.availability_mode, "product_id": product.id, "sku": product.sku, "name": product.name, "slug": product.slug,
                       "quantity": line.quantity, "size": line.size, "color": line.color, "karat": chosen_karat,
                       "unit_price": str(unit), "line_total": str(unit * line.quantity)})
         if selected:
@@ -60,6 +60,10 @@ async def price_cart(session, body: QuoteBody, products=None):
             lines[-1]["pricing_rate_revision"] = metadata.revision
     for identifier, quantity in quantities.items():
         product_id = identifier[0] if isinstance(identifier, tuple) else identifier
+        if products[product_id].availability_mode == "supplier":
+            if not products[product_id].supplier_available:
+                reject("SUPPLIER_UNAVAILABLE", "This selection is currently unavailable.", 409)
+            continue
         available = next(row.available_stock for row in gold if row.id == identifier[1]) if isinstance(identifier, tuple) else products[product_id].stock - await held_quantity(session, product_id)
         if quantity > available:
             index = next(index for index, line in enumerate(body.items) if str(line.product_id) == product_id)

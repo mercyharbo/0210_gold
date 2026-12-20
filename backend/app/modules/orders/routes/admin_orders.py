@@ -10,6 +10,7 @@ from app.db.session import get_db_session
 from app.modules.orders.models.commerce import Order
 from app.modules.identity.models.profile import Profile
 from app.schemas.envelope import ApiSuccess
+from app.modules.orders.schemas.acceptance import AcceptanceStatus
 from app.modules.orders.schemas.orders import AdminOrderData, AdminOrderPage, OrderStatus
 from app.modules.identity.services.identity import admin_permissions, ensure_permission, require_permission
 from app.modules.orders.services.orders import read_order
@@ -35,7 +36,7 @@ def Allowed(*permissions: str):
             "Defaults: newest first, page=1, page_size=24 (maximum 100). Amount sorting uses authoritative stored NGN totals, with creation-date/ID tie-breakers; "
             "date sorting uses ID ties. Includes account and guest records without linking them by email. Existing customer_id filtering is preserved. "
             "Response includes immutable snapshots, contact, fulfilment actor history and payment audit; never public. "
-            "Read access retains existing expired-order normalization and hold release. No new payment or fulfilment actions.",
+            "Read access retains existing expired-order normalization and hold release. Optional acceptance_status filters the independent merchant decision before pagination. New orders await acceptance after verified payment. No payment or fulfilment mutation.",
             responses={422: {**RESPONSES[422], "content": {"application/json": {"examples": {
                 "date_range": {"value": {"success": False, "status": 422, "error": {
                     "code": "INVALID_DATE_RANGE", "message": "The end date must be on or after the start date.",
@@ -50,6 +51,7 @@ async def listing(session: Session, admin: Allowed("orders.view", "customers.vie
                   customer_id: str | None = Query(None, min_length=1, max_length=255, description="Opaque identity ID; filters one customer's orders."),
                   q: str | None = Query(None, max_length=200, description="Literal reference, recipient or email search."),
                   fulfilment_status: FulfilmentStatus | None = Query(None, description="Paid-order delivery state only."),
+                  acceptance_status: AcceptanceStatus | None = Query(None, description="Merchant decision, independent of payment; combine pending with status=paid for the acceptance queue."),
                   checkout_type: CheckoutType | None = Query(None, description="Guest or signed-in ownership."),
                   date_from: date | None = Query(None, description="Inclusive Lagos creation date (YYYY-MM-DD)."),
                   date_to: date | None = Query(None, description="Inclusive Lagos creation date (YYYY-MM-DD)."),
@@ -57,7 +59,7 @@ async def listing(session: Session, admin: Allowed("orders.view", "customers.vie
     # customers.view_order_history only covers one customer's orders; the full order list needs orders.view.
     ensure_permission(granted, "orders.view", *(("customers.view_order_history",) if customer_id else ()))
     query = order_query(now(), status=status, customer_id=customer_id, q=q, fulfilment_status=fulfilment_status,
-                        checkout_type=checkout_type, date_from=date_from, date_to=date_to)
+                        checkout_type=checkout_type, date_from=date_from, date_to=date_to, acceptance_status=acceptance_status)
     total = await session.scalar(select(func.count()).select_from(query.subquery()))
     identifiers = list((await session.scalars(query.with_only_columns(Order.id).order_by(
         *order_sort(sort)).offset((page - 1) * page_size).limit(page_size))).all())

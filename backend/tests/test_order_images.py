@@ -66,7 +66,7 @@ async def test_only_admin_response_enriches_items_and_keeps_purchased_values(mon
     item = SimpleNamespace(product_id=snapshot["product_id"], snapshot=snapshot)
     row = SimpleNamespace(**ORDER, customer_id=None, customer_email="fixture@example.test")
     results = lambda values: SimpleNamespace(all=lambda: values)
-    session = SimpleNamespace(scalars=AsyncMock(side_effect=[results([]), results([item]), results([]), results([])]),
+    session = SimpleNamespace(scalar=AsyncMock(return_value=None), scalars=AsyncMock(side_effect=[results([]), results([item]), results([]), results([])]),
                               execute=AsyncMock(return_value=results([
                                   (SimpleNamespace(product_id=item.product_id, alt="Current image"), SimpleNamespace(object_key="current.webp"))])))
     monkeypatch.setattr(order_images, "public_url", lambda _: "https://images.example.test/current.webp")

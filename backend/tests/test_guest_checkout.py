@@ -91,7 +91,7 @@ async def test_guest_reuse_expiry_and_csrf(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_cart_prices_on_server_and_leaves_delivery_unknown(monkeypatch):
-    product = SimpleNamespace(id=ID, category_id="category", status="active", name="Ring", slug="ring", stock=10,
+    product = SimpleNamespace(availability_mode="owned_stock", id=ID, category_id="category", status="active", name="Ring", slug="ring", stock=10,
                               uses_gold_options=False, sku=None)
     results = [[SimpleNamespace(id="category", is_active=True)], [], []]
     session = SimpleNamespace(scalars=AsyncMock(side_effect=[SimpleNamespace(all=lambda rows=rows: rows) for rows in results]))

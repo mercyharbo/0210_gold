@@ -1,5 +1,14 @@
 # FM LUXE project baseline
 
+## Supplier availability and acceptance checkpoint — local implementation
+
+Backend-only migration `0014_supplier_acceptance` adds explicit owned-stock versus supplier sourcing, merchant-controlled supplier availability, sourcing snapshots on reservations/order lines, and audited whole-order acceptance after verified full payment. Supplier purchases do not invent or consume physical stock. New orders require acceptance before delivery; pre-migration orders retain their prior delivery workflow. Admins can filter the paid acceptance queue. Private supplier notes stay out of owned order reads and customer notifications.
+
+Declining an order preserves the paid payment record, blocks delivery and flags refund follow-up; refund execution, replacements/credit, procurement/receipt tracking, supplier APIs and guest email delivery remain separate pending work. No frontend code or generated contracts were changed. Existing frontend handoff documents are drafts; website integration remains paused until backend work is complete.
+
+Verification: 322 isolated tests passed, 51 opt-in database/provider tests skipped, plus 22 focused follow-up tests after separating supplier holds from physical availability. The backend wheel built successfully. PostgreSQL WASM migration/SQL checks preserve historical records and enforce sourcing/decision constraints. Remote migration, actual Bachs/supplier operations, real multi-connection concurrency and deployed behavior remain unverified. See [the backend contract](../backend/docs/supplier-availability.md) and the development journal for evidence and limits. Earlier checkpoints below are historical.
+
+
 ## Gold pricing checkpoint — local implementation
 
 Migration `0013_gold_pricing` adds explicit 1k..24k configuration (only existing 18k/22k/24k enabled initially), audited manual rates with private supplier versus approved selling basis, stale-edit revisions, decimal range selections, zero-default product retail additions and opt-in customer breakdowns. Private source labels and supplier values are excluded from public breakdowns. Catalog SQL filters, price previews and checkout share the calculation; existing order snapshots remain immutable. A private hypothetical cost estimator can compare target contributions without saving prices or charging money.

@@ -29,7 +29,7 @@ class ProductFilters(BaseModel):
     color: ProductColor | None = Field(default=None, description="Product must offer this exact color.")
     pricing_type: ProductPricing | None = Field(default=None, description="Supported fixed/starting-from presentation; does not enable gold-rate pricing.")
     is_gold_karat_priced: bool | None = Field(default=None, description="Whether pricing uses weight, manual gold rates and making charge.")
-    in_stock: bool | None = Field(default=None, description="True: stock minus unexpired held reservations > 0. False: <= 0. Read-only snapshot; checkout remains authoritative.")
+    in_stock: bool | None = Field(default=None, description="True: owned stock minus live holds > 0, or supplier mode with supplier_available=true. False: unavailable under that rule. Supplier availability is not physical inventory. Checkout remains authoritative.")
     sort: PublicProductSort = Field(default="newest", description="Name sorts ignore case; unavailable prices sort last. Product ID breaks ties.")
     page: int = Field(default=1, ge=1, description="One-based page after applying all filters.")
     page_size: int = Field(default=24, ge=1, le=100, description="Maximum products per page; total counts all matching products.")

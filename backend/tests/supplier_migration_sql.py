@@ -1,0 +1,17 @@
+"""Export actual migrations and production queries for isolated PostgreSQL WASM checks."""
+import json
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import dialect
+from catalog_migration_sql import VERSIONS, capture
+from app.modules.catalog.models.catalog import Product
+from app.modules.catalog.services.catalog_filters import available_stock_expression, display_price_expression
+
+files = sorted(VERSIONS.glob("*.py"))
+baseline = [file for file in files if file.name[:4] <= "0013" and not file.name.startswith("0007")]
+current = [file for file in files if file.name.startswith("0014")]
+queries = {}
+for key, expression in (("price", display_price_expression()), ("availability", available_stock_expression())):
+    queries[key] = str(select(expression).where(Product.id == "p1").compile(
+        dialect=dialect(), compile_kwargs={"literal_binds": True}))
+print(json.dumps({"baseline": capture(baseline), "upgrade": capture(current),
+                  "downgrade": capture(current, "downgrade"), **queries}))

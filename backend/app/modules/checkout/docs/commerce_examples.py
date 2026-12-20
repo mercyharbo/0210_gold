@@ -8,7 +8,7 @@ LINE = {"product_id": ID, "sku": "0210-PD-0001", "name": "Gold pendant", "slug":
         "size": None, "color": None, "karat": None, "unit_price": "120000.00", "line_total": "120000.00"}
 TOTALS = {"items": [LINE], "shipping": SHIPPING, "subtotal": "120000.00", "delivery": "5000.00", "total": "125000.00", "currency": "NGN"}
 ATTEMPT = {"id": ID, "status": "pending", "checkout_id": "chk_example", "checkout_url": "https://checkout.bachs.io/c/example", "expires_at": "2026-11-13T12:30:00Z"}
-ORDER = {**TOTALS, "id": ID, "checkout_type": "signed_in", "status": "awaiting_payment", "review_reason": None,
+ORDER = {**TOTALS, "id": ID, "checkout_type": "signed_in", "status": "awaiting_payment", "acceptance_status": "pending", "refund_required": False, "review_reason": None,
          "expires_at": "2026-11-13T12:30:00Z", "created_at": "2026-11-13T12:00:00Z", "payment_attempts": [ATTEMPT],
          "fulfilment_status": "unfulfilled", "carrier": None, "tracking_reference": None, "fulfilment_history": []}
 EVENT = {"id": "evt_example", "type": "collection.succeeded", "organization_id": "acct_example", "created_at": "2026-11-13T12:05:00Z", "environment": "sandbox", "data": {
@@ -38,6 +38,12 @@ def add_commerce_examples(schema):
         if not path.startswith(("/v1/orders", "/v1/cart/", "/v1/checkout/", "/v1/admin/orders", "/v1/admin/payment-attempts/", "/v1/webhooks/")):
             continue
         for method, operation in methods.items():
+            if operation.get("operationId") == "decideOrderAcceptance":
+                # Reattach after FastAPI encoding so required nullable fields remain explicit.
+                from app.modules.orders.docs.acceptance import DATA
+                operation["responses"]["200"]["content"]["application/json"]["example"] = {
+                    "success": True, "status": 200, "message": "Order acceptance decision recorded.", "data": deepcopy(DATA)}
+                continue
             body = None
             data = deepcopy(ORDER)
             status = "200"

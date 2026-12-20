@@ -73,3 +73,12 @@ CATEGORY_DESCRIPTION = (
     "Existing product codes are stable across category edits, deletions and category moves. "
     "Send an explicit code for other category names before creating products."
 )
+
+CONTENT_DESCRIPTION += (
+    " Availability: availability_mode=owned_stock (default) or supplier, with supplier_available=false by default. "
+    "Supplier purchases require explicit true and active selections, never reduce physical stock and await merchant "
+    "acceptance after verified payment. No supplier inventory guarantee or delivery promise. Omitted sourcing fields "
+    "retain saved values on replacement. Changing mode with live payment holds returns 409 STOCK_RESERVED. "
+    "stock/available_stock always describe physical pieces, not supplier capacity; supplier_available describes "
+    "sourcing availability. Price availability is separate from purchase availability."
+)

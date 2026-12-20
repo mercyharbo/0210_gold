@@ -28,6 +28,8 @@ try {
   assert.equal((await database.query('SELECT count(*)::int AS n FROM catalog_gold_rate_versions')).rows[0].n, 2)
   const product = (await database.query("SELECT retail_addition_fixed::text AS fixed,retail_addition_per_gram::text AS per_gram,retail_addition_percent::text AS percent,show_gold_breakdown,stock FROM catalog_products WHERE id='p1'")).rows[0]
   assert.deepEqual(product, { fixed: '0.00', per_gram: '0.00', percent: '0.00', show_gold_breakdown: false, stock: 3 })
+  // Production query expressions evolve with later additive schema migrations.
+  await database.exec(sql.query_schema)
   assert.equal(Number(Object.values((await database.query(sql.price_query)).rows[0])[0]), 140000)
   await database.exec("UPDATE catalog_products SET retail_addition_fixed=1000.50,retail_addition_per_gram=250.25,retail_addition_percent=10.5 WHERE id='p1'")
   assert.equal(Number(Object.values((await database.query(sql.price_query)).rows[0])[0]), 155951)

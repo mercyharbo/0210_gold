@@ -34,6 +34,7 @@ class Product(CatalogRecord, Base):
     __tablename__ = "catalog_products"
     __table_args__ = (
         CheckConstraint("stock >= 0 AND making_charge >= 0"),
+        CheckConstraint("availability_mode IN ('owned_stock','supplier')", name="product_availability_mode"),
         CheckConstraint("price IS NULL OR price > 0"),
         CheckConstraint("gold_weight_grams IS NULL OR gold_weight_grams > 0"),
         CheckConstraint("status IN ('draft', 'active', 'archived')"),
@@ -47,6 +48,8 @@ class Product(CatalogRecord, Base):
     category_id: Mapped[str] = mapped_column(ForeignKey("catalog_categories.id", ondelete="RESTRICT"), index=True)
     pricing_type: Mapped[str] = mapped_column(String(30))
     price: Mapped[Decimal | None] = mapped_column(Numeric(16, 2))
+    availability_mode: Mapped[str] = mapped_column(String(16), default="owned_stock", server_default="owned_stock")
+    supplier_available: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     stock: Mapped[int] = mapped_column(Integer, default=0)
     status: Mapped[str] = mapped_column(String(20), default="draft", index=True)
     description: Mapped[str] = mapped_column(Text)

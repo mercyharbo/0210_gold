@@ -228,3 +228,12 @@ hosted returns must be tested on the matching public frontend because cookies do
 not cross between localhost and Vercel. Restart the backend after changing its
 local Bachs callback configuration. Provider failures now log only safe status,
 code and request-ID diagnostics and return documented, sanitized messages.
+
+## Supplier sourcing and merchant acceptance
+
+See [supplier availability and order acceptance](docs/supplier-availability.md) for migration
+`0014_supplier_acceptance`, sourcing fields, the acceptance queue/API, permission and
+CSRF requirements, immutable payment records and local verification commands. New
+paid orders must be accepted before delivery; legacy orders retain their workflow.
+Declined paid orders require manual refund follow-up; no refund is executed here.
+Frontend integration and generated website types are deferred during this backend phase.

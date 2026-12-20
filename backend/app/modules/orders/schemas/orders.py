@@ -1,6 +1,7 @@
 from datetime import datetime
 from typing import Literal
 from pydantic import Field
+from app.modules.orders.schemas.acceptance import AcceptanceData, AcceptanceStatus
 from app.modules.checkout.schemas.checkout import Naira, LineData, ShippingBody, StrictBody
 from app.modules.fulfilment.schemas.operations import AdminTransitionData, FulfilmentStatus, TransitionData
 
@@ -26,6 +27,8 @@ class AuditData(StrictBody):
 
 
 class OrderData(StrictBody):
+    acceptance_status: AcceptanceStatus = Field("not_required", description="Merchant decision independent of verified payment and delivery. not_required is reserved for pre-migration orders; all new orders start pending.")
+    refund_required: bool = Field(False, description="True for paid declined orders requiring manual customer-resolution follow-up. Does not mean refunded; no refund operation exists here.")
     checkout_type: Literal["guest", "signed_in"] = "signed_in"
     id: str
     status: OrderStatus
@@ -51,6 +54,7 @@ class AdminOrderItem(LineData):
 
 
 class AdminOrderData(OrderData):
+    acceptance: AcceptanceData | None = Field(None, description="Private actor, supplier note and decision timestamp; null before decision or for legacy orders.")
     items: list[AdminOrderItem]
     fulfilment_history: list[AdminTransitionData]
     customer_id: str | None

@@ -36,7 +36,7 @@ async def create_order(session, customer, body, request_key):
     order = Order(customer_id=owner.customer_id, guest_session_id=owner.guest_session_id, quote_id=quote.id, request_key=request_key, request_hash=fingerprint,
                   customer_email=str(cart.email) if owner.guest_session_id else owner.email, shipping=snapshot["shipping"], subtotal=snapshot["subtotal"],
                   delivery=snapshot["delivery"], total=snapshot["total"], currency="NGN",
-                  status="awaiting_payment", expires_at=now() + timedelta(minutes=30))
+                  status="awaiting_payment", acceptance_status="pending", expires_at=now() + timedelta(minutes=30))
     session.add(order)
     await session.flush()
     for position, line in enumerate(snapshot["items"]):
@@ -91,7 +91,7 @@ async def order_data(session, order, admin=False):
     items = (await session.scalars(select(OrderItem).where(OrderItem.order_id == order.id).order_by(OrderItem.position))).all()
     attempts = (await session.scalars(select(PaymentAttempt).where(PaymentAttempt.order_id == order.id)
                                      .order_by(PaymentAttempt.created_at))).all()
-    data = dict(id=order.id, status=order.status, review_reason=order.review_reason,
+    data = dict(id=order.id, acceptance_status=order.acceptance_status, refund_required=order.acceptance_status == "declined", status=order.status, review_reason=order.review_reason,
                 checkout_type="guest" if getattr(order, "guest_session_id", None) else "signed_in",
                 items=[item.snapshot for item in items], shipping=order.shipping,
                 subtotal=order.subtotal, delivery=order.delivery, total=order.total, currency=order.currency,
@@ -100,6 +100,10 @@ async def order_data(session, order, admin=False):
                 fulfilment_status=order.fulfilment_status, carrier=order.carrier, tracking_reference=order.tracking_reference,
                 fulfilment_history=[TransitionData.model_validate(row, from_attributes=True) for row in transitions])
     if admin:
+        from app.modules.orders.models.acceptance import OrderAcceptance
+        from app.modules.orders.schemas.acceptance import AcceptanceData
+        decision = await session.scalar(select(OrderAcceptance).where(OrderAcceptance.order_id == order.id))
+        data["acceptance"] = AcceptanceData.model_validate(decision, from_attributes=True) if decision else None
         from app.modules.orders.services.order_images import admin_item_images
         data["items"] = await admin_item_images(session, items)
         data["fulfilment_history"] = [AdminTransitionData.model_validate(row, from_attributes=True) for row in transitions]

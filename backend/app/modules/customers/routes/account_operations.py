@@ -13,6 +13,7 @@ from app.modules.orders.schemas.orders import AdminOrderData, OrderData, OrderSt
 from app.modules.customers.services.account import customer_summary, page_rows
 from app.modules.fulfilment.services.fulfilment import transition
 from app.modules.orders.services.orders import read_order
+from app.modules.orders.docs.fulfilment import CONFLICT as FULFILMENT_CONFLICT
 
 router = APIRouter(tags=["customer and fulfilment operations"])
 
@@ -72,12 +73,12 @@ async def customer_detail(identifier: str, session: Session, admin: Allowed("cus
 
 
 @router.post("/admin/orders/{identifier}/fulfilment-transitions", response_model=ApiSuccess[AdminOrderData], operation_id="transitionOrderFulfilment",
-    responses=ERRORS, summary="Advance fulfilment of a paid order", description=ADMIN + "Cookie writes require trusted Origin and X-CSRF-Token, supplied automatically by useApiRequest. UUID order identifier. JSON status moves unfulfilled → processing → shipped → delivered. Shipped requires carrier (1–100 characters) and tracking_reference (1–200); other transitions must omit them. Invalid fields return 422. Returns the full updated order. Repeated identical transitions return the existing order; skipped/backward steps (INVALID_FULFILMENT_TRANSITION), changed replay tracking (TRACKING_CONFLICT) or unpaid orders (ORDER_NOT_PAID) return 409. Missing orders return 404 ORDER_NOT_FOUND. No payment, refund or inventory mutation. Locks and validates before writing; stores actor/history and creates a customer notification atomically.")
+    responses={**ERRORS, 409: FULFILMENT_CONFLICT}, summary="Advance fulfilment of a paid order", description=ADMIN + "Cookie writes require trusted Origin and X-CSRF-Token, supplied automatically by useApiRequest. UUID order identifier. New orders must be accepted first (409 ORDER_NOT_ACCEPTED); pre-migration not_required orders retain their existing workflow. JSON status moves unfulfilled → processing → shipped → delivered. Shipped requires carrier (1–100 characters) and tracking_reference (1–200); other transitions must omit them. Invalid fields return 422. Returns the full updated order. Repeated identical transitions return the existing order; skipped/backward steps (INVALID_FULFILMENT_TRANSITION), changed replay tracking (TRACKING_CONFLICT) or unpaid orders (ORDER_NOT_PAID) return 409. Missing orders return 404 ORDER_NOT_FOUND. No payment, refund or inventory mutation. Locks and validates before writing; stores actor/history and creates a customer notification atomically.")
 async def fulfil(identifier: UUID, body: TransitionBody, session: Session, admin: Allowed("orders.manage_delivery")):
     return ApiSuccess(status=200, message="Order delivery status updated.", data=(await transition(session, [str(identifier)], body, admin.id))[0])
 
 
 @router.post("/admin/orders/bulk-fulfilment-transitions", response_model=ApiSuccess[list[AdminOrderData]], operation_id="bulkTransitionOrderFulfilment",
-    responses=ERRORS, summary="Advance up to 100 paid orders atomically", description=ADMIN + "JSON unique order_ids plus transition status/tracking. Validates every order before updates; one missing/invalid order fails the entire batch. No payment confirmation or restocking through this interface.")
+    responses={**ERRORS, 409: FULFILMENT_CONFLICT}, summary="Advance up to 100 paid orders atomically", description=ADMIN + "JSON unique order_ids plus transition status/tracking. Validates every order before updates; one missing/invalid order fails the entire batch. New orders must be accepted first (409 ORDER_NOT_ACCEPTED); pre-migration not_required orders retain their workflow. No payment confirmation or restocking through this interface.")
 async def bulk_fulfil(body: BulkTransition, session: Session, admin: Allowed("orders.manage_delivery")):
     return ApiSuccess(status=200, data=await transition(session, [str(value) for value in body.order_ids], body, admin.id))

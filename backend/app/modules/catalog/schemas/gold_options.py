@@ -25,5 +25,6 @@ class GoldOptionBody(BaseModel):
 
 
 class GoldOptionData(GoldOptionBody):
+    supplier_available: bool = Field(False, description="Selectable supplier option; available_stock remains the physical piece count, which may be zero.")
     id: str
     available_stock: int = Field(ge=0, description="Pieces remaining after unexpired holds; shared across all weights in a range and across size/color choices. This is not a gram balance.")

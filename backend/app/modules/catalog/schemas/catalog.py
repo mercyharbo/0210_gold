@@ -48,6 +48,8 @@ class ProductFields(CatalogBody, ProductContent, GoldAdjustments):
     category_id: UUID
     pricing_type: Literal["fixed", "starting_from", "price_on_request"] = "fixed"
     price: Money | None = None
+    availability_mode: Literal["owned_stock", "supplier"] = Field("owned_stock", description="Owned pieces use stock and reservations. Supplier selections are purchasable without deducting owned stock and require order acceptance after verified payment. Omission preserves the mode on replacement.")
+    supplier_available: bool = Field(False, description="Explicit merchant availability for supplier mode; not proof of supplier stock. False prevents new supplier purchases. Omission preserves the saved flag on replacement.")
     stock: int = Field(default=0, ge=0)
     status: ProductStatus = "draft"
     description: str = Field(min_length=1, max_length=20000)

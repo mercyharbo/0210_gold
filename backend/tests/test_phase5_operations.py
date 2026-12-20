@@ -39,6 +39,9 @@ def test_fulfilment_atomicity_notifications_and_customer_boundaries(commerce):
     assert commerce.value(Order, first['id'], 'fulfilment_status') == 'unfulfilled'
     path = f"admin/orders/{first['id']}/fulfilment-transitions"
     commerce.call('POST', path, {'status': 'delivered'}, status=409)
+    commerce.call('POST', path, {'status': 'processing'}, status=409)
+    commerce.call('POST', f"admin/orders/{first['id']}/acceptance", {
+        'decision': 'accepted', 'note': 'Confirmed complete supplier selection.'})
     commerce.call('POST', path, {'status': 'processing'})
     commerce.call('POST', path, {'status': 'processing'})
     commerce.call('POST', path, {'status': 'shipped'}, status=422)

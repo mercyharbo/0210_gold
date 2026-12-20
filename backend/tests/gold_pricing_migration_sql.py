@@ -14,4 +14,5 @@ current = [file for file in files if file.name.startswith("0013")]
 query = select(display_price_expression()).where(Product.id == "p1")
 print(json.dumps({"baseline": capture(baseline), "upgrade": capture(current),
                   "downgrade": capture(current, "downgrade"),
+                  "query_schema": capture([file for file in files if file.name[:4] > "0013"]),
                   "price_query": str(query.compile(dialect=dialect(), compile_kwargs={"literal_binds": True}))}))

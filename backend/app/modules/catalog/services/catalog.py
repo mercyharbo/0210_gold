@@ -74,8 +74,11 @@ async def save(session: AsyncSession, kind: str, body, identifier: str | None = 
             item = await session.scalar(select(model).where(model.id == identifier)
                 .with_for_update().execution_options(populate_existing=True))
         if kind == "products":
-            if body.stock < await held_quantity(session, identifier):
+            if item.availability_mode == "owned_stock" and body.stock < await held_quantity(session, identifier):
                 fail("STOCK_RESERVED", "Stock cannot be reduced below active order reservations.", 409, "stock")
+    if kind == "products":
+        from app.modules.inventory.services.availability import preserve_availability
+        await preserve_availability(session, body, item)
     previous_stock = item.stock if kind == "products" and item else None
     if kind == "products":
         from app.modules.catalog.services.catalog_publication import publication

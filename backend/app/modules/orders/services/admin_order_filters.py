@@ -23,7 +23,7 @@ def date_bound(value: date, field: str, following=False):
 
 
 def order_query(instant, *, status=None, customer_id=None, q=None, fulfilment_status=None,
-                checkout_type=None, date_from=None, date_to=None):
+                checkout_type=None, date_from=None, date_to=None, acceptance_status=None):
     if date_from and date_to and date_from > date_to:
         raise AppError(code="INVALID_DATE_RANGE", message="The end date must be on or after the start date.",
                        status_code=422, field_errors={"query.date_to": ["Choose the start date or a later date."]})
@@ -40,6 +40,8 @@ def order_query(instant, *, status=None, customer_id=None, q=None, fulfilment_st
         query = query.where(or_(Order.id.ilike(pattern, escape="\\"),
                                 Order.customer_email.ilike(pattern, escape="\\"),
                                 Order.shipping["name"].as_string().ilike(pattern, escape="\\")))
+    if acceptance_status:
+        query = query.where(Order.acceptance_status == acceptance_status)
     if fulfilment_status:
         query = query.where(Order.status == "paid", Order.fulfilment_status == fulfilment_status)
     if checkout_type == "guest":

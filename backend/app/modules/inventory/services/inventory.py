@@ -31,9 +31,12 @@ async def reserve(session, order, quantities, products):
         stock = option.stock if option else products[identifier].stock
         if option_id and (not option or not option.is_active or option.product_id != identifier):
             reject("GOLD_OPTION_UNAVAILABLE", "The selected weight is no longer available.")
-        if quantity > stock - held:
+        supplier = products[identifier].availability_mode == "supplier"
+        if supplier and not products[identifier].supplier_available:
+            reject("SUPPLIER_UNAVAILABLE", "This selection is currently unavailable.")
+        if not supplier and quantity > stock - held:
             reject("INSUFFICIENT_STOCK", "Some items no longer have enough stock. Request a new quote.")
-        session.add(Reservation(order_id=order.id, product_id=identifier, gold_option_id=option_id, quantity=quantity,
+        session.add(Reservation(order_id=order.id, availability_mode="supplier" if supplier else "owned_stock", product_id=identifier, gold_option_id=option_id, quantity=quantity,
                                 status="held", expires_at=order.expires_at))
 
 
@@ -56,19 +59,21 @@ async def consume_order(session, order, products):
         GoldOption.id.in_(option_ids)).order_by(GoldOption.id).with_for_update().execution_options(populate_existing=True))).all()} if option_ids else {}
     totals = defaultdict(int)
     for row in rows:
-        totals[row.product_id] += row.quantity
+        if row.availability_mode == "owned_stock":
+            totals[row.product_id] += row.quantity
     if not rows or order.status != "awaiting_payment" or order.expires_at <= now() or any(
         row.status != "held" or row.expires_at <= now() or row.product_id not in products or
-        products[row.product_id].stock < row.quantity or (row.gold_option_id and (
+        (row.availability_mode == "owned_stock" and products[row.product_id].stock < row.quantity) or (row.gold_option_id and (
             row.gold_option_id not in options or options[row.gold_option_id].product_id != row.product_id or
-            not options[row.gold_option_id].is_active or options[row.gold_option_id].stock < row.quantity)) for row in rows
+            not options[row.gold_option_id].is_active or (row.availability_mode == "owned_stock" and options[row.gold_option_id].stock < row.quantity))) for row in rows
     ):
         return False
     if any(identifier not in products or quantity > products[identifier].stock for identifier, quantity in totals.items()):
         return False
     for row in rows:
-        products[row.product_id].stock -= row.quantity
-        if row.gold_option_id:
-            options[row.gold_option_id].stock -= row.quantity
+        if row.availability_mode == "owned_stock":
+            products[row.product_id].stock -= row.quantity
+            if row.gold_option_id:
+                options[row.gold_option_id].stock -= row.quantity
         row.status = "consumed"
     return True

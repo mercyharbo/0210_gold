@@ -72,6 +72,7 @@ class QuoteBody(CartQuoteBody):
 
 
 class LineData(StrictBody):
+    availability_mode: Literal["owned_stock", "supplier"] = Field("owned_stock", description="Purchase-time sourcing mode. Supplier purchases await merchant acceptance after payment; not physical stock or a delivery guarantee.")
     pricing_rate_revision: str | None = Field(default=None, description="Opaque saved rate revision; no private supplier amount/provenance. Historical lines may omit it.")
     price_breakdown: GoldBreakdown | None = None
     sku: str | None = Field(default=None, max_length=40, description="Server-assigned product code captured when quoted/purchased. Null on unmapped or historical lines; never an input identifier.")

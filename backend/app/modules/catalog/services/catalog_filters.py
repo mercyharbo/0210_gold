@@ -1,5 +1,5 @@
 """SQL predicates shared by public/admin reads; filtering always precedes pagination."""
-from sqlalchemy import case, func, select
+from sqlalchemy import case, func, select, and_, or_
 from app.modules.catalog.models.catalog import Category, GoldRate, Product, ProductOption, GoldOption
 from app.modules.orders.models.commerce import Reservation
 from app.modules.catalog.schemas.catalog_filters import AdminProductFilters, ProductFilters
@@ -22,7 +22,9 @@ def display_price_expression():
         Reservation.expires_at > now()).correlate(GoldOption).scalar_subquery()
     option_price = select(func.min(total(GoldOption.weight_grams, GoldRate.rate))).select_from(GoldOption).join(
         GoldRate, GoldRate.karat == GoldOption.karat).where(GoldOption.product_id == Product.id,
-        GoldOption.is_active.is_(True), GoldOption.stock > held).correlate(Product).scalar_subquery()
+        GoldOption.is_active.is_(True), or_(
+            Product.availability_mode == "supplier",
+            and_(Product.availability_mode == "owned_stock", GoldOption.stock > held))).correlate(Product).scalar_subquery()
     return case((Product.pricing_type == "price_on_request", None),
                 (Product.uses_gold_options.is_(True), option_price),
                 (Product.is_gold_karat_priced.is_(True), gold_price), else_=func.round(Product.price))
@@ -32,7 +34,8 @@ def available_stock_expression():
     held = select(func.coalesce(func.sum(Reservation.quantity), 0)).where(
         Reservation.product_id == Product.id, Reservation.status == "held",
         Reservation.expires_at > now()).correlate(Product).scalar_subquery()
-    return Product.stock - held
+    return case((Product.availability_mode == "supplier", case((Product.supplier_available.is_(True), 1), else_=0)),
+                else_=Product.stock - held)
 
 
 def product_query(filters: ProductFilters, *, public=True):

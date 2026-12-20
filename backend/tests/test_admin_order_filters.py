@@ -68,3 +68,11 @@ def test_amount_sorting_is_numeric_with_stable_ties_and_pagination(database):
     assert list(database.scalars(query.order_by(*order_sort("total_asc")))) == ["a", "c", "b"]
     assert list(database.scalars(query.order_by(*order_sort("total_desc")).offset(1).limit(2))) == ["a", "c"]
     assert list(database.scalars(query.order_by(*order_sort("oldest")))) == ["a", "b", "c"]
+
+
+def test_acceptance_queue_combines_decision_with_verified_payment(database):
+    for identifier, payment, decision in [("pending-paid", "paid", "pending"),
+            ("pending-unpaid", "awaiting_payment", "pending"), ("accepted", "paid", "accepted")]:
+        order(database, identifier, status=payment)
+        database.execute(Order.__table__.update().where(Order.id == identifier).values(acceptance_status=decision))
+    assert ids(database, status="paid", acceptance_status="pending") == ["pending-paid"]

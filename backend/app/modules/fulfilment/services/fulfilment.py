@@ -17,6 +17,8 @@ async def transition(session, identifiers, body, actor_id):
     for row in rows:
         if row.status != "paid":
             reject("ORDER_NOT_PAID", "Only confirmed paid orders can be fulfilled.")
+        if row.acceptance_status not in ("accepted", "not_required"):
+            reject("ORDER_NOT_ACCEPTED", "Accept this paid order before starting fulfilment.")
         if row.fulfilment_status == body.status:
             if body.status == "shipped" and (row.carrier != body.carrier or row.tracking_reference != body.tracking_reference):
                 reject("TRACKING_CONFLICT", "The repeated shipping transition has different tracking details.")

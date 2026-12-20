@@ -30,7 +30,7 @@ async def payment_state(session, attempt_id):
         if order.customer_id:
             await emit(session, order.customer_id, f"order:{order.id}:paid", "payment", "Payment confirmed for your order.", order.id)
         products = (await session.scalars(select(Product).join(Reservation, Reservation.product_id == Product.id)
-            .where(Reservation.order_id == order.id, Product.stock == 0))).all()
+            .where(Reservation.order_id == order.id, Reservation.availability_mode == "owned_stock", Product.stock == 0))).all()
         for product in products:
             await admins(session, f"order:{order.id}:empty:{product.id}", "low_stock", "A product is now out of stock.", product.id)
     elif order.status == "payment_review":
