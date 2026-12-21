@@ -11,15 +11,15 @@ export function ProductsLoading() {
           <Skeleton className='h-10 w-full sm:w-72' /><Skeleton className='h-10 w-28' />
         </div>
         <div className='overflow-x-auto'>
-          <div className='flex min-w-2xl flex-col divide-y divide-border'>
+          <div className='flex min-w-3xl flex-col divide-y divide-border'>
             <Skeleton className='h-11 w-full rounded-none' />
             {Array.from({ length: 5 }, (_, index) => (
-              <div key={index} className='grid grid-cols-7 items-center gap-5 px-5 py-4'>
+              <div key={index} className='grid grid-cols-8 items-center gap-5 px-5 py-4'>
                 <div className='col-span-2 flex items-center gap-3'>
                   <Skeleton className='size-12 shrink-0 rounded-md' />
                   <div className='flex flex-1 flex-col gap-2'><Skeleton className='h-4 w-full' /><Skeleton className='h-3 w-24' /></div>
                 </div>
-                {Array.from({ length: 5 }, (_, cell) => <Skeleton key={cell} className='h-5 w-full' />)}
+                {Array.from({ length: 6 }, (_, cell) => <Skeleton key={cell} className='h-5 w-full' />)}
               </div>
             ))}
           </div>

@@ -39,6 +39,9 @@ the HttpOnly backend session cookie or a validated bearer token. Customer access
 returns 403; missing/invalid authentication returns 401. Cookie reads require no
 CSRF token. Includes unpublished products and inactive categories by default.
 """ + FILTER_DESCRIPTION + """
+Requires products.view. For administrators, `q` also matches a partial or complete
+product SKU, ignoring case. A product matching both fields appears only once.
+Example: `?q=0210-rg&status=active&page=1&page_size=24`.
 Admin-only filters: `status`, `category_active`, `stock_min`, `stock_max`,
 `created_from` and `created_to`. Stock bounds use recorded quantities before
 reservations; bounds are inclusive. Creation bounds are inclusive ISO 8601

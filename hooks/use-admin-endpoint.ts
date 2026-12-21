@@ -74,8 +74,8 @@ export function useAdminCategory(id: string | null) {
   return useApiRead<CatalogCategory>(id ? `/api/admin/categories/${encodeURIComponent(id)}` : null, { shouldRetryOnError: false })
 }
 
-export function useAdminProducts(query: string) {
-  return useApiRead<CatalogPage>(`/api/admin/products?${query}`, {
+export function useAdminProducts(query: string | null) {
+  return useApiRead<CatalogPage>(query === null ? null : `/api/admin/products?${query}`, {
     shouldRetryOnError: false, keepPreviousData: true,
   })
 }

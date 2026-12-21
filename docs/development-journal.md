@@ -1,5 +1,19 @@
 # Development journal
 
+## 2026-12-21 — F05 admin listing review fixes
+
+- Admin product search now matches partial product SKUs and names with literal, case-insensitive matching. Public search still matches names only. Updated OpenAPI guidance and regenerated the frontend schema from the local app.
+- Invalid ranges remain editable without changing applied filters or counts. Done requires valid inputs and dismissal discards invalid edits. Failed reads hide retained results. Pending or failed refreshes prevent deletion, and write controls follow the current administrator's permissions.
+- Local checks passed for 47 backend catalogue tests (including isolated SQLite search cases), 13 frontend tests, targeted ESLint, TypeScript and the production build. Browser, live PostgreSQL and deployed behaviour remain unverified. No migration is required.
+
+## 2026-12-21 — F05 admin products listing
+
+- Updated `/admin/products` on branch `feature/admin-products-listing`: replaced slug subtitle with selectable backend `sku` (fallback `SKU unavailable`), formatted recorded physical stock (`piece`/`pieces`, `—` for zero-stock supplier products), and added an `Availability` column showing `Owned stock` or `Supplier-backed` with merchant `Available`/`Unavailable` state via `components/admin/products/product-availability.tsx`. Updated the loading skeleton to 8 columns.
+- Added `lib/validations/admin-product-filters.ts` (decimal price and integer stock validation, range checks, active filter counts), extended `stores/admin-products-ui.ts` and `stores/hooks/use-admin-product-filters.ts` with `minPrice`, `maxPrice`, `stockMin`, `stockMax`, and updated `lib/products/admin-query.ts` to submit `min_price`, `max_price`, `stock_min`, `stock_max` while preserving `0` and `false` and omitting invalid/empty bounds.
+- Extended `components/admin/products/product-filters.tsx` with `Price range (₦)` and `Recorded stock` via reusable `components/admin/products/product-range-filter.tsx`, updated availability filter labels (`Any availability`, `Available`, `Unavailable`) with helper text, kept search `maxLength={100}` and placeholder `Search products...`, and added instant empty-value bypass for debounced reset in `components/admin/products/products-client.tsx`. Added refreshing indicator, disabled actions while refreshing, and separate unfiltered/filtered empty states.
+- **Backend dependency noted:** `backend/app/modules/catalog/services/catalog_filters.py` only searches `Product.name` on `q`; SKU search remains blocked pending backend approval to match `Product.sku` as well.
+- Extended `scripts/test-admin-products.mjs` (9 passed). Targeted ESLint, `npm run typecheck`, `AGENTS.md` file-length/utility checks, and `npm run build` passed. Owner browser/visual/keyboard checks remain pending.
+
 ## 2026-12-21 — F05 storefront product details and structured content
 
 - Regenerated `types/api-schema.d.ts` from the local FastAPI `app.openapi()` schema without touching any database, and added `CatalogGuide` alias in `types/catalog.ts`. Installed `react-markdown` (`10.1.0`) and `remark-gfm` (`4.0.1`) using `pnpm`.

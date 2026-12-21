@@ -169,6 +169,9 @@ Phase 5 product-sales APIs and their integration boundary are documented in
 - `/v1/catalog/products/{slug}` returns ordered media and computed display
   pricing; its `/price?karat=18k` endpoint previews a selected karat. Draft,
   archived, and inactive-category products return 404 publicly.
+- `GET /v1/admin/products?q=0210-rg` requires `products.view` and matches partial
+  names or product SKUs case-insensitively before pagination. Public catalogue
+  search only matches names. Deploy the API update before enabling the new search UI.
 - `/v1/admin/products`, `/categories`, and `/banners` support GET/POST,
   with GET/PUT/DELETE on `/{uuid}`. PUT is a complete replacement. All admin
   operations require a verified Neon JWT and database-owned admin role.

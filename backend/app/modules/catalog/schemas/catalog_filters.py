@@ -41,6 +41,10 @@ class ProductFilters(BaseModel):
 
 
 class AdminProductFilters(ProductFilters):
+    q: str = Field(default="", max_length=100, description=(
+        "Case-insensitive substring of the product name or product SKU. "
+        "Percent signs, underscores and backslashes match literally."
+    ))
     sort: AdminProductSort = Field(default="newest", description="Includes raw-stock ascending/descending and most recently updated; product ID breaks ties.")
     status: ProductStatus | None = Field(default=None, description="Admin only. Omitted includes draft, active and archived products.")
     category_active: bool | None = Field(default=None, description="Admin only. Filter the parent category's active state.")
