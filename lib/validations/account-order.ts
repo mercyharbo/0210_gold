@@ -11,6 +11,11 @@ export const accountOrderSchema = z.object({
   status: z.enum(['awaiting_payment', 'paid', 'cancelled', 'expired', 'payment_review']),
   review_reason: nullableText,
   items: z.array(z.object({
+    variant_id: z.string().nullable().optional(),
+    variant_sku: z.string().nullable().optional(),
+    availability_mode: z.enum(['owned_stock', 'supplier']),
+    pricing_rate_revision: z.string().nullable().optional(),
+    sku: z.string().nullable().optional(),
     product_id: z.string(), name: z.string(), slug: z.string(),
     quantity: z.number().int().positive(), size: nullableText, color: nullableText,
     karat: nullableText, unit_price: money, line_total: money,
@@ -31,6 +36,8 @@ export const accountOrderSchema = z.object({
     checkout_id: nullableText, checkout_url: nullableText, expires_at: z.string(),
   })),
   fulfilment_status: fulfilmentStatus,
+  acceptance_status: z.enum(['not_required', 'pending', 'accepted', 'declined']),
+  refund_required: z.boolean(),
   carrier: nullableText,
   tracking_reference: nullableText,
   fulfilment_history: z.array(z.object({

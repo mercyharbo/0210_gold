@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-21 — Admin product management frontend
+
+- Added the Product guides administration page with care/sizing filtering, pagination, create/edit sheets, activation/deactivation, view preview and safe markdown rendering. Added Product guides navigation and permission-aware page access.
+- Updated the products table for SKU copy actions, backend display prices, owned/supplier availability and product actions that separate view and edit routes. Added the read-only product details view and enabled the existing edit route. Extended the shared product form for new content fields, highlights, specifications, guides, supplier/owned sourcing, retail additions and independent variants.
+- Regenerated frontend OpenAPI types from the local backend and updated affected Zod contracts for the new order and gold-rate fields. The frontend implementation remains dependent on existing backend contracts. Focused ESLint found no errors, TypeScript and the production build pass. No hosted database, production payment, browser visual check or external mutation was used.
+
 ## 2026-12-20 — Admin category SKU visibility
 
 - Added the category SKU column, neutral configured-code badges, amber missing-code badges with an accessible tooltip, case-insensitive name/slug/SKU search and a matching six-column empty state and loading skeleton. Existing category actions, UUID operations and API hook remain unchanged; SKU codes are display-only.

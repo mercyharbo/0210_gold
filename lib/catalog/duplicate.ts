@@ -22,6 +22,16 @@ export function duplicateProductValues(source: CatalogProduct): ProductFormValue
       karat: row.karat, weight_grams: row.weight_grams,
       max_weight_grams: row.max_weight_grams, stock: 0,
     })),
+    variants: values.variants.map((row) => ({
+      size: row.size,
+      color: row.color,
+      price: row.price,
+      stock: 0,
+      image_ids: row.image_ids,
+    })),
+    variant_revision: 0,
+    expected_stock: 0,
+    related_product_ids: values.related_product_ids.filter((id) => id !== source.id),
   }
 }
 

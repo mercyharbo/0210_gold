@@ -4,6 +4,222 @@
  */
 
 export interface paths {
+    "/v1/admin/inventory/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sales
+         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. Requires inventory.view. Newest first, one-based pages, exact filters combined. No changes. Reference ignores case. Deposit means balance outstanding.
+         *
+         *     Required permission: inventory.view (super_admin always passes).
+         */
+        get: operations["listExternalSales"];
+        put?: never;
+        /**
+         * Record
+         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. JSON and a unique Idempotency-Key per operation. Cookie writes require trusted Origin and X-CSRF-Token. Same staff, key and payload return current sale or original adjustment. Changed retries conflict. No online payment confirmation, refund or transfer. Requires inventory.record_sales. One published selection per reference. Supply item.variant_id on variant products. Supply unique sale and receipt references. Total is quantity times agreed unit price. Full or partial collection removes owned pieces once, respecting web reservations. Supplier sales leave counts unchanged. Stale sourcing or stock conflicts.
+         *
+         *     Required permission: inventory.record_sales (super_admin always passes).
+         */
+        post: operations["recordExternalSale"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/inventory/sales/{identifier}/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Collect
+         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. JSON and a unique Idempotency-Key per operation. Cookie writes require trusted Origin and X-CSRF-Token. Same staff, key and payload return current sale or original adjustment. Changed retries conflict. No online payment confirmation, refund or transfer. Requires inventory.record_sales. Sale UUID. Unique receipt. Open deposits only. Overpayment conflicts. Exact payoff completes sale. No further stock deduction.
+         *
+         *     Required permission: inventory.record_sales (super_admin always passes).
+         */
+        post: operations["collectExternalBalance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/inventory/sales/{identifier}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close
+         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. JSON and a unique Idempotency-Key per operation. Cookie writes require trusted Origin and X-CSRF-Token. Same staff, key and payload return current sale or original adjustment. Changed retries conflict. No online payment confirmation, refund or transfer. Requires inventory.record_sales. Sale UUID. Cancel a deposit or return a completed sale in full once. Explicit restock restores owned pieces only. Prior collections remain in gross totals.
+         *
+         *     Required permission: inventory.record_sales (super_admin always passes).
+         */
+        post: operations["closeExternalSale"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/inventory/adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adjust
+         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. JSON and a unique Idempotency-Key per operation. Cookie writes require trusted Origin and X-CSRF-Token. Same staff, key and payload return current sale or original adjustment. Changed retries conflict. No online payment confirmation, refund or transfer. Requires inventory.adjust. Receive or correct owned pieces. Include variant_id for variant stock or gold_option_id for gold stock. Cannot remove held pieces or exceed capacity.
+         *
+         *     Required permission: inventory.adjust (super_admin always passes).
+         */
+        post: operations["adjustOwnedStock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/inventory/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Movements
+         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. Requires inventory.view. Newest first, one-based pages, exact filters combined. No changes. Filter by product or external sale UUID.
+         *
+         *     Required permission: inventory.view (super_admin always passes).
+         */
+        get: operations["listInventoryMovements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/inventory/channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Report
+         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. Requires inventory.reports. Inclusive Lagos dates in order. Read-only gross collections by receipt date including closed sales. First verified receipt per paid website order. Separate staff receipts including deposits and balances. No deduction for refunds or returns.
+         *
+         *     Required permission: inventory.reports (super_admin always passes).
+         */
+        get: operations["getChannelCollections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/procurement/{identifier}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read private supplier progress
+         * @description Verified admin or super_admin with orders.manage_procurement, via bearer or session cookie. UUID order identifier. Private supplier lines and chronological history with UTC timestamps. Saved variant ID, SKU, size and colour are included when present. Inspect against these details when recording design_matches. Owned stock lines excluded. No supplier API calls or money movement. No body. No changes.
+         *
+         *     Required permission: orders.manage_procurement (super_admin always passes).
+         */
+        get: operations["getOrderProcurement"];
+        put?: never;
+        /**
+         * Record a supplier milestone or inspection
+         * @description Verified admin or super_admin with orders.manage_procurement, via bearer or session cookie. UUID order identifier. Private supplier lines and chronological history with UTC timestamps. Saved variant ID, SKU, size and colour are included when present. Inspect against these details when recording design_matches. Owned stock lines excluded. No supplier API calls or money movement. Cookie writes require trusted Origin and X-CSRF-Token. Send JSON and Idempotency-Key. Identical retries return current progress. Changed payloads conflict. Paid accepted orders only. Record ordered, supplier_paid (external payment evidence only), in_transit to Nigeria, received, inspect and packaged. Include every supplier position once. Record each piece against saved grams and karat, omitting both for non-gold items. Quantity, design, weight or purity discrepancies produce 200 on_hold and block shipping until a complete reinspection passes. On hold the message is 'Inspection recorded. Dispatch is on hold.' Inspection holds alert staff. Packaging notifies account holders and permits shipping after processing. Optional email includes guests. 409 IDEMPOTENCY_CONFLICT for changed retries, PROCUREMENT_LOCKED for ineligible orders, INVALID_PROCUREMENT_STEP for skipped or reversed steps. 422 INVALID_INSPECTION_LINES includes fieldErrors.lines for duplicate, missing or unrelated line positions.
+         *
+         *     Required permission: orders.manage_procurement (super_admin always passes).
+         */
+        post: operations["recordOrderProcurement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/refunds/{identifier}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Inspect a declined order refund
+         * @description Verified administrator or super administrator. Bearer or backend session. Cookie writes require trusted Origin and X-CSRF-Token. UUID order ID. Amounts are full NGN totals including delivery. UTC timestamps. Writes can queue optional processing and confirmation email including guests, and alert staff to unresolved refunds. Only declined orders have cases. The original payment stays paid. Manual and review cases remain open. No body or provider calls. Returns the latest attempt, if any.
+         *
+         *     Required permission: orders.manage_refunds (super_admin always passes).
+         */
+        get: operations["getOrderRefund"];
+        put?: never;
+        /**
+         * Request the full sandbox refund
+         * @description Verified administrator or super administrator. Bearer or backend session. Cookie writes require trusted Origin and X-CSRF-Token. UUID order ID. Amounts are full NGN totals including delivery. UTC timestamps. Writes can queue optional processing and confirmation email including guests, and alert staff to unresolved refunds. Only declined orders have cases. The original payment stays paid. Manual and review cases remain open. Send JSON {}. Checks a single matching verified charge and provider eligibility. NGN bank transfers enter manual follow-up. Only eligible NGN cards proceed. No caller amount. Order locking and a durable attempt UUID prevent duplicate submissions. Replays return current status. To retry a verified failure send retry_of with its attempt UUID. Unknown outcomes need reconciliation. A payment mismatch, invalid retry or ineligible order returns 409. Records administrator audit.
+         *
+         *     Required permission: orders.manage_refunds (super_admin always passes).
+         */
+        post: operations["submitOrderRefund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/refunds/{identifier}/reconcile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify a refund with Bachs
+         * @description Verified administrator or super administrator. Bearer or backend session. Cookie writes require trusted Origin and X-CSRF-Token. UUID order ID. Amounts are full NGN totals including delivery. UTC timestamps. Writes can queue optional processing and confirmation email including guests, and alert staff to unresolved refunds. Only declined orders have cases. The original payment stays paid. Manual and review cases remain open. Send JSON {} for a saved ID or provider_id to recover a missing response. Only retrieves a refund. Validates reference, charge, ID, status, currency and amounts. Missing attempts or conflicting IDs return 409. Records changes and notifies account holders once on confirmation.
+         *
+         *     Required permission: orders.manage_refunds (super_admin always passes).
+         */
+        post: operations["reconcileOrderRefund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/locations/states": {
         parameters: {
             query?: never;
@@ -341,6 +557,236 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/product-guides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List reusable care and sizing guides
+         * @description Verified admin/super_admin via backend cookie session or bearer identity. Cookie mutations require trusted Origin and X-CSRF-Token. JSON fields: kind=care|sizing, title, Markdown content and is_active (default false). Markdown is source text, never trusted HTML; consumers disable raw HTML and unsafe URLs. Guides are shared: editing affects every linked product. Kind is immutable (409 GUIDE_KIND_IMMUTABLE). Missing IDs return 404 GUIDE_NOT_FOUND. Invalid fields return 422 VALIDATION_ERROR with error.fieldErrors; dependency failure returns 503. Deactivation hides public embedded content without deleting product links. No delete operation. Optional kind filter; one-based page, page_size 1..100. Includes inactive guides; sorted title then ID.
+         *
+         *     Required permission: products.view (super_admin always passes).
+         */
+        get: operations["listAdminProductGuides"];
+        put?: never;
+        /**
+         * Create a reusable product guide
+         * @description Verified admin/super_admin via backend cookie session or bearer identity. Cookie mutations require trusted Origin and X-CSRF-Token. JSON fields: kind=care|sizing, title, Markdown content and is_active (default false). Markdown is source text, never trusted HTML; consumers disable raw HTML and unsafe URLs. Guides are shared: editing affects every linked product. Kind is immutable (409 GUIDE_KIND_IMMUTABLE). Missing IDs return 404 GUIDE_NOT_FOUND. Invalid fields return 422 VALIDATION_ERROR with error.fieldErrors; dependency failure returns 503. Deactivation hides public embedded content without deleting product links. No delete operation.
+         *
+         *     Required permission: products.edit (super_admin always passes).
+         */
+        post: operations["createProductGuide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/product-guides/{identifier}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a reusable product guide
+         * @description Verified admin/super_admin via backend cookie session or bearer identity. Cookie mutations require trusted Origin and X-CSRF-Token. JSON fields: kind=care|sizing, title, Markdown content and is_active (default false). Markdown is source text, never trusted HTML; consumers disable raw HTML and unsafe URLs. Guides are shared: editing affects every linked product. Kind is immutable (409 GUIDE_KIND_IMMUTABLE). Missing IDs return 404 GUIDE_NOT_FOUND. Invalid fields return 422 VALIDATION_ERROR with error.fieldErrors; dependency failure returns 503. Deactivation hides public embedded content without deleting product links. No delete operation. UUID identifier; includes inactive content.
+         *
+         *     Required permission: products.view (super_admin always passes).
+         */
+        get: operations["getAdminProductGuide"];
+        /**
+         * Replace a reusable product guide
+         * @description Verified admin/super_admin via backend cookie session or bearer identity. Cookie mutations require trusted Origin and X-CSRF-Token. JSON fields: kind=care|sizing, title, Markdown content and is_active (default false). Markdown is source text, never trusted HTML; consumers disable raw HTML and unsafe URLs. Guides are shared: editing affects every linked product. Kind is immutable (409 GUIDE_KIND_IMMUTABLE). Missing IDs return 404 GUIDE_NOT_FOUND. Invalid fields return 422 VALIDATION_ERROR with error.fieldErrors; dependency failure returns 503. Deactivation hides public embedded content without deleting product links. No delete operation. UUID identifier; full replacement.
+         *
+         *     Required permission: products.edit (super_admin always passes).
+         */
+        put: operations["replaceProductGuide"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/gold-market": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Review the latest private gold references
+         * @description Verified super_admin with implicit gold_rates.update required. No external calls. Disabled, absent or expired reference returns 409 MARKET_UNAVAILABLE. Rates are NGN per alloy gram. Exchange rates by https://www.exchangerate-api.com. Returns source timestamps and up to 24 active purities in ascending order. Review costs before approving.
+         *
+         *     Required permission: gold_rates.update (super_admin always passes).
+         */
+        get: operations["reviewGoldMarket"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/gold-market/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish one reviewed selling rate
+         * @description Verified super_admin with implicit gold_rates.update required. No external calls. Disabled, absent or expired reference returns 409 MARKET_UNAVAILABLE. Rates are NGN per alloy gram. Exchange rates by https://www.exchangerate-api.com. Cookie requests require trusted Origin and X-CSRF-Token. Send one unchanged JSON choice. Replaces the current rate including supplier basis, records history and expires at the earlier of gold +24h and FX +36h. Existing orders are unchanged. Replays, changed reference or revision return 409 GOLD_RATE_CHANGED. Active product conflicts return 409 ACTIVE_PRODUCT_RATE_CONFLICT. Disabled purity returns 422 GOLD_PURITY_DISABLED. A manual individual write clears expiry.
+         *
+         *     Required permission: gold_rates.update (super_admin always passes).
+         */
+        post: operations["approveGoldMarket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/gold-purities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List explicitly enabled gold purities
+         * @description Public; returns active configured labels only, numerically sorted. This is not a supplier availability or authenticity claim. It exposes no rate or source label.
+         */
+        get: operations["listPublicGoldPurities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/gold-purities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List configured gold purities
+         * @description Verified administrator; cookie mutations require trusted Origin and X-CSRF-Token. Existing gold_rates.view/update permissions are enforced; super_admin holds them implicitly. No provider request, FX conversion or automatic rate activation occurs. All amounts are NGN per gram of the designated alloy, not per fine-gold gram; do not multiply by karat/24 again. Supplier basis and private source labels never appear in a public price breakdown. Public breakdown requires selling basis and product show_gold_breakdown=true. Invalid fields return 422 VALIDATION_ERROR; disabled purity 422 GOLD_PURITY_DISABLED, future observation 422 INVALID_RATE_TIME; stale revision 409 GOLD_RATE_CHANGED; incompatible active products 409 ACTIVE_PRODUCT_RATE_CONFLICT. Database failures use the safe 503 envelope. Includes inactive purities, at most 24, numerically sorted.
+         *
+         *     Required permission: gold_rates.view (super_admin always passes).
+         */
+        get: operations["listAdminGoldPurities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/gold-purities/{karat}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Explicitly enable or disable a gold purity
+         * @description Verified administrator; cookie mutations require trusted Origin and X-CSRF-Token. Existing gold_rates.view/update permissions are enforced; super_admin holds them implicitly. No provider request, FX conversion or automatic rate activation occurs. All amounts are NGN per gram of the designated alloy, not per fine-gold gram; do not multiply by karat/24 again. Supplier basis and private source labels never appear in a public price breakdown. Public breakdown requires selling basis and product show_gold_breakdown=true. Invalid fields return 422 VALIDATION_ERROR; disabled purity 422 GOLD_PURITY_DISABLED, future observation 422 INVALID_RATE_TIME; stale revision 409 GOLD_RATE_CHANGED; incompatible active products 409 ACTIVE_PRODUCT_RATE_CONFLICT. Database failures use the safe 503 envelope. Path label 1k..24k. JSON is_active defaults false. Creates configuration if missing. Disabling a purity used by an active gold product returns 409 PURITY_IN_USE. Configuring a label does not certify a product or set a rate.
+         *
+         *     Required permission: gold_rates.update (super_admin always passes).
+         */
+        put: operations["configureGoldPurity"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/gold-rates/{karat}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save a versioned manual gold rate
+         * @description Verified administrator; cookie mutations require trusted Origin and X-CSRF-Token. Existing gold_rates.view/update permissions are enforced; super_admin holds them implicitly. No provider request, FX conversion or automatic rate activation occurs. All amounts are NGN per gram of the designated alloy, not per fine-gold gram; do not multiply by karat/24 again. Supplier basis and private source labels never appear in a public price breakdown. Public breakdown requires selling basis and product show_gold_breakdown=true. Invalid fields return 422 VALIDATION_ERROR; disabled purity 422 GOLD_PURITY_DISABLED, future observation 422 INVALID_RATE_TIME; stale revision 409 GOLD_RATE_CHANGED; incompatible active products 409 ACTIVE_PRODUCT_RATE_CONFLICT. Database failures use the safe 503 envelope. Required update permission. JSON includes positive rate, basis, private source_label, observed_at with timezone, and expected_revision. Existing rates require their current revision; a new rate requires null. This clears market expiry and updates only the selected purity and appends an immutable history event with actor/time.
+         *
+         *     Required permission: gold_rates.update (super_admin always passes).
+         */
+        put: operations["setVersionedGoldRate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/gold-rate-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read private gold-rate history
+         * @description Verified administrator; cookie mutations require trusted Origin and X-CSRF-Token. Existing gold_rates.view/update permissions are enforced; super_admin holds them implicitly. No provider request, FX conversion or automatic rate activation occurs. All amounts are NGN per gram of the designated alloy, not per fine-gold gram; do not multiply by karat/24 again. Supplier basis and private source labels never appear in a public price breakdown. Public breakdown requires selling basis and product show_gold_breakdown=true. Invalid fields return 422 VALIDATION_ERROR; disabled purity 422 GOLD_PURITY_DISABLED, future observation 422 INVALID_RATE_TIME; stale revision 409 GOLD_RATE_CHANGED; incompatible active products 409 ACTIVE_PRODUCT_RATE_CONFLICT. Database failures use the safe 503 envelope. Optional karat filter. Page starts at 1; page_size 1..100, default 24. Newest recorded_at then ID first. Removed rates have action=removed and rate=null. Migration imports have unknown actor/observation time. There are no history update/delete endpoints.
+         *
+         *     Required permission: gold_rates.view (super_admin always passes).
+         */
+        get: operations["listGoldRateHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/gold-pricing/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Privately estimate a selling total from supplied order costs
+         * @description Admin only; cookie mutation-style requests require CSRF even though nothing is persisted. All inputs are hypothetical NGN costs; no supplier/FX/payment-provider rate is fetched. Target contribution is a share of the final selling total after supplied order costs and estimated payment fees, before unspecified overheads/taxes. It is not guaranteed net profit or a recommended margin. Formula: (order costs + fixed fee)/(1 - fee percentage - target contribution percentage), rounded up to whole NGN. Percentages must total less than 100 (422). Does not activate retail additions, update products, lock a quote, reserve stock or charge money. Example costs and 15% target are illustrative only.
+         *
+         *     Required permission: gold_rates.update (super_admin always passes).
+         */
+        post: operations["estimateGoldOrderCosts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/catalog/products": {
         parameters: {
             query?: never;
@@ -357,6 +803,9 @@ export interface paths {
          *     return an empty page. An unknown excluded slug excludes nothing.
          *     `q` searches product names literally,
          *     ignoring case. Option filters require membership without duplicating products.
+         *     For variants, size and color must match the same selection. With either filter,
+         *     in_stock tests a matching selection. Price filters still use the product-wide
+         *     lowest purchasable variant price. Each variant lists its stock and gallery IDs.
          *     Price bounds are inclusive NGN amounts (not kobo), compared to the same rounded
          *     display price returned in each item. Gold products use their lowest priced
          *     available karat. `gold_karat` filters offered options; it does not change price.
@@ -397,9 +846,29 @@ export interface paths {
         };
         /**
          * Read a published product by slug
-         * @description Public. Includes ordered images, selectable options and backend-calculated display price.
+         * @description Public. Includes ordered images, selectable options, active embedded guides and backend-calculated display price. Curated target IDs are not exposed. Product content: product_type (jewellery|clothing|footwear|bag|accessory|other), audiences (women|men|unisex|children), short_description plain text, extended_description_markdown, ordered key_highlights, material, positive length_mm/width_mm/height_mm, owner-verified authenticity_information, care_guide_id and size_guide_id. Guide references must exist and match care/sizing (422 INVALID_PRODUCT_CONTENT). related_product_ids is an ordered unique list of up to 12 existing UUIDs; self-reference is rejected. Omitted new content fields retain existing values on replacement; send null/empty explicitly to clear. Legacy description/details remain separate. SKU is server-generated as 0210-CODE-0001, never accepted in writes. New products require a category SKU code (422 CATEGORY_SKU_REQUIRED); existing SKUs never change on recategorisation.  Fixed-price products may instead supply 1–100 variants with a positive whole NGN price, stock and size and/or color. All rows use the same dimensions. image_ids is an ordered selection from images. Variant SKU suffixes are server-assigned. Parent stock, price, pricing_type, sizes and colors are derived. On PUT send variant_revision and every retained ID. Stale edits return 409 VARIANTS_CHANGED. A missing list returns 409 VARIANTS_REQUIRED. Omitted combinations retire only with zero stock and no holds (409 VARIANT_IN_USE). Invalid combinations return 422 INVALID_VARIANT. Only configured-price drafts without holds can convert by distributing the exact expected_stock (409 VARIANT_MODE_LOCKED or STOCK_CHANGED). The storefront display price is the lowest currently purchasable amount, or unavailable if sold out. Gold additions default to zero: retail_addition_fixed (NGN/item), retail_addition_per_gram (NGN/selected gram), retail_addition_percent (0..100 markup on the gold component, not profit margin). They apply only to gold-rate products. Existing legacy making_charge remains an additional fixed charge; option-priced products keep making_charge=0. Show_gold_breakdown is opt-in and requires explicitly approved selling-basis rates for all published selections (422 SELLING_RATE_REQUIRED). New pricing fields omitted from PUT retain their prior values; send explicit zero/false to clear. No existing prices are automatically marked up. Switching a saved gold product to fixed price with retained additions returns 422 GOLD_ADDITIONS_REQUIRE_GOLD with is_gold_karat_priced field feedback; explicitly clear the additions/toggle first. Final positive NGN totals are rounded half-up to whole naira, consistently in filters, previews and checkout. Breakdown component amounts use cents; rounding_adjustment reconciles them exactly with total. Existing paid/created order snapshots are never repriced; changed pending quotes require renewed review. Changing a fixed product count requires the previous top-level expected_stock. Stale changes return 409 STOCK_CHANGED. Aggregate stock changes enter inventory history. Availability: availability_mode=owned_stock (default) or supplier, with supplier_available=false by default. Supplier purchases require explicit true and active selections, never reduce physical stock and await merchant acceptance after verified payment. No supplier inventory guarantee or delivery promise. Omitted sourcing fields retain saved values on replacement. Changing mode with live payment holds returns 409 STOCK_RESERVED. stock/available_stock always describe physical pieces, not supplier capacity; supplier_available describes sourcing availability. Price availability is separate from purchase availability.
          */
         get: operations["getPublicProduct"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/products/{slug}/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read curated and similar purchasable products
+         * @description Public; slug must resolve to an active product in an active category (404 NOT_FOUND otherwise). limit=1..12, default 8. Ordered curated selections first, then same category/type with compatible configured audiences. Excludes source, duplicates, inactive categories, drafts, archived records and unavailable/non-positive prices or stock. Availability is a snapshot; checkout remains authoritative. Bounded fallback examines up to 48 candidates, so fewer results or [] is valid. No tracking, inferred popularity or personalisation. Returns message: Product suggestions retrieved successfully.
+         */
+        get: operations["listProductRecommendations"];
         put?: never;
         post?: never;
         delete?: never;
@@ -417,7 +886,7 @@ export interface paths {
         };
         /**
          * Calculate a selected-option price
-         * @description Public read. Pass gold_option_id and optionally its matching karat. For a range, weight_grams selects a whole gram within 1..max_weight_grams; omitted weight previews the 1g minimum. Checkout requires an explicit range weight. Exact/legacy products reject weight_grams; other products reject gold_option_id. Invalid selection returns 422 INVALID_WEIGHT/INVALID_GOLD_OPTION. Missing selection returns the lowest purchasable price; sold-out options return available=false. NGN Decimal arithmetic rounded half up to whole naira. No reservation, provider call or public supplier rates.
+         * @description Public read. Pass variant_id alone for an exact size/colour price. Unknown or mismatched variants return 422 INVALID_VARIANT. Pass gold_option_id and optionally its matching karat. For a range, weight_grams selects a gram weight within 1..max_weight_grams; omitted weight previews the 1g minimum. Checkout requires an explicit range weight. Exact/legacy products reject weight_grams; other products reject gold_option_id. Invalid selection returns 422 INVALID_WEIGHT/INVALID_GOLD_OPTION. Missing selection returns the lowest purchasable price; sold-out options return available=false. NGN Decimal arithmetic rounded half up to whole naira. No reservation, provider call or public supplier rates. Approved selling-rate breakdowns are opt-in; supplier provenance is never included.
          */
         get: operations["previewProductPrice"];
         put?: never;
@@ -488,6 +957,9 @@ export interface paths {
          *     return an empty page. An unknown excluded slug excludes nothing.
          *     `q` searches product names literally,
          *     ignoring case. Option filters require membership without duplicating products.
+         *     For variants, size and color must match the same selection. With either filter,
+         *     in_stock tests a matching selection. Price filters still use the product-wide
+         *     lowest purchasable variant price. Each variant lists its stock and gallery IDs.
          *     Price bounds are inclusive NGN amounts (not kobo), compared to the same rounded
          *     display price returned in each item. Gold products use their lowest priced
          *     available karat. `gold_karat` filters offered options; it does not change price.
@@ -520,7 +992,7 @@ export interface paths {
         put?: never;
         /**
          * Create a product
-         * @description Requires administrator and cookie CSRF for browser writes. JSON fixed or starting_from pricing only. Gold-priced products require uses_gold_options=true. Configure one whole-gram range per carat (18k/22k/24k): weight_grams=1, max_weight_grams 1..999999999 and shared piece stock. Exact-weight rows remain supported for compatibility, but modes cannot be mixed. Stock/carats and exact/from presentation are derived by the backend; no making charge applies. Publication requires positive calculated prices and supplier rates for every carat. Images reference completed uploads. Invalid fields return 422 and slug conflicts return 409.
+         * @description Requires administrator and cookie CSRF for browser writes. JSON fixed or starting_from pricing only. Gold-priced products require uses_gold_options=true. Configure one gram range per carat (explicitly enabled purities): weight_grams=1, max_weight_grams 1..999999999 and shared piece stock. Exact-weight rows remain supported for compatibility, but modes cannot be mixed. Stock/carats and exact/from presentation are derived by the backend; no making charge applies. Publication requires positive calculated prices and supplier rates for every carat. Images reference completed uploads. Invalid fields return 422 and slug conflicts return 409. Product content: product_type (jewellery|clothing|footwear|bag|accessory|other), audiences (women|men|unisex|children), short_description plain text, extended_description_markdown, ordered key_highlights, material, positive length_mm/width_mm/height_mm, owner-verified authenticity_information, care_guide_id and size_guide_id. Guide references must exist and match care/sizing (422 INVALID_PRODUCT_CONTENT). related_product_ids is an ordered unique list of up to 12 existing UUIDs; self-reference is rejected. Omitted new content fields retain existing values on replacement; send null/empty explicitly to clear. Legacy description/details remain separate. SKU is server-generated as 0210-CODE-0001, never accepted in writes. New products require a category SKU code (422 CATEGORY_SKU_REQUIRED); existing SKUs never change on recategorisation.  Fixed-price products may instead supply 1–100 variants with a positive whole NGN price, stock and size and/or color. All rows use the same dimensions. image_ids is an ordered selection from images. Variant SKU suffixes are server-assigned. Parent stock, price, pricing_type, sizes and colors are derived. On PUT send variant_revision and every retained ID. Stale edits return 409 VARIANTS_CHANGED. A missing list returns 409 VARIANTS_REQUIRED. Omitted combinations retire only with zero stock and no holds (409 VARIANT_IN_USE). Invalid combinations return 422 INVALID_VARIANT. Only configured-price drafts without holds can convert by distributing the exact expected_stock (409 VARIANT_MODE_LOCKED or STOCK_CHANGED). The storefront display price is the lowest currently purchasable amount, or unavailable if sold out. Gold additions default to zero: retail_addition_fixed (NGN/item), retail_addition_per_gram (NGN/selected gram), retail_addition_percent (0..100 markup on the gold component, not profit margin). They apply only to gold-rate products. Existing legacy making_charge remains an additional fixed charge; option-priced products keep making_charge=0. Show_gold_breakdown is opt-in and requires explicitly approved selling-basis rates for all published selections (422 SELLING_RATE_REQUIRED). New pricing fields omitted from PUT retain their prior values; send explicit zero/false to clear. No existing prices are automatically marked up. Switching a saved gold product to fixed price with retained additions returns 422 GOLD_ADDITIONS_REQUIRE_GOLD with is_gold_karat_priced field feedback; explicitly clear the additions/toggle first. Final positive NGN totals are rounded half-up to whole naira, consistently in filters, previews and checkout. Breakdown component amounts use cents; rounding_adjustment reconciles them exactly with total. Existing paid/created order snapshots are never repriced; changed pending quotes require renewed review. Changing a fixed product count requires the previous top-level expected_stock. Stale changes return 409 STOCK_CHANGED. Aggregate stock changes enter inventory history. Availability: availability_mode=owned_stock (default) or supplier, with supplier_available=false by default. Supplier purchases require explicit true and active selections, never reduce physical stock and await merchant acceptance after verified payment. No supplier inventory guarantee or delivery promise. Omitted sourcing fields retain saved values on replacement. Changing mode with live payment holds returns 409 STOCK_RESERVED. stock/available_stock always describe physical pieces, not supplier capacity; supplier_available describes sourcing availability. Price availability is separate from purchase availability.
          *
          *     Required permission: products.create (super_admin always passes).
          */
@@ -540,14 +1012,14 @@ export interface paths {
         };
         /**
          * Read a product for editing
-         * @description Requires administrator. UUID identifier. Includes uses_gold_options and confirmed gold_options with stable IDs, carat, exact gram weight, stock and stock available after holds. Legacy single-weight products remain supported.
+         * @description Requires administrator. UUID identifier. Includes inactive linked guides and ordered curated target IDs. Legacy single-weight products remain supported. Product content: product_type (jewellery|clothing|footwear|bag|accessory|other), audiences (women|men|unisex|children), short_description plain text, extended_description_markdown, ordered key_highlights, material, positive length_mm/width_mm/height_mm, owner-verified authenticity_information, care_guide_id and size_guide_id. Guide references must exist and match care/sizing (422 INVALID_PRODUCT_CONTENT). related_product_ids is an ordered unique list of up to 12 existing UUIDs; self-reference is rejected. Omitted new content fields retain existing values on replacement; send null/empty explicitly to clear. Legacy description/details remain separate. SKU is server-generated as 0210-CODE-0001, never accepted in writes. New products require a category SKU code (422 CATEGORY_SKU_REQUIRED); existing SKUs never change on recategorisation.  Fixed-price products may instead supply 1–100 variants with a positive whole NGN price, stock and size and/or color. All rows use the same dimensions. image_ids is an ordered selection from images. Variant SKU suffixes are server-assigned. Parent stock, price, pricing_type, sizes and colors are derived. On PUT send variant_revision and every retained ID. Stale edits return 409 VARIANTS_CHANGED. A missing list returns 409 VARIANTS_REQUIRED. Omitted combinations retire only with zero stock and no holds (409 VARIANT_IN_USE). Invalid combinations return 422 INVALID_VARIANT. Only configured-price drafts without holds can convert by distributing the exact expected_stock (409 VARIANT_MODE_LOCKED or STOCK_CHANGED). The storefront display price is the lowest currently purchasable amount, or unavailable if sold out. Gold additions default to zero: retail_addition_fixed (NGN/item), retail_addition_per_gram (NGN/selected gram), retail_addition_percent (0..100 markup on the gold component, not profit margin). They apply only to gold-rate products. Existing legacy making_charge remains an additional fixed charge; option-priced products keep making_charge=0. Show_gold_breakdown is opt-in and requires explicitly approved selling-basis rates for all published selections (422 SELLING_RATE_REQUIRED). New pricing fields omitted from PUT retain their prior values; send explicit zero/false to clear. No existing prices are automatically marked up. Switching a saved gold product to fixed price with retained additions returns 422 GOLD_ADDITIONS_REQUIRE_GOLD with is_gold_karat_priced field feedback; explicitly clear the additions/toggle first. Final positive NGN totals are rounded half-up to whole naira, consistently in filters, previews and checkout. Breakdown component amounts use cents; rounding_adjustment reconciles them exactly with total. Existing paid/created order snapshots are never repriced; changed pending quotes require renewed review. Changing a fixed product count requires the previous top-level expected_stock. Stale changes return 409 STOCK_CHANGED. Aggregate stock changes enter inventory history. Availability: availability_mode=owned_stock (default) or supplier, with supplier_available=false by default. Supplier purchases require explicit true and active selections, never reduce physical stock and await merchant acceptance after verified payment. No supplier inventory guarantee or delivery promise. Omitted sourcing fields retain saved values on replacement. Changing mode with live payment holds returns 409 STOCK_RESERVED. stock/available_stock always describe physical pieces, not supplier capacity; supplier_available describes sourcing availability. Price availability is separate from purchase availability.
          *
          *     Required permission: products.view (super_admin always passes).
          */
         get: operations["getAdminProduct"];
         /**
          * Replace a product
-         * @description Requires administrator and cookie CSRF for browser writes. Full replacement including images and gold_options. Preserve returned option IDs and expected_stock; stale stock returns 409 STOCK_CHANGED. Exact options may convert to one range per carat (weight_grams=1, max_weight_grams 1..999999999 and explicit shared piece stock). Saved gold drafts may switch to configured price: is_gold_karat_priced=false, uses_gold_options=false, positive NGN price, explicit stock and empty gold_options. Unexpired holds block the switch (409 STOCK_RESERVED). Active/archived gold records must first be saved as drafts (409 GOLD_MODE_LOCKED); submitting draft status and a mode change together does not bypass this. Old options are retired, not deleted; historical snapshots/order amounts and reservation references remain unchanged. Range-to-exact gold conversion remains blocked (409 GOLD_RANGE_LOCKED). Active holds block bound changes/retirement or stock below holds. Publication validates every price/rate; failed writes preserve data/images.
+         * @description Requires administrator and cookie CSRF for browser writes. Full replacement including images and gold_options. Preserve returned option IDs and expected_stock; stale stock returns 409 STOCK_CHANGED. Exact options may convert to one range per carat (weight_grams=1, max_weight_grams 1..999999999 and explicit shared piece stock). Saved gold drafts may switch to configured price: is_gold_karat_priced=false, uses_gold_options=false, positive NGN price, explicit stock and empty gold_options. Unexpired holds block the switch (409 STOCK_RESERVED). Active/archived gold records must first be saved as drafts (409 GOLD_MODE_LOCKED); submitting draft status and a mode change together does not bypass this. Old options are retired, not deleted; historical snapshots/order amounts and reservation references remain unchanged. Range-to-exact gold conversion remains blocked (409 GOLD_RANGE_LOCKED). Active holds block bound changes/retirement or stock below holds. Publication validates every price/rate; failed writes preserve data/images. Product content: product_type (jewellery|clothing|footwear|bag|accessory|other), audiences (women|men|unisex|children), short_description plain text, extended_description_markdown, ordered key_highlights, material, positive length_mm/width_mm/height_mm, owner-verified authenticity_information, care_guide_id and size_guide_id. Guide references must exist and match care/sizing (422 INVALID_PRODUCT_CONTENT). related_product_ids is an ordered unique list of up to 12 existing UUIDs; self-reference is rejected. Omitted new content fields retain existing values on replacement; send null/empty explicitly to clear. Legacy description/details remain separate. SKU is server-generated as 0210-CODE-0001, never accepted in writes. New products require a category SKU code (422 CATEGORY_SKU_REQUIRED); existing SKUs never change on recategorisation.  Fixed-price products may instead supply 1–100 variants with a positive whole NGN price, stock and size and/or color. All rows use the same dimensions. image_ids is an ordered selection from images. Variant SKU suffixes are server-assigned. Parent stock, price, pricing_type, sizes and colors are derived. On PUT send variant_revision and every retained ID. Stale edits return 409 VARIANTS_CHANGED. A missing list returns 409 VARIANTS_REQUIRED. Omitted combinations retire only with zero stock and no holds (409 VARIANT_IN_USE). Invalid combinations return 422 INVALID_VARIANT. Only configured-price drafts without holds can convert by distributing the exact expected_stock (409 VARIANT_MODE_LOCKED or STOCK_CHANGED). The storefront display price is the lowest currently purchasable amount, or unavailable if sold out. Gold additions default to zero: retail_addition_fixed (NGN/item), retail_addition_per_gram (NGN/selected gram), retail_addition_percent (0..100 markup on the gold component, not profit margin). They apply only to gold-rate products. Existing legacy making_charge remains an additional fixed charge; option-priced products keep making_charge=0. Show_gold_breakdown is opt-in and requires explicitly approved selling-basis rates for all published selections (422 SELLING_RATE_REQUIRED). New pricing fields omitted from PUT retain their prior values; send explicit zero/false to clear. No existing prices are automatically marked up. Switching a saved gold product to fixed price with retained additions returns 422 GOLD_ADDITIONS_REQUIRE_GOLD with is_gold_karat_priced field feedback; explicitly clear the additions/toggle first. Final positive NGN totals are rounded half-up to whole naira, consistently in filters, previews and checkout. Breakdown component amounts use cents; rounding_adjustment reconciles them exactly with total. Existing paid/created order snapshots are never repriced; changed pending quotes require renewed review. Changing a fixed product count requires the previous top-level expected_stock. Stale changes return 409 STOCK_CHANGED. Aggregate stock changes enter inventory history. Availability: availability_mode=owned_stock (default) or supplier, with supplier_available=false by default. Supplier purchases require explicit true and active selections, never reduce physical stock and await merchant acceptance after verified payment. No supplier inventory guarantee or delivery promise. Omitted sourcing fields retain saved values on replacement. Changing mode with live payment holds returns 409 STOCK_RESERVED. stock/available_stock always describe physical pieces, not supplier capacity; supplier_available describes sourcing availability. Price availability is separate from purchase availability.
          *
          *     Required permission: products.edit (super_admin always passes).
          */
@@ -555,7 +1027,7 @@ export interface paths {
         post?: never;
         /**
          * Delete a product
-         * @description Requires administrator. Active stock reservations return 409. Weight-option products with recorded reservations/orders must be archived instead (409 ARCHIVE_REQUIRED), preserving option references. Historical order snapshots are preserved. Detached images are retained for safe cleanup after 24 hours.
+         * @description Requires administrator. Active stock reservations return 409. Products with variants, external sales and weight-option products with recorded reservations/orders must be archived instead (409 ARCHIVE_REQUIRED), preserving option references. Historical order snapshots are preserved. Detached images are retained for safe cleanup after 24 hours.
          *
          *     Required permission: products.delete (super_admin always passes).
          */
@@ -574,7 +1046,7 @@ export interface paths {
         };
         /**
          * List categories for administration
-         * @description Requires admin or super_admin. Includes unpublished records.
+         * @description Requires admin or super_admin. Includes unpublished records. Optional sku_code is 2–4 uppercase ASCII letters and immutable once assigned (409 SKU_CODE_IMMUTABLE). Known category names infer BR/NC/ER/RG/PD/AN/WT/JS/SH/BG/TS on save. Categories may share a code; allocation uses one atomic database counter per code. Existing product codes are stable across category edits, deletions and category moves. Send an explicit code for other category names before creating products.
          *
          *     Required permission: categories.view or products.view (super_admin always passes).
          */
@@ -582,7 +1054,7 @@ export interface paths {
         put?: never;
         /**
          * Create a category
-         * @description Requires administrator. JSON body; images must reference completed managed uploads. Unique slugs return 409 on conflict.
+         * @description Requires administrator. JSON body; images must reference completed managed uploads. Unique slugs return 409 on conflict. Optional sku_code is 2–4 uppercase ASCII letters and immutable once assigned (409 SKU_CODE_IMMUTABLE). Known category names infer BR/NC/ER/RG/PD/AN/WT/JS/SH/BG/TS on save. Categories may share a code; allocation uses one atomic database counter per code. Existing product codes are stable across category edits, deletions and category moves. Send an explicit code for other category names before creating products.
          *
          *     Required permission: categories.create (super_admin always passes).
          */
@@ -602,14 +1074,14 @@ export interface paths {
         };
         /**
          * Read a category for editing
-         * @description Requires administrator. Identifier is a catalog UUID.
+         * @description Requires administrator. Identifier is a catalog UUID. Optional sku_code is 2–4 uppercase ASCII letters and immutable once assigned (409 SKU_CODE_IMMUTABLE). Known category names infer BR/NC/ER/RG/PD/AN/WT/JS/SH/BG/TS on save. Categories may share a code; allocation uses one atomic database counter per code. Existing product codes are stable across category edits, deletions and category moves. Send an explicit code for other category names before creating products.
          *
          *     Required permission: categories.view (super_admin always passes).
          */
         get: operations["getAdminCategory"];
         /**
          * Replace a category
-         * @description Requires administrator. Full replacement including ordered images and options. Previous images remain intact if validation or saving fails.
+         * @description Requires administrator. Full replacement including ordered images and options. Previous images remain intact if validation or saving fails. Optional sku_code is 2–4 uppercase ASCII letters and immutable once assigned (409 SKU_CODE_IMMUTABLE). Known category names infer BR/NC/ER/RG/PD/AN/WT/JS/SH/BG/TS on save. Categories may share a code; allocation uses one atomic database counter per code. Existing product codes are stable across category edits, deletions and category moves. Send an explicit code for other category names before creating products.
          *
          *     Required permission: categories.edit (super_admin always passes).
          */
@@ -739,15 +1211,15 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Read private supplier rates
-         * @description Administrator only. Manually configured NGN per gram for 18k/22k/24k. Empty until configured; missing karats are unavailable. UTC update timestamps. No provider sync; raw supplier rates are not public.
+         * Read private configured gold rates
+         * @description Requires gold_rates.view. NGN per gram of each enabled purity. Expired rates remain visible for editing. Includes revision, supplier/selling basis and private provenance. No provider sync or public supplier rates. Use current revision for individual rate writes.
          *
          *     Required permission: gold_rates.view (super_admin always passes).
          */
         get: operations["getGoldRates"];
         /**
          * Set manual gold rates
-         * @description Requires administrator. Replace all configured rates, NGN per gram, positive decimals. Omitted unused karats become unavailable. Returns 409 if replacement removes required active-product rates or invalidates Starting from price variation. Correct or unpublish affected products first. No external pricing service is called.
+         * @description Requires gold_rates.update. Returns 409 GOLD_RATE_CHANGED if any market rates remain. Override them individually first. Compatibility full replacement with positive NGN per gram for enabled purities. Every set/removal is versioned. Retains existing supplier/selling basis, records Manual bulk update with unknown observation time. This endpoint has no optimistic revision precondition; prefer individual writes for stale-edit protection. Omitted rates become unavailable unless active products require them (409 ACTIVE_PRODUCT_RATE_CONFLICT). Disabled purity returns 422 GOLD_PURITY_DISABLED. No external service is called.
          *
          *     Required permission: gold_rates.update (super_admin always passes).
          */
@@ -792,7 +1264,7 @@ export interface paths {
         put?: never;
         /**
          * Validate and finalize an upload
-         * @description Admin/super_admin only. Cookie writes require trusted Origin and X-CSRF-Token. Requires create or edit for the stored image kind. UUID identifier, no body. Validates object size, content type and file signature; copies to an immutable public key. Idempotent retries return the existing final image. Invalid files return 422 and cannot be attached; missing media returns 404; unavailable storage returns 503.
+         * @description Admin/super_admin only. Cookie writes require trusted Origin and X-CSRF-Token. Requires create or edit for the stored image kind. UUID identifier, no body. Only the original uploader can complete it. Validates size, type and full decoding of a single image up to 16 megapixels before copying to an immutable key. Idempotent retries return the existing final image. Invalid files return 422 and cannot be attached; missing media returns 404; unavailable storage returns 503.
          *
          *     Required permission: products.create or products.edit or categories.create or categories.edit or hero_banners.create or hero_banners.edit (super_admin always passes).
          */
@@ -858,7 +1330,7 @@ export interface paths {
         put?: never;
         /**
          * Price a shopping bag without shipping
-         * @description Public, CSRF-protected JSON calculation. Accepts IDs, piece quantities and options, never amounts. For a range, include gold_option_id and whole weight_grams within the saved maximum; omit weight_grams for exact/legacy options. Different weights remain separate lines but quantities share the carat's stock pool. Invalid range weights return 422 INVALID_WEIGHT; insufficient shared stock returns 409 INSUFFICIENT_STOCK. Returns authoritative NGN lines/subtotal and saved grams. Delivery/total are null. No reservation or saved quote is created.
+         * @description Public, CSRF-protected JSON calculation. Accepts IDs, piece quantities and options, never amounts. Send variant_id for independent variants, without gold fields. Missing or mismatched selections return 422 VARIANT_REQUIRED or INVALID_VARIANT. For a range, include gold_option_id and decimal weight_grams within the saved maximum; omit weight_grams for exact/legacy options. Different weights remain separate lines but quantities share the carat's stock pool. Invalid range weights return 422 INVALID_WEIGHT; insufficient shared stock returns 409 INSUFFICIENT_STOCK. Returns authoritative NGN lines/subtotal and saved grams. Delivery/total are null. No reservation or saved quote is created.
          */
         post: operations["priceShoppingCart"];
         delete?: never;
@@ -898,7 +1370,7 @@ export interface paths {
         put?: never;
         /**
          * Calculate a five-minute checkout quote
-         * @description Verified customer or explicit guest cookie owner. Guest email is required; signed-in email comes from the account. CSRF required. Range items require a carat-range gold_option_id and whole weight_grams within its maximum; quantity counts pieces shared across weights. FastAPI calculates all NGN prices and delivery; browser amounts are forbidden. Quote does not reserve stock. Changing shipping, selected weight or items requires a new quote. Invalid weights return 422 INVALID_WEIGHT; insufficient shared stock returns 409 INSUFFICIENT_STOCK.
+         * @description Verified customer or explicit guest cookie owner. Guest email is required; signed-in email comes from the account. CSRF required. Variant products require variant_id. Each selected ID reserves independently at order creation. Missing or mismatched selections return 422 VARIANT_REQUIRED or INVALID_VARIANT. Range items require a carat-range gold_option_id and decimal weight_grams within its maximum; quantity counts pieces shared across weights. FastAPI calculates all NGN prices and delivery; browser amounts are forbidden. Quote does not reserve stock. Changing shipping, selected weight or items requires a new quote. Invalid weights return 422 INVALID_WEIGHT; insufficient shared stock returns 409 INSUFFICIENT_STOCK.
          */
         post: operations["createCheckoutQuote"];
         delete?: never;
@@ -1002,7 +1474,7 @@ export interface paths {
         put?: never;
         /**
          * Verify an owned payment with Bachs
-         * @description No body or browser status accepted. Owner and CSRF required. Fetches the known sandbox session server-side and checks reference, charge, amount and currency through existing reconciliation. Limited to one check per order per ten seconds. Returns public order data without administrator audit or customer identifiers.
+         * @description No body or browser status accepted. Owner and CSRF required. Fetches the known sandbox session server-side and checks reference, charge, amount and currency through existing reconciliation. Confirmed payments notify account holders and staff, with optional email including guests. Limited to one check per order per ten seconds. Returns public order data without administrator audit or customer identifiers.
          */
         post: operations["verifyOwnedPayment"];
         delete?: never;
@@ -1020,7 +1492,7 @@ export interface paths {
         };
         /**
          * Inspect and filter orders
-         * @description Admin/super_admin with verified identity; existing cookie or bearer authentication. No body. All supplied filters combine with AND before counting and pagination. q is literal case-insensitive reference, recipient-name or email search; percent/underscore are not wildcards. status includes effective expiry. Delivery filters include paid orders only. date_from/date_to are inclusive creation dates in Africa/Lagos, converted to UTC boundaries; reversed or unsupported ranges return 422 field errors. Defaults: newest first, page=1, page_size=24 (maximum 100). Amount sorting uses authoritative stored NGN totals, with creation-date/ID tie-breakers; date sorting uses ID ties. Includes account and guest records without linking them by email. Existing customer_id filtering is preserved. Response includes immutable snapshots, contact, fulfilment actor history and payment audit; never public. Read access retains existing expired-order normalization and hold release. No new payment or fulfilment actions.
+         * @description Admin/super_admin with verified identity; existing cookie or bearer authentication. No body. All supplied filters combine with AND before counting and pagination. q is literal case-insensitive reference, recipient-name or email search; percent/underscore are not wildcards. status includes effective expiry. Delivery filters include paid orders only. date_from/date_to are inclusive creation dates in Africa/Lagos, converted to UTC boundaries; reversed or unsupported ranges return 422 field errors. Defaults: newest first, page=1, page_size=24 (maximum 100). Amount sorting uses authoritative stored NGN totals, with creation-date/ID tie-breakers; date sorting uses ID ties. Includes account and guest records without linking them by email. Existing customer_id filtering is preserved. Response includes immutable snapshots, contact, fulfilment actor history and payment audit; never public. Read access retains existing expired-order normalization and hold release. Optional acceptance_status filters the independent merchant decision before pagination. New orders await acceptance after verified payment. No payment or fulfilment mutation.
          *
          *     Required permission: orders.view or customers.view_order_history (super_admin always passes).
          */
@@ -1042,7 +1514,7 @@ export interface paths {
         };
         /**
          * Read an order and payment audit
-         * @description Admin/super_admin only; cookie or bearer authentication. No body. UUID identifier; 404 for a missing order. Immutable purchase snapshots plus nullable current catalog image_url/image_alt per item (not purchase-time images). Saved NGN monetary strings, contact, ordered payment attempts, fulfilment actor history and audit entries. Reads retain existing expiry normalization/hold release. Payment success cannot be set by editing status.
+         * @description Admin/super_admin only; cookie or bearer authentication. No body. UUID identifier; 404 for a missing order. Immutable purchase snapshots plus nullable current variant or fallback catalog image_url/image_alt per item (not purchase-time images). Saved NGN monetary strings, contact, ordered payment attempts, fulfilment actor history and audit entries. Reads retain existing expiry normalization/hold release. Payment success cannot be set by editing status.
          *
          *     Required permission: orders.view (super_admin always passes).
          */
@@ -1066,11 +1538,33 @@ export interface paths {
         put?: never;
         /**
          * Reconcile payment against Bachs
-         * @description Admin/super_admin only; cookie or bearer authentication. Cookie writes require a trusted Origin and X-CSRF-Token, attached automatically by useApiRequest. UUID payment-attempt identifier. No body and no caller-supplied status. Explicit provider read, never session creation or arbitrary mark-paid. Fetches the known sandbox session using server credentials; checks reference, gross NGN amount and confirmed charge. Returns the updated full order. Records actor and handles expiry/late payments idempotently. Missing attempts return 404 PAYMENT_NOT_FOUND; no known session returns 409 PAYMENT_OUTCOME_UNKNOWN. Provider-reference conflicts return 409 PROVIDER_REFERENCE_MISMATCH. Provider/configuration failures return safe 503 errors. Unknown initiation requires recovery using its original idempotency key first.
+         * @description Admin/super_admin only; cookie or bearer authentication. Cookie writes require a trusted Origin and X-CSRF-Token, attached automatically by useApiRequest. UUID payment-attempt identifier. No body and no caller-supplied status. Explicit provider read, never session creation or arbitrary mark-paid. Fetches the known sandbox session using server credentials; checks reference, gross NGN amount and confirmed charge. Returns the updated full order. Records actor and handles expiry/late payments idempotently. New confirmations notify customers and staff, with optional email including guests. Missing attempts return 404 PAYMENT_NOT_FOUND; no known session returns 409 PAYMENT_OUTCOME_UNKNOWN. Provider-reference conflicts return 409 PROVIDER_REFERENCE_MISMATCH. Provider/configuration failures return safe 503 errors. Unknown initiation requires recovery using its original idempotency key first.
          *
          *     Required permission: orders.reconcile_payments (super_admin always passes).
          */
         post: operations["reconcileBachsPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{identifier}/acceptance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept or decline a paid order
+         * @description Admin/super_admin with orders.manage_delivery. Cookie or bearer authentication; cookie mutations require trusted Origin and X-CSRF-Token. UUID order identifier; JSON decision and required private note. Only verified paid, unfulfilled orders awaiting acceptance can be decided. All new orders require a decision; pre-migration orders retain not_required. Confirm the complete supplier selection before accepting; no supplier API call or procurement payment is made. A final whole-order decision is serialized under an order lock. Repeating the same decision and note returns the existing order without a second audit or notification; changed replays or legacy/in-progress orders return 409 ACCEPTANCE_CONFLICT. No reversal or partial decision. Decline leaves payment paid, blocks delivery and sets refund_required=true for customer follow-up. It does not refund, cancel payment, restock, create store credit or notify guests by email. Account holders receive an in-app notification. Declines also alert staff. Optional email includes guests. Response includes private decision actor/note/timestamp; owned order responses expose only acceptance_status and refund_required, with no supplier notes. Amounts remain immutable NGN snapshots. Times are UTC ISO 8601.
+         *
+         *     Required permission: orders.manage_delivery (super_admin always passes).
+         */
+        post: operations["decideOrderAcceptance"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1086,7 +1580,7 @@ export interface paths {
         };
         /**
          * Read the store overview
-         * @description Admin/super_admin with verified identity only; cookie session or bearer authentication. No body. period is 7d, 30d (default), or 90d including today in Africa/Lagos; today is partial. First verified payment_received audit per currently paid NGN order defines receipt date and amount, including delivery. Paid counts/AOV/top products use that cohort; orders placed/recent orders use creation date. AOV rounds half-up to 2 decimals; empty metrics are zero. Top five products rank by quantity then item amount; recent five orders are newest first. Attention counts are current, independent of period. Available stock subtracts only unexpired held reservations. No provider calls, database writes, financial reconciliation, visitor tracking or profit calculations. Sandbox only. Amounts are decimal strings in NGN; timestamps are UTC. Responses must not be cached publicly.
+         * @description Admin/super_admin with verified identity only; cookie session or bearer authentication. No body. period is 7d, 30d (default), or 90d including today in Africa/Lagos; today is partial. First verified payment_received audit per currently paid NGN order defines receipt date and amount, including delivery. Paid counts/AOV/top products use that cohort; orders placed/recent orders use creation date. AOV rounds half-up to 2 decimals; empty metrics are zero. Top five products rank by quantity then item amount; recent five orders are newest first. Attention counts are current, independent of period. Low stock covers owned pieces only, subtracting unexpired holds. No provider calls, database writes, financial reconciliation, visitor tracking or profit calculations. Sandbox only. Amounts are decimal strings in NGN; timestamps are UTC. Responses must not be cached publicly.
          *
          *     Required permission: dashboard.view (super_admin always passes).
          */
@@ -1110,7 +1604,7 @@ export interface paths {
         put?: never;
         /**
          * Receive signed Bachs sandbox events
-         * @description Provider endpoint; no bearer token. Send directly to FastAPI. Reads untouched application/json bytes, maximum 256 KiB. Prefers V2 signatures with 300-second timestamp tolerance; supports legacy timestamp/signature headers. Validates configured merchant and sandbox environment. Stores event IDs and body hashes; retries are idempotent. collection.succeeded requires matching checkout, gross amount/currency and charge ID. checkout.completed alone never marks these positive-value orders paid.
+         * @description Provider endpoint; no bearer token. Send directly to FastAPI. Reads untouched application/json bytes, maximum 256 KiB. Prefers V2 signatures with 300-second timestamp tolerance; supports legacy timestamp/signature headers. Validates configured merchant and sandbox environment. Payment and refund changes can queue optional customer and staff email including guest updates. Stores event IDs and body hashes; retries are idempotent. collection.succeeded requires matching checkout, gross amount/currency and charge ID. checkout.completed alone never marks these positive-value orders paid. Signed refund.created, refund.paid and refund.failed require data.refund_id, charge_id and reference (local attempt UUID). Missing identifiers return 400. Unmatched events are recorded without changing orders. Matching events retrieve Bachs evidence before updating the case. Conflicting evidence returns 409 and provider unavailability returns 503 for redelivery. Signed refund.created, refund.paid and refund.failed require data.refund_id, charge_id and reference (local attempt UUID). Missing identifiers return 400. Unmatched events are recorded without changing orders. Matching events retrieve Bachs evidence before updating the case. Conflicting evidence returns 409 and provider unavailability returns 503 for redelivery.
          */
         post: operations["receiveBachsWebhook"];
         delete?: never;
@@ -1626,9 +2120,9 @@ export interface paths {
         put?: never;
         /**
          * Advance fulfilment of a paid order
-         * @description Requires a verified Neon identity and database-owned admin or super_admin role. Cookie writes require trusted Origin and X-CSRF-Token, supplied automatically by useApiRequest. UUID order identifier. JSON status moves unfulfilled → processing → shipped → delivered. Shipped requires carrier (1–100 characters) and tracking_reference (1–200); other transitions must omit them. Invalid fields return 422. Returns the full updated order. Repeated identical transitions return the existing order; skipped/backward steps (INVALID_FULFILMENT_TRANSITION), changed replay tracking (TRACKING_CONFLICT) or unpaid orders (ORDER_NOT_PAID) return 409. Missing orders return 404 ORDER_NOT_FOUND. No payment, refund or inventory mutation. Locks and validates before writing; stores actor/history and creates a customer notification atomically.
+         * @description Requires a verified Neon identity and database-owned admin or super_admin role. Cookie writes require trusted Origin and X-CSRF-Token, supplied automatically by useApiRequest. UUID order identifier. New orders must be accepted first (409 ORDER_NOT_ACCEPTED); pre-migration not_required orders retain their existing workflow. JSON status moves unfulfilled → processing → shipped → delivered. Shipped requires carrier (1–100 characters) and tracking_reference (1–200); other transitions must omit them. Invalid fields return 422. Returns the full updated order. Repeated identical transitions return the existing order; skipped/backward steps (INVALID_FULFILMENT_TRANSITION), changed replay tracking (TRACKING_CONFLICT) or unpaid orders (ORDER_NOT_PAID) return 409. Missing orders return 404 ORDER_NOT_FOUND. No payment, refund or inventory mutation. Locks and validates before writing; stores actor/history and creates an account notification atomically. Optional email includes guests.
          *
-         *     Required permission: orders.manage_delivery (super_admin always passes).
+         *     Required permission: orders.manage_delivery (super_admin always passes). Shipping requires packaged status on every supplier order. 409 PROCUREMENT_INCOMPLETE blocks the entire batch if any supplier order is unready. Shipping requires packaged status on every supplier order. 409 PROCUREMENT_INCOMPLETE blocks the entire batch if any supplier order is unready.
          */
         post: operations["transitionOrderFulfilment"];
         delete?: never;
@@ -1648,9 +2142,9 @@ export interface paths {
         put?: never;
         /**
          * Advance up to 100 paid orders atomically
-         * @description Requires a verified Neon identity and database-owned admin or super_admin role. JSON unique order_ids plus transition status/tracking. Validates every order before updates; one missing/invalid order fails the entire batch. No payment confirmation or restocking through this interface.
+         * @description Requires a verified Neon identity and database-owned admin or super_admin role. JSON unique order_ids plus transition status/tracking. Validates every order before updates; one missing/invalid order fails the entire batch. New orders must be accepted first (409 ORDER_NOT_ACCEPTED); pre-migration not_required orders retain their workflow. Notifies account holders on changes. Optional email includes guests. No payment confirmation or restocking through this interface.
          *
-         *     Required permission: orders.manage_delivery (super_admin always passes).
+         *     Required permission: orders.manage_delivery (super_admin always passes). Shipping requires packaged status on every supplier order. 409 PROCUREMENT_INCOMPLETE blocks the entire batch if any supplier order is unready. Shipping requires packaged status on every supplier order. 409 PROCUREMENT_INCOMPLETE blocks the entire batch if any supplier order is unready.
          */
         post: operations["bulkTransitionOrderFulfilment"];
         delete?: never;
@@ -1723,6 +2217,43 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AcceptanceBody */
+        AcceptanceBody: {
+            /**
+             * Decision
+             * @description Final whole-order merchant decision, only after verified full payment. No partial acceptance.
+             * @enum {string}
+             */
+            decision: "accepted" | "declined";
+            /**
+             * Note
+             * @description Required private supplier confirmation or decline reason. Never returned to customers.
+             */
+            note: string;
+        };
+        /** AcceptanceData */
+        AcceptanceData: {
+            /**
+             * Decision
+             * @description Final whole-order merchant decision, only after verified full payment. No partial acceptance.
+             * @enum {string}
+             */
+            decision: "accepted" | "declined";
+            /**
+             * Note
+             * @description Required private supplier confirmation or decline reason. Never returned to customers.
+             */
+            note: string;
+            /** Id */
+            id: string;
+            /** Actor Id */
+            actor_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** AccessBody */
         AccessBody: {
             /**
@@ -1735,7 +2266,7 @@ export interface components {
              * Permissions
              * @description Complete replacement set of module.action keys. Every action requires its module's view key. Must be empty for customer and non-empty for admin.
              */
-            permissions?: ("dashboard.view" | "products.view" | "products.create" | "products.edit" | "products.delete" | "categories.view" | "categories.create" | "categories.edit" | "categories.delete" | "hero_banners.view" | "hero_banners.create" | "hero_banners.edit" | "hero_banners.delete" | "orders.view" | "orders.manage_delivery" | "orders.reconcile_payments" | "customers.view" | "customers.view_order_history" | "reviews.view" | "reviews.approve" | "reviews.reject" | "gold_rates.view" | "gold_rates.update" | "settings.view" | "settings.update")[];
+            permissions?: ("dashboard.view" | "products.view" | "products.create" | "products.edit" | "products.delete" | "inventory.view" | "inventory.record_sales" | "inventory.adjust" | "inventory.reports" | "categories.view" | "categories.create" | "categories.edit" | "categories.delete" | "hero_banners.view" | "hero_banners.create" | "hero_banners.edit" | "hero_banners.delete" | "orders.view" | "orders.manage_delivery" | "orders.reconcile_payments" | "orders.manage_refunds" | "orders.manage_procurement" | "customers.view" | "customers.view_order_history" | "reviews.view" | "reviews.approve" | "reviews.reject" | "gold_rates.view" | "gold_rates.update" | "settings.view" | "settings.update")[];
         };
         /** ActionData */
         ActionData: {
@@ -1936,6 +2467,33 @@ export interface components {
             /** Delivery Notes */
             delivery_notes?: string | null;
         };
+        /** Adjustment */
+        Adjustment: {
+            /**
+             * Variant Id
+             * @description Required for a product with independent size or colour stock.
+             */
+            variant_id?: string | null;
+            /**
+             * Product Id
+             * Format: uuid
+             */
+            product_id: string;
+            /** Gold Option Id */
+            gold_option_id?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "receipt" | "correction";
+            /**
+             * Change
+             * @description Signed piece count. Receipts must be positive.
+             */
+            change: number;
+            /** Reason */
+            reason: string;
+        };
         /** AdminAccess */
         AdminAccess: {
             /**
@@ -1953,10 +2511,28 @@ export interface components {
              * Permissions
              * @description Effective permissions in catalogue order.
              */
-            permissions: ("dashboard.view" | "products.view" | "products.create" | "products.edit" | "products.delete" | "categories.view" | "categories.create" | "categories.edit" | "categories.delete" | "hero_banners.view" | "hero_banners.create" | "hero_banners.edit" | "hero_banners.delete" | "orders.view" | "orders.manage_delivery" | "orders.reconcile_payments" | "customers.view" | "customers.view_order_history" | "reviews.view" | "reviews.approve" | "reviews.reject" | "gold_rates.view" | "gold_rates.update" | "settings.view" | "settings.update")[];
+            permissions: ("dashboard.view" | "products.view" | "products.create" | "products.edit" | "products.delete" | "inventory.view" | "inventory.record_sales" | "inventory.adjust" | "inventory.reports" | "categories.view" | "categories.create" | "categories.edit" | "categories.delete" | "hero_banners.view" | "hero_banners.create" | "hero_banners.edit" | "hero_banners.delete" | "orders.view" | "orders.manage_delivery" | "orders.reconcile_payments" | "orders.manage_refunds" | "orders.manage_procurement" | "customers.view" | "customers.view_order_history" | "reviews.view" | "reviews.approve" | "reviews.reject" | "gold_rates.view" | "gold_rates.update" | "settings.view" | "settings.update")[];
         };
         /** AdminOrderData */
         AdminOrderData: {
+            /**
+             * Refund Status
+             * @description Declined orders only. Confirmed means Bachs sent the full refund. Customer bank posting may follow.
+             */
+            refund_status?: ("requested" | "submitting" | "processing" | "failed" | "confirmed" | "review" | "manual") | null;
+            /**
+             * Acceptance Status
+             * @description Merchant decision independent of verified payment and delivery. not_required is reserved for pre-migration orders; all new orders start pending.
+             * @default not_required
+             * @enum {string}
+             */
+            acceptance_status: "not_required" | "pending" | "accepted" | "declined";
+            /**
+             * Refund Required
+             * @description True until a declined order has a confirmed full refund.
+             * @default false
+             */
+            refund_required: boolean;
             /**
              * Checkout Type
              * @default signed_in
@@ -2018,6 +2594,13 @@ export interface components {
             tracking_reference: string | null;
             /** Fulfilment History */
             fulfilment_history: components["schemas"]["AdminTransitionData"][];
+            /**
+             * Procurement Status
+             * @description Internal supplier progress. Null if no workflow applies. Packaging is required before supplier dispatch to the customer.
+             */
+            procurement_status?: ("pending" | "ordered" | "supplier_paid" | "in_transit" | "received" | "on_hold" | "inspected" | "packaged") | null;
+            /** @description Private actor, supplier note and decision timestamp; null before decision or for legacy orders. */
+            acceptance?: components["schemas"]["AcceptanceData"] | null;
             /** Customer Id */
             customer_id: string | null;
             /** Customer Email */
@@ -2027,6 +2610,31 @@ export interface components {
         };
         /** AdminOrderItem */
         AdminOrderItem: {
+            /** Variant Id */
+            variant_id?: string | null;
+            /**
+             * Variant Sku
+             * @description Saved selection code, separate from the parent SKU.
+             */
+            variant_sku?: string | null;
+            /**
+             * Availability Mode
+             * @description Purchase-time sourcing mode. Supplier purchases await merchant acceptance after payment; not physical stock or a delivery guarantee.
+             * @default owned_stock
+             * @enum {string}
+             */
+            availability_mode: "owned_stock" | "supplier";
+            /**
+             * Pricing Rate Revision
+             * @description Opaque saved rate revision; no private supplier amount/provenance. Historical lines may omit it.
+             */
+            pricing_rate_revision?: string | null;
+            price_breakdown?: components["schemas"]["GoldBreakdown"] | null;
+            /**
+             * Sku
+             * @description Server-assigned product code captured when quoted/purchased. Null on unmapped or historical lines; never an input identifier.
+             */
+            sku?: string | null;
             /**
              * Gold Option Id
              * @description Saved selected combination ID; null for historical/legacy lines.
@@ -2219,7 +2827,7 @@ export interface components {
              * Permissions
              * @description Effective permissions in catalogue order.
              */
-            permissions: ("dashboard.view" | "products.view" | "products.create" | "products.edit" | "products.delete" | "categories.view" | "categories.create" | "categories.edit" | "categories.delete" | "hero_banners.view" | "hero_banners.create" | "hero_banners.edit" | "hero_banners.delete" | "orders.view" | "orders.manage_delivery" | "orders.reconcile_payments" | "customers.view" | "customers.view_order_history" | "reviews.view" | "reviews.approve" | "reviews.reject" | "gold_rates.view" | "gold_rates.update" | "settings.view" | "settings.update")[];
+            permissions: ("dashboard.view" | "products.view" | "products.create" | "products.edit" | "products.delete" | "inventory.view" | "inventory.record_sales" | "inventory.adjust" | "inventory.reports" | "categories.view" | "categories.create" | "categories.edit" | "categories.delete" | "hero_banners.view" | "hero_banners.create" | "hero_banners.edit" | "hero_banners.delete" | "orders.view" | "orders.manage_delivery" | "orders.reconcile_payments" | "orders.manage_refunds" | "orders.manage_procurement" | "customers.view" | "customers.view_order_history" | "reviews.view" | "reviews.approve" | "reviews.reject" | "gold_rates.view" | "gold_rates.update" | "settings.view" | "settings.update")[];
         };
         /** AdminUserPage */
         AdminUserPage: {
@@ -2457,6 +3065,20 @@ export interface components {
             /** Message */
             message?: string | null;
         };
+        /** ApiSuccess[CostEstimateData] */
+        ApiSuccess_CostEstimateData_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["CostEstimateData"];
+            /** Message */
+            message?: string | null;
+        };
         /** ApiSuccess[CsrfData] */
         ApiSuccess_CsrfData_: {
             /**
@@ -2541,6 +3163,34 @@ export interface components {
             /** Message */
             message?: string | null;
         };
+        /** ApiSuccess[GuideData] */
+        ApiSuccess_GuideData_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["GuideData"];
+            /** Message */
+            message?: string | null;
+        };
+        /** ApiSuccess[GuidePage] */
+        ApiSuccess_GuidePage_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["GuidePage"];
+            /** Message */
+            message?: string | null;
+        };
         /** ApiSuccess[HealthData] */
         ApiSuccess_HealthData_: {
             /**
@@ -2569,6 +3219,20 @@ export interface components {
             /** Message */
             message?: string | null;
         };
+        /** ApiSuccess[MarketReview] */
+        ApiSuccess_MarketReview_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["MarketReview"];
+            /** Message */
+            message?: string | null;
+        };
         /** ApiSuccess[MediaData] */
         ApiSuccess_MediaData_: {
             /**
@@ -2580,6 +3244,20 @@ export interface components {
             /** Status */
             status: number;
             data: components["schemas"]["MediaData"];
+            /** Message */
+            message?: string | null;
+        };
+        /** ApiSuccess[MovementData] */
+        ApiSuccess_MovementData_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["MovementData"];
             /** Message */
             message?: string | null;
         };
@@ -2625,6 +3303,20 @@ export interface components {
             /** Message */
             message?: string | null;
         };
+        /** ApiSuccess[Page[MovementData]] */
+        ApiSuccess_Page_MovementData__: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["Page_MovementData_"];
+            /** Message */
+            message?: string | null;
+        };
         /** ApiSuccess[Page[NotificationData]] */
         ApiSuccess_Page_NotificationData__: {
             /**
@@ -2667,6 +3359,20 @@ export interface components {
             /** Message */
             message?: string | null;
         };
+        /** ApiSuccess[Page[SaleData]] */
+        ApiSuccess_Page_SaleData__: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["Page_SaleData_"];
+            /** Message */
+            message?: string | null;
+        };
         /** ApiSuccess[Page[WishlistData]] */
         ApiSuccess_Page_WishlistData__: {
             /**
@@ -2706,6 +3412,20 @@ export interface components {
             /** Status */
             status: number;
             data: components["schemas"]["PriceData"];
+            /** Message */
+            message?: string | null;
+        };
+        /** ApiSuccess[ProcurementData] */
+        ApiSuccess_ProcurementData_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["ProcurementData"];
             /** Message */
             message?: string | null;
         };
@@ -2765,6 +3485,20 @@ export interface components {
             /** Message */
             message?: string | null;
         };
+        /** ApiSuccess[PurityData] */
+        ApiSuccess_PurityData_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["PurityData"];
+            /** Message */
+            message?: string | null;
+        };
         /** ApiSuccess[QuoteData] */
         ApiSuccess_QuoteData_: {
             /**
@@ -2776,6 +3510,48 @@ export interface components {
             /** Status */
             status: number;
             data: components["schemas"]["QuoteData"];
+            /** Message */
+            message?: string | null;
+        };
+        /** ApiSuccess[RateData] */
+        ApiSuccess_RateData_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["RateData"];
+            /** Message */
+            message?: string | null;
+        };
+        /** ApiSuccess[RateHistoryPage] */
+        ApiSuccess_RateHistoryPage_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["RateHistoryPage"];
+            /** Message */
+            message?: string | null;
+        };
+        /** ApiSuccess[RefundData] */
+        ApiSuccess_RefundData_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["RefundData"];
             /** Message */
             message?: string | null;
         };
@@ -2804,6 +3580,20 @@ export interface components {
             /** Status */
             status: number;
             data: components["schemas"]["ReviewEligibility"];
+            /** Message */
+            message?: string | null;
+        };
+        /** ApiSuccess[SaleData] */
+        ApiSuccess_SaleData_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["SaleData"];
             /** Message */
             message?: string | null;
         };
@@ -2938,6 +3728,21 @@ export interface components {
             /** Message */
             message?: string | null;
         };
+        /** ApiSuccess[list[ChannelData]] */
+        ApiSuccess_list_ChannelData__: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            /** Data */
+            data: components["schemas"]["ChannelData"][];
+            /** Message */
+            message?: string | null;
+        };
         /** ApiSuccess[list[LocationOption]] */
         ApiSuccess_list_LocationOption__: {
             /**
@@ -2950,6 +3755,36 @@ export interface components {
             status: number;
             /** Data */
             data: components["schemas"]["LocationOption"][];
+            /** Message */
+            message?: string | null;
+        };
+        /** ApiSuccess[list[ProductData]] */
+        ApiSuccess_list_ProductData__: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            /** Data */
+            data: components["schemas"]["ProductData"][];
+            /** Message */
+            message?: string | null;
+        };
+        /** ApiSuccess[list[PurityData]] */
+        ApiSuccess_list_PurityData__: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            /** Data */
+            data: components["schemas"]["PurityData"][];
             /** Message */
             message?: string | null;
         };
@@ -2967,6 +3802,54 @@ export interface components {
             data: components["schemas"]["RateData"][];
             /** Message */
             message?: string | null;
+        };
+        /** Approval */
+        "Approval-Input": {
+            /**
+             * Observation Id
+             * Format: uuid
+             * @description Latest reviewed market observation.
+             */
+            observation_id: string;
+            /**
+             * Karat
+             * @description Gold purity designation, 1k..24k. Only explicitly enabled purities can be offered.
+             */
+            karat: string;
+            /**
+             * Rate
+             * @description Confirm the exact displayed reference in NGN per alloy gram.
+             */
+            rate: number | string;
+            /**
+             * Expected Revision
+             * @description Current rate revision or explicit null for a new rate.
+             */
+            expected_revision: string | null;
+        };
+        /** Approval */
+        "Approval-Output": {
+            /**
+             * Observation Id
+             * Format: uuid
+             * @description Latest reviewed market observation.
+             */
+            observation_id: string;
+            /**
+             * Karat
+             * @description Gold purity designation, 1k..24k. Only explicitly enabled purities can be offered.
+             */
+            karat: string;
+            /**
+             * Rate
+             * @description Confirm the exact displayed reference in NGN per alloy gram.
+             */
+            rate: string;
+            /**
+             * Expected Revision
+             * @description Current rate revision or explicit null for a new rate.
+             */
+            expected_revision: string | null;
         };
         /** AttemptData */
         AttemptData: {
@@ -3122,8 +4005,20 @@ export interface components {
             /** Order Ids */
             order_ids: string[];
         };
-        /** CartLine */
+        /**
+         * CartLine
+         * @example {
+         *       "product_id": "00000000-0000-4000-8000-000000000001",
+         *       "quantity": 1,
+         *       "variant_id": "00000000-0000-4000-8000-000000000002"
+         *     }
+         */
         CartLine: {
+            /**
+             * Variant Id
+             * @description Required for variant products. Omit gold fields. Size and colour are derived and must match if sent.
+             */
+            variant_id?: string | null;
             /**
              * Product Id
              * Format: uuid
@@ -3131,7 +4026,7 @@ export interface components {
             product_id: string;
             /**
              * Quantity
-             * @description Number of pieces, not grams. Stock is checked against the selected gold option or legacy product, shared across its size/color choices.
+             * @description Number of pieces, not grams. Stock is checked against the selected variant, gold option or shared product.
              */
             quantity: number;
             /** Size */
@@ -3139,7 +4034,7 @@ export interface components {
             /** Color */
             color?: string | null;
             /** Karat */
-            karat?: ("18k" | "22k" | "24k") | null;
+            karat?: string | null;
             /**
              * Gold Option Id
              * @description Exact gold option or carat-range ID; required for option-priced products. Range purchases also require weight_grams. Amounts are calculated only by the backend.
@@ -3147,10 +4042,10 @@ export interface components {
             gold_option_id?: string | null;
             /**
              * Weight Grams
-             * @description Required whole grams per piece for a range option. Backend validates the saved maximum and calculates price. Omit for exact/legacy options.
+             * @description Required decimal grams per piece for a range, 1..saved maximum with up to three decimal places. Prefer decimal strings. Quantity still counts pieces. Omit for exact/legacy options.
              * @example 5
              */
-            weight_grams?: number | null;
+            weight_grams?: number | string | null;
         };
         /** CartQuoteBody */
         CartQuoteBody: {
@@ -3194,6 +4089,11 @@ export interface components {
              * @enum {string}
              */
             category_type: "Fashion" | "Gold" | "Accessories" | "Bags" | "Footwear" | "Modest Wear";
+            /**
+             * Sku Code
+             * @description Immutable SKU family code, e.g. BR. Categories may share a family counter. Known names infer a code on first save.
+             */
+            sku_code?: string | null;
             /** Description */
             description?: string | null;
             /**
@@ -3230,6 +4130,11 @@ export interface components {
              * @enum {string}
              */
             category_type: "Fashion" | "Gold" | "Accessories" | "Bags" | "Footwear" | "Modest Wear";
+            /**
+             * Sku Code
+             * @description Immutable SKU family code, e.g. BR. Categories may share a family counter. Known names infer a code on first save.
+             */
+            sku_code?: string | null;
             /** Description */
             description?: string | null;
             /**
@@ -3272,10 +4177,121 @@ export interface components {
             /** Changed */
             changed: number;
         };
+        /** ChannelData */
+        ChannelData: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "instagram" | "whatsapp" | "offline" | "website";
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "staff_recorded" | "bachs_verified";
+            /**
+             * Gross Collected
+             * @description NGN receipts during the period including deposits, before returns or refunds.
+             */
+            gross_collected: string;
+            /** Receipts */
+            receipts: number;
+        };
         /** CleanupData */
         CleanupData: {
             /** Deleted */
             deleted: number;
+        };
+        /** CloseBody */
+        CloseBody: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "cancelled" | "returned";
+            /**
+             * Restock
+             * @description True only for saleable owned pieces physically recovered.
+             */
+            restock: boolean;
+            /** Reason */
+            reason: string;
+        };
+        /** Collection */
+        Collection: {
+            /**
+             * Receipt
+             * @description Unique business identifier. Case insensitive.
+             */
+            receipt: string;
+            /**
+             * Amount
+             * @description Amount actually collected outside the website in NGN.
+             */
+            amount: number | string;
+        };
+        /** CostEstimateBody */
+        CostEstimateBody: {
+            /** Supplier Cost */
+            supplier_cost: number | string;
+            /**
+             * Procurement Transport
+             * @default 0
+             */
+            procurement_transport: number | string;
+            /**
+             * Packaging
+             * @default 0
+             */
+            packaging: number | string;
+            /**
+             * Customer Delivery
+             * @default 0
+             */
+            customer_delivery: number | string;
+            /**
+             * Other Order Costs
+             * @default 0
+             */
+            other_order_costs: number | string;
+            /**
+             * Contingency
+             * @default 0
+             */
+            contingency: number | string;
+            /**
+             * Payment Fee Fixed
+             * @default 0
+             */
+            payment_fee_fixed: number | string;
+            /**
+             * Payment Fee Percent
+             * @default 0
+             */
+            payment_fee_percent: number | string;
+            /**
+             * Target Contribution Percent
+             * @default 0
+             */
+            target_contribution_percent: number | string;
+        };
+        /** CostEstimateData */
+        CostEstimateData: {
+            /**
+             * Currency
+             * @default NGN
+             */
+            currency: string;
+            /** Order Costs */
+            order_costs: string;
+            /** Estimated Payment Fee */
+            estimated_payment_fee: string;
+            /** Proposed Total */
+            proposed_total: number;
+            /** Estimated Contribution */
+            estimated_contribution: string;
+            /** Contribution Percent */
+            contribution_percent: string;
         };
         /** CsrfData */
         CsrfData: {
@@ -3376,15 +4392,51 @@ export interface components {
                 [key: string]: string[];
             } | null;
         };
+        /** GoldBreakdown */
+        GoldBreakdown: {
+            /**
+             * Currency
+             * @default NGN
+             * @constant
+             */
+            currency: "NGN";
+            /**
+             * Karat
+             * @description Gold purity designation, 1k..24k. Only explicitly enabled purities can be offered.
+             */
+            karat: string;
+            /** Weight Grams */
+            weight_grams: string;
+            /** Selling Rate Per Gram */
+            selling_rate_per_gram: string;
+            /** Rate Revision */
+            rate_revision?: string | null;
+            /** Rate Observed At */
+            rate_observed_at?: string | null;
+            /** Gold Amount */
+            gold_amount: string;
+            /** Making Charge */
+            making_charge: string;
+            /** Retail Fixed */
+            retail_fixed: string;
+            /** Retail Per Gram Amount */
+            retail_per_gram_amount: string;
+            /** Retail Percentage Amount */
+            retail_percentage_amount: string;
+            /** Rounding Adjustment */
+            rounding_adjustment: string;
+            /** Total */
+            total: number;
+        };
         /** GoldOptionBody */
         GoldOptionBody: {
             /** Id */
             id?: string | null;
             /**
              * Karat
-             * @enum {string}
+             * @description Gold purity designation, 1k..24k. Only explicitly enabled purities can be offered.
              */
-            karat: "18k" | "22k" | "24k";
+            karat: string;
             /**
              * Weight Grams
              * @example 2.125
@@ -3410,9 +4462,9 @@ export interface components {
             id: string;
             /**
              * Karat
-             * @enum {string}
+             * @description Gold purity designation, 1k..24k. Only explicitly enabled purities can be offered.
              */
-            karat: "18k" | "22k" | "24k";
+            karat: string;
             /**
              * Weight Grams
              * @example 2.125
@@ -3431,6 +4483,12 @@ export interface components {
              * @description Required with an existing ID when saving: send that option's last-read stock, even if unchanged. A concurrent sale/edit returns 409 STOCK_CHANGED rather than restoring stale stock. Not required on newly added options.
              */
             expected_stock?: number | null;
+            /**
+             * Supplier Available
+             * @description Selectable supplier option; available_stock remains the physical piece count, which may be zero.
+             * @default false
+             */
+            supplier_available: boolean;
             /**
              * Available Stock
              * @description Pieces remaining after unexpired holds; shared across all weights in a range and across size/color choices. This is not a gram balance.
@@ -3460,6 +4518,71 @@ export interface components {
              */
             expires_at: string;
         };
+        /** GuideBody */
+        GuideBody: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "care" | "sizing";
+            /** Title */
+            title: string;
+            /**
+             * Content Markdown
+             * @description Markdown source. Render with raw HTML disabled and safe URL handling.
+             */
+            content_markdown: string;
+            /**
+             * Is Active
+             * @description Only active guides are embedded in public product responses.
+             * @default false
+             */
+            is_active: boolean;
+        };
+        /** GuideData */
+        GuideData: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "care" | "sizing";
+            /** Title */
+            title: string;
+            /**
+             * Content Markdown
+             * @description Markdown source. Render with raw HTML disabled and safe URL handling.
+             */
+            content_markdown: string;
+            /**
+             * Is Active
+             * @description Only active guides are embedded in public product responses.
+             * @default false
+             */
+            is_active: boolean;
+            /** Id */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** GuidePage */
+        GuidePage: {
+            /** Items */
+            items: components["schemas"]["GuideData"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -3474,6 +4597,25 @@ export interface components {
             /** Environment */
             environment: string;
             database: components["schemas"]["DatabaseHealth"];
+        };
+        /** History */
+        History: {
+            /** Sequence */
+            sequence: number;
+            /** Actor Id */
+            actor_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "ordered" | "supplier_paid" | "in_transit" | "received" | "on_hold" | "inspected" | "packaged";
+            /** Details */
+            details: components["schemas"]["Ordered"] | components["schemas"]["Paid-Output"] | components["schemas"]["Transit"] | components["schemas"]["Received"] | components["schemas"]["Inspection-Output"] | components["schemas"]["Packaged"];
         };
         /** IdentityData */
         IdentityData: {
@@ -3523,8 +4665,89 @@ export interface components {
              */
             alt: string;
         };
+        /** Inspection */
+        "Inspection-Input": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "inspect";
+            /**
+             * Note
+             * @description Inspection method, discrepancies or corrective work.
+             */
+            note: string;
+            /** Lines */
+            lines: components["schemas"]["InspectionLine-Input"][];
+        };
+        /** Inspection */
+        "Inspection-Output": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "inspect";
+            /**
+             * Note
+             * @description Inspection method, discrepancies or corrective work.
+             */
+            note: string;
+            /** Lines */
+            lines: components["schemas"]["InspectionLine-Output"][];
+        };
+        /** InspectionLine */
+        "InspectionLine-Input": {
+            /**
+             * Position
+             * @description Zero-based original order line position.
+             */
+            position: number;
+            /**
+             * Pieces
+             * @description One observation per received piece. Empty records a missing line.
+             */
+            pieces: components["schemas"]["Piece-Input"][];
+        };
+        /** InspectionLine */
+        "InspectionLine-Output": {
+            /**
+             * Position
+             * @description Zero-based original order line position.
+             */
+            position: number;
+            /**
+             * Pieces
+             * @description One observation per received piece. Empty records a missing line.
+             */
+            pieces: components["schemas"]["Piece-Output"][];
+        };
         /** LineData */
         LineData: {
+            /** Variant Id */
+            variant_id?: string | null;
+            /**
+             * Variant Sku
+             * @description Saved selection code, separate from the parent SKU.
+             */
+            variant_sku?: string | null;
+            /**
+             * Availability Mode
+             * @description Purchase-time sourcing mode. Supplier purchases await merchant acceptance after payment; not physical stock or a delivery guarantee.
+             * @default owned_stock
+             * @enum {string}
+             */
+            availability_mode: "owned_stock" | "supplier";
+            /**
+             * Pricing Rate Revision
+             * @description Opaque saved rate revision; no private supplier amount/provenance. Historical lines may omit it.
+             */
+            pricing_rate_revision?: string | null;
+            price_breakdown?: components["schemas"]["GoldBreakdown"] | null;
+            /**
+             * Sku
+             * @description Server-assigned product code captured when quoted/purchased. Null on unmapped or historical lines; never an input identifier.
+             */
+            sku?: string | null;
             /**
              * Gold Option Id
              * @description Saved selected combination ID; null for historical/legacy lines.
@@ -3609,6 +4832,59 @@ export interface components {
              */
             provider_revoked: boolean;
         };
+        /** ManualRateBody */
+        ManualRateBody: {
+            /**
+             * Rate
+             * @description NGN per gram of the designated alloy. Do not apply karat/24 again.
+             */
+            rate: number | string;
+            /**
+             * Basis
+             * @default supplier
+             * @enum {string}
+             */
+            basis: "supplier" | "selling";
+            /**
+             * Source Label
+             * @description Private provenance, never included in public breakdowns.
+             */
+            source_label: string;
+            /**
+             * Observed At
+             * Format: date-time
+             * @description When this rate was checked, including timezone. Not a promised live feed.
+             */
+            observed_at: string;
+            /**
+             * Expected Revision
+             * @description Required to replace a current rate; use its last-read revision. Null only when no current rate exists.
+             */
+            expected_revision?: string | null;
+        };
+        /** MarketReview */
+        MarketReview: {
+            /**
+             * Gold At
+             * Format: date-time
+             */
+            gold_at: string;
+            /**
+             * Fx At
+             * Format: date-time
+             */
+            fx_at: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Choices
+             * @description Enabled purities with their proposed NGN per gram and current revision.
+             */
+            choices: components["schemas"]["Approval-Output"][];
+        };
         /** MediaData */
         MediaData: {
             /** Media Id */
@@ -3628,6 +4904,58 @@ export interface components {
              * @description Administrator-only; not sent to the customer.
              */
             moderation_note?: string | null;
+        };
+        /** MovementData */
+        MovementData: {
+            /** Variant Id */
+            variant_id?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Product Id
+             * Format: uuid
+             */
+            product_id: string;
+            /** Gold Option Id */
+            gold_option_id?: string | null;
+            /** Sale Id */
+            sale_id?: string | null;
+            /** Order Id */
+            order_id?: string | null;
+            /** Actor Id */
+            actor_id?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "sale" | "balance" | "returned" | "cancelled" | "receipt" | "correction" | "website" | "catalog";
+            /**
+             * Stock Before
+             * @description Product physical pieces before this entry.
+             */
+            stock_before: number;
+            /**
+             * Stock After
+             * @description Product physical pieces after this entry.
+             */
+            stock_after: number;
+            /**
+             * Amount
+             * @description External collection in NGN. Zero for non-collection entries.
+             */
+            amount: string;
+            /** Receipt */
+            receipt?: string | null;
+            /** Reason */
+            reason: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** NotificationData */
         NotificationData: {
@@ -3664,6 +4992,24 @@ export interface components {
         };
         /** OrderData */
         OrderData: {
+            /**
+             * Refund Status
+             * @description Declined orders only. Confirmed means Bachs sent the full refund. Customer bank posting may follow.
+             */
+            refund_status?: ("requested" | "submitting" | "processing" | "failed" | "confirmed" | "review" | "manual") | null;
+            /**
+             * Acceptance Status
+             * @description Merchant decision independent of verified payment and delivery. not_required is reserved for pre-migration orders; all new orders start pending.
+             * @default not_required
+             * @enum {string}
+             */
+            acceptance_status: "not_required" | "pending" | "accepted" | "declined";
+            /**
+             * Refund Required
+             * @description True until a declined order has a confirmed full refund.
+             * @default false
+             */
+            refund_required: boolean;
             /**
              * Checkout Type
              * @default signed_in
@@ -3726,6 +5072,16 @@ export interface components {
             /** Fulfilment History */
             fulfilment_history: components["schemas"]["TransitionData"][];
         };
+        /** Ordered */
+        Ordered: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "ordered";
+            /** Supplier Reference */
+            supplier_reference: string;
+        };
         /** OverviewAttention */
         OverviewAttention: {
             /**
@@ -3740,7 +5096,7 @@ export interface components {
             payment_reviews: number;
             /**
              * Low Stock Products
-             * @description Active products in active categories with available stock <=5, subtracting unexpired held reservations.
+             * @description Active owned-stock products in active categories with available stock <=5 after live holds.
              */
             low_stock_products: number;
         };
@@ -3828,6 +5184,16 @@ export interface components {
              */
             amount: string;
         };
+        /** Packaged */
+        Packaged: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "packaged";
+            /** Package Reference */
+            package_reference: string;
+        };
         /** Page[AdminReviewData] */
         Page_AdminReviewData_: {
             /** Items */
@@ -3843,6 +5209,17 @@ export interface components {
         Page_CustomerData_: {
             /** Items */
             items: components["schemas"]["CustomerData"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /** Page[MovementData] */
+        Page_MovementData_: {
+            /** Items */
+            items: components["schemas"]["MovementData"][];
             /** Total */
             total: number;
             /** Page */
@@ -3883,6 +5260,17 @@ export interface components {
             /** Page Size */
             page_size: number;
         };
+        /** Page[SaleData] */
+        Page_SaleData_: {
+            /** Items */
+            items: components["schemas"]["SaleData"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
         /** Page[WishlistData] */
         Page_WishlistData_: {
             /** Items */
@@ -3894,6 +5282,70 @@ export interface components {
             /** Page Size */
             page_size: number;
         };
+        /** Paid */
+        "Paid-Input": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "supplier_paid";
+            /** Payment Reference */
+            payment_reference: string;
+            /**
+             * Amount
+             * @description Actual private supplier payment in stated currency.
+             */
+            amount: number | string;
+            /**
+             * Currency
+             * @description Three-letter currency code, e.g. AED.
+             */
+            currency: string;
+        };
+        /** Paid */
+        "Paid-Output": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "supplier_paid";
+            /** Payment Reference */
+            payment_reference: string;
+            /**
+             * Amount
+             * @description Actual private supplier payment in stated currency.
+             */
+            amount: string;
+            /**
+             * Currency
+             * @description Three-letter currency code, e.g. AED.
+             */
+            currency: string;
+        };
+        /** Piece */
+        "Piece-Input": {
+            /**
+             * Design Matches
+             * @description Staff check of design, condition and selected options.
+             */
+            design_matches: boolean;
+            /** Weight Grams */
+            weight_grams?: (number | string) | null;
+            /** Karat */
+            karat?: string | null;
+        };
+        /** Piece */
+        "Piece-Output": {
+            /**
+             * Design Matches
+             * @description Staff check of design, condition and selected options.
+             */
+            design_matches: boolean;
+            /** Weight Grams */
+            weight_grams?: string | null;
+            /** Karat */
+            karat?: string | null;
+        };
         /** PreferencesBody */
         PreferencesBody: {
             /**
@@ -3904,6 +5356,7 @@ export interface components {
         };
         /** PriceData */
         PriceData: {
+            breakdown?: components["schemas"]["GoldBreakdown"] | null;
             /**
              * Amount
              * @description Whole NGN, rounded half up; null when on request or rates unavailable.
@@ -3920,10 +5373,92 @@ export interface components {
             /** Reason */
             reason?: string | null;
             /** Karat */
-            karat?: ("18k" | "22k" | "24k") | null;
+            karat?: string | null;
+        };
+        /** ProcurementData */
+        ProcurementData: {
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "ordered" | "supplier_paid" | "in_transit" | "received" | "on_hold" | "inspected" | "packaged";
+            /** Lines */
+            lines: components["schemas"]["SupplierLine"][];
+            /** History */
+            history: components["schemas"]["History"][];
         };
         /** ProductBody */
         ProductBody: {
+            /**
+             * Retail Addition Fixed
+             * @default 0
+             */
+            retail_addition_fixed: number | string;
+            /**
+             * Retail Addition Per Gram
+             * @default 0
+             */
+            retail_addition_per_gram: number | string;
+            /**
+             * Retail Addition Percent
+             * @default 0
+             */
+            retail_addition_percent: number | string;
+            /**
+             * Show Gold Breakdown
+             * @description Opt-in; public breakdown requires all selected rates to have explicitly approved selling basis.
+             * @default false
+             */
+            show_gold_breakdown: boolean;
+            /**
+             * Product Type
+             * @default other
+             * @enum {string}
+             */
+            product_type: "jewellery" | "clothing" | "footwear" | "bag" | "accessory" | "other";
+            /** Audiences */
+            audiences?: ("women" | "men" | "unisex" | "children")[];
+            /**
+             * Short Description
+             * @description Plain-text introduction; empty for unmigrated records.
+             * @default
+             */
+            short_description: string;
+            /**
+             * Extended Description Markdown
+             * @description Markdown source, never trusted HTML. Legacy description remains separate.
+             * @default
+             */
+            extended_description_markdown: string;
+            /** Key Highlights */
+            key_highlights?: string[];
+            /** Material */
+            material?: string | null;
+            /** Length Mm */
+            length_mm?: (number | string) | null;
+            /** Width Mm */
+            width_mm?: (number | string) | null;
+            /** Height Mm */
+            height_mm?: (number | string) | null;
+            /**
+             * Authenticity Information
+             * @description Owner-verified product facts only; no generated certifications or guarantees.
+             */
+            authenticity_information?: string | null;
+            /** Care Guide Id */
+            care_guide_id?: string | null;
+            /** Size Guide Id */
+            size_guide_id?: string | null;
+            /**
+             * Related Product Ids
+             * @description Ordered curated suggestions, not bundles or inventory dependencies.
+             */
+            related_product_ids?: string[];
             /** Name */
             name: string;
             /** Slug */
@@ -3942,6 +5477,19 @@ export interface components {
             /** Price */
             price?: (number | string) | null;
             /**
+             * Availability Mode
+             * @description Owned pieces use stock and reservations. Supplier selections are purchasable without deducting owned stock and require order acceptance after verified payment. Omission preserves the mode on replacement.
+             * @default owned_stock
+             * @enum {string}
+             */
+            availability_mode: "owned_stock" | "supplier";
+            /**
+             * Supplier Available
+             * @description Explicit merchant availability for supplier mode; not proof of supplier stock. False prevents new supplier purchases. Omission preserves the saved flag on replacement.
+             * @default false
+             */
+            supplier_available: boolean;
+            /**
              * Stock
              * @default 0
              */
@@ -3959,11 +5507,11 @@ export interface components {
             /** Details */
             details?: string[];
             /** Sizes */
-            sizes?: ("one size" | "xs" | "s" | "m" | "l" | "xl" | "xxl" | "37" | "38" | "39" | "40" | "41" | "42")[];
+            sizes?: (("one size" | "xs" | "s" | "m" | "l" | "xl" | "xxl") | string)[];
             /** Colors */
             colors?: ("gold" | "black" | "cream" | "ivory" | "white" | "brown" | "neutral" | "sage" | "blush" | "rose" | "taupe" | "lavender" | "slate")[];
             /** Gold Karats */
-            gold_karats?: ("18k" | "22k" | "24k")[];
+            gold_karats?: string[];
             /** Gold Weight Grams */
             gold_weight_grams?: number | string | null;
             /**
@@ -3987,14 +5535,95 @@ export interface components {
             uses_gold_options: boolean;
             /**
              * Gold Options
-             * @description Exact-weight rows or one whole-gram range per carat; do not mix modes. Range rows use weight_grams=1 and max_weight_grams, with shared piece stock across weights/sizes/colors. IDs retain carat/base weight; omitted rows are retired, not deleted. Active holds block conversion, retirement and bound changes. Existing IDs require expected_stock. Stock, selectable karats and price presentation are derived; no markup/making charge applies.
+             * @description Exact-weight rows or one gram range per carat; do not mix modes. Range rows use weight_grams=1 and max_weight_grams, with shared piece stock across weights/sizes/colors. IDs retain carat/base weight; omitted rows are retired, not deleted. Active holds block conversion, retirement and bound changes. Existing IDs require expected_stock. Stock, selectable karats and price presentation are derived; no markup/making charge applies.
              */
             gold_options?: components["schemas"]["GoldOptionBody"][];
             /** Images */
             images?: components["schemas"]["ImageInput"][];
+            /**
+             * Variants
+             * @description Full fixed-price selection list. Derives aggregate stock, price, sizes and colours.
+             */
+            variants?: components["schemas"]["VariantBody"][];
+            /**
+             * Variant Revision
+             * @description Return the last saved revision on variant edits.
+             * @default 0
+             */
+            variant_revision: number;
+            /**
+             * Expected Stock
+             * @description Last-read piece count required to change existing shared stock. Gold options retain per-option checks.
+             */
+            expected_stock?: number | null;
         };
         /** ProductData */
         ProductData: {
+            /**
+             * Retail Addition Fixed
+             * @default 0
+             */
+            retail_addition_fixed: string;
+            /**
+             * Retail Addition Per Gram
+             * @default 0
+             */
+            retail_addition_per_gram: string;
+            /**
+             * Retail Addition Percent
+             * @default 0
+             */
+            retail_addition_percent: string;
+            /**
+             * Show Gold Breakdown
+             * @description Opt-in; public breakdown requires all selected rates to have explicitly approved selling basis.
+             * @default false
+             */
+            show_gold_breakdown: boolean;
+            /**
+             * Product Type
+             * @default other
+             * @enum {string}
+             */
+            product_type: "jewellery" | "clothing" | "footwear" | "bag" | "accessory" | "other";
+            /** Audiences */
+            audiences?: ("women" | "men" | "unisex" | "children")[];
+            /**
+             * Short Description
+             * @description Plain-text introduction; empty for unmigrated records.
+             * @default
+             */
+            short_description: string;
+            /**
+             * Extended Description Markdown
+             * @description Markdown source, never trusted HTML. Legacy description remains separate.
+             * @default
+             */
+            extended_description_markdown: string;
+            /** Key Highlights */
+            key_highlights?: string[];
+            /** Material */
+            material?: string | null;
+            /** Length Mm */
+            length_mm?: string | null;
+            /** Width Mm */
+            width_mm?: string | null;
+            /** Height Mm */
+            height_mm?: string | null;
+            /**
+             * Authenticity Information
+             * @description Owner-verified product facts only; no generated certifications or guarantees.
+             */
+            authenticity_information?: string | null;
+            /** Care Guide Id */
+            care_guide_id?: string | null;
+            /** Size Guide Id */
+            size_guide_id?: string | null;
+            /**
+             * Related Product Ids
+             * @description Ordered curated suggestions, not bundles or inventory dependencies.
+             */
+            related_product_ids?: string[];
             /** Name */
             name: string;
             /** Slug */
@@ -4013,6 +5642,19 @@ export interface components {
             /** Price */
             price?: string | null;
             /**
+             * Availability Mode
+             * @description Owned pieces use stock and reservations. Supplier selections are purchasable without deducting owned stock and require order acceptance after verified payment. Omission preserves the mode on replacement.
+             * @default owned_stock
+             * @enum {string}
+             */
+            availability_mode: "owned_stock" | "supplier";
+            /**
+             * Supplier Available
+             * @description Explicit merchant availability for supplier mode; not proof of supplier stock. False prevents new supplier purchases. Omission preserves the saved flag on replacement.
+             * @default false
+             */
+            supplier_available: boolean;
+            /**
              * Stock
              * @default 0
              */
@@ -4030,11 +5672,11 @@ export interface components {
             /** Details */
             details?: string[];
             /** Sizes */
-            sizes?: ("one size" | "xs" | "s" | "m" | "l" | "xl" | "xxl" | "37" | "38" | "39" | "40" | "41" | "42")[];
+            sizes?: (("one size" | "xs" | "s" | "m" | "l" | "xl" | "xxl") | string)[];
             /** Colors */
             colors?: ("gold" | "black" | "cream" | "ivory" | "white" | "brown" | "neutral" | "sage" | "blush" | "rose" | "taupe" | "lavender" | "slate")[];
             /** Gold Karats */
-            gold_karats?: ("18k" | "22k" | "24k")[];
+            gold_karats?: string[];
             /** Gold Weight Grams */
             gold_weight_grams?: string | null;
             /**
@@ -4060,6 +5702,21 @@ export interface components {
             gold_options?: components["schemas"]["GoldOptionData"][];
             /** Images */
             images: components["schemas"]["ImageData"][];
+            /** Variants */
+            variants?: components["schemas"]["VariantData"][];
+            /**
+             * Variant Revision
+             * @description Zero for products without independent variants.
+             * @default 0
+             */
+            variant_revision: number;
+            /**
+             * Sku
+             * @description Server-assigned stable code; null on legacy products awaiting category setup. Never submit in writes.
+             */
+            sku?: string | null;
+            care_guide?: components["schemas"]["GuideData"] | null;
+            size_guide?: components["schemas"]["GuideData"] | null;
             /** Id */
             id: string;
             /**
@@ -4208,6 +5865,27 @@ export interface components {
             /** Rating Count */
             rating_count: number;
         };
+        /** PurityBody */
+        PurityBody: {
+            /**
+             * Is Active
+             * @default false
+             */
+            is_active: boolean;
+        };
+        /** PurityData */
+        PurityData: {
+            /**
+             * Is Active
+             * @default false
+             */
+            is_active: boolean;
+            /**
+             * Karat
+             * @description Gold purity designation, 1k..24k. Only explicitly enabled purities can be offered.
+             */
+            karat: string;
+        };
         /** QuoteBody */
         QuoteBody: {
             /** Items */
@@ -4270,7 +5948,7 @@ export interface components {
         RateBody: {
             /**
              * Rates
-             * @description Positive NGN per gram. Send all configured karats; omitted rates are removed.
+             * @description Positive NGN per gram of each enabled alloy. Full replacement; omitted unused rates are removed and recorded in history.
              */
             rates: {
                 [key: string]: number | string;
@@ -4280,9 +5958,9 @@ export interface components {
         RateData: {
             /**
              * Karat
-             * @enum {string}
+             * @description Gold purity designation, 1k..24k. Only explicitly enabled purities can be offered.
              */
-            karat: "18k" | "22k" | "24k";
+            karat: string;
             /**
              * Rate
              * @description NGN amount, not kobo.
@@ -4293,6 +5971,70 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /** Revision */
+            revision?: string | null;
+            /**
+             * Basis
+             * @default supplier
+             * @enum {string}
+             */
+            basis: "supplier" | "selling";
+            /**
+             * Source Label
+             * @default Legacy manual rate
+             */
+            source_label: string;
+            /** Observed At */
+            observed_at?: string | null;
+            /**
+             * Expires At
+             * @description Market cutoff. Null for manual rates. Expired rows remain editable but cannot price purchases.
+             */
+            expires_at?: string | null;
+        };
+        /** RateHistoryPage */
+        RateHistoryPage: {
+            /** Items */
+            items: components["schemas"]["RateVersionData"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /** RateVersionData */
+        RateVersionData: {
+            /** Id */
+            id: string;
+            /**
+             * Karat
+             * @description Gold purity designation, 1k..24k. Only explicitly enabled purities can be offered.
+             */
+            karat: string;
+            /** Rate */
+            rate: string | null;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "supplier" | "selling";
+            /** Source Label */
+            source_label: string;
+            /** Observed At */
+            observed_at?: string | null;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Actor Id */
+            actor_id?: string | null;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "set" | "removed";
         };
         /** ReadBody */
         ReadBody: {
@@ -4302,6 +6044,67 @@ export interface components {
              * @constant
              */
             is_read: true;
+        };
+        /** Received */
+        Received: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "received";
+            /** Receipt Reference */
+            receipt_reference: string;
+        };
+        /** RefundData */
+        RefundData: {
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "submitting" | "processing" | "failed" | "confirmed" | "review" | "manual";
+            /**
+             * Amount
+             * @description NGN decimal amount, e.g. 5000.50; never kobo.
+             */
+            amount: string;
+            /**
+             * Currency
+             * @constant
+             */
+            currency: "NGN";
+            /**
+             * Attempt Id
+             * @description Local attempt UUID used as the provider reference and idempotency key.
+             */
+            attempt_id?: string | null;
+            /** Provider Id */
+            provider_id?: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** RefundLookup */
+        RefundLookup: {
+            /**
+             * Provider Id
+             * @description Bachs refund ID for recovery after a lost response. Must match the saved reference.
+             */
+            provider_id?: string | null;
+        };
+        /** RefundRequest */
+        RefundRequest: {
+            /**
+             * Retry Of
+             * @description Only for an explicit retry after verified failure. Supply the failed local attempt ID.
+             */
+            retry_of?: string | null;
         };
         /**
          * ResetBody
@@ -4419,6 +6222,120 @@ export interface components {
             image_url: string | null;
             /** Image Alt */
             image_alt: string | null;
+        };
+        /** SaleBody */
+        SaleBody: {
+            /**
+             * Receipt
+             * @description Unique business identifier. Case insensitive.
+             */
+            receipt: string;
+            /**
+             * Amount
+             * @description Amount actually collected outside the website in NGN.
+             */
+            amount: number | string;
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "instagram" | "whatsapp" | "offline";
+            /**
+             * Reference
+             * @description Unique business identifier. Case insensitive.
+             */
+            reference: string;
+            item: components["schemas"]["CartLine"];
+            /**
+             * Availability Mode
+             * @description Must match current product sourcing.
+             * @enum {string}
+             */
+            availability_mode: "owned_stock" | "supplier";
+            /**
+             * Unit Price
+             * @description Agreed external price per piece in NGN. Never changes storefront pricing.
+             */
+            unit_price: number | string;
+        };
+        /** SaleData */
+        SaleData: {
+            /** Variant Id */
+            variant_id?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "instagram" | "whatsapp" | "offline";
+            /** Reference */
+            reference: string;
+            /**
+             * Product Id
+             * Format: uuid
+             */
+            product_id: string;
+            /** Gold Option Id */
+            gold_option_id?: string | null;
+            snapshot: components["schemas"]["Selection"];
+            /** Quantity */
+            quantity: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "deposit" | "completed" | "returned" | "cancelled";
+            /**
+             * Total
+             * @description NGN decimal amount, e.g. 5000.50; never kobo.
+             */
+            total: string;
+            /**
+             * Collected
+             * @description NGN decimal amount, e.g. 5000.50; never kobo.
+             */
+            collected: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Balance Due
+             * @description Uncollected NGN on open deposits, zero on closed sales.
+             */
+            balance_due: string;
+        };
+        /** Selection */
+        Selection: {
+            /** Variant Sku */
+            variant_sku?: string | null;
+            /** Name */
+            name: string;
+            /** Sku */
+            sku: string | null;
+            /**
+             * Availability Mode
+             * @enum {string}
+             */
+            availability_mode: "owned_stock" | "supplier";
+            /**
+             * Unit Price
+             * @description Positive NGN, never kobo.
+             */
+            unit_price: string;
+            /** Weight Grams */
+            weight_grams?: string | null;
+            /** Karat */
+            karat?: string | null;
+            /** Size */
+            size?: string | null;
+            /** Color */
+            color?: string | null;
         };
         /** SessionData */
         SessionData: {
@@ -4623,6 +6540,37 @@ export interface components {
              */
             name: string;
         };
+        /** SupplierLine */
+        SupplierLine: {
+            /** Variant Id */
+            variant_id?: string | null;
+            /** Variant Sku */
+            variant_sku?: string | null;
+            /** Size */
+            size?: string | null;
+            /** Color */
+            color?: string | null;
+            /** Position */
+            position: number;
+            /** Name */
+            name: string;
+            /** Quantity */
+            quantity: number;
+            /** Karat */
+            karat?: string | null;
+            /** Weight Grams */
+            weight_grams?: string | null;
+        };
+        /** Transit */
+        Transit: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "in_transit";
+            /** Shipment Reference */
+            shipment_reference: string;
+        };
         /** TransitionBody */
         TransitionBody: {
             /**
@@ -4702,6 +6650,87 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /** VariantBody */
+        VariantBody: {
+            /** Size */
+            size?: ("one size" | "xs" | "s" | "m" | "l" | "xl" | "xxl") | string | null;
+            /** Color */
+            color?: ("gold" | "black" | "cream" | "ivory" | "white" | "brown" | "neutral" | "sage" | "blush" | "rose" | "taupe" | "lavender" | "slate") | null;
+            /**
+             * Price
+             * @description Whole NGN per piece.
+             */
+            price: number | string;
+            /**
+             * Stock
+             * @description Physical pieces for this selection.
+             */
+            stock: number;
+            /**
+             * Image Ids
+             * @description Ordered subset of the product gallery. Empty inherits all product images.
+             */
+            image_ids?: string[];
+            /**
+             * Id
+             * @description Retain the current ID on edits. Omit for new combinations.
+             */
+            id?: string | null;
+        };
+        /**
+         * VariantData
+         * @example {
+         *       "available": true,
+         *       "available_stock": 1,
+         *       "color": "gold",
+         *       "id": "00000000-0000-4000-8000-000000000002",
+         *       "image_ids": [
+         *         "00000000-0000-4000-8000-000000000001"
+         *       ],
+         *       "price": "120000",
+         *       "size": "s",
+         *       "sku": "0210-PD-0001-01",
+         *       "stock": 1
+         *     }
+         */
+        VariantData: {
+            /** Size */
+            size?: ("one size" | "xs" | "s" | "m" | "l" | "xl" | "xxl") | string | null;
+            /** Color */
+            color?: ("gold" | "black" | "cream" | "ivory" | "white" | "brown" | "neutral" | "sage" | "blush" | "rose" | "taupe" | "lavender" | "slate") | null;
+            /**
+             * Price
+             * @description Whole NGN per piece.
+             */
+            price: string;
+            /**
+             * Stock
+             * @description Physical pieces for this selection.
+             */
+            stock: number;
+            /**
+             * Image Ids
+             * @description Ordered subset of the product gallery. Empty inherits all product images.
+             */
+            image_ids?: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Sku */
+            sku: string;
+            /**
+             * Available Stock
+             * @description Owned pieces after live reservations. Zero for supplier stock.
+             */
+            available_stock: number;
+            /**
+             * Available
+             * @description Supplier availability or unreserved owned stock.
+             */
+            available: boolean;
+        };
         /**
          * VerificationBody
          * @example {
@@ -4760,6 +6789,12 @@ export interface components {
         };
         /** PaymentEventData */
         PaymentEventData: {
+            /**
+             * Refund Id
+             * @description Required with charge_id and reference on refund events.
+             * @default null
+             */
+            refund_id: string | null;
             /**
              * Checkout Id
              * @default null
@@ -4837,6 +6872,2551 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listExternalSales: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                channel?: ("instagram" | "whatsapp" | "offline") | null;
+                status?: ("deposit" | "completed" | "returned" | "cancelled") | null;
+                reference?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "External sales loaded.",
+                     *       "data": {
+                     *         "page": 1,
+                     *         "page_size": 20,
+                     *         "total": 1,
+                     *         "items": [
+                     *           {
+                     *             "id": "00000000-0000-4000-8000-000000000002",
+                     *             "reference": "IG-021",
+                     *             "channel": "instagram",
+                     *             "product_id": "00000000-0000-4000-8000-000000000001",
+                     *             "quantity": 1,
+                     *             "snapshot": {
+                     *               "name": "Stud earrings",
+                     *               "sku": "0210-ER-0001",
+                     *               "availability_mode": "owned_stock",
+                     *               "unit_price": "150000.00"
+                     *             },
+                     *             "status": "deposit",
+                     *             "total": "150000.00",
+                     *             "collected": "75000.00",
+                     *             "balance_due": "75000.00",
+                     *             "created_at": "2026-12-20T12:00:00Z"
+                     *           }
+                     *         ]
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_Page_SaleData__"];
+                };
+            };
+            /** @description Valid customer authentication or same-browser guest access is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Email verification or administrator access is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Email verification or administrator access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "The request contains invalid fields.",
+                     *         "fieldErrors": {
+                     *           "query.page": [
+                     *             "Input should be greater than or equal to 1."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request could not be completed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Database or payment provider is unavailable or not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    recordExternalSale: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                "X-CSRF-Token"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaleBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "External sale recorded.",
+                     *       "data": {
+                     *         "id": "00000000-0000-4000-8000-000000000002",
+                     *         "reference": "IG-021",
+                     *         "channel": "instagram",
+                     *         "product_id": "00000000-0000-4000-8000-000000000001",
+                     *         "quantity": 1,
+                     *         "snapshot": {
+                     *           "name": "Stud earrings",
+                     *           "sku": "0210-ER-0001",
+                     *           "availability_mode": "owned_stock",
+                     *           "unit_price": "150000.00"
+                     *         },
+                     *         "status": "deposit",
+                     *         "total": "150000.00",
+                     *         "collected": "75000.00",
+                     *         "balance_due": "75000.00",
+                     *         "created_at": "2026-12-20T12:00:00Z"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_SaleData_"];
+                };
+            };
+            /** @description Valid customer authentication or same-browser guest access is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Email verification or administrator access is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Email verification or administrator access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Product was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 404,
+                     *       "error": {
+                     *         "code": "PRODUCT_NOT_FOUND",
+                     *         "message": "Product was not found."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description This inventory key was already used for a different request. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "IDEMPOTENCY_CONFLICT",
+                     *         "message": "This inventory key was already used for a different request."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "The request contains invalid fields.",
+                     *         "fieldErrors": {
+                     *           "amount": [
+                     *             "Field required."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request could not be completed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Database or payment provider is unavailable or not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    collectExternalBalance: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                "X-CSRF-Token"?: string;
+            };
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Collection"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Balance payment recorded.",
+                     *       "data": {
+                     *         "id": "00000000-0000-4000-8000-000000000002",
+                     *         "reference": "IG-021",
+                     *         "channel": "instagram",
+                     *         "product_id": "00000000-0000-4000-8000-000000000001",
+                     *         "quantity": 1,
+                     *         "snapshot": {
+                     *           "name": "Stud earrings",
+                     *           "sku": "0210-ER-0001",
+                     *           "availability_mode": "owned_stock",
+                     *           "unit_price": "150000.00"
+                     *         },
+                     *         "status": "completed",
+                     *         "total": "150000.00",
+                     *         "collected": "150000.00",
+                     *         "balance_due": "0.00",
+                     *         "created_at": "2026-12-20T12:00:00Z"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_SaleData_"];
+                };
+            };
+            /** @description Valid customer authentication or same-browser guest access is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Email verification or administrator access is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Email verification or administrator access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description External sale was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 404,
+                     *       "error": {
+                     *         "code": "SALE_NOT_FOUND",
+                     *         "message": "External sale was not found."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description This inventory key was already used for a different request. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "IDEMPOTENCY_CONFLICT",
+                     *         "message": "This inventory key was already used for a different request."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "The request contains invalid fields.",
+                     *         "fieldErrors": {
+                     *           "amount": [
+                     *             "Field required."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request could not be completed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Database or payment provider is unavailable or not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    closeExternalSale: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                "X-CSRF-Token"?: string;
+            };
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "External sale closed.",
+                     *       "data": {
+                     *         "id": "00000000-0000-4000-8000-000000000002",
+                     *         "reference": "IG-021",
+                     *         "channel": "instagram",
+                     *         "product_id": "00000000-0000-4000-8000-000000000001",
+                     *         "quantity": 1,
+                     *         "snapshot": {
+                     *           "name": "Stud earrings",
+                     *           "sku": "0210-ER-0001",
+                     *           "availability_mode": "owned_stock",
+                     *           "unit_price": "150000.00"
+                     *         },
+                     *         "status": "cancelled",
+                     *         "total": "150000.00",
+                     *         "collected": "75000.00",
+                     *         "balance_due": "0.00",
+                     *         "created_at": "2026-12-20T12:00:00Z"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_SaleData_"];
+                };
+            };
+            /** @description Valid customer authentication or same-browser guest access is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Email verification or administrator access is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Email verification or administrator access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description External sale was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 404,
+                     *       "error": {
+                     *         "code": "SALE_NOT_FOUND",
+                     *         "message": "External sale was not found."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description This inventory key was already used for a different request. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "IDEMPOTENCY_CONFLICT",
+                     *         "message": "This inventory key was already used for a different request."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "The request contains invalid fields.",
+                     *         "fieldErrors": {
+                     *           "reason": [
+                     *             "Field required."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request could not be completed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Database or payment provider is unavailable or not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    adjustOwnedStock: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                "X-CSRF-Token"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Adjustment"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Stock adjustment recorded.",
+                     *       "data": {
+                     *         "id": "00000000-0000-4000-8000-000000000002",
+                     *         "product_id": "00000000-0000-4000-8000-000000000001",
+                     *         "actor_id": "staff_example",
+                     *         "stock_before": 3,
+                     *         "stock_after": 6,
+                     *         "kind": "receipt",
+                     *         "amount": "0.00",
+                     *         "reason": "Incoming stock checked.",
+                     *         "created_at": "2026-12-20T12:00:00Z"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_MovementData_"];
+                };
+            };
+            /** @description Valid customer authentication or same-browser guest access is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Email verification or administrator access is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Email verification or administrator access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Product was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 404,
+                     *       "error": {
+                     *         "code": "PRODUCT_NOT_FOUND",
+                     *         "message": "Product was not found."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description This inventory key was already used for a different request. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "IDEMPOTENCY_CONFLICT",
+                     *         "message": "This inventory key was already used for a different request."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "The request contains invalid fields.",
+                     *         "fieldErrors": {
+                     *           "change": [
+                     *             "Field required."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request could not be completed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Database or payment provider is unavailable or not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    listInventoryMovements: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                product_id?: string | null;
+                sale_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Inventory history loaded.",
+                     *       "data": {
+                     *         "page": 1,
+                     *         "page_size": 20,
+                     *         "total": 1,
+                     *         "items": [
+                     *           {
+                     *             "id": "00000000-0000-4000-8000-000000000002",
+                     *             "product_id": "00000000-0000-4000-8000-000000000001",
+                     *             "actor_id": "staff_example",
+                     *             "stock_before": 3,
+                     *             "stock_after": 6,
+                     *             "kind": "receipt",
+                     *             "amount": "0.00",
+                     *             "reason": "Incoming stock checked.",
+                     *             "created_at": "2026-12-20T12:00:00Z"
+                     *           }
+                     *         ]
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_Page_MovementData__"];
+                };
+            };
+            /** @description Valid customer authentication or same-browser guest access is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Email verification or administrator access is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Email verification or administrator access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "The request contains invalid fields.",
+                     *         "fieldErrors": {
+                     *           "query.page": [
+                     *             "Input should be greater than or equal to 1."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request could not be completed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Database or payment provider is unavailable or not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getChannelCollections: {
+        parameters: {
+            query: {
+                date_from: string;
+                date_to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Channel collections loaded.",
+                     *       "data": [
+                     *         {
+                     *           "channel": "website",
+                     *           "basis": "bachs_verified",
+                     *           "gross_collected": "0.00",
+                     *           "receipts": 0
+                     *         },
+                     *         {
+                     *           "channel": "instagram",
+                     *           "basis": "staff_recorded",
+                     *           "gross_collected": "75000.00",
+                     *           "receipts": 1
+                     *         },
+                     *         {
+                     *           "channel": "whatsapp",
+                     *           "basis": "staff_recorded",
+                     *           "gross_collected": "0.00",
+                     *           "receipts": 0
+                     *         },
+                     *         {
+                     *           "channel": "offline",
+                     *           "basis": "staff_recorded",
+                     *           "gross_collected": "0.00",
+                     *           "receipts": 0
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_list_ChannelData__"];
+                };
+            };
+            /** @description Valid customer authentication or same-browser guest access is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Email verification or administrator access is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Email verification or administrator access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "The request contains invalid fields.",
+                     *         "fieldErrors": {
+                     *           "query.date_from": [
+                     *             "Field required."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request could not be completed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Database or payment provider is unavailable or not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getOrderProcurement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Supplier progress loaded.",
+                     *       "data": {
+                     *         "order_id": "00000000-0000-4000-8000-000000000001",
+                     *         "status": "ordered",
+                     *         "lines": [
+                     *           {
+                     *             "position": 0,
+                     *             "name": "Gold bracelet",
+                     *             "quantity": 1,
+                     *             "karat": "18k",
+                     *             "weight_grams": "2.125"
+                     *           }
+                     *         ],
+                     *         "history": [
+                     *           {
+                     *             "actor_id": "staff_example",
+                     *             "created_at": "2026-12-20T12:00:00Z",
+                     *             "sequence": 1,
+                     *             "status": "ordered",
+                     *             "details": {
+                     *               "action": "ordered",
+                     *               "supplier_reference": "PO-012"
+                     *             }
+                     *           }
+                     *         ]
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_ProcurementData_"];
+                };
+            };
+            /** @description Valid customer authentication or same-browser guest access is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Email verification or administrator access is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Email verification or administrator access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Order was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 404,
+                     *       "error": {
+                     *         "code": "ORDER_NOT_FOUND",
+                     *         "message": "Order was not found."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description This order has no supplier workflow. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "PROCUREMENT_NOT_REQUIRED",
+                     *         "message": "This order has no supplier workflow."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "The request contains invalid fields.",
+                     *         "fieldErrors": {
+                     *           "path.identifier": [
+                     *             "Input should be a valid UUID."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request could not be completed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Database or payment provider is unavailable or not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    recordOrderProcurement: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Unique per order and update. Reuse on retries. */
+                "Idempotency-Key": string;
+                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                "X-CSRF-Token"?: string;
+            };
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Ordered"] | components["schemas"]["Paid-Input"] | components["schemas"]["Transit"] | components["schemas"]["Received"] | components["schemas"]["Inspection-Input"] | components["schemas"]["Packaged"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Supplier progress recorded.",
+                     *       "data": {
+                     *         "order_id": "00000000-0000-4000-8000-000000000001",
+                     *         "status": "ordered",
+                     *         "lines": [
+                     *           {
+                     *             "position": 0,
+                     *             "name": "Gold bracelet",
+                     *             "quantity": 1,
+                     *             "karat": "18k",
+                     *             "weight_grams": "2.125"
+                     *           }
+                     *         ],
+                     *         "history": [
+                     *           {
+                     *             "actor_id": "staff_example",
+                     *             "created_at": "2026-12-20T12:00:00Z",
+                     *             "sequence": 1,
+                     *             "status": "ordered",
+                     *             "details": {
+                     *               "action": "ordered",
+                     *               "supplier_reference": "PO-012"
+                     *             }
+                     *           }
+                     *         ]
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_ProcurementData_"];
+                };
+            };
+            /** @description Valid customer authentication or same-browser guest access is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Email verification or administrator access is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Email verification or administrator access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Order was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 404,
+                     *       "error": {
+                     *         "code": "ORDER_NOT_FOUND",
+                     *         "message": "Order was not found."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description This order has no supplier workflow. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "PROCUREMENT_NOT_REQUIRED",
+                     *         "message": "This order has no supplier workflow."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "The request contains invalid fields.",
+                     *         "fieldErrors": {
+                     *           "path.identifier": [
+                     *             "Input should be a valid UUID."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request could not be completed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Database or payment provider is unavailable or not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getOrderRefund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current case state. Only confirmed clears refund_required. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Bachs is processing the refund.",
+                     *       "data": {
+                     *         "order_id": "00000000-0000-4000-8000-000000000001",
+                     *         "amount": "125000.00",
+                     *         "currency": "NGN",
+                     *         "status": "processing",
+                     *         "attempt_id": "00000000-0000-4000-8000-000000000002",
+                     *         "provider_id": "rfnd_example",
+                     *         "updated_at": "2026-12-18T12:00:00Z"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_RefundData_"];
+                };
+            };
+            /** @description Valid customer authentication or same-browser guest access is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Email verification or administrator access is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Email verification or administrator access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Order was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 404,
+                     *       "error": {
+                     *         "code": "ORDER_NOT_FOUND",
+                     *         "message": "Order was not found."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description This order has no declined-order refund case. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "REFUND_NOT_REQUIRED",
+                     *         "message": "This order has no declined-order refund case."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "The request contains invalid fields.",
+                     *         "fieldErrors": {
+                     *           "body.amount": [
+                     *             "Extra inputs are not permitted"
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request could not be completed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Bachs could not verify the refund operation. Check its status before retrying. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "REFUND_PROVIDER_UNAVAILABLE",
+                     *         "message": "Bachs could not verify the refund operation. Check its status before retrying."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    submitOrderRefund: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                "X-CSRF-Token"?: string;
+            };
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundRequest"];
+            };
+        };
+        responses: {
+            /** @description Current case state. Only confirmed clears refund_required. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Bachs is processing the refund.",
+                     *       "data": {
+                     *         "order_id": "00000000-0000-4000-8000-000000000001",
+                     *         "amount": "125000.00",
+                     *         "currency": "NGN",
+                     *         "status": "processing",
+                     *         "attempt_id": "00000000-0000-4000-8000-000000000002",
+                     *         "provider_id": "rfnd_example",
+                     *         "updated_at": "2026-12-18T12:00:00Z"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_RefundData_"];
+                };
+            };
+            /** @description Valid customer authentication or same-browser guest access is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Email verification or administrator access is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Email verification or administrator access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Order was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 404,
+                     *       "error": {
+                     *         "code": "ORDER_NOT_FOUND",
+                     *         "message": "Order was not found."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description This order has no declined-order refund case. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "REFUND_NOT_REQUIRED",
+                     *         "message": "This order has no declined-order refund case."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "The request contains invalid fields.",
+                     *         "fieldErrors": {
+                     *           "body.amount": [
+                     *             "Extra inputs are not permitted"
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request could not be completed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Bachs could not verify the refund operation. Check its status before retrying. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "REFUND_PROVIDER_UNAVAILABLE",
+                     *         "message": "Bachs could not verify the refund operation. Check its status before retrying."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    reconcileOrderRefund: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                "X-CSRF-Token"?: string;
+            };
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundLookup"];
+            };
+        };
+        responses: {
+            /** @description Current case state. Only confirmed clears refund_required. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Bachs is processing the refund.",
+                     *       "data": {
+                     *         "order_id": "00000000-0000-4000-8000-000000000001",
+                     *         "amount": "125000.00",
+                     *         "currency": "NGN",
+                     *         "status": "processing",
+                     *         "attempt_id": "00000000-0000-4000-8000-000000000002",
+                     *         "provider_id": "rfnd_example",
+                     *         "updated_at": "2026-12-18T12:00:00Z"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_RefundData_"];
+                };
+            };
+            /** @description Valid customer authentication or same-browser guest access is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Email verification or administrator access is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Email verification or administrator access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Order was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 404,
+                     *       "error": {
+                     *         "code": "ORDER_NOT_FOUND",
+                     *         "message": "Order was not found."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description This order has no declined-order refund case. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "REFUND_NOT_REQUIRED",
+                     *         "message": "This order has no declined-order refund case."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "The request contains invalid fields.",
+                     *         "fieldErrors": {
+                     *           "body.amount": [
+                     *             "Extra inputs are not permitted"
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request could not be completed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Bachs could not verify the refund operation. Check its status before retrying. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "REFUND_PROVIDER_UNAVAILABLE",
+                     *         "message": "Bachs could not verify the refund operation. Check its status before retrying."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     listNigerianStates: {
         parameters: {
             query?: never;
@@ -4866,6 +9446,27 @@ export interface operations {
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_list_LocationOption__"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
                 };
             };
             /** @description Unexpected error; a sanitized error envelope is returned. */
@@ -4947,6 +9548,27 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Unexpected error; a sanitized error envelope is returned. */
             500: {
                 headers: {
@@ -4984,6 +9606,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiSuccess_HealthData_"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
                 };
             };
             /** @description Service Unavailable */
@@ -5076,6 +9719,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description The request contains invalid fields. */
             422: {
                 headers: {
@@ -5094,6 +9756,27 @@ export interface operations {
                      *             "String should have at most 40 characters"
                      *           ]
                      *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared auth budget of 120 requests per peer per worker per minute. Provider limits may also apply. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -5231,6 +9914,27 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. Provider limits may also apply. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description The request could not be completed. */
             500: {
                 headers: {
@@ -5362,6 +10066,27 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description The request could not be completed. */
             500: {
                 headers: {
@@ -5426,7 +10151,8 @@ export interface operations {
                      *       "data": {
                      *         "csrf_token": "opaque-csrf-example",
                      *         "expires_in": 3600
-                     *       }
+                     *       },
+                     *       "message": "Security token issued."
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_CsrfData_"];
@@ -5532,9 +10258,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Authentication provider rate limit; wait before retrying. */
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. Provider limits may also apply. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5543,8 +10271,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "AUTH_RATE_LIMITED",
-                     *         "message": "Authentication provider rate limit; wait before retrying."
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -5620,7 +10348,8 @@ export interface operations {
                      *       "data": {
                      *         "accepted": true,
                      *         "next_action": "verify_email"
-                     *       }
+                     *       },
+                     *       "message": "Registration received. Verify your email to continue."
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_ActionData_"];
@@ -5702,6 +10431,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Invalid fields; fieldErrors maps submitted field names to messages. */
             422: {
                 headers: {
@@ -5726,9 +10474,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Authentication provider rate limit; wait before retrying. */
+            /** @description Shared auth budget of 120 requests per peer per worker per minute. Provider limits may also apply. Also 5 attempts per email per 600s across workers. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5738,7 +10488,7 @@ export interface operations {
                      *       "status": 429,
                      *       "error": {
                      *         "code": "AUTH_RATE_LIMITED",
-                     *         "message": "Authentication provider rate limit; wait before retrying."
+                     *         "message": "Too many attempts. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -5829,7 +10579,8 @@ export interface operations {
                      *           "updated_at": "2026-11-22T10:00:00Z"
                      *         },
                      *         "expires_at": "2026-11-29T10:00:00Z"
-                     *       }
+                     *       },
+                     *       "message": "Signed in successfully."
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_SessionData_"];
@@ -5911,6 +10662,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Invalid fields; fieldErrors maps submitted field names to messages. */
             422: {
                 headers: {
@@ -5935,9 +10705,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Authentication provider rate limit; wait before retrying. */
+            /** @description Shared auth budget of 120 requests per peer per worker per minute. Provider limits may also apply. Also 10 attempts per email per 600s across workers. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5947,7 +10719,7 @@ export interface operations {
                      *       "status": 429,
                      *       "error": {
                      *         "code": "AUTH_RATE_LIMITED",
-                     *         "message": "Authentication provider rate limit; wait before retrying."
+                     *         "message": "Too many attempts. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -6023,7 +10795,8 @@ export interface operations {
                      *       "data": {
                      *         "accepted": true,
                      *         "next_action": "none"
-                     *       }
+                     *       },
+                     *       "message": "If eligible, you will receive a verification code."
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_ActionData_"];
@@ -6105,6 +10878,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Invalid fields; fieldErrors maps submitted field names to messages. */
             422: {
                 headers: {
@@ -6129,9 +10921,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Authentication provider rate limit; wait before retrying. */
+            /** @description Shared auth budget of 120 requests per peer per worker per minute. Provider limits may also apply. Also 3 attempts per email per 600s across workers. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -6141,7 +10935,7 @@ export interface operations {
                      *       "status": 429,
                      *       "error": {
                      *         "code": "AUTH_RATE_LIMITED",
-                     *         "message": "Authentication provider rate limit; wait before retrying."
+                     *         "message": "Too many attempts. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -6217,7 +11011,8 @@ export interface operations {
                      *       "data": {
                      *         "accepted": true,
                      *         "next_action": "sign_in"
-                     *       }
+                     *       },
+                     *       "message": "Email verified. Sign in to continue."
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_ActionData_"];
@@ -6299,6 +11094,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Invalid fields; fieldErrors maps submitted field names to messages. */
             422: {
                 headers: {
@@ -6323,9 +11137,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Authentication provider rate limit; wait before retrying. */
+            /** @description Shared auth budget of 120 requests per peer per worker per minute. Provider limits may also apply. Also 6 attempts per email per 600s across workers. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -6335,7 +11151,7 @@ export interface operations {
                      *       "status": 429,
                      *       "error": {
                      *         "code": "AUTH_RATE_LIMITED",
-                     *         "message": "Authentication provider rate limit; wait before retrying."
+                     *         "message": "Too many attempts. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -6411,7 +11227,8 @@ export interface operations {
                      *       "data": {
                      *         "accepted": true,
                      *         "next_action": "none"
-                     *       }
+                     *       },
+                     *       "message": "If eligible, you will receive a password reset code."
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_ActionData_"];
@@ -6493,6 +11310,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Invalid fields; fieldErrors maps submitted field names to messages. */
             422: {
                 headers: {
@@ -6517,9 +11353,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Authentication provider rate limit; wait before retrying. */
+            /** @description Shared auth budget of 120 requests per peer per worker per minute. Provider limits may also apply. Also 3 attempts per email per 600s across workers. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -6529,7 +11367,7 @@ export interface operations {
                      *       "status": 429,
                      *       "error": {
                      *         "code": "AUTH_RATE_LIMITED",
-                     *         "message": "Authentication provider rate limit; wait before retrying."
+                     *         "message": "Too many attempts. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -6605,7 +11443,8 @@ export interface operations {
                      *       "data": {
                      *         "accepted": true,
                      *         "next_action": "sign_in"
-                     *       }
+                     *       },
+                     *       "message": "Password reset. Sign in again."
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_ActionData_"];
@@ -6687,6 +11526,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Invalid fields; fieldErrors maps submitted field names to messages. */
             422: {
                 headers: {
@@ -6711,9 +11569,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Authentication provider rate limit; wait before retrying. */
+            /** @description Shared auth budget of 120 requests per peer per worker per minute. Provider limits may also apply. Also 6 attempts per email per 600s across workers. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -6723,7 +11583,7 @@ export interface operations {
                      *       "status": 429,
                      *       "error": {
                      *         "code": "AUTH_RATE_LIMITED",
-                     *         "message": "Authentication provider rate limit; wait before retrying."
+                     *         "message": "Too many attempts. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -6805,7 +11665,8 @@ export interface operations {
                      *           "updated_at": "2026-11-22T10:00:00Z"
                      *         },
                      *         "expires_at": "2026-11-29T10:00:00Z"
-                     *       }
+                     *       },
+                     *       "message": "Session restored."
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_SessionData_"];
@@ -6911,9 +11772,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Authentication provider rate limit; wait before retrying. */
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. Provider limits may also apply. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -6922,8 +11785,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "AUTH_RATE_LIMITED",
-                     *         "message": "Authentication provider rate limit; wait before retrying."
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -6997,7 +11860,8 @@ export interface operations {
                      *       "data": {
                      *         "logged_out": true,
                      *         "provider_revoked": true
-                     *       }
+                     *       },
+                     *       "message": "Signed out."
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_LogoutData_"];
@@ -7103,9 +11967,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Authentication provider rate limit; wait before retrying. */
+            /** @description Shared auth budget of 120 requests per peer per worker per minute. Provider limits may also apply. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -7114,8 +11980,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "AUTH_RATE_LIMITED",
-                     *         "message": "Authentication provider rate limit; wait before retrying."
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -7295,9 +12161,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Authentication provider rate limit; wait before retrying. */
+            /** @description Shared auth budget of 120 requests per peer per worker per minute. Provider limits may also apply. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -7306,8 +12174,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "AUTH_RATE_LIMITED",
-                     *         "message": "Authentication provider rate limit; wait before retrying."
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -7481,9 +12349,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Authentication provider rate limit; wait before retrying. */
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. Provider limits may also apply. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -7492,8 +12362,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "AUTH_RATE_LIMITED",
-                     *         "message": "Authentication provider rate limit; wait before retrying."
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -7540,6 +12410,2063 @@ export interface operations {
             };
         };
     };
+    listAdminProductGuides: {
+        parameters: {
+            query?: {
+                kind?: ("care" | "sizing") | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Product guides retrieved successfully. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Product guides retrieved successfully.",
+                     *       "data": {
+                     *         "items": [
+                     *           {
+                     *             "kind": "care",
+                     *             "title": "Owner-approved care guide",
+                     *             "content_markdown": "Follow the care instructions supplied with your item.",
+                     *             "is_active": false,
+                     *             "id": "00000000-0000-4000-8000-000000000001",
+                     *             "created_at": "2026-12-17T10:00:00Z",
+                     *             "updated_at": "2026-12-17T10:00:00Z"
+                     *           }
+                     *         ],
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "page_size": 24
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_GuidePage_"];
+                };
+            };
+            /** @description A valid Neon bearer token is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "A valid Neon bearer token is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description An administrator role and verified identity are required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "An administrator role and verified identity are required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The catalog record was not found or is not public. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 404,
+                     *       "error": {
+                     *         "code": "GUIDE_NOT_FOUND",
+                     *         "message": "Product guide was not found."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "GUIDE_KIND_IMMUTABLE",
+                     *         "message": "A product guide's kind cannot be changed.",
+                     *         "fieldErrors": {
+                     *           "kind": [
+                     *             "Create a separate guide for a different kind."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "fieldErrors": {
+                     *           "name": [
+                     *             "Enter a product name."
+                     *           ],
+                     *           "stock": [
+                     *             "Stock cannot be negative."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The database or object storage is unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "The database or object storage is unavailable."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    createProductGuide: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                "X-CSRF-Token"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuideBody"];
+            };
+        };
+        responses: {
+            /** @description Product guide created successfully. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 201,
+                     *       "message": "Product guide created successfully.",
+                     *       "data": {
+                     *         "kind": "care",
+                     *         "title": "Owner-approved care guide",
+                     *         "content_markdown": "Follow the care instructions supplied with your item.",
+                     *         "is_active": false,
+                     *         "id": "00000000-0000-4000-8000-000000000001",
+                     *         "created_at": "2026-12-17T10:00:00Z",
+                     *         "updated_at": "2026-12-17T10:00:00Z"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_GuideData_"];
+                };
+            };
+            /** @description A valid Neon bearer token is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "A valid Neon bearer token is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description An administrator role and verified identity are required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "An administrator role and verified identity are required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The catalog record was not found or is not public. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 404,
+                     *       "error": {
+                     *         "code": "GUIDE_NOT_FOUND",
+                     *         "message": "Product guide was not found."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "GUIDE_KIND_IMMUTABLE",
+                     *         "message": "A product guide's kind cannot be changed.",
+                     *         "fieldErrors": {
+                     *           "kind": [
+                     *             "Create a separate guide for a different kind."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "fieldErrors": {
+                     *           "name": [
+                     *             "Enter a product name."
+                     *           ],
+                     *           "stock": [
+                     *             "Stock cannot be negative."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The database or object storage is unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "The database or object storage is unavailable."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getAdminProductGuide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Product guide retrieved successfully. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Product guide retrieved successfully.",
+                     *       "data": {
+                     *         "kind": "care",
+                     *         "title": "Owner-approved care guide",
+                     *         "content_markdown": "Follow the care instructions supplied with your item.",
+                     *         "is_active": false,
+                     *         "id": "00000000-0000-4000-8000-000000000001",
+                     *         "created_at": "2026-12-17T10:00:00Z",
+                     *         "updated_at": "2026-12-17T10:00:00Z"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_GuideData_"];
+                };
+            };
+            /** @description A valid Neon bearer token is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "A valid Neon bearer token is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description An administrator role and verified identity are required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "An administrator role and verified identity are required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The catalog record was not found or is not public. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 404,
+                     *       "error": {
+                     *         "code": "GUIDE_NOT_FOUND",
+                     *         "message": "Product guide was not found."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "GUIDE_KIND_IMMUTABLE",
+                     *         "message": "A product guide's kind cannot be changed.",
+                     *         "fieldErrors": {
+                     *           "kind": [
+                     *             "Create a separate guide for a different kind."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "fieldErrors": {
+                     *           "name": [
+                     *             "Enter a product name."
+                     *           ],
+                     *           "stock": [
+                     *             "Stock cannot be negative."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The database or object storage is unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "The database or object storage is unavailable."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    replaceProductGuide: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                "X-CSRF-Token"?: string;
+            };
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuideBody"];
+            };
+        };
+        responses: {
+            /** @description Product guide updated successfully. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Product guide updated successfully.",
+                     *       "data": {
+                     *         "kind": "care",
+                     *         "title": "Owner-approved care guide",
+                     *         "content_markdown": "Follow the care instructions supplied with your item.",
+                     *         "is_active": false,
+                     *         "id": "00000000-0000-4000-8000-000000000001",
+                     *         "created_at": "2026-12-17T10:00:00Z",
+                     *         "updated_at": "2026-12-17T10:00:00Z"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_GuideData_"];
+                };
+            };
+            /** @description A valid Neon bearer token is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "A valid Neon bearer token is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description An administrator role and verified identity are required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "An administrator role and verified identity are required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The catalog record was not found or is not public. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 404,
+                     *       "error": {
+                     *         "code": "GUIDE_NOT_FOUND",
+                     *         "message": "Product guide was not found."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "GUIDE_KIND_IMMUTABLE",
+                     *         "message": "A product guide's kind cannot be changed.",
+                     *         "fieldErrors": {
+                     *           "kind": [
+                     *             "Create a separate guide for a different kind."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "fieldErrors": {
+                     *           "name": [
+                     *             "Enter a product name."
+                     *           ],
+                     *           "stock": [
+                     *             "Stock cannot be negative."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The database or object storage is unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "The database or object storage is unavailable."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    reviewGoldMarket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Gold references loaded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Gold references loaded.",
+                     *       "data": {
+                     *         "gold_at": "2026-12-17T09:00:00Z",
+                     *         "fx_at": "2026-12-17T00:00:00Z",
+                     *         "expires_at": "2026-12-18T09:00:00Z",
+                     *         "choices": [
+                     *           {
+                     *             "observation_id": "76d2d3cb-766b-4f8b-8e94-149bb9049d7a",
+                     *             "karat": "18k",
+                     *             "rate": "140000.00",
+                     *             "expected_revision": "c7aabbad-e9ad-460e-8f4f-bf83042dac16"
+                     *           }
+                     *         ]
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_MarketReview_"];
+                };
+            };
+            /** @description A valid Neon bearer token is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "A valid Neon bearer token is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description An administrator role and verified identity are required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "An administrator role and verified identity are required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "MARKET_UNAVAILABLE",
+                     *         "message": "No fresh gold reference is available."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "fieldErrors": {
+                     *           "name": [
+                     *             "Enter a product name."
+                     *           ],
+                     *           "stock": [
+                     *             "Stock cannot be negative."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The database or object storage is unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "The database or object storage is unavailable."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    approveGoldMarket: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                "X-CSRF-Token"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Approval-Input"];
+            };
+        };
+        responses: {
+            /** @description Gold selling rate approved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Gold selling rate approved.",
+                     *       "data": {
+                     *         "karat": "18k",
+                     *         "rate": "140000.00",
+                     *         "basis": "selling",
+                     *         "source_label": "Gold API / ExchangeRate-API 76d2d3cb-766b-4f8b-8e94-149bb9049d7a",
+                     *         "revision": "00000000-0000-4000-8000-000000000001",
+                     *         "observed_at": "2026-12-17T09:00:00Z",
+                     *         "updated_at": "2026-12-17T09:01:00Z",
+                     *         "expires_at": "2026-12-18T09:00:00Z"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_RateData_"];
+                };
+            };
+            /** @description A valid Neon bearer token is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "A valid Neon bearer token is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description An administrator role and verified identity are required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "An administrator role and verified identity are required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "GOLD_RATE_CHANGED",
+                     *         "message": "Gold rates changed. Reload them before saving."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "fieldErrors": {
+                     *           "name": [
+                     *             "Enter a product name."
+                     *           ],
+                     *           "stock": [
+                     *             "Stock cannot be negative."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The database or object storage is unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "The database or object storage is unavailable."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    listPublicGoldPurities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Gold purities loaded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Gold purities loaded.",
+                     *       "data": [
+                     *         {
+                     *           "karat": "18k",
+                     *           "is_active": true
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_list_PurityData__"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The database or object storage is unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "The database or object storage is unavailable."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    listAdminGoldPurities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Gold purities loaded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Gold purities loaded.",
+                     *       "data": [
+                     *         {
+                     *           "karat": "14k",
+                     *           "is_active": false
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_list_PurityData__"];
+                };
+            };
+            /** @description A valid Neon bearer token is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "A valid Neon bearer token is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description An administrator role and verified identity are required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "An administrator role and verified identity are required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "fieldErrors": {
+                     *           "name": [
+                     *             "Enter a product name."
+                     *           ],
+                     *           "stock": [
+                     *             "Stock cannot be negative."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The database or object storage is unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "The database or object storage is unavailable."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    configureGoldPurity: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                "X-CSRF-Token"?: string;
+            };
+            path: {
+                /** @description Gold purity designation, 1k..24k. Only explicitly enabled purities can be offered. */
+                karat: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurityBody"];
+            };
+        };
+        responses: {
+            /** @description Gold purity saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Gold purity saved.",
+                     *       "data": {
+                     *         "karat": "14k",
+                     *         "is_active": true
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_PurityData_"];
+                };
+            };
+            /** @description A valid Neon bearer token is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "A valid Neon bearer token is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description An administrator role and verified identity are required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "An administrator role and verified identity are required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "PURITY_IN_USE",
+                     *         "message": "Unpublish or update active products before disabling this purity."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "fieldErrors": {
+                     *           "name": [
+                     *             "Enter a product name."
+                     *           ],
+                     *           "stock": [
+                     *             "Stock cannot be negative."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The database or object storage is unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "The database or object storage is unavailable."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    setVersionedGoldRate: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                "X-CSRF-Token"?: string;
+            };
+            path: {
+                /** @description Gold purity designation, 1k..24k. Only explicitly enabled purities can be offered. */
+                karat: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManualRateBody"];
+            };
+        };
+        responses: {
+            /** @description Gold rate saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Gold rate saved.",
+                     *       "data": {
+                     *         "karat": "18k",
+                     *         "rate": "140000.00",
+                     *         "basis": "selling",
+                     *         "source_label": "Owner-approved selling rate",
+                     *         "revision": "00000000-0000-4000-8000-000000000001",
+                     *         "observed_at": "2026-12-17T09:00:00Z",
+                     *         "updated_at": "2026-12-17T09:01:00Z"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_RateData_"];
+                };
+            };
+            /** @description A valid Neon bearer token is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "A valid Neon bearer token is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description An administrator role and verified identity are required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "An administrator role and verified identity are required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "GOLD_RATE_CHANGED",
+                     *         "message": "Gold rates changed. Reload them before saving."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "fieldErrors": {
+                     *           "name": [
+                     *             "Enter a product name."
+                     *           ],
+                     *           "stock": [
+                     *             "Stock cannot be negative."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The database or object storage is unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "The database or object storage is unavailable."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    listGoldRateHistory: {
+        parameters: {
+            query?: {
+                karat?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Gold rate history loaded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Gold rate history loaded.",
+                     *       "data": {
+                     *         "items": [
+                     *           {
+                     *             "id": "00000000-0000-4000-8000-000000000001",
+                     *             "karat": "18k",
+                     *             "rate": "140000.00",
+                     *             "basis": "selling",
+                     *             "source_label": "Owner-approved selling rate",
+                     *             "observed_at": "2026-12-17T09:00:00Z",
+                     *             "recorded_at": "2026-12-17T09:01:00Z",
+                     *             "action": "set"
+                     *           }
+                     *         ],
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "page_size": 24
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_RateHistoryPage_"];
+                };
+            };
+            /** @description A valid Neon bearer token is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "A valid Neon bearer token is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description An administrator role and verified identity are required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "An administrator role and verified identity are required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "fieldErrors": {
+                     *           "name": [
+                     *             "Enter a product name."
+                     *           ],
+                     *           "stock": [
+                     *             "Stock cannot be negative."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The database or object storage is unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "The database or object storage is unavailable."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    estimateGoldOrderCosts: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                "X-CSRF-Token"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CostEstimateBody"];
+            };
+        };
+        responses: {
+            /** @description Cost estimate calculated. Review actual costs before setting prices. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Cost estimate calculated. Review actual costs before setting prices.",
+                     *       "data": {
+                     *         "currency": "NGN",
+                     *         "order_costs": "550000",
+                     *         "estimated_payment_fee": "13253.02",
+                     *         "proposed_total": 662651,
+                     *         "estimated_contribution": "99397.98",
+                     *         "contribution_percent": "15.00"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_CostEstimateData_"];
+                };
+            };
+            /** @description A valid Neon bearer token is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "A valid Neon bearer token is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description An administrator role and verified identity are required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "An administrator role and verified identity are required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "fieldErrors": {
+                     *           "name": [
+                     *             "Enter a product name."
+                     *           ],
+                     *           "stock": [
+                     *             "Stock cannot be negative."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The database or object storage is unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "The database or object storage is unavailable."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     listPublicProducts: {
         parameters: {
             query?: {
@@ -7558,16 +14485,16 @@ export interface operations {
                 /** @description Inclusive maximum displayed price in NGN. Uses the API display price, including gold-rate pricing and rounding. */
                 max_price?: (number | string) | null;
                 /** @description Product must offer this karat. Does not select or change the displayed price. */
-                gold_karat?: ("18k" | "22k" | "24k") | null;
+                gold_karat?: string | null;
                 /** @description Product must offer this exact size. */
-                size?: ("one size" | "xs" | "s" | "m" | "l" | "xl" | "xxl" | "37" | "38" | "39" | "40" | "41" | "42") | null;
+                size?: ("one size" | "xs" | "s" | "m" | "l" | "xl" | "xxl") | string | null;
                 /** @description Product must offer this exact color. */
                 color?: ("gold" | "black" | "cream" | "ivory" | "white" | "brown" | "neutral" | "sage" | "blush" | "rose" | "taupe" | "lavender" | "slate") | null;
                 /** @description Supported fixed/starting-from presentation; does not enable gold-rate pricing. */
                 pricing_type?: ("fixed" | "starting_from") | null;
                 /** @description Whether pricing uses weight, manual gold rates and making charge. */
                 is_gold_karat_priced?: boolean | null;
-                /** @description True: stock minus unexpired held reservations > 0. False: <= 0. Read-only snapshot; checkout remains authoritative. */
+                /** @description True: owned stock minus live holds > 0, or supplier mode with supplier_available=true. False: unavailable under that rule. Supplier availability is not physical inventory. Checkout remains authoritative. */
                 in_stock?: boolean | null;
                 /** @description Name sorts ignore case; unavailable prices sort last. Product ID breaks ties. */
                 sort?: "newest" | "oldest" | "price_asc" | "price_desc" | "name" | "name_desc";
@@ -7704,6 +14631,27 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description The database or object storage is unavailable. */
             503: {
                 headers: {
@@ -7773,9 +14721,21 @@ export interface operations {
                      *           "18k"
                      *         ],
                      *         "is_gold_karat_priced": false,
+                     *         "product_type": "jewellery",
+                     *         "audiences": [
+                     *           "unisex"
+                     *         ],
+                     *         "short_description": "A polished gold pendant.",
+                     *         "extended_description_markdown": "## Product information\nSee the verified specifications for this piece.",
+                     *         "key_highlights": [
+                     *           "Pendant design"
+                     *         ],
+                     *         "material": "Gold",
+                     *         "related_product_ids": [],
                      *         "id": "00000000-0000-4000-8000-000000000001",
                      *         "created_at": "2026-10-30T12:00:00Z",
                      *         "updated_at": "2026-10-30T12:00:00Z",
+                     *         "sku": "0210-PD-0001",
                      *         "category": {
                      *           "name": "Gold jewellery",
                      *           "slug": "gold-jewellery"
@@ -7897,6 +14857,202 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The database or object storage is unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "The database or object storage is unavailable."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    listProductRecommendations: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Product suggestions retrieved successfully.",
+                     *       "data": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_list_ProductData__"];
+                };
+            };
+            /** @description A valid Neon bearer token is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "A valid Neon bearer token is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description An administrator role and verified identity are required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "An administrator role and verified identity are required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The catalog record was not found or is not public. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 404,
+                     *       "error": {
+                     *         "code": "NOT_FOUND",
+                     *         "message": "The catalog record was not found or is not public."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "CATALOG_CONFLICT",
+                     *         "message": "Slug, referenced record, reserved stock or active-product rate requirements conflict with this change."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "fieldErrors": {
+                     *           "name": [
+                     *             "Enter a product name."
+                     *           ],
+                     *           "stock": [
+                     *             "Stock cannot be negative."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description The database or object storage is unavailable. */
             503: {
                 headers: {
@@ -7921,10 +15077,12 @@ export interface operations {
     previewProductPrice: {
         parameters: {
             query?: {
-                karat?: ("18k" | "22k" | "24k") | null;
+                /** @description Active fixed-price variant ID for this product. */
+                variant_id?: string | null;
+                karat?: string | null;
                 gold_option_id?: string | null;
-                /** @description Whole grams per piece for the selected range; omit for exact-weight products. */
-                weight_grams?: number | null;
+                /** @description Decimal grams per piece, up to three decimal places within the saved range; omit for exact-weight products. */
+                weight_grams?: number | string | null;
             };
             header?: never;
             path: {
@@ -7944,14 +15102,28 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
+                     *       "message": "Product price calculated.",
                      *       "data": {
-                     *         "amount": 120000,
+                     *         "amount": 314438,
                      *         "currency": "NGN",
                      *         "available": true,
-                     *         "reason": null,
-                     *         "karat": null
-                     *       },
-                     *       "message": "Product price calculated."
+                     *         "karat": "18k",
+                     *         "breakdown": {
+                     *           "currency": "NGN",
+                     *           "karat": "18k",
+                     *           "weight_grams": "2.125",
+                     *           "selling_rate_per_gram": "140000.00",
+                     *           "rate_revision": "00000000-0000-4000-8000-000000000001",
+                     *           "rate_observed_at": "2026-12-17T09:00:00Z",
+                     *           "gold_amount": "297500.00",
+                     *           "making_charge": "0.00",
+                     *           "retail_fixed": "1000.00",
+                     *           "retail_per_gram_amount": "1062.50",
+                     *           "retail_percentage_amount": "14875.00",
+                     *           "rounding_adjustment": "0.50",
+                     *           "total": 314438
+                     *         }
+                     *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_PriceData_"];
@@ -8060,6 +15232,27 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description The database or object storage is unavailable. */
             503: {
                 headers: {
@@ -8105,6 +15298,7 @@ export interface operations {
                      *           "name": "Gold jewellery",
                      *           "slug": "gold-jewellery",
                      *           "category_type": "Gold",
+                     *           "sku_code": "PD",
                      *           "images": [
                      *             {
                      *               "media_id": "00000000-0000-4000-8000-000000000001",
@@ -8118,7 +15312,7 @@ export interface operations {
                      *           "updated_at": "2026-10-30T12:00:00Z"
                      *         }
                      *       ],
-                     *       "message": null
+                     *       "message": "Categories retrieved successfully."
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_list_CategoryData__"];
@@ -8221,6 +15415,27 @@ export interface operations {
                      *             "Stock cannot be negative."
                      *           ]
                      *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -8396,6 +15611,27 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description The database or object storage is unavailable. */
             503: {
                 headers: {
@@ -8435,16 +15671,16 @@ export interface operations {
                 /** @description Inclusive maximum displayed price in NGN. Uses the API display price, including gold-rate pricing and rounding. */
                 max_price?: (number | string) | null;
                 /** @description Product must offer this karat. Does not select or change the displayed price. */
-                gold_karat?: ("18k" | "22k" | "24k") | null;
+                gold_karat?: string | null;
                 /** @description Product must offer this exact size. */
-                size?: ("one size" | "xs" | "s" | "m" | "l" | "xl" | "xxl" | "37" | "38" | "39" | "40" | "41" | "42") | null;
+                size?: ("one size" | "xs" | "s" | "m" | "l" | "xl" | "xxl") | string | null;
                 /** @description Product must offer this exact color. */
                 color?: ("gold" | "black" | "cream" | "ivory" | "white" | "brown" | "neutral" | "sage" | "blush" | "rose" | "taupe" | "lavender" | "slate") | null;
                 /** @description Supported fixed/starting-from presentation; does not enable gold-rate pricing. */
                 pricing_type?: ("fixed" | "starting_from") | null;
                 /** @description Whether pricing uses weight, manual gold rates and making charge. */
                 is_gold_karat_priced?: boolean | null;
-                /** @description True: stock minus unexpired held reservations > 0. False: <= 0. Read-only snapshot; checkout remains authoritative. */
+                /** @description True: owned stock minus live holds > 0, or supplier mode with supplier_available=true. False: unavailable under that rule. Supplier availability is not physical inventory. Checkout remains authoritative. */
                 in_stock?: boolean | null;
                 /** @description Includes raw-stock ascending/descending and most recently updated; product ID breaks ties. */
                 sort?: "newest" | "oldest" | "price_asc" | "price_desc" | "name" | "name_desc" | "stock_asc" | "stock_desc" | "updated_desc";
@@ -8593,6 +15829,27 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description The database or object storage is unavailable. */
             503: {
                 headers: {
@@ -8668,7 +15925,19 @@ export interface operations {
                      *           "18k"
                      *         ],
                      *         "is_gold_karat_priced": false,
+                     *         "product_type": "jewellery",
+                     *         "audiences": [
+                     *           "unisex"
+                     *         ],
+                     *         "short_description": "A polished gold pendant.",
+                     *         "extended_description_markdown": "## Product information\nSee the verified specifications for this piece.",
+                     *         "key_highlights": [
+                     *           "Pendant design"
+                     *         ],
+                     *         "material": "Gold",
+                     *         "related_product_ids": [],
                      *         "id": "00000000-0000-4000-8000-000000000001",
+                     *         "sku": "0210-PD-0001",
                      *         "created_at": "2026-11-24T12:00:00Z",
                      *         "updated_at": "2026-11-24T12:00:00Z",
                      *         "category": {
@@ -8762,8 +16031,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
-            422: {
+            /** @description Request body exceeds 1 MiB. */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8771,18 +16040,40 @@ export interface operations {
                     /**
                      * @example {
                      *       "success": false,
-                     *       "status": 422,
+                     *       "status": 413,
                      *       "error": {
-                     *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
-                     *         "fieldErrors": {
-                     *           "name": [
-                     *             "Enter a product name."
-                     *           ],
-                     *           "stock": [
-                     *             "Stock cannot be negative."
-                     *           ]
-                     *         }
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -8859,7 +16150,19 @@ export interface operations {
                      *           "18k"
                      *         ],
                      *         "is_gold_karat_priced": false,
+                     *         "product_type": "jewellery",
+                     *         "audiences": [
+                     *           "unisex"
+                     *         ],
+                     *         "short_description": "A polished gold pendant.",
+                     *         "extended_description_markdown": "## Product information\nSee the verified specifications for this piece.",
+                     *         "key_highlights": [
+                     *           "Pendant design"
+                     *         ],
+                     *         "material": "Gold",
+                     *         "related_product_ids": [],
                      *         "id": "00000000-0000-4000-8000-000000000001",
+                     *         "sku": "0210-PD-0001",
                      *         "created_at": "2026-11-24T12:00:00Z",
                      *         "updated_at": "2026-11-24T12:00:00Z",
                      *         "category": {
@@ -8974,6 +16277,27 @@ export interface operations {
                      *             "Stock cannot be negative."
                      *           ]
                      *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -9057,7 +16381,19 @@ export interface operations {
                      *           "18k"
                      *         ],
                      *         "is_gold_karat_priced": false,
+                     *         "product_type": "jewellery",
+                     *         "audiences": [
+                     *           "unisex"
+                     *         ],
+                     *         "short_description": "A polished gold pendant.",
+                     *         "extended_description_markdown": "## Product information\nSee the verified specifications for this piece.",
+                     *         "key_highlights": [
+                     *           "Pendant design"
+                     *         ],
+                     *         "material": "Gold",
+                     *         "related_product_ids": [],
                      *         "id": "00000000-0000-4000-8000-000000000001",
+                     *         "sku": "0210-PD-0001",
                      *         "created_at": "2026-11-24T12:00:00Z",
                      *         "updated_at": "2026-11-24T12:00:00Z",
                      *         "category": {
@@ -9141,8 +16477,8 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
-            422: {
+            /** @description Request body exceeds 1 MiB. */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9150,18 +16486,40 @@ export interface operations {
                     /**
                      * @example {
                      *       "success": false,
-                     *       "status": 422,
+                     *       "status": 413,
                      *       "error": {
-                     *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
-                     *         "fieldErrors": {
-                     *           "name": [
-                     *             "Enter a product name."
-                     *           ],
-                     *           "stock": [
-                     *             "Stock cannot be negative."
-                     *           ]
-                     *         }
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -9325,6 +16683,27 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description The database or object storage is unavailable. */
             503: {
                 headers: {
@@ -9370,6 +16749,7 @@ export interface operations {
                      *           "name": "Gold jewellery",
                      *           "slug": "gold-jewellery",
                      *           "category_type": "Gold",
+                     *           "sku_code": "PD",
                      *           "images": [
                      *             {
                      *               "media_id": "00000000-0000-4000-8000-000000000001",
@@ -9383,7 +16763,7 @@ export interface operations {
                      *           "updated_at": "2026-10-30T12:00:00Z"
                      *         }
                      *       ],
-                     *       "message": null
+                     *       "message": "Categories retrieved successfully."
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_list_CategoryData__"];
@@ -9492,6 +16872,27 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description The database or object storage is unavailable. */
             503: {
                 headers: {
@@ -9530,6 +16931,7 @@ export interface operations {
                  *       "name": "Gold jewellery",
                  *       "slug": "gold-jewellery",
                  *       "category_type": "Gold",
+                 *       "sku_code": "PD",
                  *       "images": []
                  *     }
                  */
@@ -9551,6 +16953,7 @@ export interface operations {
                      *         "name": "Gold jewellery",
                      *         "slug": "gold-jewellery",
                      *         "category_type": "Gold",
+                     *         "sku_code": "PD",
                      *         "images": [
                      *           {
                      *             "media_id": "00000000-0000-4000-8000-000000000001",
@@ -9563,7 +16966,7 @@ export interface operations {
                      *         "created_at": "2026-10-30T12:00:00Z",
                      *         "updated_at": "2026-10-30T12:00:00Z"
                      *       },
-                     *       "message": null
+                     *       "message": "Category created successfully."
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_CategoryData_"];
@@ -9645,6 +17048,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Invalid fields; error.fieldErrors maps field names to messages. */
             422: {
                 headers: {
@@ -9666,6 +17088,27 @@ export interface operations {
                      *             "Stock cannot be negative."
                      *           ]
                      *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -9718,6 +17161,7 @@ export interface operations {
                      *         "name": "Gold jewellery",
                      *         "slug": "gold-jewellery",
                      *         "category_type": "Gold",
+                     *         "sku_code": "PD",
                      *         "images": [
                      *           {
                      *             "media_id": "00000000-0000-4000-8000-000000000001",
@@ -9730,7 +17174,7 @@ export interface operations {
                      *         "created_at": "2026-10-30T12:00:00Z",
                      *         "updated_at": "2026-10-30T12:00:00Z"
                      *       },
-                     *       "message": null
+                     *       "message": "Category retrieved successfully."
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_CategoryData_"];
@@ -9833,6 +17277,27 @@ export interface operations {
                      *             "Stock cannot be negative."
                      *           ]
                      *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -9879,6 +17344,7 @@ export interface operations {
                  *       "name": "Gold jewellery",
                  *       "slug": "gold-jewellery",
                  *       "category_type": "Gold",
+                 *       "sku_code": "PD",
                  *       "images": []
                  *     }
                  */
@@ -9900,6 +17366,7 @@ export interface operations {
                      *         "name": "Gold jewellery",
                      *         "slug": "gold-jewellery",
                      *         "category_type": "Gold",
+                     *         "sku_code": "PD",
                      *         "images": [
                      *           {
                      *             "media_id": "00000000-0000-4000-8000-000000000001",
@@ -9912,7 +17379,7 @@ export interface operations {
                      *         "created_at": "2026-10-30T12:00:00Z",
                      *         "updated_at": "2026-10-30T12:00:00Z"
                      *       },
-                     *       "message": null
+                     *       "message": "Category updated successfully."
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_CategoryData_"];
@@ -9981,13 +17448,22 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     /**
                      * @example {
                      *       "success": false,
-                     *       "status": 409,
+                     *       "status": 413,
                      *       "error": {
-                     *         "code": "CATALOG_CONFLICT",
-                     *         "message": "Slug, referenced record, reserved stock or active-product rate requirements conflict with this change."
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
                      *       }
                      *     }
                      */
@@ -10015,6 +17491,27 @@ export interface operations {
                      *             "Stock cannot be negative."
                      *           ]
                      *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -10062,6 +17559,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Category deleted successfully.",
+                     *       "data": {
+                     *         "deleted": true
+                     *       }
+                     *     }
+                     */
                     "application/json": components["schemas"]["ApiSuccess_Deleted_"];
                 };
             };
@@ -10162,6 +17669,27 @@ export interface operations {
                      *             "Stock cannot be negative."
                      *           ]
                      *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -10339,6 +17867,27 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description This service is temporarily unavailable. Please try again. */
             503: {
                 headers: {
@@ -10506,6 +18055,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description The request contains invalid fields. */
             422: {
                 headers: {
@@ -10524,6 +18092,27 @@ export interface operations {
                      *             "String should have at least 1 character"
                      *           ]
                      *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -10701,6 +18290,27 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description This service is temporarily unavailable. Please try again. */
             503: {
                 headers: {
@@ -10870,6 +18480,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description The request contains invalid fields. */
             422: {
                 headers: {
@@ -10888,6 +18517,27 @@ export interface operations {
                      *             "String should have at least 1 character"
                      *           ]
                      *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -11053,6 +18703,27 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description This service is temporarily unavailable. Please try again. */
             503: {
                 headers: {
@@ -11195,6 +18866,27 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description The database or object storage is unavailable. */
             503: {
                 headers: {
@@ -11324,6 +19016,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Invalid fields; error.fieldErrors maps field names to messages. */
             422: {
                 headers: {
@@ -11345,6 +19056,27 @@ export interface operations {
                      *             "Stock cannot be negative."
                      *           ]
                      *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -11391,7 +19123,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": "Supplier rates loaded.",
+                     *       "message": "Gold rates loaded.",
                      *       "data": [
                      *         {
                      *           "karat": "18k",
@@ -11501,6 +19233,27 @@ export interface operations {
                      *             "Stock cannot be negative."
                      *           ]
                      *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -11563,7 +19316,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": "Supplier rates saved.",
+                     *       "message": "Gold rates saved.",
                      *       "data": [
                      *         {
                      *           "karat": "18k",
@@ -11652,6 +19405,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Invalid fields; error.fieldErrors maps field names to messages. */
             422: {
                 headers: {
@@ -11673,6 +19445,27 @@ export interface operations {
                      *             "Stock cannot be negative."
                      *           ]
                      *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -11823,6 +19616,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description The request contains invalid fields. */
             422: {
                 headers: {
@@ -11841,6 +19653,27 @@ export interface operations {
                      *             "Input should be less than or equal to 8388608"
                      *           ]
                      *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -11921,7 +19754,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Administrator access is required. Cookie writes also require valid origin and CSRF (403 CSRF_REJECTED). */
+            /** @description Only the original uploader can complete this upload. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -11933,7 +19766,7 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "FORBIDDEN",
-                     *         "message": "Administrator access is required."
+                     *         "message": "Only the original uploader can complete this upload."
                      *       }
                      *     }
                      */
@@ -11978,7 +19811,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The request contains invalid fields. */
+            /** @description Upload a valid single image of at most 16 megapixels. Invalid identifiers return VALIDATION_ERROR. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -11989,13 +19822,34 @@ export interface operations {
                      *       "success": false,
                      *       "status": 422,
                      *       "error": {
-                     *         "code": "VALIDATION_ERROR",
-                     *         "message": "The request contains invalid fields.",
+                     *         "code": "INVALID_IMAGE",
+                     *         "message": "Upload a valid single image of at most 16 megapixels.",
                      *         "fieldErrors": {
-                     *           "size": [
-                     *             "Input should be less than or equal to 8388608"
+                     *           "file": [
+                     *             "Upload a valid single image of at most 16 megapixels."
                      *           ]
                      *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -12146,6 +20000,27 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Image storage is currently unavailable. Database failures return 503 DATABASE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -12288,6 +20163,27 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Image storage is currently unavailable. Database failures return 503 DATABASE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -12349,6 +20245,7 @@ export interface operations {
                      *         "items": [
                      *           {
                      *             "product_id": "00000000-0000-4000-8000-000000000001",
+                     *             "sku": "0210-PD-0001",
                      *             "name": "Gold pendant",
                      *             "slug": "gold-pendant",
                      *             "quantity": 1,
@@ -12446,6 +20343,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Invalid fields; see error.fieldErrors. */
             422: {
                 headers: {
@@ -12470,9 +20386,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -12481,7 +20399,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -12662,9 +20580,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -12673,7 +20593,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -12769,6 +20689,7 @@ export interface operations {
                      *         "items": [
                      *           {
                      *             "product_id": "00000000-0000-4000-8000-000000000001",
+                     *             "sku": "0210-PD-0001",
                      *             "name": "Gold pendant",
                      *             "slug": "gold-pendant",
                      *             "quantity": 1,
@@ -12877,6 +20798,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Invalid fields; see error.fieldErrors. */
             422: {
                 headers: {
@@ -12901,9 +20841,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -12912,7 +20854,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -12992,6 +20934,7 @@ export interface operations {
                      *             "items": [
                      *               {
                      *                 "product_id": "00000000-0000-4000-8000-000000000001",
+                     *                 "sku": "0210-PD-0001",
                      *                 "name": "Gold pendant",
                      *                 "slug": "gold-pendant",
                      *                 "quantity": 1,
@@ -13017,6 +20960,8 @@ export interface operations {
                      *             "id": "00000000-0000-4000-8000-000000000001",
                      *             "checkout_type": "signed_in",
                      *             "status": "awaiting_payment",
+                     *             "acceptance_status": "pending",
+                     *             "refund_required": false,
                      *             "review_reason": null,
                      *             "expires_at": "2026-11-13T12:30:00Z",
                      *             "created_at": "2026-11-13T12:00:00Z",
@@ -13144,9 +21089,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -13155,7 +21102,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -13240,6 +21187,7 @@ export interface operations {
                      *         "items": [
                      *           {
                      *             "product_id": "00000000-0000-4000-8000-000000000001",
+                     *             "sku": "0210-PD-0001",
                      *             "name": "Gold pendant",
                      *             "slug": "gold-pendant",
                      *             "quantity": 1,
@@ -13265,6 +21213,8 @@ export interface operations {
                      *         "id": "00000000-0000-4000-8000-000000000001",
                      *         "checkout_type": "signed_in",
                      *         "status": "awaiting_payment",
+                     *         "acceptance_status": "pending",
+                     *         "refund_required": false,
                      *         "review_reason": null,
                      *         "expires_at": "2026-11-13T12:30:00Z",
                      *         "created_at": "2026-11-13T12:00:00Z",
@@ -13364,6 +21314,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Invalid fields; see error.fieldErrors. */
             422: {
                 headers: {
@@ -13388,9 +21357,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -13399,7 +21370,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -13475,6 +21446,7 @@ export interface operations {
                      *         "items": [
                      *           {
                      *             "product_id": "00000000-0000-4000-8000-000000000001",
+                     *             "sku": "0210-PD-0001",
                      *             "name": "Gold pendant",
                      *             "slug": "gold-pendant",
                      *             "quantity": 1,
@@ -13500,6 +21472,8 @@ export interface operations {
                      *         "id": "00000000-0000-4000-8000-000000000001",
                      *         "checkout_type": "signed_in",
                      *         "status": "awaiting_payment",
+                     *         "acceptance_status": "pending",
+                     *         "refund_required": false,
                      *         "review_reason": null,
                      *         "expires_at": "2026-11-13T12:30:00Z",
                      *         "created_at": "2026-11-13T12:00:00Z",
@@ -13623,9 +21597,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -13634,7 +21610,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -13713,6 +21689,7 @@ export interface operations {
                      *         "items": [
                      *           {
                      *             "product_id": "00000000-0000-4000-8000-000000000001",
+                     *             "sku": "0210-PD-0001",
                      *             "name": "Gold pendant",
                      *             "slug": "gold-pendant",
                      *             "quantity": 1,
@@ -13738,6 +21715,8 @@ export interface operations {
                      *         "id": "00000000-0000-4000-8000-000000000001",
                      *         "checkout_type": "signed_in",
                      *         "status": "cancelled",
+                     *         "acceptance_status": "pending",
+                     *         "refund_required": false,
                      *         "review_reason": null,
                      *         "expires_at": "2026-11-13T12:30:00Z",
                      *         "created_at": "2026-11-13T12:00:00Z",
@@ -13843,9 +21822,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -13854,7 +21835,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -14044,9 +22025,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -14055,7 +22038,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -14124,6 +22107,7 @@ export interface operations {
                      *         "items": [
                      *           {
                      *             "product_id": "00000000-0000-4000-8000-000000000001",
+                     *             "sku": "0210-PD-0001",
                      *             "name": "Gold pendant",
                      *             "slug": "gold-pendant",
                      *             "quantity": 1,
@@ -14149,6 +22133,8 @@ export interface operations {
                      *         "id": "00000000-0000-4000-8000-000000000001",
                      *         "checkout_type": "signed_in",
                      *         "status": "awaiting_payment",
+                     *         "acceptance_status": "pending",
+                     *         "refund_required": false,
                      *         "review_reason": null,
                      *         "expires_at": "2026-11-13T12:30:00Z",
                      *         "created_at": "2026-11-13T12:00:00Z",
@@ -14272,9 +22258,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -14283,7 +22271,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -14343,6 +22331,12 @@ export interface operations {
                 q?: string | null;
                 /** @description Paid-order delivery state only. */
                 fulfilment_status?: ("unfulfilled" | "processing" | "shipped" | "delivered") | null;
+                /** @description Merchant decision, independent of payment; combine pending with status=paid for the acceptance queue. */
+                acceptance_status?: ("not_required" | "pending" | "accepted" | "declined") | null;
+                /** @description Refund queue before pagination. Use manual for unsupported transfers, review for uncertain outcomes. */
+                refund_status?: ("requested" | "submitting" | "processing" | "failed" | "confirmed" | "review" | "manual") | null;
+                /** @description Supplier progress before pagination. Use on_hold for inspection discrepancies. */
+                procurement_status?: ("pending" | "ordered" | "supplier_paid" | "in_transit" | "received" | "on_hold" | "inspected" | "packaged") | null;
                 /** @description Guest or signed-in ownership. */
                 checkout_type?: ("guest" | "signed_in") | null;
                 /** @description Inclusive Lagos creation date (YYYY-MM-DD). */
@@ -14374,6 +22368,7 @@ export interface operations {
                      *             "items": [
                      *               {
                      *                 "product_id": "00000000-0000-4000-8000-000000000001",
+                     *                 "sku": "0210-PD-0001",
                      *                 "name": "Gold pendant",
                      *                 "slug": "gold-pendant",
                      *                 "quantity": 1,
@@ -14401,6 +22396,8 @@ export interface operations {
                      *             "id": "00000000-0000-4000-8000-000000000001",
                      *             "checkout_type": "signed_in",
                      *             "status": "awaiting_payment",
+                     *             "acceptance_status": "pending",
+                     *             "refund_required": false,
                      *             "review_reason": null,
                      *             "expires_at": "2026-11-13T12:30:00Z",
                      *             "created_at": "2026-11-13T12:00:00Z",
@@ -14517,9 +22514,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -14528,7 +22527,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -14601,6 +22600,7 @@ export interface operations {
                      *         "items": [
                      *           {
                      *             "product_id": "00000000-0000-4000-8000-000000000001",
+                     *             "sku": "0210-PD-0001",
                      *             "name": "Gold pendant",
                      *             "slug": "gold-pendant",
                      *             "quantity": 1,
@@ -14628,6 +22628,8 @@ export interface operations {
                      *         "id": "00000000-0000-4000-8000-000000000001",
                      *         "checkout_type": "signed_in",
                      *         "status": "awaiting_payment",
+                     *         "acceptance_status": "pending",
+                     *         "refund_required": false,
                      *         "review_reason": null,
                      *         "expires_at": "2026-11-13T12:30:00Z",
                      *         "created_at": "2026-11-13T12:00:00Z",
@@ -14754,9 +22756,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -14765,7 +22769,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -14841,6 +22845,7 @@ export interface operations {
                      *         "items": [
                      *           {
                      *             "product_id": "00000000-0000-4000-8000-000000000001",
+                     *             "sku": "0210-PD-0001",
                      *             "name": "Gold pendant",
                      *             "slug": "gold-pendant",
                      *             "quantity": 1,
@@ -14868,6 +22873,8 @@ export interface operations {
                      *         "id": "00000000-0000-4000-8000-000000000001",
                      *         "checkout_type": "signed_in",
                      *         "status": "awaiting_payment",
+                     *         "acceptance_status": "pending",
+                     *         "refund_required": false,
                      *         "review_reason": null,
                      *         "expires_at": "2026-11-13T12:30:00Z",
                      *         "created_at": "2026-11-13T12:00:00Z",
@@ -14994,9 +23001,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -15005,7 +23014,270 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request could not be completed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Database or payment provider is unavailable or not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    decideOrderAcceptance: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                "X-CSRF-Token"?: string;
+            };
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptanceBody"];
+            };
+        };
+        responses: {
+            /** @description Decision recorded or identical decision replayed. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Order acceptance decision recorded.",
+                     *       "data": {
+                     *         "items": [
+                     *           {
+                     *             "product_id": "00000000-0000-4000-8000-000000000001",
+                     *             "sku": "0210-PD-0001",
+                     *             "name": "Gold pendant",
+                     *             "slug": "gold-pendant",
+                     *             "quantity": 1,
+                     *             "size": null,
+                     *             "color": null,
+                     *             "karat": null,
+                     *             "unit_price": "120000.00",
+                     *             "line_total": "120000.00"
+                     *           }
+                     *         ],
+                     *         "shipping": {
+                     *           "name": "Ada James",
+                     *           "phone": "+2348012345678",
+                     *           "address": "12 Example Street",
+                     *           "country": "Nigeria",
+                     *           "state": "Lagos",
+                     *           "local_area": "Ikeja"
+                     *         },
+                     *         "subtotal": "120000.00",
+                     *         "delivery": "5000.00",
+                     *         "total": "125000.00",
+                     *         "currency": "NGN",
+                     *         "id": "00000000-0000-4000-8000-000000000001",
+                     *         "checkout_type": "signed_in",
+                     *         "status": "paid",
+                     *         "acceptance_status": "accepted",
+                     *         "refund_required": false,
+                     *         "review_reason": null,
+                     *         "expires_at": "2026-11-13T12:30:00Z",
+                     *         "created_at": "2026-11-13T12:00:00Z",
+                     *         "payment_attempts": [
+                     *           {
+                     *             "id": "00000000-0000-4000-8000-000000000001",
+                     *             "status": "succeeded",
+                     *             "checkout_id": "chk_example",
+                     *             "checkout_url": "https://checkout.bachs.io/c/example",
+                     *             "expires_at": "2026-11-13T12:30:00Z"
+                     *           }
+                     *         ],
+                     *         "fulfilment_status": "unfulfilled",
+                     *         "carrier": null,
+                     *         "tracking_reference": null,
+                     *         "fulfilment_history": [],
+                     *         "customer_id": "identity_example",
+                     *         "customer_email": "ada@example.com",
+                     *         "audit": [],
+                     *         "acceptance": {
+                     *           "decision": "accepted",
+                     *           "note": "Supplier confirmed the ordered design, purity and weight.",
+                     *           "id": "00000000-0000-4000-8000-000000000001",
+                     *           "actor_id": "admin_example",
+                     *           "created_at": "2026-11-13T12:10:00Z"
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_AdminOrderData_"];
+                };
+            };
+            /** @description Valid customer authentication or same-browser guest access is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Email verification or administrator access is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Email verification or administrator access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The requested resource was not found or does not belong to this customer. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 404,
+                     *       "error": {
+                     *         "code": "ORDER_NOT_FOUND",
+                     *         "message": "The requested resource was not found or does not belong to this customer."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Payment or acceptance state prevents this decision. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Invalid fields; see error.fieldErrors. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "Invalid fields; see error.fieldErrors.",
+                     *         "fieldErrors": {
+                     *           "items.0.quantity": [
+                     *             "Quantity must be a positive whole number."
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -15202,6 +23474,27 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description The database or object storage is unavailable. */
             503: {
                 headers: {
@@ -15273,7 +23566,7 @@ export interface operations {
                      *         "received": true,
                      *         "outcome": "applied"
                      *       },
-                     *       "message": null
+                     *       "message": "Bachs event received."
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_WebhookResult_"];
@@ -15559,9 +23852,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -15570,7 +23865,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -15743,6 +24038,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Invalid fields; see error.fieldErrors. */
             422: {
                 headers: {
@@ -15767,9 +24081,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -15778,7 +24094,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -15956,9 +24272,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -15967,7 +24285,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -16137,6 +24455,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Invalid fields; see error.fieldErrors. */
             422: {
                 headers: {
@@ -16146,9 +24483,11 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -16157,7 +24496,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -16348,9 +24687,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -16359,7 +24700,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -16549,6 +24890,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Invalid payload/path; merged PATCH validation may use INVALID_ADDRESS. */
             422: {
                 headers: {
@@ -16573,9 +24933,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -16584,7 +24946,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -16767,9 +25129,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -16778,7 +25142,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -16959,6 +25323,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Invalid payload/path; merged PATCH validation may use INVALID_ADDRESS. */
             422: {
                 headers: {
@@ -16983,9 +25366,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -16994,7 +25379,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -17190,9 +25575,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -17201,7 +25588,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -17402,9 +25789,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -17413,7 +25802,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -17594,9 +25983,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -17605,7 +25996,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -17786,9 +26177,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -17797,7 +26190,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -17992,9 +26385,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -18003,7 +26398,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -18194,9 +26589,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -18205,7 +26602,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -18381,6 +26778,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Invalid review rating or comment; see inline field errors. */
             422: {
                 headers: {
@@ -18405,9 +26821,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -18416,7 +26834,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -18599,9 +27017,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -18610,7 +27030,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -18807,9 +27227,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -18818,7 +27240,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -19031,9 +27453,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -19042,7 +27466,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -19233,6 +27657,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Invalid fields; see error.fieldErrors. */
             422: {
                 headers: {
@@ -19257,9 +27700,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -19268,7 +27713,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -19461,6 +27906,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Invalid fields; see error.fieldErrors. */
             422: {
                 headers: {
@@ -19485,9 +27949,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -19496,7 +27962,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -19690,9 +28156,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -19701,7 +28169,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -19867,6 +28335,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Invalid fields; see error.fieldErrors. */
             422: {
                 headers: {
@@ -19891,9 +28378,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -19902,7 +28391,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -20081,9 +28570,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -20092,7 +28583,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -20286,9 +28777,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -20297,7 +28790,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -20463,6 +28956,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Invalid fields; see error.fieldErrors. */
             422: {
                 headers: {
@@ -20487,9 +28999,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -20498,7 +29012,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -20677,9 +29191,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -20688,7 +29204,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -20799,6 +29315,27 @@ export interface operations {
                      *       "error": {
                      *         "code": "FORBIDDEN",
                      *         "message": "Administrator access is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -20962,6 +29499,27 @@ export interface operations {
                      *             "Input should be greater than or equal to 1"
                      *           ]
                      *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
                      */
@@ -21151,9 +29709,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -21162,7 +29722,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -21248,6 +29808,7 @@ export interface operations {
                      *         "items": [
                      *           {
                      *             "product_id": "00000000-0000-4000-8000-000000000001",
+                     *             "sku": "0210-PD-0001",
                      *             "name": "Gold pendant",
                      *             "slug": "gold-pendant",
                      *             "quantity": 1,
@@ -21275,6 +29836,8 @@ export interface operations {
                      *         "id": "00000000-0000-4000-8000-000000000001",
                      *         "checkout_type": "signed_in",
                      *         "status": "paid",
+                     *         "acceptance_status": "accepted",
+                     *         "refund_required": false,
                      *         "review_reason": null,
                      *         "expires_at": "2026-11-13T12:30:00Z",
                      *         "created_at": "2026-11-13T12:00:00Z",
@@ -21365,8 +29928,17 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Quote, stock, idempotency key or order state conflicts with the request. */
+            /** @description Payment, acceptance or delivery state conflicts with this transition. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -21374,10 +29946,10 @@ export interface operations {
                     /**
                      * @example {
                      *       "success": false,
-                     *       "status": 409,
+                     *       "status": 413,
                      *       "error": {
-                     *         "code": "ORDER_CONFLICT",
-                     *         "message": "Quote, stock, idempotency key or order state conflicts with the request."
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
                      *       }
                      *     }
                      */
@@ -21408,9 +29980,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -21419,7 +29993,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -21501,12 +30075,13 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Order delivery statuses updated.",
                      *       "data": [
                      *         {
                      *           "items": [
                      *             {
                      *               "product_id": "00000000-0000-4000-8000-000000000001",
+                     *               "sku": "0210-PD-0001",
                      *               "name": "Gold pendant",
                      *               "slug": "gold-pendant",
                      *               "quantity": 1,
@@ -21534,6 +30109,8 @@ export interface operations {
                      *           "id": "00000000-0000-4000-8000-000000000001",
                      *           "checkout_type": "signed_in",
                      *           "status": "paid",
+                     *           "acceptance_status": "accepted",
+                     *           "refund_required": false,
                      *           "review_reason": null,
                      *           "expires_at": "2026-11-13T12:30:00Z",
                      *           "created_at": "2026-11-13T12:00:00Z",
@@ -21617,8 +30194,17 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Quote, stock, idempotency key or order state conflicts with the request. */
+            /** @description Payment, acceptance or delivery state conflicts with this transition. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -21626,10 +30212,10 @@ export interface operations {
                     /**
                      * @example {
                      *       "success": false,
-                     *       "status": 409,
+                     *       "status": 413,
                      *       "error": {
-                     *         "code": "ORDER_CONFLICT",
-                     *         "message": "Quote, stock, idempotency key or order state conflicts with the request."
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
                      *       }
                      *     }
                      */
@@ -21660,9 +30246,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -21671,7 +30259,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -21853,9 +30441,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -21864,7 +30454,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -22065,9 +30655,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -22076,7 +30668,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }
@@ -22138,7 +30730,16 @@ export interface operations {
         };
         requestBody: {
             content: {
-                /** @example {} */
+                /**
+                 * @example {
+                 *       "role": "admin",
+                 *       "permissions": [
+                 *         "dashboard.view",
+                 *         "orders.view",
+                 *         "orders.manage_delivery"
+                 *       ]
+                 *     }
+                 */
                 "application/json": components["schemas"]["AccessBody"];
             };
         };
@@ -22247,6 +30848,25 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
             /** @description Invalid fields; see error.fieldErrors. */
             422: {
                 headers: {
@@ -22271,9 +30891,11 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Too many requests. Please wait before trying again. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -22282,7 +30904,7 @@ export interface operations {
                      *       "success": false,
                      *       "status": 429,
                      *       "error": {
-                     *         "code": "CHECKOUT_RATE_LIMITED",
+                     *         "code": "RATE_LIMITED",
                      *         "message": "Too many requests. Please wait before trying again."
                      *       }
                      *     }

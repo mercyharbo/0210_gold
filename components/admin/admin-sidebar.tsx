@@ -5,6 +5,7 @@ import {
   FolderTree,
   Images,
   LayoutDashboard,
+  Library,
   MessageSquare,
   Package,
   Settings,
@@ -46,6 +47,11 @@ const navItems = [
     title: 'Categories',
     href: '/admin/categories',
     icon: FolderTree,
+  },
+  {
+    title: 'Product guides',
+    href: '/admin/product-guides',
+    icon: Library,
   },
   {
     title: 'Banners',

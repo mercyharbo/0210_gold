@@ -9,6 +9,7 @@ import { productKaratOptions } from '@/lib/products/product-options'
 import { ProductInput, ProductSelect } from './product-input'
 import { ProductOptions } from './product-options'
 import { ProductGoldOptions } from './product-gold-options'
+import { Switch } from '@/components/ui/switch'
 
 export function ProductPricingFields({ lockedGoldOptions = false, lockedRanges = false }: { lockedGoldOptions?: boolean; lockedRanges?: boolean }) {
   const { control, setValue, getValues, formState: { errors } } = useFormContext<ProductFormValues>()
@@ -60,6 +61,17 @@ export function ProductPricingFields({ lockedGoldOptions = false, lockedRanges =
           {!weightOptions && <ProductInput name='gold_weight_grams' label={goldPricing ? 'Gold weight (grams)' : 'Weight (grams, optional)'} />}
           {goldPricing && !weightOptions && <ProductInput name='making_charge' label='Making charge (NGN)' />}
           {weightOptions ? <ProductGoldOptions /> : <ProductOptions name='gold_karats' label='Karats' options={productKaratOptions} />}
+          {goldPricing && (
+            <>
+              <ProductInput name='retail_addition_fixed' label='Fixed retail addition (NGN)' />
+              <ProductInput name='retail_addition_per_gram' label='Retail addition per gram (NGN)' />
+              <ProductInput name='retail_addition_percent' label='Retail addition percentage (%)' />
+              <div className='flex items-center justify-between gap-3'>
+                <span className='text-sm'>Show gold price breakdown</span>
+                <Switch checked={getValues('show_gold_breakdown')} onCheckedChange={(checked) => setValue('show_gold_breakdown', checked, { shouldDirty: true })} />
+              </div>
+            </>
+          )}
           {!weightOptions && <ProductSelect name='pricing_type' label='Price presentation' placeholder='Choose price presentation' options={[
             { value: 'fixed', label: 'Exact price' },
             ...(goldPricing ? [{ value: 'starting_from', label: 'Starting from' }] : []),

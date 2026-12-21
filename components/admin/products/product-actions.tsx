@@ -2,7 +2,7 @@
 
 import { useRef } from 'react'
 import Link from 'next/link'
-import { Copy, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
+import { Copy, Eye, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import type { CatalogProduct } from '@/types/catalog'
@@ -22,7 +22,8 @@ export function ProductActions({ product, disabled, onDelete }: {
         openingDialog.current = false
       }}>
         <DropdownMenuGroup>
-          <DropdownMenuItem asChild><Link href={`/admin/products/${encodeURIComponent(product.id)}`}><Pencil />Edit</Link></DropdownMenuItem>
+          <DropdownMenuItem asChild><Link href={`/admin/products/${encodeURIComponent(product.id)}`}><Eye />View</Link></DropdownMenuItem>
+          <DropdownMenuItem asChild><Link href={`/admin/products/${encodeURIComponent(product.id)}/edit`}><Pencil />Edit</Link></DropdownMenuItem>
           <DropdownMenuItem asChild>
             <Link href={`/admin/products/new?duplicate=${encodeURIComponent(product.id)}`}>
               <Copy aria-hidden='true' />Duplicate
