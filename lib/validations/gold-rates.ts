@@ -6,4 +6,9 @@ export type GoldRatesFormValues = z.infer<typeof goldRatesFormSchema>
 export const goldRatesSchema = z.array(z.object({
   karat: z.enum(['18k', '22k', '24k']), rate: z.string().regex(/^\d+(\.\d{1,2})?$/),
   updated_at: z.iso.datetime({ offset: true }),
+  basis: z.enum(['supplier', 'selling']).default('supplier'),
+  source_label: z.string().default('manual'),
+  revision: z.string().nullable().optional(),
+  observed_at: z.string().nullable().optional(),
+  expires_at: z.string().nullable().optional(),
 }))

@@ -15,6 +15,10 @@ export const accountOrderSchema = z.object({
     quantity: z.number().int().positive(), size: nullableText, color: nullableText,
     karat: nullableText, unit_price: money, line_total: money,
     gold_option_id: z.uuid().nullable().optional(), weight_grams: z.string().regex(/^\d+(\.\d{1,3})?$/).nullable().optional(),
+    availability_mode: z.enum(['owned_stock', 'supplier']).default('owned_stock'),
+    variant_id: z.string().nullable().optional(),
+    variant_sku: z.string().nullable().optional(),
+    pricing_rate_revision: z.string().nullable().optional(),
   })),
   shipping: z.object({
     name: z.string(), phone: z.string(), address: z.string(), country: z.literal('Nigeria'),
@@ -36,6 +40,9 @@ export const accountOrderSchema = z.object({
   fulfilment_history: z.array(z.object({
     status: fulfilmentStatus, carrier: nullableText, tracking_reference: nullableText, created_at: z.string(),
   })),
+  acceptance_status: z.enum(['accepted', 'pending', 'not_required', 'declined']).default('not_required'),
+  refund_required: z.boolean().default(false),
+  refund_status: z.enum(['manual', 'processing', 'requested', 'submitting', 'failed', 'confirmed', 'review']).nullable().optional(),
 }) satisfies z.ZodType<AccountOrder>
 
 export const accountOrderPageSchema = z.object({

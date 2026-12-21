@@ -1,32 +1,80 @@
 import Link from '@/components/storefront/navigation-link'
 
+import { MarkdownContent } from '@/components/shared/markdown-content'
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
+import {
+  activeProductGuide,
+  hasProductDetails,
+  productAuthenticity,
+  productExtendedDescription,
+} from '@/lib/catalog/product-information'
 import type { CatalogProduct } from '@/types/catalog'
 
+import { ProductGuideSection } from './product-guide-section'
+import { ProductSpecifications } from './product-specifications'
+
 export function ProductInformation({ product }: { product: CatalogProduct }) {
-  const hasDetails = Boolean(product.details?.length || product.gold_weight_grams || product.note)
+  const showDetails = hasProductDetails(product)
+  const extendedDescription = productExtendedDescription(product)
+  const careGuide = activeProductGuide(product.care_guide, 'care')
+  const sizeGuide = activeProductGuide(product.size_guide, 'sizing')
+  const authenticity = productAuthenticity(product)
 
   return (
-    <Accordion type='single' collapsible defaultValue='details' className='border-y border-gray-200'>
-      {hasDetails && (
+    <Accordion
+      type='single'
+      collapsible
+      defaultValue={showDetails ? 'details' : undefined}
+      className='border-y border-gray-200'
+    >
+      {showDetails && (
         <AccordionItem value='details' className='border-gray-200'>
           <AccordionTrigger className='rounded-none py-5 text-sm'>Product details</AccordionTrigger>
-          <AccordionContent className='flex h-auto flex-col gap-3 pb-5'>
-            {!!product.details?.length && (
-              <ul className='flex list-disc flex-col gap-2 pl-4'>
-                {product.details.map((detail, index) => (
-                  <li key={`${index}-${detail}`}>{detail}</li>
-                ))}
-              </ul>
-            )}
+          <AccordionContent className='h-auto pb-5'>
+            <ProductSpecifications product={product} />
+          </AccordionContent>
+        </AccordionItem>
+      )}
 
-            {product.gold_weight_grams && <p>Gold weight: {product.gold_weight_grams} g</p>}
-            {product.note && <p className='whitespace-pre-line'>{product.note}</p>}
+      {extendedDescription && (
+        <AccordionItem value='description' className='border-gray-200'>
+          <AccordionTrigger className='rounded-none py-5 text-sm'>Description</AccordionTrigger>
+          <AccordionContent className='h-auto pb-5'>
+            <MarkdownContent content={extendedDescription} />
+          </AccordionContent>
+        </AccordionItem>
+      )}
+
+      {careGuide && (
+        <AccordionItem value='care' className='border-gray-200'>
+          <AccordionTrigger className='rounded-none py-5 text-sm'>Care instructions</AccordionTrigger>
+          <AccordionContent className='h-auto pb-5'>
+            <ProductGuideSection guide={careGuide} />
+          </AccordionContent>
+        </AccordionItem>
+      )}
+
+      {sizeGuide && (
+        <AccordionItem value='sizing' className='border-gray-200'>
+          <AccordionTrigger className='rounded-none py-5 text-sm'>Size guide</AccordionTrigger>
+          <AccordionContent className='h-auto pb-5'>
+            <ProductGuideSection guide={sizeGuide} />
+          </AccordionContent>
+        </AccordionItem>
+      )}
+
+      {authenticity && (
+        <AccordionItem value='authenticity' className='border-gray-200'>
+          <AccordionTrigger className='rounded-none py-5 text-sm'>Authenticity</AccordionTrigger>
+          <AccordionContent className='h-auto pb-5'>
+            <p className='whitespace-pre-line break-words text-sm leading-7 text-gray-700'>
+              {authenticity}
+            </p>
           </AccordionContent>
         </AccordionItem>
       )}

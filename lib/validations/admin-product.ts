@@ -80,14 +80,22 @@ export function productFormValues(product?: CatalogProduct): ProductFormValues {
     is_gold_karat_priced: product?.is_gold_karat_priced ?? false,
     uses_gold_options: product?.uses_gold_options ?? false,
     weight_setup: product?.uses_gold_options && product.gold_options?.every((row) => row.max_weight_grams == null) ? 'exact' : 'range',
-    gold_options: product?.gold_options?.map((row) => ({
-      id: row.id, karat: row.karat, weight_grams: String(row.weight_grams),
-      stock: row.stock, expected_stock: row.stock, max_weight_grams: row.max_weight_grams ?? undefined,
-    })) ?? [],
+    gold_options: product?.gold_options?.flatMap((row) => {
+      const parsedKarat = z.enum(productKaratOptions).safeParse(row.karat)
+      if (!parsedKarat.success) return []
+      return [{
+        id: row.id, karat: parsedKarat.data, weight_grams: String(row.weight_grams),
+        stock: row.stock, expected_stock: row.stock, max_weight_grams: row.max_weight_grams ?? undefined,
+      }]
+    }) ?? [],
     gold_weight_grams: product?.gold_weight_grams == null ? '' : String(product.gold_weight_grams),
     making_charge: String(product?.making_charge ?? '0'), stock: product?.stock ?? 0,
     status: product?.status ?? 'draft', label: product?.label ?? '',
-    sizes: [...(product?.sizes ?? [])], colors: [...(product?.colors ?? [])], gold_karats: [...(product?.gold_karats ?? [])],
+    sizes: (product?.sizes ?? []).filter((value): value is (typeof productSizeOptions)[number] =>
+      (productSizeOptions as readonly string[]).includes(value)),
+    colors: [...(product?.colors ?? [])],
+    gold_karats: (product?.gold_karats ?? []).filter((value): value is (typeof productKaratOptions)[number] =>
+      (productKaratOptions as readonly string[]).includes(value)),
     details: product?.details?.join('\n') ?? '', note: product?.note ?? '',
     images: product?.images.map(({ media_id, url, alt }) => ({ media_id, url, alt })) ?? [],
   }
@@ -98,6 +106,16 @@ export function productPayload(values: ProductFormValues): ProductWrite {
   const { weight_setup, ...fields } = values
   return {
     ...fields, pricing_type: values.pricing_type,
+    retail_addition_fixed: '0',
+    retail_addition_per_gram: '0',
+    retail_addition_percent: '0',
+    show_gold_breakdown: false,
+    product_type: 'other',
+    short_description: '',
+    extended_description_markdown: '',
+    availability_mode: 'owned_stock',
+    supplier_available: false,
+    variant_revision: 0,
     gold_options: values.uses_gold_options ? values.gold_options.map((row) => ({
       ...row, weight_grams: weight_setup === 'range' ? '1' : row.weight_grams,
       max_weight_grams: weight_setup === 'range' ? row.max_weight_grams : undefined,

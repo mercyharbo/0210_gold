@@ -1,5 +1,14 @@
 # Development journal
 
+## 2026-12-21 — F05 storefront product details and structured content
+
+- Regenerated `types/api-schema.d.ts` from the local FastAPI `app.openapi()` schema without touching any database, and added `CatalogGuide` alias in `types/catalog.ts`. Installed `react-markdown` (`10.1.0`) and `remark-gfm` (`4.0.1`) using `pnpm`.
+- Added minimal schema-drift alignment in `lib/validations/account-order.ts`, `lib/validations/gold-rates.ts`, and `lib/validations/admin-product.ts` so the full TypeScript check passes after regenerating the OpenAPI contract (note: `productPayload` currently supplies explicit default values for newly required `ProductBody` fields until the F03 admin product form exposes them).
+- Implemented `lib/catalog/product-information.ts` (description fallback, ordered highlight cleanup, decimal measurement formatting without rounding artifacts or trailing zeros, structured specifications, active matching-kind guide filtering), `components/shared/markdown-content.tsx` (raw HTML skipped, disallowed embedded/image elements, protocol allowlist blocking `javascript:`, `data:`, `vbscript:` and protocol-relative URLs, safe external links, scrollable GFM tables, no `h1`), `components/catalog/product-highlights.tsx`, `components/catalog/product-specifications.tsx`, and `components/catalog/product-guide-section.tsx`.
+- Updated `components/catalog/product-information.tsx` to render single-open collapsible accordions in order (Product details default-open when available, Description, Care instructions, Size guide, Authenticity, and always-visible Delivery & order support retaining `/faq` and `/contact`). Updated `components/catalog/product-detail.tsx` to use the short-description fallback and render highlights below the summary and above options without touching pricing, selection, purchasing, gallery, reviews, or consent-gated `view_item` analytics.
+- Updated `app/(index)/products/[slug]/page.tsx` metadata, Open Graph description, and Product JSON-LD description to use the plain-text `short_description` fallback with existing SKU and fixed-NGN offer rules preserved.
+- Added `scripts/test-product-information.mjs` (8 passed). Existing `scripts/test-storefront-seo.mjs` (13 passed) and `scripts/test-product-reviews.mjs` (4 passed) passed. Targeted ESLint passed on all changed/created files; full `npm run typecheck` and `npm run build` (39 static pages) passed. Owner browser/visual/keyboard checks, live API verification, and F03 admin product content editing remain pending.
+
 ## F02 and F03 merge review
 
 - Reviewed feature/gold-category-forms at 8694c6c. Reused F01 category SKU validation and connected field help and errors to the input for accessibility.
