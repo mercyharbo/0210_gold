@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { CatalogPriceLabel } from '@/components/catalog/price'
+import type { ProductPermissions } from '@/lib/products/admin-list'
 import type { CatalogProduct } from '@/types/catalog'
 import { ProductActions } from './product-actions'
 import { ProductAvailability, formatRecordedStock } from './product-availability'
@@ -12,12 +13,14 @@ import { ProductAvailability, formatRecordedStock } from './product-availability
 export function ProductsTable({
   products,
   disabled,
+  permissions,
   hasActiveFilters,
   onClearFilters,
   onDelete,
 }: {
   products: CatalogProduct[]
   disabled: boolean
+  permissions: ProductPermissions
   hasActiveFilters: boolean
   onClearFilters: () => void
   onDelete: (product: CatalogProduct, trigger: HTMLButtonElement | null) => void
@@ -53,13 +56,17 @@ export function ProductsTable({
                 ) : (
                   <>
                     <p className='font-medium text-foreground'>No products yet</p>
-                    <p className='text-sm text-gray-600'>Add your first product to get started.</p>
-                    <Button asChild size='sm' className='bg-secondary text-primary-foreground hover:bg-primary'>
-                      <Link href='/admin/products/new'>
-                        <Plus className='size-4' aria-hidden='true' />
-                        Add product
-                      </Link>
-                    </Button>
+                    {permissions.create && (
+                      <>
+                        <p className='text-sm text-gray-600'>Add your first product to get started.</p>
+                        <Button asChild size='sm' className='bg-secondary text-primary-foreground hover:bg-primary'>
+                          <Link href='/admin/products/new'>
+                            <Plus className='size-4' aria-hidden='true' />
+                            Add product
+                          </Link>
+                        </Button>
+                      </>
+                    )}
                   </>
                 )}
               </div>
@@ -112,7 +119,12 @@ export function ProductsTable({
                 {product.label ? <StatusBadge status={product.label} /> : <span className='text-gray-500'>None</span>}
               </TableCell>
               <TableCell className='px-5 text-right'>
-                <ProductActions product={product} disabled={disabled} onDelete={onDelete} />
+                <ProductActions
+                  product={product}
+                  permissions={permissions}
+                  disabled={disabled}
+                  onDelete={onDelete}
+                />
               </TableCell>
             </TableRow>
           )

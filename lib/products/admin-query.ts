@@ -8,6 +8,7 @@ export function adminProductsQuery(
   search = filters.search,
 ) {
   const ranges = validateProductRangeFilters(filters)
+  if (ranges.hasErrors) return null
   const query = new URLSearchParams({
     page: String(Math.max(1, filters.page)),
     page_size: String(ADMIN_PRODUCTS_PAGE_SIZE),

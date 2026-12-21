@@ -20,10 +20,15 @@ Routes: `/admin/products`, `/admin/products/new`, `/admin/products/{id}`. The ol
 `/{id}/edit` route redirects to the single editor. Initial reads show plain loading
 text. IDs remain opaque in the UI; FastAPI validates their contract.
 
-Core filters: product name, category slug, status, label, availability and sort.
-All search/filtering/pagination is server-side, with 24 rows per page. API advanced
-filters remain available without adding their controls here. Recorded stock is
-shown in the table; the availability filter accounts for unexpired reservations.
+The admin search parameter `q` matches any part of a product name or product SKU,
+ignoring case. For example, `?q=0210-rg&stock_max=5` searches names and codes
+among products with at most five recorded pieces. Storefront search stays name-only.
+Filtering and sorting run before counting and pagination (24 rows per page).
+Category slug, status, label, availability and sort combine with inclusive NGN
+price bounds (`min_price`, `max_price`) and recorded stock bounds (`stock_min`,
+`stock_max`). Zero is valid. Invalid ranges leave the last valid filters applied.
+Availability accounts for live reservations on owned stock and uses the merchant's
+availability flag for supplier products. Supplier products can have zero owned pieces.
 
 ## Forms and media
 

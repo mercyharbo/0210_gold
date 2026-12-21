@@ -15,6 +15,7 @@ export function useStoreAdminProductFilters() {
     sort: state.sort,
     page: state.page,
     setFilter: state.setFilter,
+    applyRanges: state.applyRanges,
     setPage: state.setPage,
     reset: state.reset,
   })))

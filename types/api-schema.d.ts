@@ -979,6 +979,9 @@ export interface paths {
          *     Example: `?exclude_category=necklaces&label=featured&sort=newest&page_size=4`.
          *     Example: `?min_price=50000&max_price=200000&gold_karat=18k&in_stock=true`.
          *
+         *     Requires products.view. For administrators, `q` also matches a partial or complete
+         *     product SKU, ignoring case. A product matching both fields appears only once.
+         *     Example: `?q=0210-rg&status=active&page=1&page_size=24`.
          *     Admin-only filters: `status`, `category_active`, `stock_min`, `stock_max`,
          *     `created_from` and `created_to`. Stock bounds use recorded quantities before
          *     reservations; bounds are inclusive. Creation bounds are inclusive ISO 8601
@@ -15656,7 +15659,7 @@ export interface operations {
     listAdminProducts: {
         parameters: {
             query?: {
-                /** @description Case-insensitive product-name substring; %, _ and backslashes are literal characters. */
+                /** @description Case-insensitive substring of the product name or product SKU. Percent signs, underscores and backslashes match literally. */
                 q?: string;
                 /** @description Exact category slug, for example gold-necklaces. */
                 category?: string | null;

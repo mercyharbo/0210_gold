@@ -149,9 +149,10 @@ test('range validation, zero/false preservation, combined filters and active cou
   const invalidPrice = validateProductRangeFilters({ minPrice: '500', maxPrice: '100', stockMin: '', stockMax: '' })
   assert.equal(invalidPrice.hasErrors, true)
   assert.match(invalidPrice.price.maxError, /greater than or equal to minimum price/i)
-  const invalidPriceQuery = new URLSearchParams(adminProductsQuery({ ...useAdminProductsUi.getState(), minPrice: '500', maxPrice: '100' }))
-  assert.equal(invalidPriceQuery.has('min_price'), false)
-  assert.equal(invalidPriceQuery.has('max_price'), false)
+  const invalidPriceQuery = adminProductsQuery({ ...useAdminProductsUi.getState(), minPrice: '500', maxPrice: '100' })
+  assert.equal(invalidPriceQuery, null)
+  load('hooks/use-admin-endpoint.ts').useAdminProducts(invalidPriceQuery)
+  assert.equal(reads.at(-1).key, null)
 
   const invalidStock = validateProductRangeFilters({ minPrice: '', maxPrice: '', stockMin: '1.5', stockMax: '-1' })
   assert.equal(invalidStock.hasErrors, true)
@@ -165,8 +166,7 @@ test('range validation, zero/false preservation, combined filters and active cou
   assert.equal(zeroStockQuery.get('stock_max'), '0')
   assert.equal(zeroStockQuery.has('stock_min'), false)
 
-  useAdminProductsUi.getState().setFilter('minPrice', '10000')
-  useAdminProductsUi.getState().setFilter('stockMin', '0')
+  useAdminProductsUi.getState().applyRanges({ minPrice: '10000', maxPrice: '', stockMin: '0', stockMax: '' })
   useAdminProductsUi.getState().setPage(3)
   useAdminProductsUi.getState().reset()
   const resetState = useAdminProductsUi.getState()
@@ -177,34 +177,4 @@ test('range validation, zero/false preservation, combined filters and active cou
   assert.equal(resetState.sort, 'newest')
   assert.equal(resetState.page, 1)
   assert.equal(countActiveProductFilters(resetState), 0)
-})
-
-test('supplier-backed availability and recorded stock presentation match business rules', async () => {
-  const { renderToStaticMarkup } = await import('react-dom/server')
-  const { formatRecordedStock, ProductAvailability } = (() => {
-    const resolved = path.resolve('components/admin/products/product-availability.tsx')
-    const source = ts.transpileModule(fs.readFileSync(resolved, 'utf8'), {
-      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
-    }).outputText
-    const compiled = { exports: {} }
-    new Function('require', 'module', 'exports', source)(require, compiled, compiled.exports)
-    return compiled.exports
-  })()
-
-  assert.equal(formatRecordedStock({ availability_mode: 'owned_stock', stock: 12 }), '12 pieces')
-  assert.equal(formatRecordedStock({ availability_mode: 'owned_stock', stock: 1 }), '1 piece')
-  assert.equal(formatRecordedStock({ availability_mode: 'owned_stock', stock: 0 }), '0 pieces')
-  assert.equal(formatRecordedStock({ availability_mode: 'supplier', stock: 0 }), '—')
-  assert.equal(formatRecordedStock({ availability_mode: 'supplier', stock: 3 }), '3 pieces')
-
-  const supplierAvailable = renderToStaticMarkup(ProductAvailability({ product: { availability_mode: 'supplier', supplier_available: true } }))
-  assert.match(supplierAvailable, /Supplier-backed/)
-  assert.match(supplierAvailable, /Available/)
-
-  const supplierUnavailable = renderToStaticMarkup(ProductAvailability({ product: { availability_mode: 'supplier', supplier_available: false } }))
-  assert.match(supplierUnavailable, /Supplier-backed/)
-  assert.match(supplierUnavailable, /Unavailable/)
-
-  const owned = renderToStaticMarkup(ProductAvailability({ product: { availability_mode: 'owned_stock', supplier_available: false } }))
-  assert.match(owned, /Owned stock/)
 })

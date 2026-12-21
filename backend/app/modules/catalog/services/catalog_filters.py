@@ -69,7 +69,11 @@ def product_query(filters: ProductFilters, *, public=True):
         query = query.where(Product.status == "active", Category.is_active.is_(True))
     if filters.q:
         escaped = filters.q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        query = query.where(Product.name.ilike(f"%{escaped}%", escape="\\"))
+        pattern = f"%{escaped}%"
+        match = Product.name.ilike(pattern, escape="\\")
+        if not public and isinstance(filters, AdminProductFilters):
+            match = or_(match, Product.sku.ilike(pattern, escape="\\"))
+        query = query.where(match)
     if filters.category:
         query = query.where(Category.slug == filters.category)
     if filters.exclude_category:

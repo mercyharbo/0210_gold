@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-21 — F05 admin listing review fixes
+
+- Admin product search now matches partial product SKUs and names with literal, case-insensitive matching. Public search still matches names only. Updated OpenAPI guidance and regenerated the frontend schema from the local app.
+- Invalid ranges remain editable without changing applied filters or counts. Done requires valid inputs and dismissal discards invalid edits. Failed reads hide retained results. Pending or failed refreshes prevent deletion, and write controls follow the current administrator's permissions.
+- Local checks passed for 47 backend catalogue tests (including isolated SQLite search cases), 13 frontend tests, targeted ESLint, TypeScript and the production build. Browser, live PostgreSQL and deployed behaviour remain unverified. No migration is required.
+
 ## 2026-12-21 — F05 admin products listing
 
 - Updated `/admin/products` on branch `feature/admin-products-listing`: replaced slug subtitle with selectable backend `sku` (fallback `SKU unavailable`), formatted recorded physical stock (`piece`/`pieces`, `—` for zero-stock supplier products), and added an `Availability` column showing `Owned stock` or `Supplier-backed` with merchant `Available`/`Unavailable` state via `components/admin/products/product-availability.tsx`. Updated the loading skeleton to 8 columns.

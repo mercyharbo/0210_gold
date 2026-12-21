@@ -5,13 +5,19 @@ import Link from 'next/link'
 import { Copy, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import type { ProductPermissions } from '@/lib/products/admin-list'
 import type { CatalogProduct } from '@/types/catalog'
 
-export function ProductActions({ product, disabled, onDelete }: {
-  product: CatalogProduct; disabled: boolean; onDelete: (product: CatalogProduct, trigger: HTMLButtonElement | null) => void
+export function ProductActions({ product, permissions, disabled, onDelete }: {
+  product: CatalogProduct
+  permissions: ProductPermissions
+  disabled: boolean
+  onDelete: (product: CatalogProduct, trigger: HTMLButtonElement | null) => void
 }) {
   const trigger = useRef<HTMLButtonElement>(null)
   const openingDialog = useRef(false)
+  if (!permissions.edit && !permissions.create && !permissions.delete) return null
+
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
@@ -22,16 +28,30 @@ export function ProductActions({ product, disabled, onDelete }: {
         openingDialog.current = false
       }}>
         <DropdownMenuGroup>
-          <DropdownMenuItem asChild><Link href={`/admin/products/${encodeURIComponent(product.id)}`}><Pencil />Edit</Link></DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href={`/admin/products/new?duplicate=${encodeURIComponent(product.id)}`}>
-              <Copy aria-hidden='true' />Duplicate
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem variant='destructive' onSelect={() => {
-            openingDialog.current = true
-            onDelete(product, trigger.current)
-          }}><Trash2 />Delete</DropdownMenuItem>
+          {permissions.edit && (
+            <DropdownMenuItem asChild>
+              <Link href={`/admin/products/${encodeURIComponent(product.id)}`}><Pencil />Edit</Link>
+            </DropdownMenuItem>
+          )}
+          {permissions.create && (
+            <DropdownMenuItem asChild>
+              <Link href={`/admin/products/new?duplicate=${encodeURIComponent(product.id)}`}>
+                <Copy aria-hidden='true' />Duplicate
+              </Link>
+            </DropdownMenuItem>
+          )}
+          {permissions.delete && (
+            <DropdownMenuItem
+              variant='destructive'
+              disabled={disabled}
+              onSelect={() => {
+                openingDialog.current = true
+                onDelete(product, trigger.current)
+              }}
+            >
+              <Trash2 />Delete
+            </DropdownMenuItem>
+          )}
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
