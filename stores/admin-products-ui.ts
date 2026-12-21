@@ -1,8 +1,19 @@
 import { create } from 'zustand'
 
 export const initialProductFilters = {
-  search: '', category: '', status: '', label: '', availability: '', sort: 'newest', page: 1,
+  search: '',
+  category: '',
+  status: '',
+  label: '',
+  availability: '',
+  minPrice: '',
+  maxPrice: '',
+  stockMin: '',
+  stockMax: '',
+  sort: 'newest',
+  page: 1,
 }
+
 export type ProductListFilters = typeof initialProductFilters
 type FilterName = Exclude<keyof ProductListFilters, 'page'>
 

@@ -13,34 +13,58 @@ import { useAdminCategories } from '@/hooks/use-admin-endpoint'
 import type { ProductListFilters } from '@/stores/admin-products-ui'
 import { useStoreAdminProductFilter, useStoreAdminProductFilters } from '@/stores/hooks/use-admin-product-filters'
 import { productLabelOptions } from '@/lib/products/product-options'
+import { countActiveProductFilters, validateProductRangeFilters } from '@/lib/validations/admin-product-filters'
+import { ProductRangeFilter } from './product-range-filter'
 
-function ProductFilterSelect({ name, label, options }: {
-  name: Exclude<keyof ProductListFilters, 'search' | 'page'>; label: string; options: { value: string; label: string }[]
+type SelectFilterName = 'category' | 'status' | 'label' | 'availability' | 'sort'
+
+function ProductFilterSelect({
+  name,
+  label,
+  options,
+  allLabel,
+  helperText,
+}: {
+  name: SelectFilterName
+  label: string
+  options: { value: string; label: string }[]
+  allLabel?: string
+  helperText?: string
 }) {
   const { value, setFilter } = useStoreAdminProductFilter(name)
 
   return (
     <Field>
       <FieldLabel htmlFor={`product-filter-${name}`}>{label}</FieldLabel>
-      <Select value={value || '__all__'} onValueChange={(selected) => setFilter(name, selected === '__all__' ? '' : selected)}>
+      <Select
+        value={value || '__all__'}
+        onValueChange={(selected) => setFilter(name as Exclude<keyof ProductListFilters, 'page'>, selected === '__all__' ? '' : selected)}
+      >
         <SelectTrigger id={`product-filter-${name}`} size='md' className='w-full rounded-md'>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
-            {name !== 'sort' && <SelectItem value='__all__'>{name === 'availability' ? 'Any stock status' : `All ${label.toLowerCase()}`}</SelectItem>}
-            {options.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
+            {name !== 'sort' && (
+              <SelectItem value='__all__'>{allLabel ?? `All ${label.toLowerCase()}`}</SelectItem>
+            )}
+            {options.map((option) => (
+              <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+            ))}
           </SelectGroup>
         </SelectContent>
       </Select>
+      {helperText && <p className='text-xs leading-5 text-gray-600'>{helperText}</p>}
     </Field>
   )
 }
 
 export function ProductFilters({ searchRef }: { searchRef: Ref<HTMLInputElement> }) {
-  const { search, category, status, label, availability, sort, setFilter, reset } = useStoreAdminProductFilters()
+  const filters = useStoreAdminProductFilters()
+  const { search, minPrice, maxPrice, stockMin, stockMax, setFilter, reset } = filters
   const categories = useAdminCategories()
-  const activeCount = [category, status, label, availability, sort !== 'newest' ? sort : ''].filter(Boolean).length
+  const activeCount = countActiveProductFilters(filters)
+  const ranges = validateProductRangeFilters(filters)
 
   function retryCategories() {
     void categories.mutate().catch(() => undefined)
@@ -54,6 +78,7 @@ export function ProductFilters({ searchRef }: { searchRef: Ref<HTMLInputElement>
           ref={searchRef}
           aria-label='Search products'
           placeholder='Search products...'
+          maxLength={100}
           value={search}
           onChange={(event) => setFilter('search', event.target.value)}
           className='h-10 rounded-md bg-background pl-9'
@@ -73,7 +98,7 @@ export function ProductFilters({ searchRef }: { searchRef: Ref<HTMLInputElement>
         >
           <SheetHeader className='gap-2 border-b border-border p-6'>
             <SheetTitle>Filter products</SheetTitle>
-            <SheetDescription>Filter and sort your catalog. Changes update the product list immediately.</SheetDescription>
+            <SheetDescription>Filter and sort your catalog. Valid changes update the product list automatically.</SheetDescription>
           </SheetHeader>
           <FieldGroup className='min-h-0 flex-1 gap-5 overflow-y-auto p-6'>
             {categories.isLoading && !categories.data ? (
@@ -83,7 +108,8 @@ export function ProductFilters({ searchRef }: { searchRef: Ref<HTMLInputElement>
             ) : (
               <ProductFilterSelect
                 name='category'
-                label='Categories'
+                label='Category'
+                allLabel='All categories'
                 options={(categories.data?.data ?? []).map((category) => ({ value: category.slug, label: category.name }))}
               />
             )}
@@ -97,27 +123,62 @@ export function ProductFilters({ searchRef }: { searchRef: Ref<HTMLInputElement>
             )}
             <ProductFilterSelect
               name='status'
-              label='Statuses'
-              options={['draft', 'active', 'archived'].map((value) => ({ value, label: value.charAt(0).toUpperCase() + value.slice(1) }))}
+              label='Publication status'
+              allLabel='All statuses'
+              options={['active', 'draft', 'archived'].map((value) => ({ value, label: value.charAt(0).toUpperCase() + value.slice(1) }))}
             />
             <ProductFilterSelect
               name='label'
-              label='Labels'
+              label='Product label'
+              allLabel='All labels'
               options={productLabelOptions.map((value) => ({ value, label: value.charAt(0).toUpperCase() + value.slice(1) }))}
+            />
+            <ProductRangeFilter
+              idPrefix='product-filter-price'
+              legend='Price range (₦)'
+              minLabel='Minimum price'
+              maxLabel='Maximum price'
+              minPlaceholder='0'
+              maxPlaceholder='No limit'
+              minValue={minPrice}
+              maxValue={maxPrice}
+              minError={ranges.price.minError}
+              maxError={ranges.price.maxError}
+              inputMode='decimal'
+              onMinChange={(value) => setFilter('minPrice', value)}
+              onMaxChange={(value) => setFilter('maxPrice', value)}
             />
             <ProductFilterSelect
               name='availability'
               label='Availability'
-              options={[{ value: 'true', label: 'In stock' }, { value: 'false', label: 'Out of stock' }]}
+              allLabel='Any availability'
+              helperText='Availability includes owned inventory and products available through a supplier.'
+              options={[{ value: 'true', label: 'Available' }, { value: 'false', label: 'Unavailable' }]}
+            />
+            <ProductRangeFilter
+              idPrefix='product-filter-stock'
+              legend='Recorded stock'
+              minLabel='Minimum stock'
+              maxLabel='Maximum stock'
+              minPlaceholder='0'
+              maxPlaceholder='No limit'
+              minValue={stockMin}
+              maxValue={stockMax}
+              minError={ranges.stock.minError}
+              maxError={ranges.stock.maxError}
+              helperText='Recorded physical quantity before active reservations. Supplier-backed products may show zero stock while available.'
+              inputMode='numeric'
+              onMinChange={(value) => setFilter('stockMin', value)}
+              onMaxChange={(value) => setFilter('stockMax', value)}
             />
             <ProductFilterSelect
               name='sort'
               label='Sort products'
               options={[
                 { value: 'newest', label: 'Newest first' }, { value: 'oldest', label: 'Oldest first' },
-                { value: 'name', label: 'Name: A to Z' }, { value: 'name_desc', label: 'Name: Z to A' },
-                { value: 'price_asc', label: 'Price: low to high' }, { value: 'price_desc', label: 'Price: high to low' },
-                { value: 'stock_asc', label: 'Stock: low to high' }, { value: 'stock_desc', label: 'Stock: high to low' },
+                { value: 'name', label: 'Name A–Z' }, { value: 'name_desc', label: 'Name Z–A' },
+                { value: 'price_asc', label: 'Price low to high' }, { value: 'price_desc', label: 'Price high to low' },
+                { value: 'stock_asc', label: 'Stock low to high' }, { value: 'stock_desc', label: 'Stock high to low' },
                 { value: 'updated_desc', label: 'Recently updated' },
               ]}
             />
