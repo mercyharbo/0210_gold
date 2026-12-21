@@ -1,5 +1,10 @@
 # Development journal
 
+## F02 and F03 merge review
+
+- Reviewed feature/gold-category-forms at 8694c6c. Reused F01 category SKU validation and connected field help and errors to the input for accessibility.
+- Seventeen focused tests, changed-file lint and the production build including TypeScript passed. Browser and deployed API verification remain pending. Shared generated API contracts still require the previously documented S12 update.
+
 ## F01 merge review
 
 - Reviewed feature/admin-categories at 5f5dc1e. Unified SKU display and search validation, reused the global tooltip provider and shared retry feedback, fixed long-name wrapping and hid cached rows after permission errors. No route, indexing or analytics changes.
@@ -10,6 +15,13 @@
 - Added the category SKU column, neutral configured-code badges, amber missing-code badges with an accessible tooltip, case-insensitive name/slug/SKU search and a matching six-column empty state and loading skeleton. Existing category actions, UUID operations and API hook remain unchanged; SKU codes are display-only.
 - The local backend OpenAPI contains `sku_code`, but regenerating the full frontend contract introduced unrelated API schemas and TypeScript failures in existing account/order/gold validators. Restored that broad generated diff and guard the response field as `unknown` at the category-list boundary rather than manually editing generated types or pulling unrelated contract fixes into this task. No backend source or endpoint changed; the local API was stopped after generation.
 - Focused ESLint, `npm run typecheck`, `npm run build` and `git diff --check` passed with the scoped change. No browser, deployed API, production data, commit or push was used. The shared generated category type remains stale until API contract generation can be integrated without unrelated drift.
+
+## 2026-12-21 — Admin category SKU create and edit
+
+- Added the optional SKU form field beside the slug. Validation trims input, uppercases ASCII lowercase letters before checking 2–4 uppercase ASCII letters, rejects malformed codes inline and submits blank values as `null`. The UI delegates code inference and shared-family rules to the backend.
+- Category duplication starts with a blank SKU code, inactive/unfeatured flags, a copied image and a distinct POST only on Save. The shared edit form locks an already-saved code, permits a permanent first assignment, sends a full PUT with clean `{media_id, alt}` image entries and surfaces immutable-code conflicts beside the field with reload guidance.
+- Kept the generated API schema untouched as directed; the S12 type refresh remains a prerequisite before merging these form writes. The request keeps Zod form validation and temporarily uses the request hook's existing default record-body type because the generated CategoryBody is stale. No backend source, endpoint or generated type was changed.
+- Eight focused category/duplication tests passed, including normalization/rejections, duplicate code reuse, saved response values, full edit payload and immutable-code draft preservation. Focused ESLint, full `npm run typecheck`, `npm run build` and `git diff --check` passed. No browser, deployed API, production data, commit or push was used.
 
 ## 2026-12-20 — B04 transactional notifications
 

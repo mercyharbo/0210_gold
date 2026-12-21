@@ -12,9 +12,8 @@ import { useToast } from '@/stores/hooks/use-toast'
 import { ApiError } from '@/lib/api/client'
 import { affectedCatalogKey } from '@/lib/catalog/cache'
 import { duplicateCategoryValues } from '@/lib/catalog/duplicate'
-import { categoryFormSchema, categoryFormValues, type CategoryFormValues } from '@/lib/validations/admin-category'
+import { categoryFormSchema, categoryFormValues, categorySkuCode, type CategoryFormValues } from '@/lib/validations/admin-category'
 import type { CatalogCategory } from '@/types/catalog'
-import type { components } from '@/types/api-schema'
 import { CategoryDetailsFields, CategoryVisibilityFields } from './category-fields'
 import { CategoryImage } from './category-image'
 
@@ -23,7 +22,13 @@ export function CategoryForm({ category, duplicateOf }: { category?: CatalogCate
   const { cache, mutate } = useSWRConfig()
   const { toast } = useToast()
   const [uploading, setUploading] = useState(false)
-  const request = useApiRequest<CatalogCategory, components['schemas']['CategoryBody']>()
+  const request = useApiRequest<CatalogCategory>()
+  const savedSkuCode = categorySkuCode(category)
+  const skuCodeHelpText = savedSkuCode
+    ? 'This SKU code is permanent. Renaming the category won’t change it. Codes may be shared by related categories.'
+    : category
+      ? 'The first SKU code assignment is permanent, including when the server recognizes the name or slug.'
+      : 'An assigned code is permanent and may be shared by related categories. Leave blank to let the server infer a code from a recognized name or slug. Without a code, you can save the category but cannot add new products yet.'
   const form = useForm<CategoryFormValues>({
     resolver: zodResolver(categoryFormSchema),
     defaultValues: duplicateOf ? duplicateCategoryValues(duplicateOf) : categoryFormValues(category),
@@ -34,8 +39,9 @@ export function CategoryForm({ category, duplicateOf }: { category?: CatalogCate
     if (uploading) return
     let saved: CatalogCategory
     try {
-      const payload: components['schemas']['CategoryBody'] = {
+      const payload = {
         ...values, description: values.description || null,
+        sku_code: values.sku_code || null,
         images: values.images.map(({ media_id, alt }) => ({ media_id, alt })),
       }
       const response = category
@@ -46,12 +52,25 @@ export function CategoryForm({ category, duplicateOf }: { category?: CatalogCate
       form.reset(categoryFormValues(saved))
       toast(response.message || 'Category saved successfully.', 'success')
     } catch (error) {
-      if (error instanceof ApiError && error.fieldErrors) {
+      if (error instanceof ApiError) {
+        const skuCodeImmutable = error.code === 'SKU_CODE_IMMUTABLE'
         let focus = true
-        for (const [name, messages] of Object.entries(error.fieldErrors)) {
-          if (!(name.split('.')[0] in values)) continue
-          form.setError(name as FieldPath<CategoryFormValues>, { message: messages.join(' ') }, { shouldFocus: focus })
-          focus = false
+        if (error.fieldErrors) {
+          for (const [name, messages] of Object.entries(error.fieldErrors)) {
+            if (!(name.split('.')[0] in values)) continue
+            const message = skuCodeImmutable && name === 'sku_code'
+              ? `${error.message} Reload the latest category before retrying.`
+              : messages.join(' ')
+            form.setError(name as FieldPath<CategoryFormValues>, { message }, { shouldFocus: focus })
+            focus = false
+          }
+        }
+        if (skuCodeImmutable && !error.fieldErrors?.sku_code) {
+          form.setError(
+            'sku_code',
+            { message: `${error.message} Reload the latest category before retrying.` },
+            { shouldFocus: true },
+          )
         }
       }
       toast(error instanceof Error ? error.message : 'Unable to save the category.', 'failure')
@@ -83,12 +102,16 @@ export function CategoryForm({ category, duplicateOf }: { category?: CatalogCate
           </div>
           {duplicateOf && (
             <p role='status' className='text-sm leading-6'>
-              Copy of {duplicateOf.name}. Review the name and slug before saving. The new category starts inactive and unfeatured, reusing its image. Products stay in their original category.
+              Copy of {duplicateOf.name}. Review the name and slug before saving. The new category starts inactive and unfeatured, with a blank SKU code. Enter a code to reuse its family or choose another; saving creates a separate category. Products stay in their original category.
             </p>
           )}
           <fieldset disabled={busy} className='grid min-w-0 items-start gap-6 lg:grid-cols-3'>
             <div className='flex min-w-0 flex-col gap-6 lg:col-span-2'>
-              <CategoryDetailsFields autoSlug={!category} />
+              <CategoryDetailsFields
+                autoSlug={!category}
+                skuCodeReadOnly={!!savedSkuCode}
+                skuCodeHelpText={skuCodeHelpText}
+              />
               <CategoryImage onBusy={setUploading} disabled={busy} />
             </div>
             <CategoryVisibilityFields />
