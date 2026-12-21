@@ -2,7 +2,7 @@
 
 import { Controller, useFormContext } from 'react-hook-form'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -11,7 +11,15 @@ import { categoryTypeOptions } from '@/lib/categories/category-options'
 import { createSlug } from '@/lib/slug'
 import type { CategoryFormValues } from '@/lib/validations/admin-category'
 
-export function CategoryDetailsFields({ autoSlug = false }: { autoSlug?: boolean }) {
+export function CategoryDetailsFields({
+  autoSlug = false,
+  skuCodeReadOnly = false,
+  skuCodeHelpText = 'An assigned code is permanent and may be shared by related categories. Leave blank to let the server infer a code from a recognized name or slug. Without a code, you can save the category but cannot add new products yet.',
+}: {
+  autoSlug?: boolean
+  skuCodeReadOnly?: boolean
+  skuCodeHelpText?: string
+}) {
   const { register, control, getValues, setValue, formState: { errors, isSubmitted } } = useFormContext<CategoryFormValues>()
   const nameField = register('name')
   return (
@@ -39,6 +47,19 @@ export function CategoryDetailsFields({ autoSlug = false }: { autoSlug?: boolean
             <FieldLabel htmlFor='slug'>URL slug</FieldLabel>
             <Input id='slug' className='h-11 rounded-md' {...register('slug')} aria-invalid={!!errors.slug} />
             <FieldError>{errors.slug?.message}</FieldError>
+          </Field>
+          <Field data-invalid={!!errors.sku_code}>
+            <FieldLabel htmlFor='sku-code'>SKU code</FieldLabel>
+            <Input
+              id='sku-code'
+              className='h-11 rounded-md'
+              placeholder='BR'
+              readOnly={skuCodeReadOnly}
+              {...register('sku_code')}
+              aria-invalid={!!errors.sku_code}
+            />
+            <FieldDescription>{skuCodeHelpText}</FieldDescription>
+            <FieldError>{errors.sku_code?.message}</FieldError>
           </Field>
           <Controller name='category_type' control={control} render={({ field }) => (
             <Field data-invalid={!!errors.category_type}>

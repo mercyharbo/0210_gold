@@ -11,7 +11,7 @@ export const copyProduct = {
   images: [{ media_id: IMAGE, url: 'https://storage.example.com/ring.webp', alt: 'Gold ring', position: 0 }],
 }
 export const copyCategory = { id: COPY_SOURCE, name: 'Gold', slug: 'gold', description: 'A collection.', category_type: 'Gold',
-  is_active: true, is_featured: true, sort_order: 2, featured_sort_order: 1, images: copyProduct.images }
+  sku_code: 'BR', is_active: true, is_featured: true, sort_order: 2, featured_sort_order: 1, images: copyProduct.images }
 
 export function catalogCopyUi() {
   const calls = [], toasts = [], defaults = [], resets = [], errors = []
@@ -22,7 +22,10 @@ export function catalogCopyUi() {
   const request = { loading: false, execute: async (...args) => {
     calls.push(args)
     if (request.failure) throw request.failure
-    return { message: 'Created successfully.', data: { ...(args[1].includes('categories') ? copyCategory : copyProduct), id: IMAGE } }
+    return {
+      message: request.message ?? 'Created successfully.',
+      data: request.response ?? { ...(args[1].includes('categories') ? copyCategory : copyProduct), id: IMAGE },
+    }
   } }
   const stubs = {
     react: { useState: (value) => [value, () => {}], useRef: (value) => ({ current: value }) },

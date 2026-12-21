@@ -30,6 +30,7 @@ export function duplicateCategoryValues(source: CatalogCategory): CategoryFormVa
     ...categoryFormValues(source),
     name: copyName(source.name, 150),
     slug: copySlug(source.slug),
+    sku_code: '',
     is_active: false,
     is_featured: false,
   }
