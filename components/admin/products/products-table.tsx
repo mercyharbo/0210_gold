@@ -23,9 +23,13 @@ export function ProductsTable({ products, disabled, onDelete }: {
     <Table className='min-w-2xl'>
       <TableHeader className='bg-gray-50'>
         <TableRow className='hover:bg-transparent'>
-          <TableHead className='h-11 px-5'>Product</TableHead><TableHead className='px-4'>SKU</TableHead>
-          <TableHead className='px-4'>Price</TableHead><TableHead className='px-4'>Availability</TableHead><TableHead className='px-4'>Stock</TableHead>
-          <TableHead className='px-4'>Status</TableHead><TableHead className='px-4'>Label</TableHead>
+          <TableHead className='h-11 px-5'>Product</TableHead>
+          <TableHead className='px-4'>SKU</TableHead>
+          <TableHead className='px-4'>Price</TableHead>
+          <TableHead className='px-4'>Availability</TableHead>
+          <TableHead className='px-4'>Stock</TableHead>
+          <TableHead className='px-4'>Status</TableHead>
+          <TableHead className='px-4'>Label</TableHead>
           <TableHead className='px-5 text-right'><span className='sr-only'>Actions</span></TableHead>
         </TableRow>
       </TableHeader>

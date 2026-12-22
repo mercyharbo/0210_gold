@@ -62,11 +62,17 @@ export function ProductGuideForm({ open, guide, onOpenChange, onSubmit, loading 
               <FieldLabel htmlFor='guide-kind'>Guide type</FieldLabel>
               <Select value={kind} disabled={!!guide} onValueChange={(value) => form.setValue('kind', value as 'care' | 'sizing')}>
                 <SelectTrigger id='guide-kind'><SelectValue /></SelectTrigger>
-                <SelectContent><SelectItem value='care'>Care</SelectItem><SelectItem value='sizing'>Sizing</SelectItem></SelectContent>
+                <SelectContent>
+                  <SelectItem value='care'>Care</SelectItem>
+                  <SelectItem value='sizing'>Sizing</SelectItem>
+                </SelectContent>
               </Select>
             </Field>
             <Tabs defaultValue='write'>
-              <TabsList><TabsTrigger value='write'>Write</TabsTrigger><TabsTrigger value='preview'>Preview</TabsTrigger></TabsList>
+              <TabsList>
+                <TabsTrigger value='write'>Write</TabsTrigger>
+                <TabsTrigger value='preview'>Preview</TabsTrigger>
+                </TabsList>
               <TabsContent value='write' className='pt-4'>
                 <Field data-invalid={!!form.formState.errors.content_markdown}>
                   <FieldLabel htmlFor='guide-content'>Content</FieldLabel>
@@ -76,7 +82,7 @@ export function ProductGuideForm({ open, guide, onOpenChange, onSubmit, loading 
               </TabsContent>
               <TabsContent value='preview' className='pt-4'><ProductGuidePreview markdown={content} /></TabsContent>
             </Tabs>
-            <Field className='flex-row items-center justify-between'>
+            <Field className='flex-row items-center justify-between w-12'>
               <FieldLabel htmlFor='guide-active'>Active</FieldLabel>
               <Switch id='guide-active' checked={isActive} onCheckedChange={(checked) => form.setValue('is_active', checked)} />
             </Field>
