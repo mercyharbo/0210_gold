@@ -117,3 +117,64 @@ test('admin hooks use encoded server-side filters, stable pagination and a null 
   hooks.useAdminProduct('opaque-id')
   assert.equal(reads.at(-1).key, '/api/admin/products/opaque-id')
 })
+
+test('range validation, zero/false preservation, combined filters and active counts work accurately', () => {
+  const { validateProductRangeFilters, countActiveProductFilters, hasActiveProductFilters } = load('lib/validations/admin-product-filters.ts')
+
+  const combined = {
+    ...useAdminProductsUi.getState(),
+    search: 'ring',
+    category: 'rings',
+    status: 'active',
+    label: 'featured',
+    availability: 'false',
+    minPrice: '0',
+    maxPrice: '500000.50',
+    stockMin: '0',
+    stockMax: '5',
+    sort: 'price_asc',
+    page: 2,
+  }
+  const params = new URLSearchParams(adminProductsQuery(combined))
+  assert.equal(params.get('min_price'), '0')
+  assert.equal(params.get('max_price'), '500000.50')
+  assert.equal(params.get('in_stock'), 'false')
+  assert.equal(params.get('stock_min'), '0')
+  assert.equal(params.get('stock_max'), '5')
+  assert.equal(params.get('sort'), 'price_asc')
+  assert.equal(params.get('page'), '2')
+  assert.equal(countActiveProductFilters(combined), 7)
+  assert.equal(hasActiveProductFilters(combined), true)
+
+  const invalidPrice = validateProductRangeFilters({ minPrice: '500', maxPrice: '100', stockMin: '', stockMax: '' })
+  assert.equal(invalidPrice.hasErrors, true)
+  assert.match(invalidPrice.price.maxError, /greater than or equal to minimum price/i)
+  const invalidPriceQuery = adminProductsQuery({ ...useAdminProductsUi.getState(), minPrice: '500', maxPrice: '100' })
+  assert.equal(invalidPriceQuery, null)
+  load('hooks/use-admin-endpoint.ts').useAdminProducts(invalidPriceQuery)
+  assert.equal(reads.at(-1).key, null)
+
+  const invalidStock = validateProductRangeFilters({ minPrice: '', maxPrice: '', stockMin: '1.5', stockMax: '-1' })
+  assert.equal(invalidStock.hasErrors, true)
+  assert.ok(invalidStock.stock.minError)
+  assert.ok(invalidStock.stock.maxError)
+
+  const reversedStock = validateProductRangeFilters({ minPrice: '', maxPrice: '', stockMin: '10', stockMax: '5' })
+  assert.match(reversedStock.stock.maxError, /greater than or equal to minimum stock/i)
+
+  const zeroStockQuery = new URLSearchParams(adminProductsQuery({ ...useAdminProductsUi.getState(), stockMax: '0' }))
+  assert.equal(zeroStockQuery.get('stock_max'), '0')
+  assert.equal(zeroStockQuery.has('stock_min'), false)
+
+  useAdminProductsUi.getState().applyRanges({ minPrice: '10000', maxPrice: '', stockMin: '0', stockMax: '' })
+  useAdminProductsUi.getState().setPage(3)
+  useAdminProductsUi.getState().reset()
+  const resetState = useAdminProductsUi.getState()
+  assert.equal(resetState.minPrice, '')
+  assert.equal(resetState.maxPrice, '')
+  assert.equal(resetState.stockMin, '')
+  assert.equal(resetState.stockMax, '')
+  assert.equal(resetState.sort, 'newest')
+  assert.equal(resetState.page, 1)
+  assert.equal(countActiveProductFilters(resetState), 0)
+})

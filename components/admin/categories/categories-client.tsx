@@ -2,11 +2,13 @@
 
 import { AdminPageHeader } from '@/components/admin/admin-page-header'
 import { ConfirmDialog } from '@/components/admin/confirm-dialog'
+import { ApiFeedback } from '@/components/ui/api-feedback'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useAdminCategories } from '@/hooks/use-admin-endpoint'
 import { useApiRequest } from '@/hooks/use-api-request'
 import { affectedCatalogKey } from '@/lib/catalog/cache'
+import { filterCategories } from '@/lib/catalog/category-search'
 import { useToast } from '@/stores/hooks/use-toast'
 import type { CatalogCategory } from '@/types/catalog'
 import { Plus, Search } from 'lucide-react'
@@ -17,7 +19,7 @@ import { CategoriesTable } from './categories-table'
 import { CategoriesLoading } from './categories-loading'
 
 export function CategoriesClient() {
-  const { data, error, isLoading } = useAdminCategories()
+  const { data, error, isLoading, isValidating, mutate: reload } = useAdminCategories()
   const { cache, mutate } = useSWRConfig()
   const { toast } = useToast()
   const request = useApiRequest()
@@ -25,22 +27,9 @@ export function CategoriesClient() {
   const [deleting, setDeleting] = useState<CatalogCategory | null>(null)
   const deleteTrigger = useRef<HTMLButtonElement | null>(null)
   const searchInput = useRef<HTMLInputElement>(null)
-  const query = search.trim().toLowerCase()
-  const rows = (data?.data ?? []).filter(
-    (category) => {
-      const skuCode: unknown = 'sku_code' in category
-        ? category.sku_code
-        : null
-
-      return (
-        !query ||
-        category.name.toLowerCase().includes(query) ||
-        category.slug.toLowerCase().includes(query) ||
-        (typeof skuCode === 'string' &&
-          skuCode.toLowerCase().includes(query))
-      )
-    },
-  )
+  const query = search.trim()
+  const restricted = error && [401, 403].includes(error.status)
+  const rows = filterCategories(data?.data ?? [], query)
 
   async function handleDeleteCategories() {
     if (!deleting || request.loading) return
@@ -77,7 +66,7 @@ export function CategoriesClient() {
   if (isLoading && !data) return <CategoriesLoading />
 
   return (
-    <section className='flex flex-col gap-6'>
+    <section className='flex min-w-0 flex-col gap-6'>
       <div className='flex flex-wrap items-start justify-between gap-4'>
         <AdminPageHeader
           title='Categories'
@@ -91,10 +80,13 @@ export function CategoriesClient() {
         </Button>
       </div>
 
-      {error && (
-        <p role='alert' className='text-sm text-red-700'>
-          {error.message}
-        </p>
+      {(error || !data) && (
+        <ApiFeedback
+          error
+          message={error?.message || 'Categories could not be loaded.'}
+          onRetry={() => void reload().catch(() => undefined)}
+          isRetrying={isValidating}
+        />
       )}
 
       <div className='flex flex-col gap-5'>
@@ -113,7 +105,7 @@ export function CategoriesClient() {
           />
         </div>
 
-        {data ? (
+        {data && !restricted && (
           <>
             <CategoriesTable
               categories={rows}
@@ -130,10 +122,6 @@ export function CategoriesClient() {
               {query ? ' matching your search' : ''}
             </p>
           </>
-        ) : (
-          <p className='p-5 text-sm'>
-            Categories could not be loaded. Please refresh to try again.
-          </p>
         )}
       </div>
 

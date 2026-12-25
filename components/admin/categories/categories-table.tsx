@@ -3,7 +3,8 @@ import Link from 'next/link'
 import { FolderOpen } from 'lucide-react'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { StatusBadge } from '@/components/ui/status-badge'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { categorySkuCode } from '@/lib/catalog/category-search'
 import type { CatalogCategory } from '@/types/catalog'
 import { CategoryActions } from './category-actions'
 
@@ -48,9 +49,7 @@ export function CategoriesTable({ categories, query, disabled, onDelete }: {
         )}
 
         {categories.map((category) => {
-          const skuCode: unknown = 'sku_code' in category
-            ? category.sku_code
-            : null
+          const skuCode = categorySkuCode(category)
 
           return (
             <TableRow key={category.id} className='hover:bg-gray-50/70'>
@@ -75,7 +74,7 @@ export function CategoriesTable({ categories, query, disabled, onDelete }: {
                   <div className='flex min-w-0 flex-col gap-1'>
                     <Link
                       href={`/admin/categories/${category.id}`}
-                      className='wrap-break font-medium hover:text-primary hover:underline'
+                      className='wrap-anywhere font-medium hover:text-primary hover:underline'
                     >
                       {category.name}
                     </Link>
@@ -86,32 +85,30 @@ export function CategoriesTable({ categories, query, disabled, onDelete }: {
                 </div>
               </TableCell>
               <TableCell className='px-4'>
-                {typeof skuCode === 'string' && skuCode ? (
+                {skuCode ? (
                   <StatusBadge
                     status={skuCode}
                     label={skuCode}
                     tone='neutral'
                   />
                 ) : (
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span
-                          tabIndex={0}
-                          className='inline-flex rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
-                        >
-                          <StatusBadge
-                            status='not-configured'
-                            label='Not configured'
-                            tone='warning'
-                          />
-                        </span>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        A SKU code is required before adding new products.
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span
+                        tabIndex={0}
+                        className='inline-flex rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+                      >
+                        <StatusBadge
+                          status='not-configured'
+                          label='Not configured'
+                          tone='warning'
+                        />
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      Set a SKU code before adding products to this category.
+                    </TooltipContent>
+                  </Tooltip>
                 )}
               </TableCell>
               <TableCell className='px-4'>

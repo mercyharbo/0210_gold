@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { CatalogCategory } from '@/types/catalog'
+import { categorySkuCode as savedCategorySkuCode } from '@/lib/catalog/category-search'
 
 const skuCodeSchema = z.string()
   .transform((value) => value.trim().replace(/[a-z]/g, (letter) => letter.toUpperCase()))
@@ -29,11 +30,7 @@ export const categoryFormSchema = z.object({
 export type CategoryFormValues = z.infer<typeof categoryFormSchema>
 
 export function categorySkuCode(category?: CatalogCategory): string | null {
-  const skuCode: unknown = category && 'sku_code' in category
-    ? category.sku_code
-    : null
-
-  return typeof skuCode === 'string' && skuCode ? skuCode : null
+  return category ? savedCategorySkuCode(category) : null
 }
 
 export function categoryFormValues(category?: CatalogCategory): CategoryFormValues {

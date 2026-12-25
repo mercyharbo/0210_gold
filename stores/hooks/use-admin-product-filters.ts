@@ -3,9 +3,21 @@ import { useAdminProductsUi, type ProductListFilters } from '@/stores/admin-prod
 
 export function useStoreAdminProductFilters() {
   return useAdminProductsUi(useShallow((state) => ({
-    search: state.search, category: state.category, status: state.status,
-    label: state.label, availability: state.availability, sort: state.sort, page: state.page,
-    setFilter: state.setFilter, setPage: state.setPage, reset: state.reset,
+    search: state.search,
+    category: state.category,
+    status: state.status,
+    label: state.label,
+    availability: state.availability,
+    minPrice: state.minPrice,
+    maxPrice: state.maxPrice,
+    stockMin: state.stockMin,
+    stockMax: state.stockMax,
+    sort: state.sort,
+    page: state.page,
+    setFilter: state.setFilter,
+    applyRanges: state.applyRanges,
+    setPage: state.setPage,
+    reset: state.reset,
   })))
 }
 

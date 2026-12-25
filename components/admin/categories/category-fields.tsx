@@ -56,10 +56,11 @@ export function CategoryDetailsFields({
               placeholder='BR'
               readOnly={skuCodeReadOnly}
               {...register('sku_code')}
+              aria-describedby='sku-code-help sku-code-error'
               aria-invalid={!!errors.sku_code}
             />
-            <FieldDescription>{skuCodeHelpText}</FieldDescription>
-            <FieldError>{errors.sku_code?.message}</FieldError>
+            <FieldDescription id='sku-code-help'>{skuCodeHelpText}</FieldDescription>
+            <FieldError id='sku-code-error'>{errors.sku_code?.message}</FieldError>
           </Field>
           <Controller name='category_type' control={control} render={({ field }) => (
             <Field data-invalid={!!errors.category_type}>

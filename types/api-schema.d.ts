@@ -979,6 +979,9 @@ export interface paths {
          *     Example: `?exclude_category=necklaces&label=featured&sort=newest&page_size=4`.
          *     Example: `?min_price=50000&max_price=200000&gold_karat=18k&in_stock=true`.
          *
+         *     Requires products.view. For administrators, `q` also matches a partial or complete
+         *     product SKU, ignoring case. A product matching both fields appears only once.
+         *     Example: `?q=0210-rg&status=active&page=1&page_size=24`.
          *     Admin-only filters: `status`, `category_active`, `stock_min`, `stock_max`,
          *     `created_from` and `created_to`. Stock bounds use recorded quantities before
          *     reservations; bounds are inclusive. Creation bounds are inclusive ISO 8601
@@ -1604,7 +1607,7 @@ export interface paths {
         put?: never;
         /**
          * Receive signed Bachs sandbox events
-         * @description Provider endpoint; no bearer token. Send directly to FastAPI. Reads untouched application/json bytes, maximum 256 KiB. Prefers V2 signatures with 300-second timestamp tolerance; supports legacy timestamp/signature headers. Validates configured merchant and sandbox environment. Payment and refund changes can queue optional customer and staff email including guest updates. Stores event IDs and body hashes; retries are idempotent. collection.succeeded requires matching checkout, gross amount/currency and charge ID. checkout.completed alone never marks these positive-value orders paid. Signed refund.created, refund.paid and refund.failed require data.refund_id, charge_id and reference (local attempt UUID). Missing identifiers return 400. Unmatched events are recorded without changing orders. Matching events retrieve Bachs evidence before updating the case. Conflicting evidence returns 409 and provider unavailability returns 503 for redelivery. Signed refund.created, refund.paid and refund.failed require data.refund_id, charge_id and reference (local attempt UUID). Missing identifiers return 400. Unmatched events are recorded without changing orders. Matching events retrieve Bachs evidence before updating the case. Conflicting evidence returns 409 and provider unavailability returns 503 for redelivery.
+         * @description Provider endpoint; no bearer token. Send directly to FastAPI. Reads untouched application/json bytes, maximum 256 KiB. Prefers V2 signatures with 300-second timestamp tolerance; supports legacy timestamp/signature headers. Validates configured merchant and sandbox environment. Payment and refund changes can queue optional customer and staff email including guest updates. Stores event IDs and body hashes; retries are idempotent. collection.succeeded requires matching checkout, gross amount/currency and charge ID. checkout.completed alone never marks these positive-value orders paid. Signed refund.created, refund.paid and refund.failed require data.refund_id, charge_id and reference (local attempt UUID). Missing identifiers return 400. Unmatched events are recorded without changing orders. Matching events retrieve Bachs evidence before updating the case. Conflicting evidence returns 409 and provider unavailability returns 503 for redelivery.
          */
         post: operations["receiveBachsWebhook"];
         delete?: never;
@@ -2122,7 +2125,7 @@ export interface paths {
          * Advance fulfilment of a paid order
          * @description Requires a verified Neon identity and database-owned admin or super_admin role. Cookie writes require trusted Origin and X-CSRF-Token, supplied automatically by useApiRequest. UUID order identifier. New orders must be accepted first (409 ORDER_NOT_ACCEPTED); pre-migration not_required orders retain their existing workflow. JSON status moves unfulfilled → processing → shipped → delivered. Shipped requires carrier (1–100 characters) and tracking_reference (1–200); other transitions must omit them. Invalid fields return 422. Returns the full updated order. Repeated identical transitions return the existing order; skipped/backward steps (INVALID_FULFILMENT_TRANSITION), changed replay tracking (TRACKING_CONFLICT) or unpaid orders (ORDER_NOT_PAID) return 409. Missing orders return 404 ORDER_NOT_FOUND. No payment, refund or inventory mutation. Locks and validates before writing; stores actor/history and creates an account notification atomically. Optional email includes guests.
          *
-         *     Required permission: orders.manage_delivery (super_admin always passes). Shipping requires packaged status on every supplier order. 409 PROCUREMENT_INCOMPLETE blocks the entire batch if any supplier order is unready. Shipping requires packaged status on every supplier order. 409 PROCUREMENT_INCOMPLETE blocks the entire batch if any supplier order is unready.
+         *     Required permission: orders.manage_delivery (super_admin always passes). Shipping requires packaged status on every supplier order. 409 PROCUREMENT_INCOMPLETE blocks the entire batch if any supplier order is unready.
          */
         post: operations["transitionOrderFulfilment"];
         delete?: never;
@@ -2144,7 +2147,7 @@ export interface paths {
          * Advance up to 100 paid orders atomically
          * @description Requires a verified Neon identity and database-owned admin or super_admin role. JSON unique order_ids plus transition status/tracking. Validates every order before updates; one missing/invalid order fails the entire batch. New orders must be accepted first (409 ORDER_NOT_ACCEPTED); pre-migration not_required orders retain their workflow. Notifies account holders on changes. Optional email includes guests. No payment confirmation or restocking through this interface.
          *
-         *     Required permission: orders.manage_delivery (super_admin always passes). Shipping requires packaged status on every supplier order. 409 PROCUREMENT_INCOMPLETE blocks the entire batch if any supplier order is unready. Shipping requires packaged status on every supplier order. 409 PROCUREMENT_INCOMPLETE blocks the entire batch if any supplier order is unready.
+         *     Required permission: orders.manage_delivery (super_admin always passes). Shipping requires packaged status on every supplier order. 409 PROCUREMENT_INCOMPLETE blocks the entire batch if any supplier order is unready.
          */
         post: operations["bulkTransitionOrderFulfilment"];
         delete?: never;
@@ -15656,7 +15659,7 @@ export interface operations {
     listAdminProducts: {
         parameters: {
             query?: {
-                /** @description Case-insensitive product-name substring; %, _ and backslashes are literal characters. */
+                /** @description Case-insensitive substring of the product name or product SKU. Percent signs, underscores and backslashes match literally. */
                 q?: string;
                 /** @description Exact category slug, for example gold-necklaces. */
                 category?: string | null;

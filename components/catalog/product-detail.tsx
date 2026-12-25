@@ -11,6 +11,7 @@ import type { CatalogProduct } from '@/types/catalog'
 
 import { CatalogPriceLabel } from './price'
 import { ProductGallery } from './product-gallery'
+import { ProductHighlights } from './product-highlights'
 import { ProductInformation } from './product-information'
 import { ProductReviews } from './product-reviews'
 import { ProductOptions } from './product-options'
@@ -18,6 +19,7 @@ import { ProductPurchaseControls } from './product-purchase-controls'
 import { useStoreAnalytics } from '@/stores/hooks/use-store-analytics'
 import { trackEcommerce } from '@/lib/analytics/events'
 import { catalogAnalyticsItem } from '@/lib/analytics/items'
+import { productSummary } from '@/lib/catalog/product-information'
 import { validRangeWeight } from '@/lib/catalog/weight-selection'
 
 export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
@@ -35,6 +37,7 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
   const selectedOption = productId === product.id ? goldOptionId : null
   const maximum = product.gold_options?.find((row) => row.id === selectedOption)?.max_weight_grams
   const validWeight = maximum == null || validRangeWeight(weight, maximum)
+  const summary = productSummary(product)
   const { data, error, isValidating, mutate } = useCatalogPrice(
     product.slug, selectedKarat, selectedOption, maximum != null && validWeight ? Number(weight) : null, validWeight,
   )
@@ -103,9 +106,11 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
               isRetrying={isValidating}
             />
 
-            {product.description && (
-              <p className='whitespace-pre-line text-sm leading-7'>{product.description}</p>
+            {summary && (
+              <p className='whitespace-pre-line break-words text-sm leading-7'>{summary}</p>
             )}
+
+            <ProductHighlights highlights={product.key_highlights} />
           </div>
 
           <div className='flex min-w-0 flex-col gap-3'>

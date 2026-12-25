@@ -7,9 +7,10 @@ import { StatusBadge } from '@/components/ui/status-badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { CatalogGuide } from '@/types/catalog'
 
-export function ProductGuidesTable({ guides, disabled, onEdit, onView, onToggle }: {
+export function ProductGuidesTable({ guides, disabled, canEdit, onEdit, onView, onToggle }: {
   guides: CatalogGuide[]
   disabled: boolean
+  canEdit: boolean
   onEdit: (guide: CatalogGuide) => void
   onView: (guide: CatalogGuide) => void
   onToggle: (guide: CatalogGuide) => void
@@ -31,11 +32,15 @@ export function ProductGuidesTable({ guides, disabled, onEdit, onView, onToggle 
               <DropdownMenu modal={false}>
                 <DropdownMenuTrigger asChild><Button variant='ghost' size='icon-sm' disabled={disabled} aria-label={`Actions for ${guide.title}`}><MoreHorizontal className='size-4' /></Button></DropdownMenuTrigger>
                 <DropdownMenuContent align='end'>
-                  <DropdownMenuItem onSelect={() => onView(guide)}><Eye />View</DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => onEdit(guide)}><Pencil />Edit</DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => onToggle(guide)}>
-                    {guide.is_active ? <PowerOff /> : <Power />}{guide.is_active ? 'Deactivate' : 'Activate'}
-                  </DropdownMenuItem>
+                  <DropdownMenuItem disabled={disabled} onSelect={() => onView(guide)}><Eye />View</DropdownMenuItem>
+                   {canEdit && !disabled && (
+                    <>
+                      <DropdownMenuItem onSelect={() => onEdit(guide)}><Pencil />Edit</DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => onToggle(guide)}>
+                        {guide.is_active ? <PowerOff /> : <Power />}{guide.is_active ? 'Deactivate' : 'Activate'}
+                      </DropdownMenuItem>
+                    </>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </TableCell>

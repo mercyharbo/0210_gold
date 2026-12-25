@@ -16,6 +16,8 @@ export function ProductPricingFields({ lockedGoldOptions = false, lockedRanges =
   const goldPricing = useWatch({ control, name: 'is_gold_karat_priced' })
   const weightOptions = useWatch({ control, name: 'uses_gold_options' })
   const weightSetup = useWatch({ control, name: 'weight_setup' })
+  const variants = useWatch({ control, name: 'variants' })
+  const showBreakdown = useWatch({ control, name: 'show_gold_breakdown' })
   const calculationMethod = !goldPricing ? 'fixed' : !weightOptions ? 'gold' : weightSetup === 'range' ? 'gold_options' : 'gold_exact'
   return (
     <Card className='gap-5 rounded-lg border border-border shadow-none ring-0'>
@@ -35,6 +37,10 @@ export function ProductPricingFields({ lockedGoldOptions = false, lockedRanges =
                 if (value === 'fixed') {
                   setValue('pricing_type', 'fixed', { shouldDirty: true })
                   setValue('making_charge', '0', { shouldDirty: true })
+                  setValue('retail_addition_fixed', '0', { shouldDirty: true })
+                  setValue('retail_addition_per_gram', '0', { shouldDirty: true })
+                  setValue('retail_addition_percent', '0', { shouldDirty: true })
+                  setValue('show_gold_breakdown', false, { shouldDirty: true })
                   setValue('gold_karats', [], { shouldDirty: true })
                   setValue('gold_weight_grams', '', { shouldDirty: true })
                   if (goldPricing) {
@@ -47,7 +53,7 @@ export function ProductPricingFields({ lockedGoldOptions = false, lockedRanges =
                 <SelectContent>
                   <SelectGroup>
                     <SelectItem value='fixed' disabled={lockedGoldOptions}>Configured price</SelectItem>
-                    <SelectItem value='gold_options'>Gold by carat and weight range</SelectItem>
+                    <SelectItem value='gold_options' disabled={!!variants?.length}>Gold by carat and weight range</SelectItem>
                     {weightOptions && weightSetup === 'exact' && !lockedRanges && <SelectItem value='gold_exact'>Existing exact-weight options</SelectItem>}
                     {goldPricing && !weightOptions && <SelectItem value='gold'>Legacy fixed gold weight</SelectItem>}
                   </SelectGroup>
@@ -57,25 +63,26 @@ export function ProductPricingFields({ lockedGoldOptions = false, lockedRanges =
               {lockedGoldOptions && <p className='text-xs'>Save this product as a draft first to switch to a configured price. Pending order holds must clear before changing the method.</p>}
             </Field>
           )} />
-          {!goldPricing && <ProductInput name='price' label='Price (NGN)' />}
+          {!goldPricing && !variants?.length && <ProductInput name='price' label='Price (NGN)' />}
           {!weightOptions && <ProductInput name='gold_weight_grams' label={goldPricing ? 'Gold weight (grams)' : 'Weight (grams, optional)'} />}
           {goldPricing && !weightOptions && <ProductInput name='making_charge' label='Making charge (NGN)' />}
-          {weightOptions ? <ProductGoldOptions /> : <ProductOptions name='gold_karats' label='Karats' options={productKaratOptions} />}
+          {weightOptions ? <ProductGoldOptions /> : !variants?.length && <ProductOptions name='gold_karats' label='Karats' options={productKaratOptions} />}
           {goldPricing && (
             <>
               <ProductInput name='retail_addition_fixed' label='Fixed retail addition (NGN)' />
               <ProductInput name='retail_addition_per_gram' label='Retail addition per gram (NGN)' />
               <ProductInput name='retail_addition_percent' label='Retail addition percentage (%)' />
               <div className='flex items-center justify-between gap-3'>
-                <span className='text-sm'>Show gold price breakdown</span>
-                <Switch checked={getValues('show_gold_breakdown')} onCheckedChange={(checked) => setValue('show_gold_breakdown', checked, { shouldDirty: true })} />
+                <FieldLabel htmlFor='show-gold-breakdown'>Show gold price breakdown</FieldLabel>
+                <Switch id='show-gold-breakdown' checked={showBreakdown} onCheckedChange={(checked) => setValue('show_gold_breakdown', checked, { shouldDirty: true })} />
               </div>
             </>
           )}
-          {!weightOptions && <ProductSelect name='pricing_type' label='Price presentation' placeholder='Choose price presentation' options={[
+          {!weightOptions && !variants?.length && <ProductSelect name='pricing_type' label='Price presentation' placeholder='Choose price presentation' options={[
             { value: 'fixed', label: 'Exact price' },
             ...(goldPricing ? [{ value: 'starting_from', label: 'Starting from' }] : []),
           ]} />}
+          {!!variants?.length && <p className='text-xs'>Price and presentation are calculated from variant prices.</p>}
           {weightOptions && <p className='text-xs'>Price presentation is calculated automatically from the available weights.</p>}
           {goldPricing && <p className='text-xs'>Prices use shared supplier rates. {weightOptions ? 'Weight × the selected carat rate, with no additional charge.' : 'Legacy weight × carat rate + existing making charge.'} Configure rates in Settings before publishing.</p>}
         </FieldGroup>

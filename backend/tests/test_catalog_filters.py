@@ -88,6 +88,8 @@ def test_openapi_exposes_public_and_admin_filter_contracts():
     schema = app.openapi()
     public = schema["paths"]["/v1/catalog/products"]["get"]
     admin = schema["paths"]["/v1/admin/products"]["get"]
+    assert "SKU" in next(p for p in admin["parameters"] if p["name"] == "q")["description"]
+    assert "SKU" not in next(p for p in public["parameters"] if p["name"] == "q")["description"]
     public_names = {param["name"] for param in public["parameters"]}
     admin_names = {param["name"] for param in admin["parameters"]}
     assert {"label", "min_price", "max_price", "gold_karat", "in_stock", "exclude_category"} <= public_names

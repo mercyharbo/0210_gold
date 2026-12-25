@@ -1,10 +1,52 @@
 # Development journal
 
+## 2026-12-26 — Admin product management integration review
+
+- Reconciled the product-management branch with main, preserving SKU search/ranges, recorded physical stock, permission-aware product actions and stale-result protection. The original branch's product detail/edit routes, reusable care/sizing guides and configured variants remain intact. Guide filters and selected dialog IDs are UI-only Zustand state and reset on account changes; SWR owns reads. Mutations use the shared request layer, server feedback and separate refresh handling.
+- Added accessible variant controls and inline validation aligned with FastAPI, gallery reference validation, reusable safe Markdown rendering, loading routes and read-only permissions. Split the handwritten product validation schema from payload/default helpers. Aligned the role-management permission catalogue with existing server keys; no role grants were changed.
+- Reused main's generated API contract and regenerated it from the local FastAPI OpenAPI schema; the resulting file matched exactly. Added focused tests for product menus, guide permission/state/pending behavior and variant validation; repaired outdated regression harnesses and expectations without bypassing checks.
+- Local verification: 319 non-browser frontend tests (including five new management regression tests), 42 focused backend contract/content/filter tests, TypeScript, changed-file ESLint, Git diff checks and the production build against an isolated empty catalog fixture with indexing/analytics disabled. The first build without a configured backend failed prerendering the collection page; the fixture-backed rerun passed. No user browser, deployed API/database, actual payments, production environment or external service mutation was used for verification. Admin routes inherit private robots metadata; visual/keyboard checks and deployed end-to-end behavior remain pending.
+
+
 ## 2026-12-21 — Admin product management frontend
 
 - Added the Product guides administration page with care/sizing filtering, pagination, create/edit sheets, activation/deactivation, view preview and safe markdown rendering. Added Product guides navigation and permission-aware page access.
 - Updated the products table for SKU copy actions, backend display prices, owned/supplier availability and product actions that separate view and edit routes. Added the read-only product details view and enabled the existing edit route. Extended the shared product form for new content fields, highlights, specifications, guides, supplier/owned sourcing, retail additions and independent variants.
 - Regenerated frontend OpenAPI types from the local backend and updated affected Zod contracts for the new order and gold-rate fields. The frontend implementation remains dependent on existing backend contracts. Focused ESLint found no errors, TypeScript and the production build pass. No hosted database, production payment, browser visual check or external mutation was used.
+
+
+## 2026-12-21 — F05 admin listing review fixes
+
+- Admin product search now matches partial product SKUs and names with literal, case-insensitive matching. Public search still matches names only. Updated OpenAPI guidance and regenerated the frontend schema from the local app.
+- Invalid ranges remain editable without changing applied filters or counts. Done requires valid inputs and dismissal discards invalid edits. Failed reads hide retained results. Pending or failed refreshes prevent deletion, and write controls follow the current administrator's permissions.
+- Local checks passed for 47 backend catalogue tests (including isolated SQLite search cases), 13 frontend tests, targeted ESLint, TypeScript and the production build. Browser, live PostgreSQL and deployed behaviour remain unverified. No migration is required.
+
+## 2026-12-21 — F05 admin products listing
+
+- Updated `/admin/products` on branch `feature/admin-products-listing`: replaced slug subtitle with selectable backend `sku` (fallback `SKU unavailable`), formatted recorded physical stock (`piece`/`pieces`, `—` for zero-stock supplier products), and added an `Availability` column showing `Owned stock` or `Supplier-backed` with merchant `Available`/`Unavailable` state via `components/admin/products/product-availability.tsx`. Updated the loading skeleton to 8 columns.
+- Added `lib/validations/admin-product-filters.ts` (decimal price and integer stock validation, range checks, active filter counts), extended `stores/admin-products-ui.ts` and `stores/hooks/use-admin-product-filters.ts` with `minPrice`, `maxPrice`, `stockMin`, `stockMax`, and updated `lib/products/admin-query.ts` to submit `min_price`, `max_price`, `stock_min`, `stock_max` while preserving `0` and `false` and omitting invalid/empty bounds.
+- Extended `components/admin/products/product-filters.tsx` with `Price range (₦)` and `Recorded stock` via reusable `components/admin/products/product-range-filter.tsx`, updated availability filter labels (`Any availability`, `Available`, `Unavailable`) with helper text, kept search `maxLength={100}` and placeholder `Search products...`, and added instant empty-value bypass for debounced reset in `components/admin/products/products-client.tsx`. Added refreshing indicator, disabled actions while refreshing, and separate unfiltered/filtered empty states.
+- **Backend dependency noted:** `backend/app/modules/catalog/services/catalog_filters.py` only searches `Product.name` on `q`; SKU search remains blocked pending backend approval to match `Product.sku` as well.
+- Extended `scripts/test-admin-products.mjs` (9 passed). Targeted ESLint, `npm run typecheck`, `AGENTS.md` file-length/utility checks, and `npm run build` passed. Owner browser/visual/keyboard checks remain pending.
+
+## 2026-12-21 — F05 storefront product details and structured content
+
+- Regenerated `types/api-schema.d.ts` from the local FastAPI `app.openapi()` schema without touching any database, and added `CatalogGuide` alias in `types/catalog.ts`. Installed `react-markdown` (`10.1.0`) and `remark-gfm` (`4.0.1`) using `pnpm`.
+- Added minimal schema-drift alignment in `lib/validations/account-order.ts`, `lib/validations/gold-rates.ts`, and `lib/validations/admin-product.ts` so the full TypeScript check passes after regenerating the OpenAPI contract (note: `productPayload` currently supplies explicit default values for newly required `ProductBody` fields until the F03 admin product form exposes them).
+- Implemented `lib/catalog/product-information.ts` (description fallback, ordered highlight cleanup, decimal measurement formatting without rounding artifacts or trailing zeros, structured specifications, active matching-kind guide filtering), `components/shared/markdown-content.tsx` (raw HTML skipped, disallowed embedded/image elements, protocol allowlist blocking `javascript:`, `data:`, `vbscript:` and protocol-relative URLs, safe external links, scrollable GFM tables, no `h1`), `components/catalog/product-highlights.tsx`, `components/catalog/product-specifications.tsx`, and `components/catalog/product-guide-section.tsx`.
+- Updated `components/catalog/product-information.tsx` to render single-open collapsible accordions in order (Product details default-open when available, Description, Care instructions, Size guide, Authenticity, and always-visible Delivery & order support retaining `/faq` and `/contact`). Updated `components/catalog/product-detail.tsx` to use the short-description fallback and render highlights below the summary and above options without touching pricing, selection, purchasing, gallery, reviews, or consent-gated `view_item` analytics.
+- Updated `app/(index)/products/[slug]/page.tsx` metadata, Open Graph description, and Product JSON-LD description to use the plain-text `short_description` fallback with existing SKU and fixed-NGN offer rules preserved.
+- Added `scripts/test-product-information.mjs` (8 passed). Existing `scripts/test-storefront-seo.mjs` (13 passed) and `scripts/test-product-reviews.mjs` (4 passed) passed. Targeted ESLint passed on all changed/created files; full `npm run typecheck` and `npm run build` (39 static pages) passed. Owner browser/visual/keyboard checks, live API verification, and F03 admin product content editing remain pending.
+
+## F02 and F03 merge review
+
+- Reviewed feature/gold-category-forms at 8694c6c. Reused F01 category SKU validation and connected field help and errors to the input for accessibility.
+- Seventeen focused tests, changed-file lint and the production build including TypeScript passed. Browser and deployed API verification remain pending. Shared generated API contracts still require the previously documented S12 update.
+
+## F01 merge review
+
+- Reviewed feature/admin-categories at 5f5dc1e. Unified SKU display and search validation, reused the global tooltip provider and shared retry feedback, fixed long-name wrapping and hid cached rows after permission errors. No route, indexing or analytics changes.
+- Verified 21 focused tests, changed-file ESLint, TypeScript and the production build. Browser, keyboard and deployed API checks remain unverified. A trial full API regeneration reproduced 12 unrelated type errors. Restored the checked-in contract and documented S12 coordination in [F02 and F03](junior-category-skus.md).
 
 ## 2026-12-20 — Admin category SKU visibility
 

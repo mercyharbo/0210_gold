@@ -15,13 +15,14 @@ export function ProductSettingsFields() {
   const { control, setValue } = useFormContext<ProductFormValues>()
   const weightOptions = useWatch({ control, name: 'uses_gold_options' })
   const availabilityMode = useWatch({ control, name: 'availability_mode' })
+  const variants = useWatch({ control, name: 'variants' })
   const supplierAvailable = useWatch({ control, name: 'supplier_available' })
   return (
     <Card className='gap-5 rounded-lg border border-border shadow-none ring-0'>
       <CardHeader className='border-b border-border pb-4'><CardTitle><h2 className='font-sans text-base font-semibold'>Inventory and visibility</h2></CardTitle></CardHeader>
       <CardContent>
         <FieldGroup className='gap-5'>
-          {weightOptions ? <p className='text-sm'>Manage stock on each confirmed weight option in Pricing.</p> : <ProductInput name='stock' label='Stock shared across all options' />}
+          {weightOptions ? <p className='text-sm'>Manage stock on each confirmed weight option in Pricing.</p> : variants?.length ? <p className='text-sm'>Stock is calculated from independent variant counts.</p> : <ProductInput name='stock' label='Stock shared across all options' />}
           <Field>
             <FieldLabel htmlFor='availability-mode'>Sourcing method</FieldLabel>
             <Select value={availabilityMode} onValueChange={(value) => setValue('availability_mode', value as 'owned_stock' | 'supplier')}>

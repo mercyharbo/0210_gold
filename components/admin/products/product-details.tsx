@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { Copy, Package, Pencil } from 'lucide-react'
+import { Package, Pencil } from 'lucide-react'
 import { AdminPageHeader } from '@/components/admin/admin-page-header'
 import { ApiFeedback } from '@/components/ui/api-feedback'
 import { Button } from '@/components/ui/button'
@@ -12,6 +12,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useAdminAccess, useAdminProduct } from '@/hooks/use-admin-endpoint'
 import type { CatalogProduct } from '@/types/catalog'
 import { CatalogPriceLabel } from '@/components/catalog/price'
+import { CopySku } from './copy-sku'
+import { ProductAvailability, formatRecordedStock } from './product-availability'
+import { productPermissions } from '@/lib/products/admin-list'
+import { MarkdownContent } from '@/components/shared/markdown-content'
 import { ProductDetailsLoading } from './product-details-loading'
 
 function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
@@ -27,20 +31,16 @@ export function ProductDetails({ id }: { id: string }) {
   const product = useAdminProduct(id)
   const access = useAdminAccess()
   const data = product.data?.data
-  const canEdit = access.data?.data?.role === 'super_admin' || access.data?.data?.permissions.includes('products.edit') === true
-
-  async function copySku(sku: string) {
-    await navigator.clipboard.writeText(sku)
-  }
+  const canEdit = productPermissions(access.error || access.isValidating || product.isValidating ? undefined : access.data?.data).edit
 
   if (product.isLoading && !data) return <ProductDetailsLoading />
-  if (product.error) return <ApiFeedback error message={product.error.message} onRetry={() => void product.mutate()} isRetrying={product.isValidating} />
-  if (!data) return <ApiFeedback message='Product information is unavailable.' onRetry={() => void product.mutate()} isRetrying={product.isValidating} />
+  if (product.error) return <ApiFeedback error message={product.error.message} onRetry={() => void product.mutate().catch(() => undefined)} isRetrying={product.isValidating} />
+  if (!data) return <ApiFeedback message='Product information is unavailable.' onRetry={() => void product.mutate().catch(() => undefined)} isRetrying={product.isValidating} />
 
-  return <ProductDetailsView product={data} canEdit={canEdit} copySku={(sku) => void copySku(sku)} />
+  return <ProductDetailsView product={data} canEdit={canEdit} />
 }
 
-function ProductDetailsView({ product, canEdit, copySku }: { product: CatalogProduct; canEdit: boolean; copySku: (sku: string) => void }) {
+function ProductDetailsView({ product, canEdit }: { product: CatalogProduct; canEdit: boolean }) {
   return (
     <section className='flex min-w-0 flex-col gap-6'>
       <div className='flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6'>
@@ -60,7 +60,7 @@ function ProductDetailsView({ product, canEdit, copySku }: { product: CatalogPro
           <CardHeader className='border-b border-border'><CardTitle>Summary</CardTitle></CardHeader>
           <CardContent className='p-5'>
             <DetailRow label='Status' value={<StatusBadge status={product.status} />} />
-            <DetailRow label='SKU' value={product.sku ? <button type='button' className='inline-flex items-center gap-2' onClick={() => copySku(product.sku!)}><span className='break-all'>{product.sku}</span><Copy className='size-3.5' /></button> : 'Not assigned'} />
+            <DetailRow label='SKU' value={product.sku ? <span className='inline-flex items-center gap-2'><span className='select-all break-all'>{product.sku}</span><CopySku sku={product.sku} /></span> : 'Not assigned'} />
             <DetailRow label='Category' value={product.category?.name} />
             <DetailRow label='Product type' value={product.product_type} />
             <DetailRow label='Slug' value={product.slug} />
@@ -74,10 +74,8 @@ function ProductDetailsView({ product, canEdit, copySku }: { product: CatalogPro
           <CardContent className='p-5'>
             <DetailRow label='Pricing' value={<CatalogPriceLabel price={product.display_price} starting={product.pricing_type === 'starting_from'} />} />
             <DetailRow label='Configured price' value={<Money value={product.price} />} />
-            <DetailRow label='Sourcing' value={product.availability_mode === 'supplier' ? 'Supplier' : 'Owned stock'} />
-            {product.availability_mode === 'supplier'
-              ? <DetailRow label='Availability' value={product.supplier_available ? 'Available' : 'Unavailable'} />
-              : <DetailRow label='Stock' value={String(product.stock)} />}
+            <DetailRow label='Availability' value={<ProductAvailability product={product} />} />
+            <DetailRow label='Recorded stock' value={formatRecordedStock(product)} />
           </CardContent>
         </Card>
         <Card className='gap-0 rounded-lg shadow-none'>
@@ -85,7 +83,7 @@ function ProductDetailsView({ product, canEdit, copySku }: { product: CatalogPro
           <CardContent className='flex flex-col gap-4 p-5 text-sm'>
             {product.short_description && <p>{product.short_description}</p>}
             {product.description && <p className='whitespace-pre-wrap'>{product.description}</p>}
-            {product.extended_description_markdown && <pre className='whitespace-pre-wrap rounded-md bg-gray-50 p-4'>{product.extended_description_markdown}</pre>}
+            {product.extended_description_markdown && <MarkdownContent content={product.extended_description_markdown} />}
             {!product.short_description && !product.description && !product.extended_description_markdown && <p className='text-gray-500'>No descriptions added.</p>}
           </CardContent>
         </Card>
