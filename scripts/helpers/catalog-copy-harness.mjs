@@ -45,6 +45,7 @@ export function catalogCopyUi() {
     './category-editor-loading': { CategoryEditorLoading: 'CategoryLoading' },
     './product-general-fields': { ProductGeneralFields: 'General' }, './product-pricing-fields': { ProductPricingFields: 'Pricing' },
     './product-settings-fields': { ProductSettingsFields: 'Settings', ProductOptionalFields: 'Optional' },
+    './product-content-fields': { ProductContentFields: 'ContentFields' }, './product-variants': { ProductVariants: 'Variants' },
     './product-images': { ProductImages: 'Images' }, './category-image': { CategoryImage: 'CategoryImage' },
     './category-fields': { CategoryDetailsFields: 'CategoryDetails', CategoryVisibilityFields: 'Visibility' },
   }

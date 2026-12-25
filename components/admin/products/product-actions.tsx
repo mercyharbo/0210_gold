@@ -2,7 +2,7 @@
 
 import { useRef } from 'react'
 import Link from 'next/link'
-import { Copy, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
+import { Copy, Eye, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import type { ProductPermissions } from '@/lib/products/admin-list'
@@ -16,7 +16,8 @@ export function ProductActions({ product, permissions, disabled, onDelete }: {
 }) {
   const trigger = useRef<HTMLButtonElement>(null)
   const openingDialog = useRef(false)
-  if (!permissions.edit && !permissions.create && !permissions.delete) return null
+
+  if (disabled) return null
 
   return (
     <DropdownMenu modal={false}>
@@ -28,9 +29,12 @@ export function ProductActions({ product, permissions, disabled, onDelete }: {
         openingDialog.current = false
       }}>
         <DropdownMenuGroup>
+          <DropdownMenuItem asChild>
+            <Link href={`/admin/products/${encodeURIComponent(product.id)}`}><Eye />View</Link>
+          </DropdownMenuItem>
           {permissions.edit && (
             <DropdownMenuItem asChild>
-              <Link href={`/admin/products/${encodeURIComponent(product.id)}`}><Pencil />Edit</Link>
+              <Link href={`/admin/products/${encodeURIComponent(product.id)}/edit`}><Pencil />Edit</Link>
             </DropdownMenuItem>
           )}
           {permissions.create && (

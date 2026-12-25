@@ -107,11 +107,12 @@ test('navigation and direct routes follow the current grants across account chan
   h.access.data.data = admin
   const items = () => findAll(AdminSidebar(), (node) => node.type === 'SidebarMenuButton' && node.props.tooltip)
     .map((node) => node.props.tooltip)
-  assert.deepEqual(items(), ['Products', 'Settings', 'View Store'])
+  assert.deepEqual(items(), ['Products', 'Product guides', 'Settings', 'View Store'])
   assert.equal(canOpenAdminPage(admin, '/admin/products/example/edit'), false)
   assert.equal(canOpenAdminPage(admin, '/admin/products/new'), false)
   assert.equal(canOpenAdminPage(admin, '/admin/user-roles'), false)
   assert.equal(canOpenAdminPage(admin, '/admin/products/example'), true)
+  assert.equal(canOpenAdminPage(admin, '/admin/product-guides'), true)
   h.access.error = { status: 403 }
   assert.equal(items().includes('Products'), false)
   assert.equal(canOpenAdminPage({ ...admin, role: 'customer' }, '/admin/products'), false)

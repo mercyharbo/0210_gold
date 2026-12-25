@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import type { ProductFormValues } from '@/lib/validations/admin-product'
 
 export function ProductOptions({ name, label, options }: {
-  name: 'sizes' | 'colors' | 'gold_karats'; label: string; options: readonly string[]
+  name: 'sizes' | 'colors' | 'gold_karats' | 'audiences'; label: string; options: readonly string[] | readonly { value: string; label: string }[]
 }) {
   const { control, formState: { errors } } = useFormContext<ProductFormValues>()
   return <Controller name={name} control={control} render={({ field }) => {
@@ -25,14 +25,18 @@ export function ProductOptions({ name, label, options }: {
           </PopoverTrigger>
           <PopoverContent className='max-h-72 w-64 overflow-y-auto' align='start'>
             <div role='group' aria-label={label} className='flex flex-col gap-3'>
-              {options.map((value) => (
+              {options.map((option) => {
+                const value = typeof option === 'string' ? option : option.value
+                const labelText = typeof option === 'string' ? option : option.label
+                return (
                 <label key={value} className='flex items-center gap-3 text-sm'>
                   <Checkbox checked={selected.includes(value)} onCheckedChange={(checked) => {
                     field.onChange(checked === true ? [...selected, value] : selected.filter((item) => item !== value))
                   }} />
-                  {value}
+                  {labelText}
                 </label>
-              ))}
+                )
+              })}
             </div>
           </PopoverContent>
         </Popover>

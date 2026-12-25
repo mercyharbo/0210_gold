@@ -18,6 +18,8 @@ import { ProductGeneralFields } from './product-general-fields'
 import { ProductPricingFields } from './product-pricing-fields'
 import { ProductSettingsFields, ProductOptionalFields } from './product-settings-fields'
 import { ProductImages } from './product-images'
+import { ProductContentFields } from './product-content-fields'
+import { ProductVariants } from './product-variants'
 
 export function ProductForm({ product, duplicateOf, categories }: { product?: CatalogProduct; duplicateOf?: CatalogProduct; categories: CatalogCategory[] }) {
   const router = useRouter()
@@ -110,6 +112,8 @@ export function ProductForm({ product, duplicateOf, categories }: { product?: Ca
             <div className='flex min-w-0 flex-col gap-6 lg:col-span-2'>
               <ProductGeneralFields categories={categories} autoSlug={!product} />
               <ProductImages disabled={busy} onBusy={setUploading} />
+              <ProductContentFields />
+              <ProductVariants />
               <ProductOptionalFields />
             </div>
             <div className='flex min-w-0 flex-col gap-6'>

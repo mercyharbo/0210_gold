@@ -7,6 +7,7 @@ import { StatusBadge } from '@/components/ui/status-badge'
 import { CatalogPriceLabel } from '@/components/catalog/price'
 import type { ProductPermissions } from '@/lib/products/admin-list'
 import type { CatalogProduct } from '@/types/catalog'
+import { CopySku } from './copy-sku'
 import { ProductActions } from './product-actions'
 import { ProductAvailability, formatRecordedStock } from './product-availability'
 
@@ -105,6 +106,7 @@ export function ProductsTable({
                     <span className={sku ? 'select-all break-all font-mono text-xs text-gray-600' : 'text-xs text-gray-500'}>
                       {sku || 'SKU unavailable'}
                     </span>
+                    {sku && <CopySku sku={sku} disabled={disabled} />}
                   </div>
                 </div>
               </TableCell>

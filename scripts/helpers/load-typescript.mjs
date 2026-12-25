@@ -23,7 +23,10 @@ export function sourceLoader(stubs = {}) {
         const file = name.slice(2)
         return load(fs.existsSync(file + '.ts') ? file + '.ts' : file + '.tsx')
       }
-      if (name.startsWith('.')) return load(path.resolve(path.dirname(resolved), `${name}.ts`))
+      if (name.startsWith('.')) {
+        const file = path.resolve(path.dirname(resolved), name)
+        return load(fs.existsSync(file + '.ts') ? file + '.ts' : file + '.tsx')
+      }
       return require(name)
     }
 

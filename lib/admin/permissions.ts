@@ -17,6 +17,12 @@ const catalogActions = (module: 'products' | 'categories' | 'hero_banners') => [
 export const permissionGroups: PermissionGroup[] = [
   { module: 'dashboard', label: 'Dashboard', actions: [{ key: 'dashboard.view', label: 'View' }] },
   { module: 'products', label: 'Products', actions: [...catalogActions('products')] },
+  { module: 'inventory', label: 'Inventory', actions: [
+    { key: 'inventory.view', label: 'View' },
+    { key: 'inventory.record_sales', label: 'Record sales' },
+    { key: 'inventory.adjust', label: 'Adjust' },
+    { key: 'inventory.reports', label: 'Reports' },
+  ] },
   { module: 'categories', label: 'Categories', actions: [...catalogActions('categories')] },
   { module: 'hero_banners', label: 'Hero banners', actions: [...catalogActions('hero_banners')] },
   {
@@ -26,6 +32,8 @@ export const permissionGroups: PermissionGroup[] = [
       { key: 'orders.view', label: 'View' },
       { key: 'orders.manage_delivery', label: 'Manage delivery' },
       { key: 'orders.reconcile_payments', label: 'Reconcile payments' },
+      { key: 'orders.manage_refunds', label: 'Manage refunds' },
+      { key: 'orders.manage_procurement', label: 'Manage procurement' },
     ],
   },
   {

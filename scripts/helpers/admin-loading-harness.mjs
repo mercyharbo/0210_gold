@@ -2,14 +2,16 @@ import { sourceLoader } from './load-typescript.mjs'
 
 export function filterUi() {
   let retries = 0
-  const initial = { search: '', category: '', status: '', label: '', availability: '', sort: 'newest', page: 1 }
+  const initial = { search: '', category: '', status: '', label: '', availability: '', minPrice: '', maxPrice: '', stockMin: '', stockMax: '', sort: 'newest', page: 1 }
   const state = {
     ...initial,
     setFilter: (name, value) => { state[name] = value; state.page = 1 },
+    applyRanges: (ranges) => { Object.assign(state, ranges, { page: 1 }); return true },
     reset: () => Object.assign(state, initial),
   }
   const categories = { data: { data: [{ name: 'Necklaces', slug: 'necklaces' }] }, mutate: async () => { retries++ } }
   const stubs = {
+    react: { useState: (value) => [value, () => {}] },
     '@/hooks/use-admin-endpoint': { useAdminCategories: () => categories },
     '@/stores/hooks/use-admin-product-filters': {
       useStoreAdminProductFilters: () => state,
@@ -33,10 +35,10 @@ export function adminReadUi() {
     'next/link': { default: 'Link' }, swr: { useSWRConfig: () => ({}) },
     '@/hooks/use-admin-endpoint': {
       useAdminCategories: () => categories, useAdminProduct: () => product, useAdminCategory: () => category,
-      useAdminProducts: () => product,
+      useAdminProducts: () => product, useAdminAccess: () => ({data: {data: {role: 'super_admin', permissions: []}}}),
     },
     '@/stores/hooks/use-admin-product-filters': {
-      useStoreAdminProductFilters: () => ({ search: '', category: '', status: '', label: '', availability: '', sort: 'newest', page: 1 }),
+      useStoreAdminProductFilters: () => ({ search: '', category: '', status: '', label: '', availability: '', minPrice: '', maxPrice: '', stockMin: '', stockMax: '', sort: 'newest', page: 1 }),
     },
     '@/hooks/use-api-request': { useApiRequest: () => ({}) },
     '@/hooks/use-debounced-value': { useDebouncedValue: (value) => value },
