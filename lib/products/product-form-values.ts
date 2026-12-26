@@ -35,7 +35,7 @@ export function productFormValues(product?: CatalogProduct): ProductFormValues {
       image_ids: [...(row.image_ids ?? [])],
     })),
     weight_setup: product?.uses_gold_options && product.gold_options?.every((row) => row.max_weight_grams == null) ? 'exact' : 'range',
-    gold_options: product?.gold_options?.filter((row) => GOLD_KARAT_PATTERN.test(row.karat)).map((row) => ({
+    gold_options: product?.gold_options?.map((row) => ({
       id: row.id,
       karat: row.karat,
       weight_grams: String(row.weight_grams),

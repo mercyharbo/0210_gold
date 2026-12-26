@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation'
 import { FormProvider, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useSWRConfig } from 'swr'
-import { Button } from '@/components/ui/button'
+import { ProductSaveActions, ProductReload } from './product-edit-controls'
+import { editVersion, editProblem, editPayload } from '@/lib/products/product-edit'
 import { AdminPageHeader } from '@/components/admin/admin-page-header'
 import { useApiRequest } from '@/hooks/use-api-request'
 import { useToast } from '@/stores/hooks/use-toast'
@@ -29,7 +30,11 @@ export function ProductForm({
   product,
   duplicateOf,
   categories,
+  readLatest,
+  onReload,
 }: {
+  readLatest?: () => Promise<CatalogProduct>
+  onReload?: () => void
   product?: CatalogProduct
   duplicateOf?: CatalogProduct
   categories: CatalogCategory[]
@@ -37,9 +42,11 @@ export function ProductForm({
   const router = useRouter()
   const { cache, mutate } = useSWRConfig()
   const { toast } = useToast()
-  const initialStock = useRef(product?.stock)
+  const [version] = useState(editVersion(product))
+  const [conflict, setConflict] = useState('')
+  const stale = product && version !== editVersion(product)
+  const warning = conflict || (stale ? 'This product has changed since you opened it.' : '')
   const saving = useRef(false)
-  const editingVariants = Boolean(product?.variant_revision || product?.variants?.length)
   const [uploading, setUploading] = useState(false)
   const { execute, loading } = useApiRequest<CatalogProduct, ProductWrite>()
   const form = useForm<ProductFormValues>({
@@ -55,18 +62,24 @@ export function ProductForm({
 
   async function handleUpdateProduct(values: ProductFormValues) {
     if (!product) throw new Error('Product unavailable.')
-    const payload = productPayload(values)
-    if (!product.uses_gold_options && !values.uses_gold_options && !editingVariants) {
-      payload.expected_stock = initialStock.current
+    if (readLatest && editVersion(await readLatest()) !== version) {
+      setConflict('The product changed while you were editing. Your draft has been kept.')
+      throw new Error('Reload and review the latest product before saving.')
     }
+    const payload = editPayload(product, values)
     return execute('put', `/admin/products/${encodeURIComponent(product.id)}`, payload)
   }
 
   async function saveProduct(values: ProductFormValues) {
-    if (uploading || saving.current) return
-    if (editingVariants && (!values.uses_variants || (values.status === 'active' && product?.status !== 'active'))) {
-      form.setError('status', { message: 'Keep saved variants and leave unpublished selections in draft.' })
-      return
+    if (uploading || saving.current || warning) return
+    if (product) {
+      const issue = editProblem(product, values)
+      if (issue) {
+        const field = values.uses_variants ? 'variants' : values.uses_gold_options ? 'gold_options' : 'status'
+        form.setError(field, { message: issue }, { shouldFocus: true })
+        toast(issue, 'failure')
+        return
+      }
     }
     const category = categories.find((item) => item.id === values.category_id)
     if (!product && !category?.sku_code?.trim()) {
@@ -92,8 +105,8 @@ export function ProductForm({
       saving.current = false
       if (error instanceof ApiError) {
         applyProductErrors(form, values, error)
-        if ((error.code === 'STOCK_CHANGED' || error.code === 'VARIANTS_CHANGED') && product) {
-          void mutate(`/api/admin/products/${encodeURIComponent(product.id)}`).catch(() => undefined)
+        if (product && ['STOCK_CHANGED', 'VARIANTS_CHANGED', 'GOLD_OPTION_CONFLICT', 'VARIANT_IN_USE'].includes(error.code)) {
+          setConflict(error.message)
         }
       }
       toast(error instanceof Error ? error.message : 'Unable to save the product.', 'failure')
@@ -108,7 +121,7 @@ export function ProductForm({
     } catch {
       toast('Product saved, but refreshing failed. Refresh the list.', 'warning')
     }
-    router.push('/admin/products')
+    router.push(destination)
     router.refresh()
   }
 
@@ -118,15 +131,16 @@ export function ProductForm({
     })(event)
   }
 
+  const destination = product ? `/admin/products/${encodeURIComponent(product.id)}` : '/admin/products'
   const actionButtons = (
-    <div className='flex shrink-0 gap-3'>
-      <Button type='button' variant='outline' disabled={busy} onClick={() => router.push('/admin/products')} className='h-11 flex-1 rounded-md px-5 sm:flex-none'>
-        Cancel
-      </Button>
-      <Button type='submit' disabled={busy || !categories.length} aria-busy={busy} className='h-11 flex-1 rounded-md bg-secondary px-5 text-primary-foreground hover:bg-primary sm:flex-none'>
-        {uploading ? 'Uploading...' : busy ? 'Saving...' : 'Save product'}
-      </Button>
-    </div>
+    <ProductSaveActions
+      editing={Boolean(product)}
+      dirty={form.formState.isDirty}
+      busy={busy}
+      uploading={uploading}
+      disabled={!categories.length || Boolean(warning)}
+      onCancel={() => router.push(destination)}
+    />
   )
 
   return (
@@ -141,6 +155,9 @@ export function ProductForm({
             {actionButtons}
           </div>
 
+          {warning && readLatest && onReload && (
+            <ProductReload message={warning} readLatest={readLatest} onReload={onReload} busy={busy} />
+          )}
           {duplicateOf && (
             <p role='status' className='text-sm leading-6'>
               Copy of {duplicateOf.name}. Review the name and slug before saving. This draft starts with zero stock and reuses existing images. The original product is unchanged.
@@ -158,7 +175,7 @@ export function ProductForm({
               <ProductGeneralFields categories={categories} autoSlug={!product} savedSku={product?.sku} />
               <ProductImages disabled={busy} onBusy={setUploading} />
               <ProductContentFields />
-              <ProductPricingFields savedVariants={editingVariants} lockedGoldOptions={Boolean(product?.uses_gold_options && product.status !== 'draft')} />
+              <ProductPricingFields product={product} />
               <ProductGuidesCard />
               <ProductAuthenticity />
               <ProductRelatedSelector currentProductId={product?.id} />

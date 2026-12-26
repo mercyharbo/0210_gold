@@ -11,14 +11,33 @@ UI is preserved; its dropzone and slug helper are shared without changing behavi
 - `stores/admin-products-ui.ts`: only filters and pagination. No server records,
   credentials or request state; logout calls its explicit reset. Search waits 300ms.
 - `components/admin/products/product-form.tsx`: `handleCreateProduct` and
-  `handleUpdateProduct` visibly call POST/PUT with `productPayload(values)`.
+  `handleUpdateProduct` call POST with `productPayload(values)` and PUT with `editPayload(product, values)`.
 - `products-client.tsx`: `handleDeleteProducts` calls DELETE after `ConfirmDialog`.
 - `useApiRequest` adds fresh CSRF and cookies. The automatic Next.js
   proxy forwards to FastAPI, which independently enforces administrator permissions.
 
-Routes: `/admin/products`, `/admin/products/new`, `/admin/products/{id}`. The older
-`/{id}/edit` route redirects to the single editor. Initial reads show plain loading
-text. IDs remain opaque in the UI; FastAPI validates their contract.
+The list is at `/admin/products`. Use `/new` for creation, `/{id}` for details
+and `/{id}/edit` for editing under that path. Save and Cancel return an editor
+to the product detail page. Cancel prompts before discarding unsaved edits.
+
+## F07 editing and stock
+
+- The editor rechecks the admin product before PUT. If another update is detected,
+  copy any unsaved work before choosing **Reload product**. A failed refresh
+  keeps the form intact. Concurrent writes between the read and PUT remain
+  possible for descriptive fields. Backend stock and revision checks still apply.
+- Change the recorded piece count, not the quantity remaining after reservations.
+  Save zero stock before removing a saved selection. Confirm removal and save
+  again. Active reservations may prevent the change.
+- Keep the saved weight setup. To replace a saved karat, exact weight, size or
+  colour, add a new selection and retire the old one. Review the original SKU,
+  variant images and stock before saving.
+- Switch a saved gold product to draft before changing to fixed pricing. To
+  convert a fixed-price draft to variants, allocate the entire recorded stock.
+  Keep the variant structure once saved. New variants remain in draft until
+  storefront purchasing supports them.
+
+## Product list
 
 The admin search parameter `q` matches any part of a product name or product SKU,
 ignoring case. For example, `?q=0210-rg&stock_max=5` searches names and codes

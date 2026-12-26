@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-26 — F07 admin product editing
+
+- Added a pre-save comparison, explicit reload after conflicts, confirmation before discarding edits or removing saved options, and stock allocation feedback for fixed-price draft conversion. Saved options retain their identities, revision and gallery references.
+- The browser comparison reduces stale writes. Descriptive fields still lack an atomic version check between the final read and write. Existing backend inventory checks remain authoritative.
+- Local checks passed for 70 focused tests, targeted ESLint, TypeScript and the production build. Fixed-price, gold and variant update payloads passed FastAPI ProductBody validation. No live product changes or browser accessibility and visual checks were performed. Existing private routes and analytics settings are unchanged.
+
 ## 2026-12-26 — F06 admin product creation
 
 - Completed the in-progress product form with structured content, safe Markdown previews, shared guide selection, ordered related products, category SKU guidance and supplier availability.

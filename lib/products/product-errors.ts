@@ -4,7 +4,8 @@ import type { ProductFormValues } from '@/lib/validations/admin-product'
 
 export function productErrorPath(path: string, values: ProductFormValues) {
   const field = path.replace(/^body\./, '').replace(/\[(\d+)\]/g, '.$1')
-  if (field === 'expected_stock') return 'stock'
+  if (field === 'expected_stock') return values.uses_variants ? 'variants' : 'stock'
+  if (/^(variants|gold_options)\.\d+(\.id)?$/.test(field)) return field.split('.')[0]
   if (field === 'variant_revision') return 'variants'
   if (field === 'gold_karats' && values.uses_gold_options) return 'gold_options'
   if (field === 'price' && values.uses_gold_options) return 'gold_options'

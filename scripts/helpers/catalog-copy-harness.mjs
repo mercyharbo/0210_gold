@@ -14,6 +14,7 @@ export const copyCategory = { id: COPY_SOURCE, name: 'Gold', slug: 'gold', descr
   sku_code: 'BR', is_active: true, is_featured: true, sort_order: 2, featured_sort_order: 1, images: copyProduct.images }
 
 export function catalogCopyUi() {
+  const cache = new Map()
   const calls = [], toasts = [], defaults = [], resets = [], errors = []
   const product = { data: { data: copyProduct }, mutate: async () => { calls.push(['refresh-product']) } }
   const category = { data: { data: copyCategory }, mutate: async () => { calls.push(['refresh-category']) } }
@@ -31,15 +32,17 @@ export function catalogCopyUi() {
     react: { useState: (value) => [value, () => {}], useRef: (value) => ({ current: value }) },
     'next/link': { default: 'Link' }, 'next/navigation': { useRouter: () => ({ push: (path) => calls.push(['navigate', path]), refresh: () => {} }) },
     'react-hook-form': { useForm: (options) => { defaults.push(options.defaultValues); return form }, FormProvider: 'Provider' },
-    swr: { useSWRConfig: () => ({ cache: new Map(), mutate: async () => {} }) },
+    swr: { useSWRConfig: () => ({ cache, mutate: async () => {} }) },
     '@/hooks/use-admin-endpoint': {
       useAdminCategories: () => ({ data: { data: [copyCategory] }, mutate: async () => {} }),
+      adminProductKey: (id) => `/api/admin/products/${id}`,
       useAdminProduct: (id) => { calls.push(['read-product', id]); return product },
       useAdminCategory: (id) => { calls.push(['read-category', id]); return category },
     },
     '@/hooks/use-api-request': { useApiRequest: () => request },
     '@/stores/hooks/use-toast': { useToast: () => ({ toast: (...args) => toasts.push(args) }) },
     '@/components/admin/admin-page-header': { AdminPageHeader: 'Heading' },
+    './product-edit-controls': { ProductSaveActions: 'SaveActions', ProductReload: 'ProductReload' },
     './product-form': { ProductForm: 'ProductForm' }, './category-form': { CategoryForm: 'CategoryForm' },
     './product-editor-loading': { ProductEditorLoading: 'ProductLoading' },
     './category-editor-loading': { CategoryEditorLoading: 'CategoryLoading' },
@@ -58,5 +61,5 @@ export function catalogCopyUi() {
     stubs[`@/components/ui/${file}`] = Object.fromEntries(names.map((name) => [name, name]))
   }
   const load = sourceLoader(stubs)
-  return { load, calls, toasts, defaults, resets, errors, form, request, product, category }
+  return { load, cache, calls, toasts, defaults, resets, errors, form, request, product, category }
 }

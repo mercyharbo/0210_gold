@@ -7,6 +7,9 @@ import { useFormContext, useWatch } from 'react-hook-form'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { FieldError, FieldGroup } from '@/components/ui/field'
 import type { ProductFormValues } from '@/lib/validations/admin-product'
+import { productFormValues } from '@/lib/products/product-form-values'
+import { canConvertToVariants } from '@/lib/products/product-edit'
+import type { CatalogProduct } from '@/types/catalog'
 import { ProductInput } from './product-input'
 import { ProductGoldSettings } from './product-gold-settings'
 import { ProductGoldOptions } from './product-gold-options'
@@ -14,13 +17,10 @@ import { ProductVariants } from './product-variants'
 
 type PricingMode = 'fixed' | 'gold' | 'variants'
 
-export function ProductPricingFields({
-  lockedGoldOptions = false,
-  savedVariants = false,
-}: {
-  lockedGoldOptions?: boolean
-  savedVariants?: boolean
-}) {
+export function ProductPricingFields({ product }: { product?: CatalogProduct }) {
+  const savedVariants = Boolean(product?.variant_revision || product?.variants?.length)
+  const lockedGoldOptions = product?.uses_gold_options && product.status !== 'draft'
+  const lockedVariants = product && !savedVariants && !canConvertToVariants(product)
   const [pending, setPending] = useState<PricingMode | null>(null)
   const { control, setValue, getValues, clearErrors, formState: { errors } } = useFormContext<ProductFormValues>()
   const goldPricing = useWatch({ control, name: 'is_gold_karat_priced' })
@@ -33,7 +33,7 @@ export function ProductPricingFields({
     if (mode === currentMode && getValues('pricing_type') && (mode !== 'gold' || getValues('uses_gold_options'))) return
     const values = getValues()
     if (values.variants.length || values.gold_options.length || values.price || values.stock ||
-        values.gold_weight_grams || values.gold_karats.length ||
+        values.gold_weight_grams || values.gold_karats.length || (product && mode !== currentMode) ||
         (mode === 'variants' && (values.sizes.length || values.colors.length))) {
       setPending(mode)
       return
@@ -44,6 +44,19 @@ export function ProductPricingFields({
   function applyMode(mode: PricingMode) {
     setPending(null)
     clearErrors(['variants', 'price', 'pricing_type', 'gold_options', 'gold_weight_grams', 'stock'])
+    const returningToGold = mode === 'gold' && product?.uses_gold_options
+    const returningToFixed = mode === 'fixed' && product && !product.is_gold_karat_priced
+    if (product && product.pricing_type !== 'price_on_request' && (returningToGold || returningToFixed)) {
+      const saved = productFormValues(product)
+      const keys = [
+        'pricing_type', 'uses_variants', 'variants', 'price', 'stock', 'is_gold_karat_priced',
+        'uses_gold_options', 'gold_options', 'weight_setup', 'gold_weight_grams', 'gold_karats',
+        'retail_addition_fixed', 'retail_addition_per_gram', 'retail_addition_percent',
+        'making_charge', 'show_gold_breakdown', 'sizes', 'colors',
+      ] as const
+      for (const key of keys) setValue(key, saved[key], { shouldDirty: true })
+      return
+    }
     setValue('pricing_type', 'fixed', { shouldDirty: true })
     setValue('stock', 0)
     setValue('gold_weight_grams', '')
@@ -104,7 +117,7 @@ export function ProductPricingFields({
                 value: 'variants' as const,
                 title: 'Product variants',
                 description: 'Configure individual prices and inventory for sizes or colours.',
-                disabled: lockedGoldOptions,
+                disabled: lockedVariants,
               },
             ]).map((option) => (
               <label key={option.value} className={`flex items-start gap-2.5 rounded-md border border-border p-3 text-sm ${option.disabled ? 'opacity-60' : 'cursor-pointer'}`}>
@@ -125,10 +138,18 @@ export function ProductPricingFields({
             <FieldError>{errors.pricing_type?.message || errors.uses_gold_options?.message || errors.uses_variants?.message}</FieldError>
           </fieldset>
 
+          {lockedVariants && (
+            <p className='text-xs text-gray-600'>To add variants, first save the product as a fixed-price draft.</p>
+          )}
+          {lockedGoldOptions && (
+            <p className='text-xs text-gray-600'>Save a draft before switching away from gold options.</p>
+          )}
           <ConfirmDialog
             isOpen={pending !== null}
             title='Change pricing method?'
-            description='This clears the current price, weight options and stock. Switching to variants also clears shared sizes and colours.'
+            description={product
+              ? 'This replaces your pricing and stock entries. Returning to the saved method restores its original values. Variants replace shared sizes and colours.'
+              : 'This clears the current price, weight options and stock. Switching to variants also clears shared sizes and colours.'}
             confirmText='Change method'
             onOpenChange={(open) => { if (!open) setPending(null) }}
             onConfirm={() => { if (pending) applyMode(pending) }}
@@ -140,12 +161,12 @@ export function ProductPricingFields({
           )}
 
           {currentMode === 'gold' && usesGoldOptions && (
-            <ProductGoldOptions />
+            <ProductGoldOptions product={product} />
           )}
 
           {currentMode === 'gold' && <ProductGoldSettings legacy={!usesGoldOptions} />}
           {currentMode === 'variants' && (
-            <ProductVariants />
+            <ProductVariants product={product} />
           )}
         </FieldGroup>
       </CardContent>

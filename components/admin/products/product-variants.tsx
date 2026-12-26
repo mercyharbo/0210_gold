@@ -1,7 +1,9 @@
 'use client'
 
 import { Controller, useFieldArray, useFormContext, useWatch } from 'react-hook-form'
-import { Plus, Trash2 } from 'lucide-react'
+import { RemoveSelection } from './product-edit-controls'
+import type { CatalogProduct } from '@/types/catalog'
+import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -10,11 +12,12 @@ import { namedSizeOptions, productColorOptions } from '@/lib/products/product-op
 import type { ProductFormValues } from '@/lib/validations/admin-product'
 import { VariantImageSelector } from './variants/variant-image-selector'
 
-export function ProductVariants() {
+export function ProductVariants({ product }: { product?: CatalogProduct }) {
   const { control, register, setValue, formState: { errors } } = useFormContext<ProductFormValues>()
   const { fields, append, remove } = useFieldArray({ control, name: 'variants', keyName: 'formKey' })
   const structure = useWatch({ control, name: 'variant_structure' })
 
+  const rows = useWatch({ control, name: 'variants' })
   const saved = useWatch({ control, name: 'variant_revision' }) > 0
   const showSize = structure === 'size' || structure === 'both'
   const showColor = structure === 'color' || structure === 'both'
@@ -25,6 +28,12 @@ export function ProductVariants() {
         {saved ? 'Saved combinations retain their original size and colour.' : 'Save variants as drafts until customers can purchase individual options.'}
         {' '}Prices and stock come from the rows below.
       </p>
+
+      {product && !saved && (
+        <p role='status' className='text-sm text-foreground'>
+          Allocated {rows.reduce((count, row) => count + (Number(row.stock) || 0), 0)} of {product.stock} recorded pieces.
+        </p>
+      )}
 
       <Controller
         name='variant_structure'
@@ -69,15 +78,16 @@ export function ProductVariants() {
           <div key={row.formKey} className='flex min-w-0 flex-col gap-3 rounded-md border border-border p-4'>
             <div className='flex items-center justify-between gap-2'>
               <span className='text-sm font-medium text-foreground'>Variant {index + 1}</span>
-              <Button
-                type='button'
-                variant='ghost'
-                size='icon-sm'
-                aria-label={`Remove variant ${index + 1}`}
-                onClick={() => remove(index)}
-              >
-                <Trash2 className='size-4' />
-              </Button>
+              {row.id && (
+                <span className='break-all text-xs text-gray-600'>
+                  {product?.variants?.find((item) => item.id === row.id)?.sku}
+                </span>
+              )}
+              <RemoveSelection
+                label={`variant ${index + 1}`}
+                savedStock={row.id ? product?.variants?.find((item) => item.id === row.id)?.stock : undefined}
+                onRemove={() => remove(index)}
+              />
             </div>
 
             <div className='grid gap-3 sm:grid-cols-2'>
@@ -124,7 +134,7 @@ export function ProductVariants() {
               )}
 
               <Field data-invalid={!!errors.variants?.[index]?.price}>
-                <FieldLabel htmlFor={`variant-price-${index}`}>Price (â‚¦)</FieldLabel>
+                <FieldLabel htmlFor={`variant-price-${index}`}>Price (Ã¢â€šÂ¦)</FieldLabel>
                 <Input
                   id={`variant-price-${index}`}
                   inputMode='numeric'

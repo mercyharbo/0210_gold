@@ -1,7 +1,9 @@
 'use client'
 
 import { Controller, useFieldArray, useFormContext, useWatch } from 'react-hook-form'
-import { Plus, Trash2 } from 'lucide-react'
+import { RemoveSelection } from './product-edit-controls'
+import type { CatalogProduct } from '@/types/catalog'
+import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -11,7 +13,7 @@ import { useCatalogGoldPurities } from '@/hooks/use-catalog-endpoint'
 import { formatKaratLabel } from '@/lib/products/product-options'
 import type { ProductFormValues } from '@/lib/validations/admin-product'
 
-export function ProductGoldOptions() {
+export function ProductGoldOptions({ product }: { product?: CatalogProduct }) {
   const { control, register, setValue, formState: { errors } } = useFormContext<ProductFormValues>()
   const { fields, append, remove } = useFieldArray({ control, name: 'gold_options', keyName: 'formKey' })
   const weightSetup = useWatch({ control, name: 'weight_setup' })
@@ -39,7 +41,7 @@ export function ProductGoldOptions() {
   return (
     <div className='flex min-w-0 flex-col gap-4'>
       {purities.isLoading && !purities.data && (
-        <p className='text-xs text-gray-500'>Loading enabled gold purities…</p>
+        <p className='text-xs text-gray-500'>Loading enabled gold puritiesâ€¦</p>
       )}
       {purities.error && (
         <ApiFeedback
@@ -66,7 +68,7 @@ export function ProductGoldOptions() {
               <input
                 type='radio'
                 name='weight_setup'
-                disabled={fields.some((row) => row.id)}
+                disabled={Boolean(product?.uses_gold_options)}
                 checked={weightSetup === option.value}
                 onChange={() => {
                   if (fields.length && !window.confirm('Changing the weight setup will remove the entered options and stock. Continue?')) return
@@ -79,6 +81,9 @@ export function ProductGoldOptions() {
             </label>
           ))}
         </div>
+        {product?.uses_gold_options && (
+          <p className='text-xs text-gray-600'>The weight setup stays fixed to preserve saved stock and option IDs.</p>
+        )}
       </fieldset>
 
       <p className='text-xs leading-5 text-gray-600'>
@@ -97,15 +102,11 @@ export function ProductGoldOptions() {
           <div key={row.formKey} className='flex min-w-0 flex-col gap-3 rounded-md border border-border p-3'>
             <div className='flex items-center justify-between gap-2'>
               <span className='text-sm font-medium'>Option {index + 1}</span>
-              <Button
-                type='button'
-                variant='ghost'
-                size='icon-sm'
-                aria-label={`Remove option ${index + 1}`}
-                onClick={() => remove(index)}
-              >
-                <Trash2 className='size-4' />
-              </Button>
+              <RemoveSelection
+                label={`option ${index + 1}`}
+                savedStock={row.id ? product?.gold_options?.find((item) => item.id === row.id)?.stock : undefined}
+                onRemove={() => remove(index)}
+              />
             </div>
             <Controller control={control} name={`gold_options.${index}.karat`} render={({ field }) => (
               <Field>
