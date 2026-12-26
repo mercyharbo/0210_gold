@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 
-type GuideKind = '' | 'care' | 'sizing'
+import type { CatalogGuide } from '@/types/catalog'
+
+type GuideKind = '' | CatalogGuide['kind']
 type GuideDialog = { mode: 'create' } | { mode: 'edit' | 'view'; id: string } | null
 const initial = { kind: '' as GuideKind, page: 1, dialog: null as GuideDialog }
 

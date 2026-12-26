@@ -8,6 +8,13 @@ from app.modules.catalog.schemas.content import GuideData, ProductContent
 from app.modules.pricing.schemas.gold import GoldAdjustments
 
 
+GUIDE_FIELDS = {
+    "care_guide_id": "care",
+    "size_guide_id": "sizing",
+    "authenticity_guide_id": "authenticity",
+}
+
+
 def invalid(field, message):
     raise AppError(code="INVALID_PRODUCT_CONTENT", message=message, status_code=422,
                    field_errors={field: [message]})
@@ -22,7 +29,7 @@ def preserve_content(data, body, existing):
 
 
 async def validate_content(session, body, identifier=None):
-    for field, kind in (("care_guide_id", "care"), ("size_guide_id", "sizing")):
+    for field, kind in GUIDE_FIELDS.items():
         reference = getattr(body, field)
         if reference:
             guide = await session.scalar(select(ProductGuide).where(ProductGuide.id == str(reference)).with_for_update())
@@ -46,7 +53,10 @@ async def save_related(session, product, body, *, creating):
 
 
 async def content_maps(session, products, *, public=True):
-    guide_ids = {reference for product in products for reference in (product.care_guide_id, product.size_guide_id) if reference}
+    guide_ids = {
+        reference for product in products for field in GUIDE_FIELDS
+        if (reference := getattr(product, field))
+    }
     guides = {}
     if guide_ids:
         query = select(ProductGuide).where(ProductGuide.id.in_(guide_ids))
@@ -68,4 +78,5 @@ async def content_maps(session, products, *, public=True):
 def apply_content(data, product, guides, related):
     data["care_guide"] = guides.get(product.care_guide_id)
     data["size_guide"] = guides.get(product.size_guide_id)
+    data["authenticity_guide"] = guides.get(product.authenticity_guide_id)
     data["related_product_ids"] = related.get(product.id, [])

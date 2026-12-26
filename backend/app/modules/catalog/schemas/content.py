@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 ProductType = Literal["jewellery", "clothing", "footwear", "bag", "accessory", "other"]
 Audience = Literal["women", "men", "unisex", "children"]
-GuideKind = Literal["care", "sizing"]
+GuideKind = Literal["care", "sizing", "authenticity"]
 Dimension = Annotated[Decimal, Field(gt=0, max_digits=12, decimal_places=3, description="Millimetres, not centimetres.")]
 
 
@@ -52,6 +52,9 @@ class ProductContent(BaseModel):
                                                  description="Owner-verified product facts only; no generated certifications or guarantees.")
     care_guide_id: UUID | None = None
     size_guide_id: UUID | None = None
+    authenticity_guide_id: UUID | None = Field(
+        default=None, description="Shared authenticity guide UUID. Omit to retain on edit or send null to unlink. Independent of product facts."
+    )
     related_product_ids: list[UUID] = Field(default_factory=list, max_length=12,
                                            description="Ordered curated suggestions, not bundles or inventory dependencies.")
 

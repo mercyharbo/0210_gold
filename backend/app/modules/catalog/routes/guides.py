@@ -5,7 +5,7 @@ from fastapi import APIRouter, Body, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db_session
-from app.modules.catalog.docs.content_docs import GUIDE_BODY, GUIDE_DESCRIPTION, guide_responses
+from app.modules.catalog.docs.content_docs import GUIDE_EXAMPLES, GUIDE_DESCRIPTION, guide_responses
 from app.modules.catalog.schemas.content import GuideBody, GuideData, GuideKind, GuidePage
 from app.modules.catalog.services.guides import list_guides, read_guide, save_guide
 from app.modules.identity.services.identity import require_permission
@@ -17,7 +17,7 @@ Session = Annotated[AsyncSession, Depends(get_db_session)]
 
 @router.get("", response_model=ApiSuccess[GuidePage], operation_id="listAdminProductGuides",
             dependencies=[Depends(require_permission("products.view"))],
-            summary="List reusable care and sizing guides", description=GUIDE_DESCRIPTION +
+            summary="List reusable care, sizing and authenticity guides", description=GUIDE_DESCRIPTION +
             " Optional kind filter; one-based page, page_size 1..100. Includes inactive guides; sorted title then ID.",
             responses=guide_responses("Product guides retrieved successfully.", listing=True))
 async def listing(session: Session, kind: GuideKind | None = None,
@@ -38,7 +38,7 @@ async def detail(identifier: UUID, session: Session):
              dependencies=[Depends(require_permission("products.edit"))],
              summary="Create a reusable product guide", description=GUIDE_DESCRIPTION,
              responses=guide_responses("Product guide created successfully.", 201))
-async def create(body: Annotated[GuideBody, Body(openapi_examples={"care": {"value": GUIDE_BODY}})], session: Session):
+async def create(body: Annotated[GuideBody, Body(openapi_examples=GUIDE_EXAMPLES)], session: Session):
     return ApiSuccess(status=201, message="Product guide created successfully.", data=await save_guide(session, body))
 
 
@@ -47,6 +47,6 @@ async def create(body: Annotated[GuideBody, Body(openapi_examples={"care": {"val
             summary="Replace a reusable product guide", description=GUIDE_DESCRIPTION + " UUID identifier; full replacement.",
             responses=guide_responses("Product guide updated successfully."))
 async def replace(identifier: UUID,
-                  body: Annotated[GuideBody, Body(openapi_examples={"care": {"value": GUIDE_BODY}})], session: Session):
+                  body: Annotated[GuideBody, Body(openapi_examples=GUIDE_EXAMPLES)], session: Session):
     return ApiSuccess(status=200, message="Product guide updated successfully.",
                       data=await save_guide(session, body, str(identifier)))

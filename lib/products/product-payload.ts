@@ -54,6 +54,7 @@ export function productPayload(values: ProductFormValues): ProductWrite {
     authenticity_information: optionalText(values.authenticity_information),
     care_guide_id: optionalText(values.care_guide_id),
     size_guide_id: optionalText(values.size_guide_id),
+    authenticity_guide_id: optionalText(values.authenticity_guide_id),
     related_product_ids: [...new Set(values.related_product_ids)],
     pricing_type: values.pricing_type,
     price: isGold || isVariants ? null : optionalText(values.price),

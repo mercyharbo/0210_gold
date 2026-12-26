@@ -59,7 +59,13 @@ Featured makes an active product eligible for the homepage featured reads.
 Choose a category with a configured SKU code. FastAPI assigns the product SKU.
 The required description is the fallback for the optional short introduction.
 The extended description stores Markdown and uses the storefront preview renderer.
-Care and sizing selectors save guide IDs. Authenticity remains product-specific.
+Care, sizing and authenticity selectors save guide IDs. In **Product guides**,
+create an Authenticity guide with approved shared wording and activate it.
+In the product editor, select it under **Authenticity information**. Use the
+separate text field for verified facts about that piece. Either field can be
+left blank. Editing the guide updates all linked products. Deactivation hides
+only the shared wording while retaining the link. Choose **No authenticity
+guide** and save to unlink one product.
 Related products use up to twelve ordered IDs selected by name or SKU.
 
 Choose a fixed price with shared stock, gold options or independently priced

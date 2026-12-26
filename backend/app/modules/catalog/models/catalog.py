@@ -77,6 +77,7 @@ class Product(CatalogRecord, Base):
     height_mm: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
     authenticity_information: Mapped[str | None] = mapped_column(Text)
     care_guide_id: Mapped[str | None] = mapped_column(ForeignKey("catalog_product_guides.id", ondelete="RESTRICT"))
+    authenticity_guide_id: Mapped[str | None] = mapped_column(ForeignKey("catalog_product_guides.id", ondelete="RESTRICT"))
     size_guide_id: Mapped[str | None] = mapped_column(ForeignKey("catalog_product_guides.id", ondelete="RESTRICT"))
 
 

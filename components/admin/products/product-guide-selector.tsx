@@ -21,7 +21,7 @@ export function ProductGuideSelector({
   label,
   placeholder,
 }: {
-  name: 'care_guide_id' | 'size_guide_id'
+  name: 'care_guide_id' | 'size_guide_id' | 'authenticity_guide_id'
   kind: CatalogGuide['kind']
   label: string
   placeholder: string
@@ -105,7 +105,7 @@ export function ProductGuideSelector({
             <p className='text-xs text-gray-500'>Loading guides…</p>
           )}
           {!guides.isLoading && !guides.error && pageItems.length === 0 && (
-            <p className='text-xs text-gray-600'>No {kind === 'care' ? 'care' : 'size'} guides have been created yet.</p>
+            <p className='text-xs text-gray-600'>No {kind} guides have been created yet.</p>
           )}
           {guides.error && (
             <ApiFeedback

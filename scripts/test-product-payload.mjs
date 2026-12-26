@@ -9,6 +9,7 @@ const { isSupportedSize, formatKaratLabel } = load('lib/products/product-options
 const CAT_ID = '00000000-0000-4000-8000-000000000001'
 const IMG_ID = '00000000-0000-4000-8000-000000000002'
 const GUIDE_CARE = '00000000-0000-4000-8000-000000000003'
+const GUIDE_AUTH = '00000000-0000-4000-8000-000000000007'
 const GUIDE_SIZE = '00000000-0000-4000-8000-000000000004'
 const REL_1 = '00000000-0000-4000-8000-000000000005'
 const REL_2 = '00000000-0000-4000-8000-000000000006'
@@ -38,6 +39,7 @@ test('structured content, guides, supplier availability and related products map
     authenticity_information: 'Owner-verified note.',
     care_guide_id: GUIDE_CARE,
     size_guide_id: GUIDE_SIZE,
+    authenticity_guide_id: GUIDE_AUTH,
     related_product_ids: [REL_2, REL_1],
     availability_mode: 'supplier',
     supplier_available: false,
@@ -58,6 +60,12 @@ test('structured content, guides, supplier availability and related products map
   assert.equal(payload.authenticity_information, 'Owner-verified note.')
   assert.equal(payload.care_guide_id, GUIDE_CARE)
   assert.equal(payload.size_guide_id, GUIDE_SIZE)
+  assert.equal(payload.authenticity_guide_id, GUIDE_AUTH)
+  const edit = productFormValues(payload)
+  assert.equal(edit.authenticity_guide_id, GUIDE_AUTH)
+  const unlinked = productPayload({ ...edit, authenticity_guide_id: '' })
+  assert.equal(unlinked.authenticity_guide_id, null)
+  assert.equal(unlinked.authenticity_information, payload.authenticity_information)
   assert.deepEqual(payload.related_product_ids, [REL_2, REL_1])
   assert.equal(payload.availability_mode, 'supplier')
   assert.equal(payload.supplier_available, false)

@@ -23,6 +23,7 @@ export function ProductInformation({ product }: { product: CatalogProduct }) {
   const extendedDescription = productExtendedDescription(product)
   const careGuide = activeProductGuide(product.care_guide, 'care')
   const sizeGuide = activeProductGuide(product.size_guide, 'sizing')
+  const authenticityGuide = activeProductGuide(product.authenticity_guide, 'authenticity')
   const authenticity = productAuthenticity(product)
 
   return (
@@ -68,13 +69,18 @@ export function ProductInformation({ product }: { product: CatalogProduct }) {
         </AccordionItem>
       )}
 
-      {authenticity && (
+      {(authenticity || authenticityGuide) && (
         <AccordionItem value='authenticity' className='border-gray-200'>
           <AccordionTrigger className='rounded-none py-5 text-sm'>Authenticity</AccordionTrigger>
           <AccordionContent className='h-auto pb-5'>
-            <p className='whitespace-pre-line break-words text-sm leading-7 text-gray-700'>
-              {authenticity}
-            </p>
+            <div className='flex min-w-0 flex-col gap-4'>
+              {authenticity && (
+                <p className='whitespace-pre-line break-words text-sm leading-7 text-gray-700'>
+                  {authenticity}
+                </p>
+              )}
+              {authenticityGuide && <ProductGuideSection guide={authenticityGuide} />}
+            </div>
           </AccordionContent>
         </AccordionItem>
       )}

@@ -43,7 +43,7 @@ snapshot and may require renewed review; existing created orders remain unchange
 `ProductBody` supports `product_type`, `audiences`, `short_description`,
 `extended_description_markdown`, `key_highlights`, `material`, `length_mm`,
 `width_mm`, `height_mm`, `authenticity_information`, `care_guide_id`,
-`size_guide_id` and `related_product_ids`. Schemas in `/docs` declare limits,
+`size_guide_id`, `authenticity_guide_id` and `related_product_ids`. Schemas in `/docs` declare limits,
 enum values, nullability, units and defaults. Dimensions are positive decimal
 millimetres with at most three decimal places. Existing gram fields are unchanged.
 
@@ -62,18 +62,30 @@ remain separate work; no certification/delivery promise is inferred.
 
 ### Guides
 
+Apply `0022_authenticity_guides` after `0021_order_email` before deploying these
+models. It widens the guide kind column and adds an optional, restricted foreign
+key. Existing product facts stay unchanged. Downgrade refuses to discard shared
+authenticity guides or links.
+
+An authenticity guide contains owner-approved Markdown shared across linked
+products. Send its UUID as `authenticity_guide_id`, omit to preserve the link
+during replacement, or send null to clear it. The embedded `authenticity_guide`
+is null on public reads when inactive. The separate `authenticity_information`
+plain text remains visible even if a guide is disabled or unlinked.
+
+
 Administrator endpoints require verified admin/super_admin via the existing cookie
 session or bearer identity. Cookie writes require trusted Origin and X-CSRF-Token.
 Their operation IDs and messages are documented and tested in OpenAPI:
 
 | Method/path under `/v1` | Operation ID | Behavior |
 | --- | --- | --- |
-| GET `/admin/product-guides` | listAdminProductGuides | Optional care/sizing filter; page 1, page_size 24, maximum 100 |
+| GET `/admin/product-guides` | listAdminProductGuides | Optional care/sizing/authenticity filter; page 1, page_size 24, maximum 100 |
 | GET `/admin/product-guides/{identifier}` | getAdminProductGuide | UUID detail, including inactive content |
 | POST `/admin/product-guides` | createProductGuide | JSON GuideBody; 201 |
 | PUT `/admin/product-guides/{identifier}` | replaceProductGuide | Full replacement; immutable kind |
 
-GuideBody contains kind (care/sizing), title, content_markdown and is_active.
+GuideBody contains kind (care/sizing/authenticity), title, content_markdown and is_active.
 Guides default inactive. Deactivation hides public content without deleting links;
 there is no delete endpoint. An edit affects every linked product. Missing guides
 return 404 GUIDE_NOT_FOUND; changing kind returns 409 GUIDE_KIND_IMMUTABLE.

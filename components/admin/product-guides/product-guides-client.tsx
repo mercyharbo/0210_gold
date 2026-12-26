@@ -11,7 +11,7 @@ import { useAdminAccess, useAdminProductGuides } from '@/hooks/use-admin-endpoin
 import { useApiRequest } from '@/hooks/use-api-request'
 import { useStoreAdminProductGuides } from '@/stores/hooks/use-admin-product-guides'
 import { useToast } from '@/stores/hooks/use-toast'
-import { affectedGuideKey, guidePermissions, guideQuery } from '@/lib/products/admin-guides'
+import { affectedGuideKey, guideKinds, guideLabels, guidePermissions, guideQuery, isGuideKind } from '@/lib/products/admin-guides'
 import type { CatalogGuide } from '@/types/catalog'
 import { ProductGuideForm, type GuideFormValues } from './product-guide-form'
 import { ProductGuidePreview } from './product-guide-preview'
@@ -83,7 +83,7 @@ export function ProductGuidesClient() {
   return (
     <section className='flex min-w-0 flex-col gap-6'>
       <div className='flex flex-wrap items-start justify-between gap-4'>
-        <AdminPageHeader title='Product guides' description='Create reusable care instructions and sizing guides.' />
+        <AdminPageHeader title='Product guides' description='Manage shared care, sizing and authenticity guides.' />
         {permissions.edit && (
           <Button disabled={!canWrite} className='h-10 bg-secondary px-4 text-primary-foreground'
             onClick={() => setDialog({ mode: 'create' })}>
@@ -95,12 +95,13 @@ export function ProductGuidesClient() {
       <div className='flex flex-col gap-5'>
         <div className='w-full sm:max-w-xs'>
           <Select value={kind || '__all__'} disabled={loading}
-            onValueChange={(value) => setKind(value === 'care' || value === 'sizing' ? value : '')}>
+            onValueChange={(value) => setKind(isGuideKind(value) ? value : '')}>
             <SelectTrigger aria-label='Filter guide type'><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value='__all__'>All guide types</SelectItem>
-              <SelectItem value='care'>Care</SelectItem>
-              <SelectItem value='sizing'>Sizing</SelectItem>
+              {guideKinds.map((option) => (
+                <SelectItem key={option} value={option}>{guideLabels[option]}</SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>

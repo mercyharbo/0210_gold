@@ -72,6 +72,7 @@ export function productFormValues(product?: CatalogProduct): ProductFormValues {
     authenticity_information: product?.authenticity_information ?? '',
     care_guide_id: product?.care_guide_id ?? '',
     size_guide_id: product?.size_guide_id ?? '',
+    authenticity_guide_id: product?.authenticity_guide_id ?? '',
     related_product_ids: [...(product?.related_product_ids ?? [])],
   }
 }

@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-26 — F04 shared authenticity guides
+
+- Added an optional authenticity guide alongside existing product facts. Admins can create, filter, edit, preview, link and deactivate shared guidance. The storefront shows verified text first and active guide Markdown below it. Empty sections stay hidden.
+- Updated the FastAPI contract, generated TypeScript types and migration instructions. Deploy migration 0022_authenticity_guides before starting the updated backend, then deploy the frontend. No existing products were linked automatically.
+- Passed 44 frontend tests, 15 backend tests, targeted ESLint, TypeScript and the production build. Verified upgrade, rollback, re-upgrade, existing text preservation, foreign key protection and guarded downgrade with an isolated PGlite database. Alembic reports a single head. No live migration, browser or deployed API checks were performed.
+
 ## 2026-12-26 — F07 admin product editing
 
 - Added a pre-save comparison, explicit reload after conflicts, confirmation before discarding edits or removing saved options, and stock allocation feedback for fixed-price draft conversion. Saved options retain their identities, revision and gallery references.

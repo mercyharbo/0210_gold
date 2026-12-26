@@ -11,7 +11,7 @@ from app.modules.catalog.models.content import ProductGuide, RelatedProduct, Sku
 from app.modules.catalog.schemas.catalog import CategoryBody, ProductBody
 from app.modules.catalog.schemas.content import GuideBody
 from app.modules.catalog.services import catalog, catalog_publication
-from app.modules.catalog.services.guides import save_guide
+from app.modules.catalog.services.guides import list_guides, save_guide
 from gold_harness import CATEGORY, PRODUCT, fixture
 
 
@@ -97,6 +97,43 @@ async def test_guide_kind_validation_public_visibility_and_curated_ids(database)
     await catalog.save(session, "products", body(care_guide_id=None, related_product_ids=[]), saved.id)
     assert db.query(RelatedProduct).count() == 0
     assert db.get(ProductGuide, guide.id) is not None
+
+
+@pytest.mark.asyncio
+async def test_shared_authenticity_with_independent_product_facts(database):
+    db, session, _ = database
+    draft = GuideBody(kind="authenticity", title="Shared information", content_markdown="Original")
+    guide = await save_guide(session, draft)
+    first = await catalog.save(session, "products", body(
+        authenticity_guide_id=guide.id, authenticity_information="First piece details"))
+    second = await catalog.save(session, "products", body(
+        slug="second-piece", authenticity_guide_id=guide.id))
+    assert first.authenticity_guide.id == guide.id
+    assert (await list_guides(session, "authenticity", 1, 24))["total"] == 1
+    assert (await list_guides(session, "care", 1, 24))["total"] == 0
+
+    async def public(item):
+        return await catalog.output(session, "products", db.get(Product, item.id))
+
+    assert (await public(first)).authenticity_guide is None
+    await save_guide(session, draft.model_copy(update={"is_active": True, "content_markdown": "Updated"}), guide.id)
+    for item in (first, second):
+        assert (await public(item)).authenticity_guide.content_markdown == "Updated"
+    assert (await public(second)).authenticity_information is None
+    preserved = await catalog.save(session, "products", body(), first.id)
+    assert str(preserved.authenticity_guide_id) == guide.id
+    assert preserved.authenticity_information == "First piece details"
+    await save_guide(session, draft, guide.id)
+    hidden = await public(first)
+    assert hidden.authenticity_guide is None and hidden.authenticity_information == "First piece details"
+    cleared = await catalog.save(session, "products", body(authenticity_guide_id=None), first.id)
+    assert cleared.authenticity_guide_id is None and cleared.authenticity_information == "First piece details"
+    assert str((await public(second)).authenticity_guide_id) == guide.id
+
+    wrong = await save_guide(session, draft.model_copy(update={"kind": "care"}))
+    with pytest.raises(AppError) as error:
+        await catalog.save(session, "products", body(authenticity_guide_id=wrong.id), first.id)
+    assert error.value.field_errors.keys() == {"authenticity_guide_id"}
 
 
 @pytest.mark.parametrize("changes", [{"length_mm": "0"}, {"width_mm": "1.0001"}, {"audiences": ["men", "men"]},

@@ -46,6 +46,9 @@ async def test_guide_routes_enforce_roles_and_csrf_and_return_server_messages(mo
         response = await client.get(f"/v1/admin/product-guides/{saved.id}")
         assert response.status_code == 200 and response.json()["message"] == "Product guide retrieved successfully."
         assert (await client.get("/v1/admin/product-guides?page_size=101")).status_code == 422
+        response = await client.get("/v1/admin/product-guides?kind=authenticity")
+        assert response.status_code == 200
+        assert guides.list_guides.await_args.args[1] == "authenticity"
         # Bearer-only writes retain the established cookie-CSRF exception; no provider request occurs.
         response = await client.post("/v1/admin/product-guides", json=GUIDE_BODY, headers={"Authorization": "Bearer fixture"})
         assert response.status_code == 201 and response.json()["message"] == "Product guide created successfully."
