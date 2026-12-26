@@ -16,9 +16,7 @@ import { duplicateProductValues } from '@/lib/catalog/duplicate'
 import { productFormSchema, productFormValues, productPayload, type ProductFormValues, type ProductWrite } from '@/lib/validations/admin-product'
 import type { CatalogCategory, CatalogProduct } from '@/types/catalog'
 import { ProductGeneralFields } from './product-general-fields'
-import { ProductDescriptions } from './product-descriptions'
-import { ProductHighlights } from './product-highlights'
-import { ProductSpecifications } from './product-specifications'
+import { ProductContentFields } from './product-content-fields'
 import { ProductImages } from './product-images'
 import { ProductPricingFields } from './product-pricing-fields'
 import { ProductGuidesCard } from './product-guides-card'
@@ -58,14 +56,18 @@ export function ProductForm({
   async function handleUpdateProduct(values: ProductFormValues) {
     if (!product) throw new Error('Product unavailable.')
     const payload = productPayload(values)
-    if (!product.uses_gold_options && !values.uses_gold_options && !values.uses_variants) {
+    if (!product.uses_gold_options && !values.uses_gold_options && !editingVariants) {
       payload.expected_stock = initialStock.current
     }
     return execute('put', `/admin/products/${encodeURIComponent(product.id)}`, payload)
   }
 
   async function saveProduct(values: ProductFormValues) {
-    if (uploading || saving.current || editingVariants) return
+    if (uploading || saving.current) return
+    if (editingVariants && (!values.uses_variants || (values.status === 'active' && product?.status !== 'active'))) {
+      form.setError('status', { message: 'Keep saved variants and leave unpublished selections in draft.' })
+      return
+    }
     const category = categories.find((item) => item.id === values.category_id)
     if (!product && !category?.sku_code?.trim()) {
       form.setError('category_id', { message: 'Choose a category with a configured SKU code.' }, { shouldFocus: true })
@@ -90,7 +92,7 @@ export function ProductForm({
       saving.current = false
       if (error instanceof ApiError) {
         applyProductErrors(form, values, error)
-        if (error.code === 'STOCK_CHANGED' && product) {
+        if ((error.code === 'STOCK_CHANGED' || error.code === 'VARIANTS_CHANGED') && product) {
           void mutate(`/api/admin/products/${encodeURIComponent(product.id)}`).catch(() => undefined)
         }
       }
@@ -114,10 +116,6 @@ export function ProductForm({
     return form.handleSubmit(saveProduct, (errors) => {
       if (Object.keys(errors)[0] === 'images') document.getElementById('product-images-button')?.focus()
     })(event)
-  }
-
-  if (editingVariants) {
-    return <p role='status'>This product has saved variants. Editing is unavailable until variant inventory editing is supported.</p>
   }
 
   const actionButtons = (
@@ -159,10 +157,8 @@ export function ProductForm({
             <div className='flex min-w-0 flex-col gap-6 lg:col-span-2'>
               <ProductGeneralFields categories={categories} autoSlug={!product} savedSku={product?.sku} />
               <ProductImages disabled={busy} onBusy={setUploading} />
-              <ProductDescriptions />
-              <ProductHighlights />
-              <ProductSpecifications />
-              <ProductPricingFields editing={Boolean(product)} lockedGoldOptions={Boolean(product?.uses_gold_options && product.status !== 'draft')} />
+              <ProductContentFields />
+              <ProductPricingFields savedVariants={editingVariants} lockedGoldOptions={Boolean(product?.uses_gold_options && product.status !== 'draft')} />
               <ProductGuidesCard />
               <ProductAuthenticity />
               <ProductRelatedSelector currentProductId={product?.id} />

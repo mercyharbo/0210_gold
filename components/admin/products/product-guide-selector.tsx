@@ -10,6 +10,7 @@ import { ApiFeedback } from '@/components/ui/api-feedback'
 import { MarkdownContent } from '@/components/shared/markdown-content'
 import { useAdminProductGuide, useAdminProductGuides } from '@/hooks/use-admin-endpoint'
 import type { ProductFormValues } from '@/lib/validations/admin-product'
+import { guideQuery } from '@/lib/products/admin-guides'
 import type { CatalogGuide } from '@/types/catalog'
 
 const PAGE_SIZE = 24
@@ -29,7 +30,7 @@ export function ProductGuideSelector({
   const [page, setPage] = useState(1)
   const [showPreview, setShowPreview] = useState(false)
   const selectedId = useWatch({ control, name }) ?? ''
-  const guides = useAdminProductGuides(kind, page, PAGE_SIZE)
+  const guides = useAdminProductGuides(guideQuery(kind, page))
   const pageItems = guides.data?.data?.items ?? []
   const total = guides.data?.data?.total ?? 0
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))

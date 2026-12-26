@@ -10,6 +10,7 @@ import { ProductSelect } from './product-input'
 
 export function ProductClassification() {
   const { control, formState: { errors } } = useFormContext<ProductFormValues>()
+  const savedVariants = useWatch({ control, name: 'variant_revision' }) > 0
   const usesVariants = useWatch({ control, name: 'uses_variants' })
 
   return (
@@ -33,11 +34,11 @@ export function ProductClassification() {
                     <SelectGroup>
                       <SelectItem value='draft'>Draft</SelectItem>
                       <SelectItem value='active' disabled={usesVariants}>Active</SelectItem>
-                      <SelectItem value='archived' disabled={usesVariants}>Archived</SelectItem>
+                      <SelectItem value='archived' disabled={usesVariants && !savedVariants}>Archived</SelectItem>
                     </SelectGroup>
                   </SelectContent>
                 </Select>
-                {usesVariants && (
+                {usesVariants && !savedVariants && (
                   <p className='text-xs text-gray-600'>
                     Save variants as drafts until customers can select and purchase them.
                   </p>

@@ -61,6 +61,14 @@ test('duplicateProductValues preserves content while stripping IDs, stock and se
     display_price: { amount: 120000, currency: 'NGN', available: true },
   }
 
+  const original = productPayload(productFormSchema.parse(productFormValues(source)))
+  assert.equal(original.variant_revision, 3)
+  assert.equal(original.variants[0].id, REL_2)
+  assert.equal(original.variants[0].stock, 4)
+  assert.deepEqual(original.variants[0].image_ids, [IMG_ID])
+  assert.equal('available_stock' in original.variants[0], false)
+  assert.equal('sku' in original.variants[0], false)
+
   const copy = duplicateProductValues(source)
   assert.equal(copy.status, 'draft')
   assert.equal(copy.stock, 0)
@@ -110,14 +118,17 @@ test('a repeated submit produces one POST, and missing SKU codes block creation'
   assert.equal(blocked.h.errors[0][0], 'category_id')
 })
 
-test('edits carry the original stock count and saved variants cannot be overwritten', async () => {
+test('edits carry the original stock count and protect saved variants from mode changes', async () => {
   const product = { ...copyProduct, ...productPayload(formValues), stock: 7 }
   const { h, submit } = editor({ product })
   await submit({ ...formValues, stock: 4 })
   assert.equal(h.calls[0][0], 'put')
   assert.equal(h.calls[0][2].expected_stock, 7)
   assert.equal(h.calls[0][2].stock, 4)
-  assert.equal(editor({ product: { ...product, variant_revision: 1 } }).submit, undefined)
+  const existing = editor({ product: { ...product, variant_revision: 1 } })
+  await existing.submit(formValues)
+  assert.equal(existing.h.calls.length, 0)
+  assert.equal(existing.h.errors[0][0], 'status')
 })
 
 test('map nested validation paths and preserve the draft on failure', async () => {

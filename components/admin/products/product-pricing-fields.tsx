@@ -8,17 +8,18 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { FieldError, FieldGroup } from '@/components/ui/field'
 import type { ProductFormValues } from '@/lib/validations/admin-product'
 import { ProductInput } from './product-input'
+import { ProductGoldSettings } from './product-gold-settings'
 import { ProductGoldOptions } from './product-gold-options'
-import { ProductVariants } from './variants/product-variants'
+import { ProductVariants } from './product-variants'
 
 type PricingMode = 'fixed' | 'gold' | 'variants'
 
 export function ProductPricingFields({
   lockedGoldOptions = false,
-  editing = false,
+  savedVariants = false,
 }: {
   lockedGoldOptions?: boolean
-  editing?: boolean
+  savedVariants?: boolean
 }) {
   const [pending, setPending] = useState<PricingMode | null>(null)
   const { control, setValue, getValues, clearErrors, formState: { errors } } = useFormContext<ProductFormValues>()
@@ -43,7 +44,7 @@ export function ProductPricingFields({
   function applyMode(mode: PricingMode) {
     setPending(null)
     clearErrors(['variants', 'price', 'pricing_type', 'gold_options', 'gold_weight_grams', 'stock'])
-    setValue('pricing_type', 'fixed')
+    setValue('pricing_type', 'fixed', { shouldDirty: true })
     setValue('stock', 0)
     setValue('gold_weight_grams', '')
     setValue('gold_karats', [])
@@ -55,9 +56,7 @@ export function ProductPricingFields({
       setValue('uses_variants', false, { shouldDirty: true })
       setValue('is_gold_karat_priced', false, { shouldDirty: true })
       setValue('uses_gold_options', false, { shouldDirty: true })
-      setValue('pricing_type', 'fixed', { shouldDirty: true })
       setValue('gold_options', [], { shouldDirty: true })
-      setValue('gold_karats', [], { shouldDirty: true })
       setValue('variants', [], { shouldDirty: true })
       setValue('making_charge', '0', { shouldDirty: true })
     } else if (mode === 'gold') {
@@ -74,7 +73,6 @@ export function ProductPricingFields({
       setValue('is_gold_karat_priced', false, { shouldDirty: true })
       setValue('uses_gold_options', false, { shouldDirty: true })
       setValue('gold_options', [], { shouldDirty: true })
-      setValue('gold_karats', [], { shouldDirty: true })
       setValue('price', '', { shouldDirty: true })
       setValue('status', 'draft', { shouldDirty: true })
     }
@@ -94,19 +92,19 @@ export function ProductPricingFields({
                 value: 'fixed' as const,
                 title: 'Fixed price',
                 description: 'Set one selling price for this product.',
-                disabled: lockedGoldOptions,
+                disabled: lockedGoldOptions || savedVariants,
               },
               {
                 value: 'gold' as const,
                 title: 'Gold pricing',
                 description: 'Configure enabled karats and weights using approved gold rates.',
-                disabled: false,
+                disabled: savedVariants,
               },
               {
                 value: 'variants' as const,
                 title: 'Product variants',
                 description: 'Configure individual prices and inventory for sizes or colours.',
-                disabled: editing,
+                disabled: lockedGoldOptions,
               },
             ]).map((option) => (
               <label key={option.value} className={`flex items-start gap-2.5 rounded-md border border-border p-3 text-sm ${option.disabled ? 'opacity-60' : 'cursor-pointer'}`}>
@@ -142,9 +140,10 @@ export function ProductPricingFields({
           )}
 
           {currentMode === 'gold' && usesGoldOptions && (
-            <ProductGoldOptions editing={editing} />
+            <ProductGoldOptions />
           )}
 
+          {currentMode === 'gold' && <ProductGoldSettings legacy={!usesGoldOptions} />}
           {currentMode === 'variants' && (
             <ProductVariants />
           )}

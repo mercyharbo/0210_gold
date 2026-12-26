@@ -4,8 +4,23 @@
 
 - Completed the in-progress product form with structured content, safe Markdown previews, shared guide selection, ordered related products, category SKU guidance and supplier availability.
 - Added enabled purity reads, exact and ranged gold options, shared sizes and colours, and draft-only independent variants with ordered gallery references. Switching pricing methods requires confirmation when entries would be lost. Duplication clears stock, supplier availability and inventory identities.
-- Preserved original stock checks for edits. Saved variant editing remains blocked until F07 so the shared form cannot overwrite variant inventory. Storefront selection support is still required before variant publication.
-- Local checks passed for 47 focused tests, targeted ESLint, TypeScript and the production build. Five frontend payloads validated directly against FastAPI ProductBody with no database writes. Browser accessibility, real uploads and live creation were not exercised. Existing private admin indexing and analytics boundaries were retained.
+- Preserved original stock checks for edits. Integrated the saved variant editor from PR #7 with retained IDs, locked dimensions and revision checks. Storefront selection support is still required before variant publication.
+- After integrating PR #7, local checks passed for 65 focused tests, targeted ESLint, TypeScript and the production build. Five frontend payloads validated directly against FastAPI ProductBody with no database writes. Browser accessibility, real uploads and live creation were not exercised. Existing private admin indexing and analytics boundaries were retained.
+
+## 2026-12-26 — Admin product management integration review
+
+- Reconciled the product-management branch with main, preserving SKU search/ranges, recorded physical stock, permission-aware product actions and stale-result protection. The original branch's product detail/edit routes, reusable care/sizing guides and configured variants remain intact. Guide filters and selected dialog IDs are UI-only Zustand state and reset on account changes; SWR owns reads. Mutations use the shared request layer, server feedback and separate refresh handling.
+- Added accessible variant controls and inline validation aligned with FastAPI, gallery reference validation, reusable safe Markdown rendering, loading routes and read-only permissions. Split the handwritten product validation schema from payload/default helpers. Aligned the role-management permission catalogue with existing server keys; no role grants were changed.
+- Reused main's generated API contract and regenerated it from the local FastAPI OpenAPI schema; the resulting file matched exactly. Added focused tests for product menus, guide permission/state/pending behavior and variant validation; repaired outdated regression harnesses and expectations without bypassing checks.
+- Local verification: 319 non-browser frontend tests (including five new management regression tests), 42 focused backend contract/content/filter tests, TypeScript, changed-file ESLint, Git diff checks and the production build against an isolated empty catalog fixture with indexing/analytics disabled. The first build without a configured backend failed prerendering the collection page; the fixture-backed rerun passed. No user browser, deployed API/database, actual payments, production environment or external service mutation was used for verification. Admin routes inherit private robots metadata; visual/keyboard checks and deployed end-to-end behavior remain pending.
+
+
+## 2026-12-21 — Admin product management frontend
+
+- Added the Product guides administration page with care/sizing filtering, pagination, create/edit sheets, activation/deactivation, view preview and safe markdown rendering. Added Product guides navigation and permission-aware page access.
+- Updated the products table for SKU copy actions, backend display prices, owned/supplier availability and product actions that separate view and edit routes. Added the read-only product details view and enabled the existing edit route. Extended the shared product form for new content fields, highlights, specifications, guides, supplier/owned sourcing, retail additions and independent variants.
+- Regenerated frontend OpenAPI types from the local backend and updated affected Zod contracts for the new order and gold-rate fields. The frontend implementation remains dependent on existing backend contracts. Focused ESLint found no errors, TypeScript and the production build pass. No hosted database, production payment, browser visual check or external mutation was used.
+
 
 ## 2026-12-21 — F05 admin listing review fixes
 

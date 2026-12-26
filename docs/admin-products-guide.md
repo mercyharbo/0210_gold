@@ -53,7 +53,7 @@ Supplier availability is separate from physical stock and resets on duplication.
 Variants use consistent size and/or colour dimensions and whole-naira prices.
 Select images in display order or inherit the gallery. Replacements retain each
 assignment and removals clear it. Keep variants in draft until storefront
-purchasing supports selection IDs. Saved variant editing is reserved for F07.
+purchasing supports selection IDs. The shared editor preserves existing variant identifiers and stock revisions.
 
 `product-images.tsx` owns upload authorization, raw presigned PUT, completion and
 failed-upload cleanup. This PUT is the documented direct-storage exception.

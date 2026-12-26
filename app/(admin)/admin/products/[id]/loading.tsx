@@ -1,5 +1,5 @@
-import { ProductEditorLoading } from '@/components/admin/products/product-editor-loading'
+import { ProductDetailsLoading } from '@/components/admin/products/product-details-loading'
 
 export default function Loading() {
-  return <ProductEditorLoading />
+  return <ProductDetailsLoading />
 }

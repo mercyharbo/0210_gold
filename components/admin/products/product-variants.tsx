@@ -8,20 +8,22 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { namedSizeOptions, productColorOptions } from '@/lib/products/product-options'
 import type { ProductFormValues } from '@/lib/validations/admin-product'
-import { VariantImageSelector } from './variant-image-selector'
+import { VariantImageSelector } from './variants/variant-image-selector'
 
 export function ProductVariants() {
   const { control, register, setValue, formState: { errors } } = useFormContext<ProductFormValues>()
   const { fields, append, remove } = useFieldArray({ control, name: 'variants', keyName: 'formKey' })
   const structure = useWatch({ control, name: 'variant_structure' })
 
+  const saved = useWatch({ control, name: 'variant_revision' }) > 0
   const showSize = structure === 'size' || structure === 'both'
   const showColor = structure === 'color' || structure === 'both'
 
   return (
     <div className='flex min-w-0 flex-col gap-4'>
       <p className='rounded-md border border-border bg-gray-50 px-3 py-2 text-xs text-gray-700'>
-        Save variants as drafts until customers can purchase individual options. Prices and stock come from the rows below.
+        {saved ? 'Saved combinations retain their original size and colour.' : 'Save variants as drafts until customers can purchase individual options.'}
+        {' '}Prices and stock come from the rows below.
       </p>
 
       <Controller
@@ -40,6 +42,7 @@ export function ProductVariants() {
                   <input
                     type='radio'
                     name='variant_structure'
+                    disabled={saved}
                     checked={field.value === option.value}
                     onChange={() => {
                       if (fields.length && option.value !== 'both' &&
@@ -83,6 +86,7 @@ export function ProductVariants() {
                   <FieldLabel htmlFor={`variant-size-${index}`}>Size</FieldLabel>
                   <Input
                     id={`variant-size-${index}`}
+                    readOnly={Boolean(row.id)}
                     list='supported-product-sizes'
                     placeholder='e.g. s, m, 38, 7.5'
                     {...register(`variants.${index}.size`)}
@@ -100,7 +104,7 @@ export function ProductVariants() {
                   render={({ field }) => (
                     <Field data-invalid={!!errors.variants?.[index]?.color}>
                       <FieldLabel htmlFor={`variant-color-${index}`}>Colour</FieldLabel>
-                      <Select value={field.value || '__none__'} onValueChange={(value) => field.onChange(value === '__none__' ? '' : value)}>
+                      <Select disabled={Boolean(row.id)} value={field.value || '__none__'} onValueChange={(value) => field.onChange(value === '__none__' ? '' : value)}>
                         <SelectTrigger id={`variant-color-${index}`} ref={field.ref} size='md' className='w-full rounded-md' aria-invalid={!!errors.variants?.[index]?.color}>
                           <SelectValue />
                         </SelectTrigger>
@@ -120,7 +124,7 @@ export function ProductVariants() {
               )}
 
               <Field data-invalid={!!errors.variants?.[index]?.price}>
-                <FieldLabel htmlFor={`variant-price-${index}`}>Price (₦)</FieldLabel>
+                <FieldLabel htmlFor={`variant-price-${index}`}>Price (â‚¦)</FieldLabel>
                 <Input
                   id={`variant-price-${index}`}
                   inputMode='numeric'

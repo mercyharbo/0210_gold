@@ -7,8 +7,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { ProductFormValues } from '@/lib/validations/admin-product'
 
-type TextField = 'name' | 'slug' | 'description' | 'price' | 'gold_weight_grams' | 'making_charge' | 'stock' | 'details' | 'note'
-type SelectField = 'category_id' | 'status' | 'label' | 'pricing_type'
+type TextField = 'name' | 'slug' | 'description' | 'price' | 'gold_weight_grams' | 'making_charge' | 'stock' | 'details' | 'note' | 'material' | 'length_mm' | 'width_mm' | 'height_mm' | 'retail_addition_fixed' | 'retail_addition_per_gram' | 'retail_addition_percent'
+type SelectField = 'category_id' | 'status' | 'label' | 'pricing_type' | 'product_type'
 
 export function ProductInput({ name, label, multiline = false, placeholder }: {
   name: TextField; label: string; multiline?: boolean; placeholder?: string

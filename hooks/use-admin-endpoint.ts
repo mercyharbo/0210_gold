@@ -74,6 +74,18 @@ export function useAdminCategory(id: string | null) {
   return useApiRead<CatalogCategory>(id ? `/api/admin/categories/${encodeURIComponent(id)}` : null, { shouldRetryOnError: false })
 }
 
+export function useAdminProductGuides(query: string | null) {
+  return useApiRead<CatalogGuidePage>(query === null ? null : `/api/admin/product-guides?${query}`, {
+    shouldRetryOnError: false,
+  })
+}
+
+export function useAdminProductGuide(id: string | null) {
+  return useApiRead<CatalogGuide>(id ? `/api/admin/product-guides/${encodeURIComponent(id)}` : null, {
+    shouldRetryOnError: false,
+  })
+}
+
 export function useAdminProducts(query: string | null) {
   return useApiRead<CatalogPage>(query === null ? null : `/api/admin/products?${query}`, {
     shouldRetryOnError: false, keepPreviousData: true,
@@ -84,26 +96,6 @@ export function useAdminProduct(id: string | null) {
   return useApiRead<CatalogProduct>(id ? `/api/admin/products/${encodeURIComponent(id)}` : null, {
     shouldRetryOnError: false,
   })
-}
-
-export function useAdminProductGuides(kind: CatalogGuide['kind'], page = 1, pageSize = 24) {
-  const params = new URLSearchParams({
-    kind,
-    page: String(Math.max(1, page)),
-    page_size: String(pageSize),
-  })
-
-  return useApiRead<CatalogGuidePage>(`/api/admin/product-guides?${params}`, {
-    shouldRetryOnError: false,
-    keepPreviousData: true,
-  })
-}
-
-export function useAdminProductGuide(id: string | null) {
-  return useApiRead<CatalogGuide>(
-    id ? `/api/admin/product-guides/${encodeURIComponent(id)}` : null,
-    { shouldRetryOnError: false },
-  )
 }
 
 export function useAdminCustomerMetrics() {

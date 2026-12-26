@@ -11,7 +11,7 @@ import { useCatalogGoldPurities } from '@/hooks/use-catalog-endpoint'
 import { formatKaratLabel } from '@/lib/products/product-options'
 import type { ProductFormValues } from '@/lib/validations/admin-product'
 
-export function ProductGoldOptions({ editing = false }: { editing?: boolean }) {
+export function ProductGoldOptions() {
   const { control, register, setValue, formState: { errors } } = useFormContext<ProductFormValues>()
   const { fields, append, remove } = useFieldArray({ control, name: 'gold_options', keyName: 'formKey' })
   const weightSetup = useWatch({ control, name: 'weight_setup' })
@@ -66,7 +66,7 @@ export function ProductGoldOptions({ editing = false }: { editing?: boolean }) {
               <input
                 type='radio'
                 name='weight_setup'
-                disabled={editing && fields.some((row) => row.id)}
+                disabled={fields.some((row) => row.id)}
                 checked={weightSetup === option.value}
                 onChange={() => {
                   if (fields.length && !window.confirm('Changing the weight setup will remove the entered options and stock. Continue?')) return

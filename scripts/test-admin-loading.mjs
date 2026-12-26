@@ -18,7 +18,7 @@ test('product filters use a labeled sheet with live controls, reset and accessib
   let tree = ui.render()
   assert.equal(findAll(tree, (node) => node.type === 'Sheet').length, 1)
   assert.match(text(tree), /Filter products/)
-  assert.match(text(tree), /Changes update the product list immediately/)
+  assert.match(text(tree), /Valid changes update the product list automatically/)
   assert.equal(findAll(tree, (node) => node.type === 'SheetClose')[0].props.asChild, true)
   const controls = findAll(tree, (node) => typeof node.type === 'function' && node.props.name)
   assert.deepEqual(controls.map((node) => node.props.name), ['category', 'status', 'label', 'availability', 'sort'])
@@ -87,7 +87,7 @@ test('every active admin page has a skeleton loading entrypoint without plain lo
     })
   }
   const routes = pages('app/(admin)/admin')
-  assert.equal(routes.length, 18)
+  assert.equal(routes.length, 19)
   for (const page of routes) {
     const filename = path.join(path.dirname(page), 'loading.tsx')
     assert.equal(fs.existsSync(filename), true, page)
