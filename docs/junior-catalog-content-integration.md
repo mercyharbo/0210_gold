@@ -7,7 +7,7 @@ or generated frontend types changed in this batch. Coordinate these tasks betwee
 the owner and junior; suggested ownership is below, not an external assignment.
 
 This batch provides category-family product codes, structured content, shared
-care/sizing guides and suggestions. It does not enable independently stocked
+care, sizing and authenticity guides and suggestions. It does not enable independently stocked
 size/colour variants, new gold purities/rate automation, supplier availability,
 order acceptance, refunds, deposits, instalments or wallets. Existing purchasing
 and gold-range piece stock remain authoritative. Do not build controls for those
@@ -28,7 +28,7 @@ deployment. No push, remote migration or deployment is authorised by this docume
 | C01 | Owner | Development migration, backend smoke checks, frontend contract generation | Backend available | Matching schema/API; generated diff reviewed |
 | C02 | Junior | Category SKU-code form and product code display | C01 | Custom category can create product; immutable code errors shown |
 | C03 | Junior | Product content form, defaults, validation, payload and duplication | C01 | Save/edit/clear/reopen preserve intended content |
-| C04 | Junior | Shared care/size guide list/editor and selectors | C01 | Pagination, activation, shared-edit warning, reference errors |
+| C04 | Junior | Shared care, sizing and authenticity guide list/editor and selectors | C01 | Pagination, activation, shared-edit warning, reference errors |
 | C05 | Owner + junior | Safe Markdown renderer and product-information sections | C03, C04 | HTML/unsafe links blocked; no duplicate legacy content |
 | C06 | Junior | Curated selection editor and public suggestions | C01, C03 | Ordering saved; real API cards; empty/error states |
 | C07 | Owner | Metadata, structured-data and consent-aware analytics review | C05, C06 | Correct real SKU/content; indexing and consent gates preserved |
@@ -100,7 +100,7 @@ and `lib/catalog/duplicate.ts`. Extract named sections before files reach 200 li
 | `material` | Plain text, 1..300 | null |
 | `length_mm`, `width_mm`, `height_mm` | Positive decimal, max 3 decimals; millimetres | null |
 | `authenticity_information` | Owner-verified plain text, 1..5,000 | null |
-| `care_guide_id`, `size_guide_id` | Existing UUID matching care/sizing | null |
+| `care_guide_id`, `size_guide_id`, `authenticity_guide_id` | Existing UUID matching care/sizing/authenticity | null |
 | `related_product_ids` | Ordered unique UUIDs, max 12; cannot include self | [] |
 
 Legacy `description`, `details`, `note`, `gold_weight_grams`, pricing/options and
@@ -122,7 +122,7 @@ failure. Revalidate public/admin product, detail and suggestion keys after saves
 ## C04 — reusable guides
 
 Add thin admin route pages only after agreeing navigation placement. Proposed UI
-folder: `components/admin/product-guides/`. No guide UI/routes currently exist.
+folder: `components/admin/product-guides/`.
 
 | Browser request | Response `data` | Success message |
 | --- | --- | --- |
@@ -131,7 +131,7 @@ folder: `components/admin/product-guides/`. No guide UI/routes currently exist.
 | POST `/api/admin/product-guides` | GuideData, status 201 | Product guide created successfully. |
 | PUT `/api/admin/product-guides/{id}` | GuideData | Product guide updated successfully. |
 
-GuideBody: `kind: care|sizing`, `title` (1..150), `content_markdown` (1..20,000),
+GuideBody: `kind: care|sizing|authenticity`, `title` (1..150), `content_markdown` (1..20,000),
 `is_active` (default false). Kind is immutable; create another guide instead of
 switching kinds. PUT replaces the guide. No DELETE endpoint exists.
 
@@ -143,7 +143,7 @@ contain jewellery cleaning or clothing/dry-cleaning instructions; sizing guides
 must explicitly identify units and sizing systems. No fictional content/policies.
 
 Admin product responses embed inactive guides for editing. Public product
-responses embed only active linked guides as `care_guide` and `size_guide`; missing
+responses embed only active linked guides as `care_guide`, `size_guide` and `authenticity_guide`. Missing
 or inactive embedded content is null. Hide empty public sections. Deactivation
 retains links; it is not a product write or record deletion. Guide reads/writes
 require admin/super_admin; cookie mutations require CSRF managed by useApiRequest.
@@ -163,6 +163,9 @@ wire the new features there accidentally.
 - Show highlights as a semantic list. Give extended description its own section.
 - Render material, positive dimensions with mm units, existing weight/purity
   facts and owner-authored authenticity information only when present.
+- Show verified product facts first and the active shared authenticity guide below
+  in one Authenticity section. Either can appear alone. Hide the section if both
+  are empty. Clearing a guide must preserve verified facts.
 - Render active care and sizing guides as separate named sections. Retain shared
   delivery/support links; never convert a care guide into a delivery policy.
 - Keep legacy details/note available without duplicating every paragraph. Do not

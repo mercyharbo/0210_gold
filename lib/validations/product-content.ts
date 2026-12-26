@@ -47,6 +47,7 @@ export const productContentShape = {
   authenticity_information: z.string().max(5000, 'Use at most 5,000 characters.'),
   care_guide_id: optionalGuideIdSchema,
   size_guide_id: optionalGuideIdSchema,
+  authenticity_guide_id: optionalGuideIdSchema,
   related_product_ids: z
     .array(z.string().uuid('Choose valid related products.'))
     .max(12, 'Select at most 12 related products.')

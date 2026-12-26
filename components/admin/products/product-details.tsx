@@ -95,10 +95,13 @@ function ProductDetailsView({ product, canEdit }: { product: CatalogProduct; can
           </Table>
         </CardContent></Card>
       )}
-      {(product.care_guide || product.size_guide || product.authenticity_information) && (
+      {(product.care_guide || product.size_guide || product.authenticity_guide || product.authenticity_information) && (
         <Card className='gap-0 rounded-lg shadow-none'><CardHeader className='border-b border-border'><CardTitle>Product information</CardTitle></CardHeader><CardContent className='p-5'>
           {product.care_guide && <DetailRow label='Care guide' value={product.care_guide.title} />}
           {product.size_guide && <DetailRow label='Size guide' value={product.size_guide.title} />}
+          {product.authenticity_guide && (
+            <DetailRow label='Authenticity guide' value={product.authenticity_guide.title} />
+          )}
           {product.authenticity_information && <DetailRow label='Authenticity' value={<span className='whitespace-pre-wrap'>{product.authenticity_information}</span>} />}
         </CardContent></Card>
       )}

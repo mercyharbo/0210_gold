@@ -1,6 +1,6 @@
 # 0210 Gold API
 
-Apply migration `0021_order_email` before starting this version. See [B04 order email](docs/order-email.md) for the optional worker and retry history.
+Apply migration `0022_authenticity_guides` before starting this version. See [catalog guidance](docs/catalog-content.md) for the new optional product link. See [B04 order email](docs/order-email.md) for the optional worker and retry history.
 See [B02 gold rates](docs/gold-market.md) for scheduled refresh and approval. Both integrations default off.
 See [B01 product variants](docs/variants.md) for stock, SKU and checkout contracts. Existing products retain their previous stock model.
 

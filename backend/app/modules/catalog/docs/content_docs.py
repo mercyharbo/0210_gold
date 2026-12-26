@@ -3,6 +3,14 @@ from app.modules.pricing.docs.gold import PRODUCT_PRICING
 
 GUIDE_BODY = {"kind": "care", "title": "Owner-approved care guide",
               "content_markdown": "Follow the care instructions supplied with your item.", "is_active": False}
+GUIDE_EXAMPLES = {
+    "care": {"value": GUIDE_BODY},
+    "authenticity": {"value": {
+        "kind": "authenticity", "title": "Checking product details",
+        "content_markdown": "Review the listed material and purity for your specific piece.",
+        "is_active": False,
+    }},
+}
 GUIDE_DATA = {**GUIDE_BODY, "id": "00000000-0000-4000-8000-000000000001",
               "created_at": "2026-12-17T10:00:00Z", "updated_at": "2026-12-17T10:00:00Z"}
 
@@ -45,7 +53,7 @@ def category_conflict():
 
 GUIDE_DESCRIPTION = (
     "Verified admin/super_admin via backend cookie session or bearer identity. Cookie mutations require trusted Origin "
-    "and X-CSRF-Token. JSON fields: kind=care|sizing, title, Markdown content and is_active (default false). "
+    "and X-CSRF-Token. JSON fields: kind=care|sizing|authenticity, title, Markdown content and is_active (default false). "
     "Markdown is source text, never trusted HTML; consumers disable raw HTML and unsafe URLs. Guides are shared: "
     "editing affects every linked product. Kind is immutable (409 GUIDE_KIND_IMMUTABLE). Missing IDs return "
     "404 GUIDE_NOT_FOUND. Invalid fields return 422 VALIDATION_ERROR with error.fieldErrors; dependency failure "
@@ -55,8 +63,9 @@ GUIDE_DESCRIPTION = (
 CONTENT_DESCRIPTION = (
     " Product content: product_type (jewellery|clothing|footwear|bag|accessory|other), audiences "
     "(women|men|unisex|children), short_description plain text, extended_description_markdown, ordered key_highlights, "
-    "material, positive length_mm/width_mm/height_mm, owner-verified authenticity_information, care_guide_id and "
-    "size_guide_id. Guide references must exist and match care/sizing (422 INVALID_PRODUCT_CONTENT). "
+    "material, positive length_mm/width_mm/height_mm, owner-verified authenticity_information, care_guide_id, "
+    "size_guide_id and authenticity_guide_id. Shared authenticity guidance supplements product-specific facts. "
+    "Guide references must exist and match care/sizing/authenticity (422 INVALID_PRODUCT_CONTENT). "
     "related_product_ids is an ordered unique list of up to 12 existing UUIDs; self-reference is rejected. "
     "Omitted new content fields retain existing values on replacement; send null/empty explicitly to clear. "
     "Legacy description/details remain separate. SKU is server-generated as 0210-CODE-0001, never accepted in writes. "

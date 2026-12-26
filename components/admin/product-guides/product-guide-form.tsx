@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
+import { guideKinds, guideLabels, isGuideKind } from '@/lib/products/admin-guides'
 import { ApiError } from '@/lib/api/client'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
@@ -18,7 +19,7 @@ import { ProductGuidePreview } from './product-guide-preview'
 
 const guideSchema = z.object({
   title: z.string().trim().min(1, 'Enter a guide title.').max(150),
-  kind: z.enum(['care', 'sizing']),
+  kind: z.enum(guideKinds),
   content_markdown: z.string().trim().min(1, 'Enter guide content.').max(20000),
   is_active: z.boolean(),
 })
@@ -73,6 +74,9 @@ export function ProductGuideForm({ open, guide, onOpenChange, onSubmit, loading,
         <SheetHeader className='border-b border-border p-6'><SheetTitle>{guide ? 'Edit guide' : 'Add guide'}</SheetTitle></SheetHeader>
         <form onSubmit={form.handleSubmit(submit, (errors) => { if (errors.content_markdown) setTab('write') })} className='flex min-h-0 flex-1 flex-col'>
           <FieldGroup className='min-h-0 flex-1 gap-5 overflow-y-auto p-6'>
+            {guide && (
+              <p className='text-sm text-gray-700'>Changes to this guide apply to every product linked to it.</p>
+            )}
             <Field data-invalid={!!form.formState.errors.title}>
               <FieldLabel htmlFor='guide-title'>Guide title</FieldLabel>
               <Input id='guide-title' maxLength={150} disabled={busy} aria-invalid={!!form.formState.errors.title} {...form.register('title')} />
@@ -80,13 +84,25 @@ export function ProductGuideForm({ open, guide, onOpenChange, onSubmit, loading,
             </Field>
             <Field>
               <FieldLabel htmlFor='guide-kind'>Guide type</FieldLabel>
-              <Select value={kind} disabled={!!guide || busy} onValueChange={(value) => { if (value === 'care' || value === 'sizing') form.setValue('kind', value, { shouldDirty: true }) }}>
+              <Select
+                value={kind}
+                disabled={!!guide || busy}
+                onValueChange={(value) => {
+                  if (isGuideKind(value)) form.setValue('kind', value, { shouldDirty: true })
+                }}
+              >
                 <SelectTrigger id='guide-kind'><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value='care'>Care</SelectItem>
-                  <SelectItem value='sizing'>Sizing</SelectItem>
+                  {guideKinds.map((option) => (
+                    <SelectItem key={option} value={option}>{guideLabels[option]}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
+              {kind === 'authenticity' && (
+                <p className='text-xs text-gray-600'>
+                  Include only guidance that applies to every linked product. Enter verified facts about each piece on its product page.
+                </p>
+              )}
               <FieldError>{form.formState.errors.kind?.message}</FieldError>
             </Field>
             <Tabs value={tab} onValueChange={setTab}>

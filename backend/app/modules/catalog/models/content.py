@@ -10,10 +10,10 @@ from app.db.base import Base
 
 class ProductGuide(Base):
     __tablename__ = "catalog_product_guides"
-    __table_args__ = (CheckConstraint("kind IN ('care', 'sizing')", name="guide_kind"),)
+    __table_args__ = (CheckConstraint("kind IN ('care', 'sizing', 'authenticity')", name="guide_kind"),)
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
-    kind: Mapped[str] = mapped_column(String(10))
+    kind: Mapped[str] = mapped_column(String(16))
     title: Mapped[str] = mapped_column(String(150))
     content_markdown: Mapped[str] = mapped_column(Text)
     is_active: Mapped[bool] = mapped_column(Boolean, default=False)

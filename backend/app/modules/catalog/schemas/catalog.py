@@ -159,6 +159,9 @@ class ProductData(ProductFields):
     sku: str | None = Field(default=None, description="Server-assigned stable code; null on legacy products awaiting category setup. Never submit in writes.")
     care_guide: GuideData | None = None
     size_guide: GuideData | None = None
+    authenticity_guide: GuideData | None = Field(
+        default=None, description="Linked authenticity guidance. Public products include only active guidance."
+    )
     gold_options: list[GoldOptionData] = Field(default_factory=list)
     images: list[ImageData]
     id: str
