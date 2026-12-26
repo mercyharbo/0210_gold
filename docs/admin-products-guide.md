@@ -37,13 +37,23 @@ drafts, with automatic name-derived slugs until manually overridden. Existing
 slugs remain unchanged. A product label is a single nullable value: selecting
 Featured makes an active product eligible for the homepage featured reads.
 
-Calculation method (`is_gold_karat_priced`) is distinct from price presentation
-(`pricing_type`). Configured prices stay fixed when karat options are selected.
-Gold-rate prices are calculated only by FastAPI. Starting from requires gold-rate
-pricing and multiple karats. Price on request is unavailable for writes; legacy
-drafts require an explicit supported pricing choice. Publication requires an active
-category, valid purchase price/rates and an image. Stock reservation conflicts
-remain backend-owned and appear as inline errors.
+Choose a category with a configured SKU code. FastAPI assigns the product SKU.
+The required description is the fallback for the optional short introduction.
+The extended description stores Markdown and uses the storefront preview renderer.
+Care and sizing selectors save guide IDs. Authenticity remains product-specific.
+Related products use up to twelve ordered IDs selected by name or SKU.
+
+Choose a fixed price with shared stock, gold options or independently priced
+variants. Enabled purities come from `/api/catalog/gold-purities`. Each gold row
+holds a piece count for an exact weight or a whole-gram range starting at 1 g.
+FastAPI calculates gold prices and derives the price presentation for options
+and variants. Publishing requires an active category, valid prices and an image.
+Supplier availability is separate from physical stock and resets on duplication.
+
+Variants use consistent size and/or colour dimensions and whole-naira prices.
+Select images in display order or inherit the gallery. Replacements retain each
+assignment and removals clear it. Keep variants in draft until storefront
+purchasing supports selection IDs. The shared editor preserves existing variant identifiers and stock revisions.
 
 `product-images.tsx` owns upload authorization, raw presigned PUT, completion and
 failed-upload cleanup. This PUT is the documented direct-storage exception.

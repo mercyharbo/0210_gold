@@ -27,6 +27,18 @@ export function ProductImages({ disabled, onBusy }: { disabled: boolean; onBusy:
   const replacementInput = useRef<HTMLInputElement>(null)
   const replacementIndex = useRef<number | null>(null)
 
+  function updateReferences(previousId: string, replacementId?: string) {
+    form.getValues('variants').forEach((variant, index) => {
+      if (!variant.image_ids.includes(previousId)) return
+
+      const ids = replacementId
+        ? variant.image_ids.map((id) => id === previousId ? replacementId : id)
+        : variant.image_ids.filter((id) => id !== previousId)
+
+      form.setValue(`variants.${index}.image_ids`, ids, { shouldDirty: true, shouldValidate: true })
+    })
+  }
+
   async function handleUploadProductImages(selected: FileList | null, replaceIndex?: number) {
     if (!selected?.length || disabled || uploading.current) return
     const files = Array.from(selected)
@@ -51,7 +63,11 @@ export function ProductImages({ disabled, onBusy }: { disabled: boolean; onBusy:
           if (!confirmed.data) throw new Error('Image validation could not be confirmed.')
           const image = { ...confirmed.data, alt: replaceIndex === undefined ? '' : images[replaceIndex].alt }
           if (replaceIndex === undefined) append(image, { shouldFocus: false })
-          else update(replaceIndex, image)
+          else {
+            const previousId = images[replaceIndex].media_id
+            update(replaceIndex, image)
+            updateReferences(previousId, image.media_id)
+          }
           pendingId = undefined
         } catch (error) {
           if (pendingId) {
@@ -91,7 +107,11 @@ export function ProductImages({ disabled, onBusy }: { disabled: boolean; onBusy:
                 <Button type='button' size='sm' variant='outline' disabled={disabled} onClick={() => { replacementIndex.current = index; replacementInput.current?.click() }}><RefreshCw className='size-4' />Replace<span className='sr-only'> image {index + 1}</span></Button>
                 <Button type='button' size='icon-sm' variant='ghost' disabled={disabled || index === 0} aria-label={`Move image ${index + 1} earlier`} onClick={() => move(index, index - 1)}><ArrowUp className='size-4' /></Button>
                 <Button type='button' size='icon-sm' variant='ghost' disabled={disabled || index === fields.length - 1} aria-label={`Move image ${index + 1} later`} onClick={() => move(index, index + 1)}><ArrowDown className='size-4' /></Button>
-                <Button type='button' size='icon-sm' variant='ghost' disabled={disabled} aria-label={`Remove image ${index + 1}`} onClick={() => remove(index)}><Trash2 className='size-4' /></Button>
+                <Button type='button' size='icon-sm' variant='ghost' disabled={disabled} aria-label={`Remove image ${index + 1}`} onClick={() => {
+                  const removedId = images[index]?.media_id
+                  remove(index)
+                  if (removedId) updateReferences(removedId)
+                }}><Trash2 className='size-4' /></Button>
               </div>
             </div>
           ))}

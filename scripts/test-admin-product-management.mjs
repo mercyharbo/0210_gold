@@ -13,7 +13,7 @@ const valid = () => ({ ...productFormValues(), name: 'Gold pendant', slug: 'gold
 const variant = (overrides = {}) => ({ size: 's', color: 'gold', price: '25000', stock: 2, image_ids: [], ...overrides })
 
 test('configured variants are valid without a redundant parent price, reject malformed dimensions and stock', () => {
-  const values = { ...valid(), variants: [variant(), variant({ size: 'm', price: '30000' })] }
+  const values = { ...valid(), uses_variants: true, variant_structure: 'both', variants: [variant(), variant({ size: 'm', price: '30000' })] }
   const parsed = productFormSchema.parse(values)
   const payload = productPayload(parsed)
   assert.equal(payload.variants.length, 2)

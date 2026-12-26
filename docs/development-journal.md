@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-26 — F06 admin product creation
+
+- Completed the in-progress product form with structured content, safe Markdown previews, shared guide selection, ordered related products, category SKU guidance and supplier availability.
+- Added enabled purity reads, exact and ranged gold options, shared sizes and colours, and draft-only independent variants with ordered gallery references. Switching pricing methods requires confirmation when entries would be lost. Duplication clears stock, supplier availability and inventory identities.
+- Preserved original stock checks for edits. Integrated the saved variant editor from PR #7 with retained IDs, locked dimensions and revision checks. Storefront selection support is still required before variant publication.
+- After integrating PR #7, local checks passed for 65 focused tests, targeted ESLint, TypeScript and the production build. Five frontend payloads validated directly against FastAPI ProductBody with no database writes. Browser accessibility, real uploads and live creation were not exercised. Existing private admin indexing and analytics boundaries were retained.
+
 ## 2026-12-26 — Admin product management integration review
 
 - Reconciled the product-management branch with main, preserving SKU search/ranges, recorded physical stock, permission-aware product actions and stale-result protection. The original branch's product detail/edit routes, reusable care/sizing guides and configured variants remain intact. Guide filters and selected dialog IDs are UI-only Zustand state and reset on account changes; SWR owns reads. Mutations use the shared request layer, server feedback and separate refresh handling.

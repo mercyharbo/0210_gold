@@ -2,94 +2,179 @@
 
 import { Controller, useFieldArray, useFormContext, useWatch } from 'react-hook-form'
 import { Plus, Trash2 } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { productColorOptions, productSizeOptions } from '@/lib/products/product-options'
+import { namedSizeOptions, productColorOptions } from '@/lib/products/product-options'
 import type { ProductFormValues } from '@/lib/validations/admin-product'
+import { VariantImageSelector } from './variants/variant-image-selector'
 
 export function ProductVariants() {
-  const { control, register, formState: { errors } } = useFormContext<ProductFormValues>()
-  const goldPricing = useWatch({ control, name: 'is_gold_karat_priced' })
-  const karats = useWatch({ control, name: 'gold_karats' })
-  const images = useWatch({ control, name: 'images' })
-  const { fields, append, remove } = useFieldArray({ control, name: 'variants' })
-  if (goldPricing && !fields.length) return null
+  const { control, register, setValue, formState: { errors } } = useFormContext<ProductFormValues>()
+  const { fields, append, remove } = useFieldArray({ control, name: 'variants', keyName: 'formKey' })
+  const structure = useWatch({ control, name: 'variant_structure' })
+
+  const saved = useWatch({ control, name: 'variant_revision' }) > 0
+  const showSize = structure === 'size' || structure === 'both'
+  const showColor = structure === 'color' || structure === 'both'
 
   return (
-    <Card className='gap-5 rounded-lg shadow-none'>
-      <CardHeader className='border-b border-border pb-4'><CardTitle>Independent variants</CardTitle></CardHeader>
-      <CardContent className='flex flex-col gap-4'>
-        <p className='text-xs text-gray-600'>Each configured-price variant needs a size or colour. Use the same dimensions across all variants; the server calculates total stock and the displayed price.</p>
-        {fields.map((field, index) => (
-          <div key={field.id} className='flex flex-col gap-4 rounded-md border border-border p-4'>
-            <div className='grid gap-3 sm:grid-cols-2'>
-              {(['size', 'color'] as const).map((dimension) => (
-                <Controller key={dimension} control={control} name={`variants.${index}.${dimension}`} render={({ field, fieldState }) => (
-                  <Field data-invalid={!!fieldState.error}>
-                    <FieldLabel htmlFor={`variant-${index}-${dimension}`}>{dimension === 'size' ? 'Size' : 'Colour'}</FieldLabel>
-                    <Select value={field.value ?? '__none__'} onValueChange={(value) => field.onChange(value === '__none__' ? null : value)}>
-                      <SelectTrigger id={`variant-${index}-${dimension}`} ref={field.ref} aria-invalid={!!fieldState.error}><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value='__none__'>None</SelectItem>
-                        {(dimension === 'size' ? productSizeOptions : productColorOptions).map((value) => (
-                          <SelectItem key={value} value={value}>{value}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FieldError>{fieldState.error?.message}</FieldError>
-                  </Field>
-                )} />
+    <div className='flex min-w-0 flex-col gap-4'>
+      <p className='rounded-md border border-border bg-gray-50 px-3 py-2 text-xs text-gray-700'>
+        {saved ? 'Saved combinations retain their original size and colour.' : 'Save variants as drafts until customers can purchase individual options.'}
+        {' '}Prices and stock come from the rows below.
+      </p>
+
+      <Controller
+        name='variant_structure'
+        control={control}
+        render={({ field }) => (
+          <fieldset className='flex flex-col gap-2'>
+            <legend className='text-sm font-medium text-foreground'>Variant structure</legend>
+            <div className='flex flex-wrap gap-3'>
+              {([
+                { value: 'size', label: 'Size only' },
+                { value: 'color', label: 'Colour only' },
+                { value: 'both', label: 'Size and colour' },
+              ] as const).map((option) => (
+                <label key={option.value} className='flex cursor-pointer items-center gap-2 text-sm'>
+                  <input
+                    type='radio'
+                    name='variant_structure'
+                    disabled={saved}
+                    checked={field.value === option.value}
+                    onChange={() => {
+                      if (fields.length && option.value !== 'both' &&
+                          !window.confirm('Changing the variant structure clears excluded sizes or colours. Continue?')) return
+                      field.onChange(option.value)
+                      if (option.value === 'size') {
+                        fields.forEach((_, idx) => setValue(`variants.${idx}.color`, ''))
+                      } else if (option.value === 'color') {
+                        fields.forEach((_, idx) => setValue(`variants.${idx}.size`, ''))
+                      }
+                    }}
+                    className='size-4 accent-primary'
+                  />
+                  <span>{option.label}</span>
+                </label>
               ))}
+            </div>
+          </fieldset>
+        )}
+      />
+
+      <div className='flex flex-col gap-3'>
+        {fields.map((row, index) => (
+          <div key={row.formKey} className='flex min-w-0 flex-col gap-3 rounded-md border border-border p-4'>
+            <div className='flex items-center justify-between gap-2'>
+              <span className='text-sm font-medium text-foreground'>Variant {index + 1}</span>
+              <Button
+                type='button'
+                variant='ghost'
+                size='icon-sm'
+                aria-label={`Remove variant ${index + 1}`}
+                onClick={() => remove(index)}
+              >
+                <Trash2 className='size-4' />
+              </Button>
+            </div>
+
+            <div className='grid gap-3 sm:grid-cols-2'>
+              {showSize && (
+                <Field data-invalid={!!errors.variants?.[index]?.size}>
+                  <FieldLabel htmlFor={`variant-size-${index}`}>Size</FieldLabel>
+                  <Input
+                    id={`variant-size-${index}`}
+                    readOnly={Boolean(row.id)}
+                    list='supported-product-sizes'
+                    placeholder='e.g. s, m, 38, 7.5'
+                    {...register(`variants.${index}.size`)}
+                    className='h-10 rounded-md'
+                    aria-invalid={!!errors.variants?.[index]?.size}
+                  />
+                  <FieldError>{errors.variants?.[index]?.size?.message}</FieldError>
+                </Field>
+              )}
+
+              {showColor && (
+                <Controller
+                  control={control}
+                  name={`variants.${index}.color`}
+                  render={({ field }) => (
+                    <Field data-invalid={!!errors.variants?.[index]?.color}>
+                      <FieldLabel htmlFor={`variant-color-${index}`}>Colour</FieldLabel>
+                      <Select disabled={Boolean(row.id)} value={field.value || '__none__'} onValueChange={(value) => field.onChange(value === '__none__' ? '' : value)}>
+                        <SelectTrigger id={`variant-color-${index}`} ref={field.ref} size='md' className='w-full rounded-md' aria-invalid={!!errors.variants?.[index]?.color}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value='__none__'>Choose colour</SelectItem>
+                          {productColorOptions.map((color) => (
+                            <SelectItem key={color} value={color} className='capitalize'>
+                              {color.charAt(0).toUpperCase() + color.slice(1)}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FieldError>{errors.variants?.[index]?.color?.message}</FieldError>
+                    </Field>
+                  )}
+                />
+              )}
+
               <Field data-invalid={!!errors.variants?.[index]?.price}>
-                <FieldLabel htmlFor={`variant-${index}-price`}>Price (NGN)</FieldLabel>
-                <Input id={`variant-${index}-price`} inputMode='numeric' aria-invalid={!!errors.variants?.[index]?.price} {...register(`variants.${index}.price`)} />
+                <FieldLabel htmlFor={`variant-price-${index}`}>Price (â‚¦)</FieldLabel>
+                <Input
+                  id={`variant-price-${index}`}
+                  inputMode='numeric'
+                  placeholder='25000'
+                  {...register(`variants.${index}.price`)}
+                  className='h-10 rounded-md'
+                  aria-invalid={!!errors.variants?.[index]?.price}
+                />
                 <FieldError>{errors.variants?.[index]?.price?.message}</FieldError>
               </Field>
+
               <Field data-invalid={!!errors.variants?.[index]?.stock}>
-                <FieldLabel htmlFor={`variant-${index}-stock`}>Stock</FieldLabel>
-                <Input id={`variant-${index}-stock`} type='number' min={0} max={2147483647} step={1}
-                  aria-invalid={!!errors.variants?.[index]?.stock} {...register(`variants.${index}.stock`, { valueAsNumber: true })} />
+                <FieldLabel htmlFor={`variant-stock-${index}`}>Stock (pieces)</FieldLabel>
+                <Input
+                  id={`variant-stock-${index}`}
+                  type='number'
+                  min={0}
+                  step={1}
+                  {...register(`variants.${index}.stock`, { valueAsNumber: true })}
+                  className='h-10 rounded-md'
+                  aria-invalid={!!errors.variants?.[index]?.stock}
+                />
                 <FieldError>{errors.variants?.[index]?.stock?.message}</FieldError>
               </Field>
             </div>
-            <Controller control={control} name={`variants.${index}.image_ids`} render={({ field, fieldState }) => (
-              <fieldset className='flex flex-col gap-2'>
-                <legend className='text-sm font-medium'>Variant images (optional)</legend>
-                <p className='text-xs text-gray-600'>No selection inherits the full product gallery.</p>
-                {(field.value ?? []).filter((id) => !images.some((image) => image.media_id === id)).map((id) => (
-                  <Button key={id} variant='outline' type='button' onClick={() => field.onChange((field.value ?? []).filter((value) => value !== id))}>
-                    Remove unavailable image reference
-                  </Button>
-                ))}
-                {images.map((image) => (
-                  <label key={image.media_id} className='flex items-center gap-2 text-sm'>
-                    <input type='checkbox' checked={(field.value ?? []).includes(image.media_id)}
-                      onChange={(event) => field.onChange(event.target.checked
-                        ? [...(field.value ?? []), image.media_id]
-                        : (field.value ?? []).filter((id) => id !== image.media_id))} />
-                    {image.alt}
-                  </label>
-                ))}
-                <FieldError>{fieldState.error?.message}</FieldError>
-              </fieldset>
-            )} />
-            <Button type='button' variant='outline' onClick={() => remove(index)}>
-              <Trash2 className='size-4' />Remove variant {index + 1}
-            </Button>
+
+            <VariantImageSelector index={index} />
           </div>
         ))}
-        {!!karats.length && <p className='text-sm'>Clear selected karats before adding configured-price variants.</p>}
-        {fields.length < 100 && (
-          <Button type='button' variant='outline' disabled={goldPricing || !!karats.length}
-            onClick={() => append({ size: null, color: null, price: '', stock: 0, image_ids: [] })}>
-            <Plus className='size-4' />Add variant
-          </Button>
-        )}
-        <FieldError>{errors.variants?.message || errors.variants?.root?.message}</FieldError>
-      </CardContent>
-    </Card>
+      </div>
+
+      <datalist id='supported-product-sizes'>
+        {namedSizeOptions.map((size) => <option key={size} value={size} />)}
+      </datalist>
+
+      <FieldError>{errors.variants?.message || errors.variants?.root?.message}</FieldError>
+
+      <div className='flex flex-wrap items-center justify-between gap-2'>
+        <Button
+          type='button'
+          variant='outline'
+          disabled={fields.length >= 100}
+          className='rounded-md'
+          onClick={() => append({ size: '', color: '', price: '', stock: 0, image_ids: [] })}
+        >
+          <Plus className='size-4' />
+          Add variant
+        </Button>
+        <span className='text-xs text-gray-600 tabular-nums'>{fields.length} of 100 variants</span>
+      </div>
+    </div>
   )
 }

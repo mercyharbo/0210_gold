@@ -1,11 +1,17 @@
 'use client'
 
 import { useApiRead } from './use-api-read'
-import type { CatalogCategory, CatalogPage, CatalogPrice, CatalogSettings } from '@/types/catalog'
+import type { CatalogCategory, CatalogPage, CatalogPrice, CatalogPurity, CatalogSettings } from '@/types/catalog'
 import { productReviewsKey } from '@/lib/reviews/review-reads'
 import type { PublicProductReviews } from '@/types/reviews'
 import { publicProductReviewsSchema } from '@/lib/validations/review-read'
 import { storeSettingsSchema } from '@/lib/validations/admin-settings'
+
+export const catalogGoldPuritiesKey = '/api/catalog/gold-purities'
+
+export function useCatalogGoldPurities() {
+  return useApiRead<CatalogPurity[]>(catalogGoldPuritiesKey, { shouldRetryOnError: false })
+}
 
 export function useCatalogProducts(queryString: string, serverProductResults?: CatalogPage) {
   return useApiRead<CatalogPage>(`/api/catalog/products?${queryString}`, { initialData: serverProductResults, shouldRetryOnError: false })

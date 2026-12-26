@@ -1,90 +1,152 @@
 'use client'
 
-import { Controller, useFormContext, useWatch } from 'react-hook-form'
+import { useState } from 'react'
+import { ConfirmDialog } from '@/components/admin/confirm-dialog'
+import { ProductOptionalFields } from './product-settings-fields'
+import { useFormContext, useWatch } from 'react-hook-form'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { rangeFormOptions, type ProductFormValues } from '@/lib/validations/admin-product'
-import { productKaratOptions } from '@/lib/products/product-options'
-import { ProductInput, ProductSelect } from './product-input'
-import { ProductOptions } from './product-options'
+import { FieldError, FieldGroup } from '@/components/ui/field'
+import type { ProductFormValues } from '@/lib/validations/admin-product'
+import { ProductInput } from './product-input'
+import { ProductGoldSettings } from './product-gold-settings'
 import { ProductGoldOptions } from './product-gold-options'
-import { Switch } from '@/components/ui/switch'
+import { ProductVariants } from './product-variants'
 
-export function ProductPricingFields({ lockedGoldOptions = false, lockedRanges = false }: { lockedGoldOptions?: boolean; lockedRanges?: boolean }) {
-  const { control, setValue, getValues, formState: { errors } } = useFormContext<ProductFormValues>()
+type PricingMode = 'fixed' | 'gold' | 'variants'
+
+export function ProductPricingFields({
+  lockedGoldOptions = false,
+  savedVariants = false,
+}: {
+  lockedGoldOptions?: boolean
+  savedVariants?: boolean
+}) {
+  const [pending, setPending] = useState<PricingMode | null>(null)
+  const { control, setValue, getValues, clearErrors, formState: { errors } } = useFormContext<ProductFormValues>()
   const goldPricing = useWatch({ control, name: 'is_gold_karat_priced' })
-  const weightOptions = useWatch({ control, name: 'uses_gold_options' })
-  const weightSetup = useWatch({ control, name: 'weight_setup' })
-  const variants = useWatch({ control, name: 'variants' })
-  const showBreakdown = useWatch({ control, name: 'show_gold_breakdown' })
-  const calculationMethod = !goldPricing ? 'fixed' : !weightOptions ? 'gold' : weightSetup === 'range' ? 'gold_options' : 'gold_exact'
+  const usesVariants = useWatch({ control, name: 'uses_variants' })
+  const usesGoldOptions = useWatch({ control, name: 'uses_gold_options' })
+  const presentation = useWatch({ control, name: 'pricing_type' })
+  const currentMode: PricingMode = usesVariants ? 'variants' : goldPricing ? 'gold' : 'fixed'
+
+  function selectMode(mode: PricingMode) {
+    if (mode === currentMode && getValues('pricing_type') && (mode !== 'gold' || getValues('uses_gold_options'))) return
+    const values = getValues()
+    if (values.variants.length || values.gold_options.length || values.price || values.stock ||
+        values.gold_weight_grams || values.gold_karats.length ||
+        (mode === 'variants' && (values.sizes.length || values.colors.length))) {
+      setPending(mode)
+      return
+    }
+    applyMode(mode)
+  }
+
+  function applyMode(mode: PricingMode) {
+    setPending(null)
+    clearErrors(['variants', 'price', 'pricing_type', 'gold_options', 'gold_weight_grams', 'stock'])
+    setValue('pricing_type', 'fixed', { shouldDirty: true })
+    setValue('stock', 0)
+    setValue('gold_weight_grams', '')
+    setValue('gold_karats', [])
+    setValue('retail_addition_fixed', '0')
+    setValue('retail_addition_per_gram', '0')
+    setValue('retail_addition_percent', '0')
+    setValue('show_gold_breakdown', false)
+    if (mode === 'fixed') {
+      setValue('uses_variants', false, { shouldDirty: true })
+      setValue('is_gold_karat_priced', false, { shouldDirty: true })
+      setValue('uses_gold_options', false, { shouldDirty: true })
+      setValue('gold_options', [], { shouldDirty: true })
+      setValue('variants', [], { shouldDirty: true })
+      setValue('making_charge', '0', { shouldDirty: true })
+    } else if (mode === 'gold') {
+      setValue('uses_variants', false, { shouldDirty: true })
+      setValue('is_gold_karat_priced', true, { shouldDirty: true })
+      setValue('uses_gold_options', true, { shouldDirty: true })
+      setValue('variants', [], { shouldDirty: true })
+      setValue('price', '', { shouldDirty: true })
+      setValue('making_charge', '0', { shouldDirty: true })
+    } else {
+      setValue('sizes', [])
+      setValue('colors', [])
+      setValue('uses_variants', true, { shouldDirty: true })
+      setValue('is_gold_karat_priced', false, { shouldDirty: true })
+      setValue('uses_gold_options', false, { shouldDirty: true })
+      setValue('gold_options', [], { shouldDirty: true })
+      setValue('price', '', { shouldDirty: true })
+      setValue('status', 'draft', { shouldDirty: true })
+    }
+  }
+
   return (
     <Card className='gap-5 rounded-lg border border-border shadow-none ring-0'>
-      <CardHeader className='border-b border-border pb-4'><CardTitle><h2 className='font-sans text-base font-semibold'>Pricing</h2></CardTitle></CardHeader>
+      <CardHeader className='border-b border-border pb-4'>
+        <CardTitle><h2 className='font-sans text-base font-semibold'>Pricing and inventory</h2></CardTitle>
+      </CardHeader>
       <CardContent>
         <FieldGroup className='gap-5'>
-          <Controller name='is_gold_karat_priced' control={control} render={({ field }) => (
-            <Field>
-              <FieldLabel htmlFor='pricing-method'>Calculation method</FieldLabel>
-              <Select value={calculationMethod} onValueChange={(value) => {
-                field.onChange(value !== 'fixed')
-                setValue('uses_gold_options', value === 'gold_options' || value === 'gold_exact', { shouldDirty: true })
-                if (value === 'gold_options' && weightSetup !== 'range') {
-                  setValue('gold_options', rangeFormOptions(getValues('gold_options')), { shouldDirty: true })
-                }
-                if (value === 'gold_options') setValue('weight_setup', 'range', { shouldDirty: true })
-                if (value === 'fixed') {
-                  setValue('pricing_type', 'fixed', { shouldDirty: true })
-                  setValue('making_charge', '0', { shouldDirty: true })
-                  setValue('retail_addition_fixed', '0', { shouldDirty: true })
-                  setValue('retail_addition_per_gram', '0', { shouldDirty: true })
-                  setValue('retail_addition_percent', '0', { shouldDirty: true })
-                  setValue('show_gold_breakdown', false, { shouldDirty: true })
-                  setValue('gold_karats', [], { shouldDirty: true })
-                  setValue('gold_weight_grams', '', { shouldDirty: true })
-                  if (goldPricing) {
-                    setValue('price', '', { shouldDirty: true })
-                    setValue('stock', 0, { shouldDirty: true })
-                  }
-                }
-              }}>
-                <SelectTrigger id='pricing-method' ref={field.ref} size='md' className='w-full rounded-md'><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value='fixed' disabled={lockedGoldOptions}>Configured price</SelectItem>
-                    <SelectItem value='gold_options' disabled={!!variants?.length}>Gold by carat and weight range</SelectItem>
-                    {weightOptions && weightSetup === 'exact' && !lockedRanges && <SelectItem value='gold_exact'>Existing exact-weight options</SelectItem>}
-                    {goldPricing && !weightOptions && <SelectItem value='gold'>Legacy fixed gold weight</SelectItem>}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-              <FieldError>{errors.uses_gold_options?.message}</FieldError>
-              {lockedGoldOptions && <p className='text-xs'>Save this product as a draft first to switch to a configured price. Pending order holds must clear before changing the method.</p>}
-            </Field>
-          )} />
-          {!goldPricing && !variants?.length && <ProductInput name='price' label='Price (NGN)' />}
-          {!weightOptions && <ProductInput name='gold_weight_grams' label={goldPricing ? 'Gold weight (grams)' : 'Weight (grams, optional)'} />}
-          {goldPricing && !weightOptions && <ProductInput name='making_charge' label='Making charge (NGN)' />}
-          {weightOptions ? <ProductGoldOptions /> : !variants?.length && <ProductOptions name='gold_karats' label='Karats' options={productKaratOptions} />}
-          {goldPricing && (
-            <>
-              <ProductInput name='retail_addition_fixed' label='Fixed retail addition (NGN)' />
-              <ProductInput name='retail_addition_per_gram' label='Retail addition per gram (NGN)' />
-              <ProductInput name='retail_addition_percent' label='Retail addition percentage (%)' />
-              <div className='flex items-center justify-between gap-3'>
-                <FieldLabel htmlFor='show-gold-breakdown'>Show gold price breakdown</FieldLabel>
-                <Switch id='show-gold-breakdown' checked={showBreakdown} onCheckedChange={(checked) => setValue('show_gold_breakdown', checked, { shouldDirty: true })} />
-              </div>
-            </>
+          <fieldset id='pricing-method' tabIndex={-1} className='flex flex-col gap-2.5'>
+            <legend className='text-sm font-medium text-foreground'>Pricing method</legend>
+            {([
+              {
+                value: 'fixed' as const,
+                title: 'Fixed price',
+                description: 'Set one selling price for this product.',
+                disabled: lockedGoldOptions || savedVariants,
+              },
+              {
+                value: 'gold' as const,
+                title: 'Gold pricing',
+                description: 'Configure enabled karats and weights using approved gold rates.',
+                disabled: savedVariants,
+              },
+              {
+                value: 'variants' as const,
+                title: 'Product variants',
+                description: 'Configure individual prices and inventory for sizes or colours.',
+                disabled: lockedGoldOptions,
+              },
+            ]).map((option) => (
+              <label key={option.value} className={`flex items-start gap-2.5 rounded-md border border-border p-3 text-sm ${option.disabled ? 'opacity-60' : 'cursor-pointer'}`}>
+                <input
+                  type='radio'
+                  name='pricing_mode'
+                  checked={Boolean(presentation) && currentMode === option.value && (!goldPricing || usesGoldOptions)}
+                  disabled={option.disabled}
+                  onChange={() => selectMode(option.value)}
+                  className='size-4 accent-primary'
+                />
+                <span className='flex flex-col gap-0.5'>
+                  <span className='font-medium text-foreground'>{option.title}</span>
+                  <span className='text-xs text-gray-600'>{option.description}</span>
+                </span>
+              </label>
+            ))}
+            <FieldError>{errors.pricing_type?.message || errors.uses_gold_options?.message || errors.uses_variants?.message}</FieldError>
+          </fieldset>
+
+          <ConfirmDialog
+            isOpen={pending !== null}
+            title='Change pricing method?'
+            description='This clears the current price, weight options and stock. Switching to variants also clears shared sizes and colours.'
+            confirmText='Change method'
+            onOpenChange={(open) => { if (!open) setPending(null) }}
+            onConfirm={() => { if (pending) applyMode(pending) }}
+          />
+
+          {currentMode !== 'variants' && <ProductOptionalFields />}
+          {currentMode === 'fixed' && (
+            <ProductInput name='price' label='Selling price (₦)' placeholder='250000' />
           )}
-          {!weightOptions && !variants?.length && <ProductSelect name='pricing_type' label='Price presentation' placeholder='Choose price presentation' options={[
-            { value: 'fixed', label: 'Exact price' },
-            ...(goldPricing ? [{ value: 'starting_from', label: 'Starting from' }] : []),
-          ]} />}
-          {!!variants?.length && <p className='text-xs'>Price and presentation are calculated from variant prices.</p>}
-          {weightOptions && <p className='text-xs'>Price presentation is calculated automatically from the available weights.</p>}
-          {goldPricing && <p className='text-xs'>Prices use shared supplier rates. {weightOptions ? 'Weight × the selected carat rate, with no additional charge.' : 'Legacy weight × carat rate + existing making charge.'} Configure rates in Settings before publishing.</p>}
+
+          {currentMode === 'gold' && usesGoldOptions && (
+            <ProductGoldOptions />
+          )}
+
+          {currentMode === 'gold' && <ProductGoldSettings legacy={!usesGoldOptions} />}
+          {currentMode === 'variants' && (
+            <ProductVariants />
+          )}
         </FieldGroup>
       </CardContent>
     </Card>
