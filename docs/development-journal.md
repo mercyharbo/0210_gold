@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-26 — F06 admin product creation
+
+- Completed the in-progress product form with structured content, safe Markdown previews, shared guide selection, ordered related products, category SKU guidance and supplier availability.
+- Added enabled purity reads, exact and ranged gold options, shared sizes and colours, and draft-only independent variants with ordered gallery references. Switching pricing methods requires confirmation when entries would be lost. Duplication clears stock, supplier availability and inventory identities.
+- Preserved original stock checks for edits. Saved variant editing remains blocked until F07 so the shared form cannot overwrite variant inventory. Storefront selection support is still required before variant publication.
+- Local checks passed for 47 focused tests, targeted ESLint, TypeScript and the production build. Five frontend payloads validated directly against FastAPI ProductBody with no database writes. Browser accessibility, real uploads and live creation were not exercised. Existing private admin indexing and analytics boundaries were retained.
+
 ## 2026-12-21 — F05 admin listing review fixes
 
 - Admin product search now matches partial product SKUs and names with literal, case-insensitive matching. Public search still matches names only. Updated OpenAPI guidance and regenerated the frontend schema from the local app.

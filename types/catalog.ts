@@ -3,6 +3,8 @@ import type { components } from './api-schema'
 type Schemas = components['schemas']
 export type CatalogProduct = Schemas['ProductData']
 export type CatalogGuide = Schemas['GuideData']
+export type CatalogGuidePage = Schemas['GuidePage']
+export type CatalogPurity = Schemas['PurityData']
 export type CatalogCategory = Schemas['CategoryData']
 export type CatalogBanner = Schemas['BannerData']
 export type CatalogPage = Schemas['ProductPage']

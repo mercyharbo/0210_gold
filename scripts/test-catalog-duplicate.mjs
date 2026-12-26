@@ -58,7 +58,7 @@ test('both row dropdowns navigate to copy forms without creating records on sele
   const h = catalogCopyUi()
   const { ProductActions } = h.load('components/admin/products/product-actions.tsx')
   const { CategoryActions } = h.load('components/admin/categories/category-actions.tsx')
-  const product = ProductActions({ product: copyProduct, disabled: false, onDelete: () => {} })
+  const product = ProductActions({ permissions: { create: true, edit: false, delete: false }, product: copyProduct, disabled: false, onDelete: () => {} })
   const category = CategoryActions({ category: copyCategory, disabled: false, onDelete: () => {} })
   assert.ok(findAll(product, (node) => node.type === 'Link').some((node) => node.props.href === `/admin/products/new?duplicate=${COPY_SOURCE}`))
   assert.ok(findAll(category, (node) => node.type === 'Link').some((node) => node.props.href === `/admin/categories/new?duplicate=${COPY_SOURCE}`))

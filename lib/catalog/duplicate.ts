@@ -12,15 +12,29 @@ function copySlug(slug: string) {
 
 export function duplicateProductValues(source: CatalogProduct): ProductFormValues {
   const values = productFormValues(source)
+
   return {
     ...values,
     name: copyName(source.name, 200),
     slug: copySlug(source.slug),
     status: 'draft',
     stock: 0,
+    variant_revision: 0,
+    supplier_available: false,
+    pricing_type: source.pricing_type === 'price_on_request' ? 'fixed' : values.pricing_type,
+    related_product_ids: values.related_product_ids.filter((id) => id !== source.id),
     gold_options: values.gold_options.map((row) => ({
-      karat: row.karat, weight_grams: row.weight_grams,
-      max_weight_grams: row.max_weight_grams, stock: 0,
+      karat: row.karat,
+      weight_grams: row.weight_grams,
+      max_weight_grams: row.max_weight_grams,
+      stock: 0,
+    })),
+    variants: values.variants.map((row) => ({
+      size: row.size,
+      color: row.color,
+      price: row.price,
+      stock: 0,
+      image_ids: [...row.image_ids],
     })),
   }
 }
