@@ -92,8 +92,12 @@ export function useAdminProducts(query: string | null) {
   })
 }
 
+export function adminProductKey(id: string) {
+  return `/api/admin/products/${encodeURIComponent(id)}`
+}
+
 export function useAdminProduct(id: string | null) {
-  return useApiRead<CatalogProduct>(id ? `/api/admin/products/${encodeURIComponent(id)}` : null, {
+  return useApiRead<CatalogProduct>(id ? adminProductKey(id) : null, {
     shouldRetryOnError: false,
   })
 }
