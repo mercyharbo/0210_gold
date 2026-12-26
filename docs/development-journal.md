@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-26 — F08 admin product details
+
+- Extended the existing read-only admin page with gallery controls, classification, NGN prices, stock and supplier availability, gold and variant selections, descriptions, specifications, guide previews, ordered related items and Lagos timestamps. Edits stay in F07.
+- Added an admin-only response with reservation-aware stock, storefront visibility and related summaries. Updated OpenAPI and regenerated website contracts. No new database migration. The existing private route and analytics settings are unchanged.
+- Local checks passed for 78 frontend tests, 28 backend tests, TypeScript, targeted lint, Git whitespace and production build. Isolated tests covered one versus twelve related items, inactive categories, hold expiry, server prices, permission handling and gallery navigation. Browser layout, keyboard interaction and live API/database checks remain unverified.
+
 ## 2026-12-26 — F04 shared authenticity guides
 
 - Added an optional authenticity guide alongside existing product facts. Admins can create, filter, edit, preview, link and deactivate shared guidance. The storefront shows verified text first and active guide Markdown below it. Empty sections stay hidden.

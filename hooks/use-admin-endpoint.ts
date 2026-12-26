@@ -2,7 +2,7 @@
 
 import { useApiRead } from './use-api-read'
 import { accountProfileSchema } from '@/lib/validations/account-profile'
-import type { CatalogBanner, CatalogCategory, CatalogGuide, CatalogGuidePage, CatalogPage, CatalogProduct } from '@/types/catalog'
+import type { CatalogBanner, CatalogCategory, CatalogGuide, CatalogGuidePage, CatalogPage, AdminProductDetail } from '@/types/catalog'
 import type { IdentityProfile } from '@/types/identity'
 import type { AdminOverview, OverviewPeriod } from '@/types/admin-overview'
 import { adminOverviewSchema } from '@/lib/validations/admin-overview'
@@ -97,7 +97,7 @@ export function adminProductKey(id: string) {
 }
 
 export function useAdminProduct(id: string | null) {
-  return useApiRead<CatalogProduct>(id ? adminProductKey(id) : null, {
+  return useApiRead<AdminProductDetail>(id ? adminProductKey(id) : null, {
     shouldRetryOnError: false,
   })
 }
