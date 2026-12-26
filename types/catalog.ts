@@ -1,6 +1,7 @@
 import type { components } from './api-schema'
 
 type Schemas = components['schemas']
+export type AdminProductDetail = Schemas['AdminProductDetail']
 export type CatalogProduct = Schemas['ProductData']
 export type CatalogGuide = Schemas['GuideData']
 export type CatalogGuidePage = Schemas['GuidePage']

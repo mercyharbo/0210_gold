@@ -1014,8 +1014,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Read a product for editing
-         * @description Requires administrator. UUID identifier. Includes inactive linked guides and ordered curated target IDs. Legacy single-weight products remain supported. Product content: product_type (jewellery|clothing|footwear|bag|accessory|other), audiences (women|men|unisex|children), short_description plain text, extended_description_markdown, ordered key_highlights, material, positive length_mm/width_mm/height_mm, owner-verified authenticity_information, care_guide_id, size_guide_id and authenticity_guide_id. Shared authenticity guidance supplements product-specific facts. Guide references must exist and match care/sizing/authenticity (422 INVALID_PRODUCT_CONTENT). related_product_ids is an ordered unique list of up to 12 existing UUIDs; self-reference is rejected. Omitted new content fields retain existing values on replacement; send null/empty explicitly to clear. Legacy description/details remain separate. SKU is server-generated as 0210-CODE-0001, never accepted in writes. New products require a category SKU code (422 CATEGORY_SKU_REQUIRED); existing SKUs never change on recategorisation.  Fixed-price products may instead supply 1–100 variants with a positive whole NGN price, stock and size and/or color. All rows use the same dimensions. image_ids is an ordered selection from images. Variant SKU suffixes are server-assigned. Parent stock, price, pricing_type, sizes and colors are derived. On PUT send variant_revision and every retained ID. Stale edits return 409 VARIANTS_CHANGED. A missing list returns 409 VARIANTS_REQUIRED. Omitted combinations retire only with zero stock and no holds (409 VARIANT_IN_USE). Invalid combinations return 422 INVALID_VARIANT. Only configured-price drafts without holds can convert by distributing the exact expected_stock (409 VARIANT_MODE_LOCKED or STOCK_CHANGED). The storefront display price is the lowest currently purchasable amount, or unavailable if sold out. Gold additions default to zero: retail_addition_fixed (NGN/item), retail_addition_per_gram (NGN/selected gram), retail_addition_percent (0..100 markup on the gold component, not profit margin). They apply only to gold-rate products. Existing legacy making_charge remains an additional fixed charge; option-priced products keep making_charge=0. Show_gold_breakdown is opt-in and requires explicitly approved selling-basis rates for all published selections (422 SELLING_RATE_REQUIRED). New pricing fields omitted from PUT retain their prior values; send explicit zero/false to clear. No existing prices are automatically marked up. Switching a saved gold product to fixed price with retained additions returns 422 GOLD_ADDITIONS_REQUIRE_GOLD with is_gold_karat_priced field feedback; explicitly clear the additions/toggle first. Final positive NGN totals are rounded half-up to whole naira, consistently in filters, previews and checkout. Breakdown component amounts use cents; rounding_adjustment reconciles them exactly with total. Existing paid/created order snapshots are never repriced; changed pending quotes require renewed review. Changing a fixed product count requires the previous top-level expected_stock. Stale changes return 409 STOCK_CHANGED. Aggregate stock changes enter inventory history. Availability: availability_mode=owned_stock (default) or supplier, with supplier_available=false by default. Supplier purchases require explicit true and active selections, never reduce physical stock and await merchant acceptance after verified payment. No supplier inventory guarantee or delivery promise. Omitted sourcing fields retain saved values on replacement. Changing mode with live payment holds returns 409 STOCK_RESERVED. stock/available_stock always describe physical pieces, not supplier capacity; supplier_available describes sourcing availability. Price availability is separate from purchase availability.
+         * Review a product for administration
+         * @description Verified administrator with products.view or super admin, by session or bearer. UUID identifier. Includes inactive guides, curated summaries in saved order and storefront visibility. Available stock excludes unexpired reservations and is null for supplier products. Prices are server-calculated in NGN. Legacy single-weight products remain supported. Product content: product_type (jewellery|clothing|footwear|bag|accessory|other), audiences (women|men|unisex|children), short_description plain text, extended_description_markdown, ordered key_highlights, material, positive length_mm/width_mm/height_mm, owner-verified authenticity_information, care_guide_id, size_guide_id and authenticity_guide_id. Shared authenticity guidance supplements product-specific facts. Guide references must exist and match care/sizing/authenticity (422 INVALID_PRODUCT_CONTENT). related_product_ids is an ordered unique list of up to 12 existing UUIDs; self-reference is rejected. Omitted new content fields retain existing values on replacement; send null/empty explicitly to clear. Legacy description/details remain separate. SKU is server-generated as 0210-CODE-0001, never accepted in writes. New products require a category SKU code (422 CATEGORY_SKU_REQUIRED); existing SKUs never change on recategorisation.  Fixed-price products may instead supply 1–100 variants with a positive whole NGN price, stock and size and/or color. All rows use the same dimensions. image_ids is an ordered selection from images. Variant SKU suffixes are server-assigned. Parent stock, price, pricing_type, sizes and colors are derived. On PUT send variant_revision and every retained ID. Stale edits return 409 VARIANTS_CHANGED. A missing list returns 409 VARIANTS_REQUIRED. Omitted combinations retire only with zero stock and no holds (409 VARIANT_IN_USE). Invalid combinations return 422 INVALID_VARIANT. Only configured-price drafts without holds can convert by distributing the exact expected_stock (409 VARIANT_MODE_LOCKED or STOCK_CHANGED). The storefront display price is the lowest currently purchasable amount, or unavailable if sold out. Gold additions default to zero: retail_addition_fixed (NGN/item), retail_addition_per_gram (NGN/selected gram), retail_addition_percent (0..100 markup on the gold component, not profit margin). They apply only to gold-rate products. Existing legacy making_charge remains an additional fixed charge; option-priced products keep making_charge=0. Show_gold_breakdown is opt-in and requires explicitly approved selling-basis rates for all published selections (422 SELLING_RATE_REQUIRED). New pricing fields omitted from PUT retain their prior values; send explicit zero/false to clear. No existing prices are automatically marked up. Switching a saved gold product to fixed price with retained additions returns 422 GOLD_ADDITIONS_REQUIRE_GOLD with is_gold_karat_priced field feedback; explicitly clear the additions/toggle first. Final positive NGN totals are rounded half-up to whole naira, consistently in filters, previews and checkout. Breakdown component amounts use cents; rounding_adjustment reconciles them exactly with total. Existing paid/created order snapshots are never repriced; changed pending quotes require renewed review. Changing a fixed product count requires the previous top-level expected_stock. Stale changes return 409 STOCK_CHANGED. Aggregate stock changes enter inventory history. Availability: availability_mode=owned_stock (default) or supplier, with supplier_available=false by default. Supplier purchases require explicit true and active selections, never reduce physical stock and await merchant acceptance after verified payment. No supplier inventory guarantee or delivery promise. Omitted sourcing fields retain saved values on replacement. Changing mode with live payment holds returns 409 STOCK_RESERVED. stock/available_stock always describe physical pieces, not supplier capacity; supplier_available describes sourcing availability. Price availability is separate from purchase availability.
          *
          *     Required permission: products.view (super_admin always passes).
          */
@@ -2745,6 +2745,206 @@ export interface components {
             recent_orders: components["schemas"]["OverviewOrder"][];
             attention: components["schemas"]["OverviewAttention"];
         };
+        /** AdminProductDetail */
+        AdminProductDetail: {
+            /**
+             * Retail Addition Fixed
+             * @default 0
+             */
+            retail_addition_fixed: string;
+            /**
+             * Retail Addition Per Gram
+             * @default 0
+             */
+            retail_addition_per_gram: string;
+            /**
+             * Retail Addition Percent
+             * @default 0
+             */
+            retail_addition_percent: string;
+            /**
+             * Show Gold Breakdown
+             * @description Opt-in; public breakdown requires all selected rates to have explicitly approved selling basis.
+             * @default false
+             */
+            show_gold_breakdown: boolean;
+            /**
+             * Product Type
+             * @default other
+             * @enum {string}
+             */
+            product_type: "jewellery" | "clothing" | "footwear" | "bag" | "accessory" | "other";
+            /** Audiences */
+            audiences?: ("women" | "men" | "unisex" | "children")[];
+            /**
+             * Short Description
+             * @description Plain-text introduction; empty for unmigrated records.
+             * @default
+             */
+            short_description: string;
+            /**
+             * Extended Description Markdown
+             * @description Markdown source, never trusted HTML. Legacy description remains separate.
+             * @default
+             */
+            extended_description_markdown: string;
+            /** Key Highlights */
+            key_highlights?: string[];
+            /** Material */
+            material?: string | null;
+            /** Length Mm */
+            length_mm?: string | null;
+            /** Width Mm */
+            width_mm?: string | null;
+            /** Height Mm */
+            height_mm?: string | null;
+            /**
+             * Authenticity Information
+             * @description Owner-verified product facts only; no generated certifications or guarantees.
+             */
+            authenticity_information?: string | null;
+            /** Care Guide Id */
+            care_guide_id?: string | null;
+            /** Size Guide Id */
+            size_guide_id?: string | null;
+            /**
+             * Authenticity Guide Id
+             * @description Shared authenticity guide UUID. Omit to retain on edit or send null to unlink. Independent of product facts.
+             */
+            authenticity_guide_id?: string | null;
+            /**
+             * Related Product Ids
+             * @description Ordered curated suggestions, not bundles or inventory dependencies.
+             */
+            related_product_ids?: string[];
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /**
+             * Category Id
+             * Format: uuid
+             */
+            category_id: string;
+            /**
+             * Pricing Type
+             * @default fixed
+             * @enum {string}
+             */
+            pricing_type: "fixed" | "starting_from" | "price_on_request";
+            /** Price */
+            price?: string | null;
+            /**
+             * Availability Mode
+             * @description Owned pieces use stock and reservations. Supplier selections are purchasable without deducting owned stock and require order acceptance after verified payment. Omission preserves the mode on replacement.
+             * @default owned_stock
+             * @enum {string}
+             */
+            availability_mode: "owned_stock" | "supplier";
+            /**
+             * Supplier Available
+             * @description Explicit merchant availability for supplier mode; not proof of supplier stock. False prevents new supplier purchases. Omission preserves the saved flag on replacement.
+             * @default false
+             */
+            supplier_available: boolean;
+            /**
+             * Stock
+             * @default 0
+             */
+            stock: number;
+            /**
+             * Status
+             * @default draft
+             * @enum {string}
+             */
+            status: "draft" | "active" | "archived";
+            /** Description */
+            description: string;
+            /** Label */
+            label?: ("best seller" | "new in" | "featured") | null;
+            /** Details */
+            details?: string[];
+            /** Sizes */
+            sizes?: (("one size" | "xs" | "s" | "m" | "l" | "xl" | "xxl") | string)[];
+            /** Colors */
+            colors?: ("gold" | "black" | "cream" | "ivory" | "white" | "brown" | "neutral" | "sage" | "blush" | "rose" | "taupe" | "lavender" | "slate")[];
+            /** Gold Karats */
+            gold_karats?: string[];
+            /** Gold Weight Grams */
+            gold_weight_grams?: string | null;
+            /**
+             * Making Charge
+             * @description NGN amount, not kobo.
+             * @default 0
+             */
+            making_charge: string;
+            /** Note */
+            note?: string | null;
+            /**
+             * Is Gold Karat Priced
+             * @default false
+             */
+            is_gold_karat_priced: boolean;
+            /**
+             * Uses Gold Options
+             * @description Explicit opt-in to gold option/range stock. Legacy products retain their mode until conversion. A previously saved draft can switch to configured pricing with a positive price, explicit shared piece stock and no unexpired holds; old options are retired, not deleted. Active gold records must first be saved as drafts.
+             * @default false
+             */
+            uses_gold_options: boolean;
+            /** Gold Options */
+            gold_options?: components["schemas"]["GoldOptionData"][];
+            /** Images */
+            images: components["schemas"]["ImageData"][];
+            /** Variants */
+            variants?: components["schemas"]["VariantData"][];
+            /**
+             * Variant Revision
+             * @description Zero for products without independent variants.
+             * @default 0
+             */
+            variant_revision: number;
+            /**
+             * Sku
+             * @description Server-assigned stable code; null on legacy products awaiting category setup. Never submit in writes.
+             */
+            sku?: string | null;
+            care_guide?: components["schemas"]["GuideData"] | null;
+            size_guide?: components["schemas"]["GuideData"] | null;
+            /** @description Linked authenticity guidance. Public products include only active guidance. */
+            authenticity_guide?: components["schemas"]["GuideData"] | null;
+            /** Id */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Category */
+            category: {
+                [key: string]: string;
+            };
+            display_price: components["schemas"]["PriceData"];
+            /**
+             * Available Stock
+             * @description Owned pieces remaining after live holds. Null for supplier-backed products.
+             */
+            available_stock: number | null;
+            /**
+             * Storefront Visible
+             * @description Product and category are active. Does not imply purchasability.
+             */
+            storefront_visible: boolean;
+            /**
+             * Related Products
+             * @description Curated products in saved order, including unpublished records. No automatic suggestions.
+             */
+            related_products: components["schemas"]["RelatedProductSummary"][];
+        };
         /** AdminReviewData */
         AdminReviewData: {
             /** Rating */
@@ -2939,6 +3139,20 @@ export interface components {
             /** Status */
             status: number;
             data: components["schemas"]["AdminOverview"];
+            /** Message */
+            message?: string | null;
+        };
+        /** ApiSuccess[AdminProductDetail] */
+        ApiSuccess_AdminProductDetail_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["AdminProductDetail"];
             /** Message */
             message?: string | null;
         };
@@ -6120,6 +6334,28 @@ export interface components {
              * @description Only for an explicit retry after verified failure. Supply the failed local attempt ID.
              */
             retry_of?: string | null;
+        };
+        /** RelatedProductSummary */
+        RelatedProductSummary: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Sku */
+            sku: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "active" | "archived";
+            /** @description Primary gallery image or null for an empty gallery. */
+            image: components["schemas"]["ImageData"] | null;
+            /**
+             * Pricing Type
+             * @enum {string}
+             */
+            pricing_type: "fixed" | "starting_from" | "price_on_request";
+            display_price: components["schemas"]["PriceData"];
         };
         /**
          * ResetBody
@@ -16175,7 +16411,9 @@ export interface operations {
                      *           "Pendant design"
                      *         ],
                      *         "material": "Gold",
-                     *         "related_product_ids": [],
+                     *         "related_product_ids": [
+                     *           "00000000-0000-4000-8000-000000000002"
+                     *         ],
                      *         "id": "00000000-0000-4000-8000-000000000001",
                      *         "sku": "0210-PD-0001",
                      *         "created_at": "2026-11-24T12:00:00Z",
@@ -16188,11 +16426,33 @@ export interface operations {
                      *           "amount": 120000,
                      *           "currency": "NGN",
                      *           "available": true
-                     *         }
+                     *         },
+                     *         "available_stock": 2,
+                     *         "storefront_visible": true,
+                     *         "related_products": [
+                     *           {
+                     *             "id": "00000000-0000-4000-8000-000000000002",
+                     *             "name": "Matching pendant",
+                     *             "sku": "0210-PD-0002",
+                     *             "status": "draft",
+                     *             "image": {
+                     *               "media_id": "00000000-0000-4000-8000-000000000001",
+                     *               "alt": "Gold pendant on a neutral background",
+                     *               "url": "https://storage.example.com/catalog-images/product/image.png",
+                     *               "position": 0
+                     *             },
+                     *             "pricing_type": "fixed",
+                     *             "display_price": {
+                     *               "amount": 120000,
+                     *               "currency": "NGN",
+                     *               "available": true
+                     *             }
+                     *           }
+                     *         ]
                      *       }
                      *     }
                      */
-                    "application/json": components["schemas"]["ApiSuccess_ProductData_"];
+                    "application/json": components["schemas"]["ApiSuccess_AdminProductDetail_"];
                 };
             };
             /** @description A valid Neon bearer token is required. */

@@ -20,6 +20,23 @@ The list is at `/admin/products`. Use `/new` for creation, `/{id}` for details
 and `/{id}/edit` for editing under that path. Save and Cancel return an editor
 to the product detail page. Cancel prompts before discarding unsaved edits.
 
+## F08 product review
+
+Open a product from the list to review its gallery, selling price, inventory,
+content, linked guides and ordered related products. The first gallery image is
+primary. Select a thumbnail or use Previous and Next. Select the main image for
+a larger preview. Guide previews include inactive guidance for staff review.
+
+Recorded pieces are physical inventory. Available pieces exclude current holds.
+For supplier products, check the supplier availability setting even when recorded
+stock is zero. Each gold range shares one piece count. Each independently stocked
+variant shows its own SKU, gallery selection and price.
+
+The page reads `GET /api/admin/products/{id}` with `products.view`. Related summaries
+arrive in the same response. Open a related item to review it in the admin area.
+View on storefront appears only for an active product in an active category.
+Edit product requires edit access and opens the existing F07 form.
+
 ## F07 editing and stock
 
 - The editor rechecks the admin product before PUT. If another update is detected,

@@ -60,6 +60,23 @@ and unsafe URL schemes. Authenticity copy must be owner-verified. Shared busines
 policies, authenticity evidence management and material-composition modelling
 remain separate work; no certification/delivery promise is inferred.
 
+### Admin product review
+
+`GET /v1/admin/products/{identifier}` accepts a product UUID. A verified administrator
+with `products.view` or a super admin can use a session or bearer identity.
+The success envelope contains `AdminProductDetail` with the existing product
+fields plus the following read-only data.
+
+| Field | Meaning |
+| --- | --- |
+| `available_stock` | Owned pieces after unexpired holds. For gold options and variants this sums remaining pieces across selections. Null for supplier-backed products. |
+| `storefront_visible` | Both category and product are active. Purchasing still depends on availability and pricing. |
+| `related_products` | Up to 12 manually linked summaries in saved order, including drafts. Each contains ID, name, SKU, status, primary image or null, pricing type and calculated NGN display price. |
+
+The endpoint uses batched catalog reads. Public recommendations remain separate
+and visibility-filtered. Writes still accept only product input fields. Deploy
+the backend before the updated frontend. F08 requires no new migration.
+
 ### Guides
 
 Apply `0022_authenticity_guides` after `0021_order_email` before deploying these

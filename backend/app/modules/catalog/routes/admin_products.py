@@ -7,11 +7,13 @@ from app.db.session import get_db_session
 from app.modules.identity.services.identity import require_permission
 from app.modules.catalog.schemas.catalog import ProductBody, ProductData, Deleted, ProductPage
 from app.schemas.envelope import ApiSuccess
-from app.modules.catalog.services.catalog import output, record, save, remove
+from app.modules.catalog.services.catalog import save, remove
+from app.modules.catalog.schemas.admin_detail import AdminProductDetail
+from app.modules.catalog.services.admin_detail import admin_product_detail
 from app.modules.catalog.services.catalog_page import product_page
 from app.modules.catalog.schemas.catalog_filters import AdminProductFilters
 from app.modules.catalog.docs.product_filter_docs import ADMIN_DESCRIPTION, ADMIN_LIST_RESPONSES
-from app.modules.catalog.docs.product_messages import product_success, product_update_responses
+from app.modules.catalog.docs.product_messages import DETAIL_RESPONSE, product_success, product_update_responses
 from app.modules.catalog.docs.content_docs import CONTENT_DESCRIPTION, content_failures
 
 router = APIRouter(prefix="/admin/products", tags=["admin products"], responses=ERRORS)
@@ -23,12 +25,16 @@ async def listing(filters: Annotated[AdminProductFilters, Query()], session: Asy
     data = await product_page(session, public=False, filters=filters)
     return ApiSuccess(status=200, message="Products retrieved successfully.", data=data)
 
-@router.get("/{identifier}", response_model=ApiSuccess[ProductData], operation_id="getAdminProduct",
+@router.get("/{identifier}", response_model=ApiSuccess[AdminProductDetail], operation_id="getAdminProduct",
             dependencies=[Depends(require_permission("products.view"))],
-            summary="Read a product for editing", description="Requires administrator. UUID identifier. Includes inactive linked guides and ordered curated target IDs. Legacy single-weight products remain supported." + CONTENT_DESCRIPTION,
-            responses=product_success("Product retrieved successfully."))
+            summary="Review a product for administration",
+            description="Verified administrator with products.view or super admin, by session or bearer. UUID identifier. "
+            "Includes inactive guides, curated summaries in saved order and storefront visibility. Available stock "
+            "excludes unexpired reservations and is null for supplier products. Prices are server-calculated in NGN. "
+            "Legacy single-weight products remain supported." + CONTENT_DESCRIPTION,
+            responses=product_success("Product retrieved successfully.", data=DETAIL_RESPONSE))
 async def get_product(identifier: UUID, session: AsyncSession = Depends(get_db_session)):
-    return ApiSuccess(status=200, message="Product retrieved successfully.", data=await output(session, "products", await record(session, "products", str(identifier)), public=False))
+    return ApiSuccess(status=200, message="Product retrieved successfully.", data=await admin_product_detail(session, str(identifier)))
 
 @router.post("", status_code=201, response_model=ApiSuccess[ProductData], operation_id="createProduct",
              summary="Create a product", description="Requires administrator and cookie CSRF for browser writes. JSON fixed or starting_from pricing only. Gold-priced products require uses_gold_options=true. Configure one gram range per carat (explicitly enabled purities): weight_grams=1, max_weight_grams 1..999999999 and shared piece stock. Exact-weight rows remain supported for compatibility, but modes cannot be mixed. Stock/carats and exact/from presentation are derived by the backend; no making charge applies. Publication requires positive calculated prices and supplier rates for every carat. Images reference completed uploads. Invalid fields return 422 and slug conflicts return 409." + CONTENT_DESCRIPTION,

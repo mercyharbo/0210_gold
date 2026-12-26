@@ -9,10 +9,21 @@ PRODUCT_RESPONSE = {
 }
 
 
-def product_success(message: str, status=200, *, deleted=False):
+RELATED_ID = "00000000-0000-4000-8000-000000000002"
+DETAIL_RESPONSE = {
+    **PRODUCT_RESPONSE, "available_stock": 2, "storefront_visible": True,
+    "related_product_ids": [RELATED_ID],
+    "related_products": [{
+        "id": RELATED_ID, "name": "Matching pendant", "sku": "0210-PD-0002", "status": "draft",
+        "image": PRODUCT_RESPONSE["images"][0], "pricing_type": "fixed", "display_price": PRODUCT_RESPONSE["display_price"],
+    }],
+}
+
+
+def product_success(message: str, status=200, *, deleted=False, data=PRODUCT_RESPONSE):
     return {status: {"description": message, "content": {"application/json": {"example": {
         "success": True, "status": status, "message": message,
-        "data": {"deleted": True} if deleted else PRODUCT_RESPONSE,
+        "data": {"deleted": True} if deleted else data,
     }}}}}
 
 

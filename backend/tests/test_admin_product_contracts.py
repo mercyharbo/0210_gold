@@ -10,7 +10,8 @@ from app.db.session import get_db_session
 from app.modules.identity.models.profile import Profile
 from app.modules.catalog.schemas.catalog import ProductData
 from app.modules.identity.services.identity import current_profile
-from app.modules.catalog.docs.product_messages import PRODUCT_RESPONSE
+from app.modules.catalog.docs.product_messages import PRODUCT_RESPONSE, DETAIL_RESPONSE
+from app.modules.catalog.schemas.admin_detail import AdminProductDetail
 
 ID = "00000000-0000-4000-8000-000000000001"
 BODY = {"name": "Contract example", "slug": "contract-example", "category_id": ID,
@@ -31,8 +32,8 @@ async def test_product_messages_payloads_and_conflicts(monkeypatch):
     result = ProductData.model_validate(PRODUCT_RESPONSE)
     save = AsyncMock(return_value=result)
     monkeypatch.setattr(admin_products, "save", save)
-    monkeypatch.setattr(admin_products, "record", AsyncMock(return_value=object()))
-    monkeypatch.setattr(admin_products, "output", AsyncMock(return_value=result))
+    detail = AdminProductDetail.model_validate(DETAIL_RESPONSE)
+    monkeypatch.setattr(admin_products, "admin_product_detail", AsyncMock(return_value=detail))
     monkeypatch.setattr(admin_products, "remove", AsyncMock(return_value={"deleted": True}))
     try:
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
@@ -73,5 +74,5 @@ def test_product_openapi_examples_match_response_models_and_messages():
         example = operation["responses"][status]["content"]["application/json"]["example"]
         assert example["message"] == message
         if method != "delete":
-            ProductData.model_validate(example["data"])
+            (AdminProductDetail if method == "get" else ProductData).model_validate(example["data"])
         assert operation["security"] == [{"HTTPBearer": []}, {"BackendSession": []}]
