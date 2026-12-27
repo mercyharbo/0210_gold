@@ -115,6 +115,9 @@ test('navigation and direct routes follow the current grants across account chan
   assert.equal(canOpenAdminPage(admin, '/admin/products/example'), true)
   assert.equal(canOpenAdminPage(admin, '/admin/product-guides'), true)
   assert.equal(canOpenAdminPage(admin, '/admin/gold-pricing'), true)
+  const marketPath = '/admin/gold-pricing/market-rates'
+  assert.equal(canOpenAdminPage({ ...admin, permissions: ['gold_rates.view', 'gold_rates.update'] }, marketPath), false)
+  assert.equal(canOpenAdminPage({ ...admin, role: 'super_admin' }, marketPath), true)
   assert.equal(canOpenAdminPage({ ...admin, permissions: ['settings.view'] }, '/admin/gold-pricing'), false)
   h.access.error = { status: 403 }
   assert.equal(items().includes('Products'), false)

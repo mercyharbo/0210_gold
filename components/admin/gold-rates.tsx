@@ -5,7 +5,8 @@ import { useSWRConfig } from 'swr'
 import { Button } from '@/components/ui/button'
 import { ApiFeedback } from '@/components/ui/api-feedback'
 import { useAdminAccess, useAdminGoldPurities, useAdminGoldRates } from '@/hooks/use-admin-endpoint'
-import { affectedCatalogKey } from '@/lib/catalog/cache'
+import Link from 'next/link'
+import { pricingKey } from '@/lib/catalog/cache'
 import { pricingRows } from '@/lib/pricing/gold-pricing'
 import { useStoreGoldPricing } from '@/stores/hooks/use-admin-gold-pricing'
 import { useToast } from '@/stores/hooks/use-toast'
@@ -14,11 +15,6 @@ import { GoldPricingLoading } from './gold-pricing/loading'
 import { RateList } from './gold-pricing/rate-list'
 import { PurityPanel } from './gold-pricing/purity-panel'
 import { RateEditor } from './gold-pricing/rate-editor'
-
-function pricingKey(key: unknown) {
-  return affectedCatalogKey(key, 'gold-rates') || key === '/api/catalog/gold-purities'
-    || (typeof key === 'string' && key.startsWith('/api/admin/gold-'))
-}
 
 export function AdminGoldRates() {
   const access = useAdminAccess()
@@ -89,6 +85,11 @@ export function AdminGoldRates() {
             <Button variant='outline' disabled={busy} onClick={() => void refresh().catch(() => undefined)}>
               {busy ? 'Refreshing…' : 'Refresh'}
             </Button>
+            {owner && (
+              <Button asChild variant='outline'>
+                <Link href='/admin/gold-pricing/market-rates'>Market rates</Link>
+              </Button>
+            )}
             {editable ? (
               <>
                 <Button variant='outline' disabled={blocked} onClick={() => open('purities')}>Manage purities</Button>

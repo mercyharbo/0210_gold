@@ -1,6 +1,6 @@
 # B02 • Reviewed gold market rates
 
-Apply Alembic through `0020_gold_market`. Existing manual rates and order snapshots
+Apply Alembic through [0023 dual gold rates](dual-gold-rates.md). Existing manual rates and order snapshots
 stay unchanged. Keep `GOLD_MARKET_ENABLED=false` (default) until the owner approves
 both sources, display attribution, freshness limits and a review schedule.
 
@@ -24,19 +24,28 @@ both sources, display attribution, freshness limits and a review schedule.
    against the actual supplier quote and all costs, including payment, packaging
    and delivery. The calculation uses USD per troy ounce × NGN per USD ÷ 31.1034768
    × karat ÷ 24, rounded half up to kobo per alloy gram. It includes no margin.
-   Existing product additions apply separately. Market rates can differ from the
-   cost of acquiring a piece.
-5. To accept a reference as the selling rate send one unchanged choice to
-   `POST /v1/admin/gold-market/approve` with the usual authenticated mutation
-   headers. Approval replaces only the final selling rate. Supplier cost is unchanged. Previous values remain in private history. The source label links to
-   the observation. Only products opted into public breakdowns show selling rates.
-   Reload on 409. Review each purity separately.
-6. Expiry is the earlier of gold observation +24 hours and FX observation +36 hours.
-   Plan reviews before expiry, including weekends. An expired rate remains visible
-   to staff but cannot price new purchases. If unavailable or unsuitable, save an
-   independently checked rate via `PUT /v1/admin/gold-rates/{karat}` using its current
-   selling revision. This clears expiry. Bulk replacement is retired. Disabling the flag stops refresh and approvals. Already approved
-   rates retain their original cutoff until individually replaced.
+   F09 product charges stay zero. A market price may differ from actual supplier cost.
+5. The private owner page at /admin/gold-pricing/market-rates uses the latest saved observation.
+   Refreshing the page does not contact providers. MARKET_DISABLED, MARKET_UNAVAILABLE and
+   MARKET_EXPIRED distinguish disabled, missing and stale data. Observation expiry remains
+   the earlier of gold time +24h and FX time +36h. Only fresh observations allow new approvals.
+6. POST /v1/admin/gold-market/preview with observation_id, karat, expected_revision and
+   supplier_revision (use explicit null when absent). Choose basis supplier or market
+   with markup_percent, or custom with custom_rate only. GOLD_MARKET_MARKUP_PERCENT defaults
+   to 15 (greater than zero through 100, two decimal places). This is a suggested markup on cost.
+   A supplier quote has no automatic expiry when entered manually. Check its timestamp and
+   reconfirm with the supplier. Without a cost there is no automatic fallback.
+7. The backend rounds half up to kobo per gram. No preview changes a price. Review change
+   and gross spread before expenses. Warnings cover absent cost, nonpositive spread,
+   matching the raw reference, and changes of at least 10 percent. POST /v1/admin/gold-market/approve
+   with the preview proposal plus confirmed_rate and acknowledge_warnings when applicable.
+   Cookie requests require trusted Origin and CSRF. Changed observations or revisions require
+   fresh review. Approval locks pricing, recalculates and records only the selling rate.
+8. Newly approved selling rates remain usable for 48 hours from approval, with an admin
+   warning after 24 hours. A provider failure never extends the window. Prior expiries and
+   existing orders remain unchanged. A deliberate manual F09 override removes expiry.
+   Turning off the flag stops reviews, refresh and approvals. No scheduler, price or
+   external integration is activated by deploying this change.
 
 ## Verification
 

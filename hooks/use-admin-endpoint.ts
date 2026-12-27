@@ -9,6 +9,8 @@ import { adminOverviewSchema } from '@/lib/validations/admin-overview'
 import { adminOrderSchema, adminOrderPageSchema } from '@/lib/validations/admin-orders'
 import type { AdminOrder, AdminOrderPage } from '@/types/admin-orders'
 import { adminOrderKey } from '@/lib/commerce/admin-order-detail'
+import { marketSchema } from '@/lib/validations/gold-market'
+import type { MarketReview } from '@/types/gold-market'
 import { goldRatesSchema, adminPuritiesSchema } from '@/lib/validations/gold-rates'
 import type { CatalogRate, CatalogPurity } from '@/types/catalog'
 import { bannerListSchema, bannerSchema } from '@/lib/validations/admin-banner'
@@ -21,6 +23,14 @@ import { adminAccessSchema, adminUserPageSchema } from '@/lib/validations/admin-
 import type { AdminAccess, AdminUserPage } from '@/types/admin-user-roles'
 
 export const adminCheckKey = '/api/admin/auth-check'
+
+export function useAdminGoldMarket(enabled: boolean, onSuccess: () => void) {
+  return useApiRead<MarketReview>(enabled ? '/api/admin/gold-market' : null, {
+    schema: marketSchema,
+    onSuccess,
+    shouldRetryOnError: false,
+  })
+}
 
 export function useAdminGoldPurities(enabled: boolean) {
   return useApiRead<CatalogPurity[]>(enabled ? '/api/admin/gold-purities' : null, {

@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { formatServerMoney } from '@/lib/commerce/money'
 import { formatKaratLabel } from '@/lib/products/product-options'
-import { filters, matches, rateStatus, wat, type PricingRow } from '@/lib/pricing/gold-pricing'
+import { filters, matches, needsReview, rateStatus, wat, type PricingRow } from '@/lib/pricing/gold-pricing'
 import { useStoreGoldPricing } from '@/stores/hooks/use-admin-gold-pricing'
 
 type Props = {
@@ -64,6 +64,9 @@ export function RateList({ rows, now, editable, blocked }: Props) {
                     {rate && (
                       <>
                         <p className='font-medium tabular-nums'>{formatServerMoney(rate.rate)}</p>
+                        {row.enabled && basis === 'selling' && needsReview(rate.expires_at, now) && (
+                          <p className='text-xs font-medium'>Review due. Expires {wat(rate.expires_at)}</p>
+                        )}
                         <details className='text-xs leading-6 text-gray-600'>
                           <summary className='cursor-pointer hover:underline'>Rate details</summary>
                           <p>Source · {rate.source_label}</p>

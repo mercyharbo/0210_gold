@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-27 - F10 market rates and owner approvals
+
+- Implemented FastAPI review, preview and locked approval before connecting the private /admin/gold-pricing/market-rates page. Replaced raw reference publishing with explicit supplier or market markup, or a custom final price. Default suggested markup is 15%. F09 product charges stay zero.
+- Price warnings cover missing or nonpositive supplier spread, the raw reference and changes of at least 10%. This threshold is for review only. Newly approved selling rates expire after 48 hours and show a review reminder after 24. Manual rates keep their existing rules.
+- Verified 32 backend and 60 frontend tests across focused runs, including an isolated HTTP flow, permission checks, price conflicts, expiry, private indexing and analytics exclusions. Two opt-in PostgreSQL tests skipped. Scoped lint, type checking and production build passed. Reviewed labels, form feedback, confirmation and responsive layout in source only.
+- Keep market activation off pending migration 0023, owner confirmation of sources and scheduling, provider checks and visual review. No live prices, providers, scheduler, payments or database settings changed. See [rollout and API details](../backend/docs/gold-market.md).
+
 ## 2026-12-27 - F09 admin gold pricing
 
 - Separated supplier cost and selling revisions per purity. Only current selling rates for enabled purities can price purchases. Weight times selling rate includes workmanship and profit once. Product writes reject extra charges and the editor requires explicit review of old charges. No automatic markup.

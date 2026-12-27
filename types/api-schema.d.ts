@@ -622,13 +622,35 @@ export interface paths {
         };
         /**
          * Review the latest private gold references
-         * @description Verified super_admin with implicit gold_rates.update required. No external calls. Disabled, absent or expired reference returns 409 MARKET_UNAVAILABLE. Rates are NGN per alloy gram. Exchange rates by https://www.exchangerate-api.com. Returns source timestamps and up to 24 active purities in ascending order. Review costs before approving.
+         * @description Verified super_admin with implicit gold_rates.update required. Reads stored observations only. Disabled, absent or stale references return 409 MARKET_DISABLED, MARKET_UNAVAILABLE or MARKET_EXPIRED. All datetimes include timezone. NGN per alloy gram. Exchange rates by https://www.exchangerate-api.com. Returns source timestamps and up to 24 active purities in ascending order. Review costs before approving.
          *
          *     Required permission: gold_rates.update (super_admin always passes).
          */
         get: operations["reviewGoldMarket"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/gold-market/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview one all-inclusive selling rate
+         * @description Verified super_admin with implicit gold_rates.update required. Reads stored observations only. Disabled, absent or stale references return 409 MARKET_DISABLED, MARKET_UNAVAILABLE or MARKET_EXPIRED. All datetimes include timezone. NGN per alloy gram. Exchange rates by https://www.exchangerate-api.com. JSON. Cookie writes require trusted Origin and X-CSRF-Token. Supply the observation ID, enabled karat and both reviewed revisions (explicit null for absent rates). Changes return 409 GOLD_RATE_CHANGED. Choose supplier or market with markup_percent >0 through 100, or custom with custom_rate alone. Invalid proposals and disabled purities return 422. No writes. Rounds half up to kobo once. The gross spread excludes fulfilment expenses.
+         *
+         *     Required permission: gold_rates.update (super_admin always passes).
+         */
+        post: operations["previewGoldMarket"];
         delete?: never;
         options?: never;
         head?: never;
@@ -646,7 +668,7 @@ export interface paths {
         put?: never;
         /**
          * Publish one reviewed selling rate
-         * @description Verified super_admin with implicit gold_rates.update required. No external calls. Disabled, absent or expired reference returns 409 MARKET_UNAVAILABLE. Rates are NGN per alloy gram. Exchange rates by https://www.exchangerate-api.com. Cookie requests require trusted Origin and X-CSRF-Token. Send one unchanged JSON choice. Replaces only the selling rate, preserves supplier cost, records history and expires at the earlier of gold +24h and FX +36h. Existing orders are unchanged. Replays, changed reference or revision return 409 GOLD_RATE_CHANGED. Active product conflicts return 409 ACTIVE_PRODUCT_RATE_CONFLICT. Disabled purity returns 422 GOLD_PURITY_DISABLED. A manual individual write clears expiry.
+         * @description Verified super_admin with implicit gold_rates.update required. Reads stored observations only. Disabled, absent or stale references return 409 MARKET_DISABLED, MARKET_UNAVAILABLE or MARKET_EXPIRED. All datetimes include timezone. NGN per alloy gram. Exchange rates by https://www.exchangerate-api.com. JSON. Cookie writes require trusted Origin and X-CSRF-Token. Supply the observation ID, enabled karat and both reviewed revisions (explicit null for absent rates). Changes return 409 GOLD_RATE_CHANGED. Choose supplier or market with markup_percent >0 through 100, or custom with custom_rate alone. Invalid proposals and disabled purities return 422. Resubmit the reviewed proposal with confirmed_rate and acknowledge_warnings if needed. Recalculates under lock. Changes to the reviewed amount return 409 GOLD_RATE_CHANGED. Replaces only the selling rate, records history and expires 48 hours after approval. Review after 24 hours. Existing orders are unchanged. Active product conflicts return 409 ACTIVE_PRODUCT_RATE_CONFLICT.
          *
          *     Required permission: gold_rates.update (super_admin always passes).
          */
@@ -3437,6 +3459,20 @@ export interface components {
             /** Message */
             message?: string | null;
         };
+        /** ApiSuccess[MarketPreview] */
+        ApiSuccess_MarketPreview_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["MarketPreview"];
+            /** Message */
+            message?: string | null;
+        };
         /** ApiSuccess[MarketReview] */
         ApiSuccess_MarketReview_: {
             /**
@@ -4022,7 +4058,7 @@ export interface components {
             message?: string | null;
         };
         /** Approval */
-        "Approval-Input": {
+        Approval: {
             /**
              * Observation Id
              * Format: uuid
@@ -4035,39 +4071,41 @@ export interface components {
              */
             karat: string;
             /**
-             * Rate
-             * @description Confirm the exact displayed reference in NGN per alloy gram.
-             */
-            rate: number | string;
-            /**
              * Expected Revision
-             * @description Current selling rate revision or explicit null for a new rate.
+             * @description Current selling revision or null for a new rate.
              */
             expected_revision: string | null;
-        };
-        /** Approval */
-        "Approval-Output": {
             /**
-             * Observation Id
-             * Format: uuid
-             * @description Latest reviewed market observation.
+             * Supplier Revision
+             * @description Reviewed supplier revision or null if absent.
              */
-            observation_id: string;
+            supplier_revision: string | null;
             /**
-             * Karat
-             * @description Gold purity designation, 1k..24k. Only explicitly enabled purities can be offered.
+             * Basis
+             * @enum {string}
              */
-            karat: string;
+            basis: "supplier" | "market" | "custom";
             /**
-             * Rate
-             * @description Confirm the exact displayed reference in NGN per alloy gram.
+             * Markup Percent
+             * @description Required for supplier and market, omitted for custom.
              */
-            rate: string;
+            markup_percent?: (number | string) | null;
             /**
-             * Expected Revision
-             * @description Current selling rate revision or explicit null for a new rate.
+             * Custom Rate
+             * @description Final NGN per gram for custom only. No markup added.
              */
-            expected_revision: string | null;
+            custom_rate?: number | string | null;
+            /**
+             * Confirmed Rate
+             * @description Exact preview selling rate in NGN/g.
+             */
+            confirmed_rate: number | string;
+            /**
+             * Acknowledge Warnings
+             * @description Required when the preview contains warnings.
+             * @default false
+             */
+            acknowledge_warnings: boolean;
         };
         /** AttemptData */
         AttemptData: {
@@ -5080,6 +5118,149 @@ export interface components {
              */
             expected_revision?: string | null;
         };
+        /** MarketChoice */
+        MarketChoice: {
+            /**
+             * Observation Id
+             * Format: uuid
+             * @description Latest reviewed market observation.
+             */
+            observation_id: string;
+            /**
+             * Karat
+             * @description Gold purity designation, 1k..24k. Only explicitly enabled purities can be offered.
+             */
+            karat: string;
+            /**
+             * Expected Revision
+             * @description Current selling revision or null for a new rate.
+             */
+            expected_revision: string | null;
+            /**
+             * Supplier Revision
+             * @description Reviewed supplier revision or null if absent.
+             */
+            supplier_revision: string | null;
+            /**
+             * Rate
+             * @description Market reference in NGN per alloy gram before markup.
+             */
+            rate: string;
+            /** Supplier Rate */
+            supplier_rate: string | null;
+            /** Supplier Observed At */
+            supplier_observed_at: string | null;
+            /** Selling Rate */
+            selling_rate: string | null;
+            /** Selling Expires At */
+            selling_expires_at: string | null;
+            /**
+             * Suggested Rate
+             * @description Default markup applied to a current supplier cost only.
+             */
+            suggested_rate: string | null;
+        };
+        /** MarketPreview */
+        MarketPreview: {
+            proposal: components["schemas"]["MarketProposal-Output"];
+            /** Selling Rate */
+            selling_rate: string;
+            /**
+             * Change
+             * @description Signed NGN/g difference from the last selling rate.
+             */
+            change: string | null;
+            /** Change Percent */
+            change_percent: string | null;
+            /**
+             * Gross Spread
+             * @description NGN/g above supplier cost before other expenses.
+             */
+            gross_spread: string | null;
+            /**
+             * Warnings
+             * @description Review and explicitly acknowledge all warnings before approval.
+             */
+            warnings: string[];
+        };
+        /** MarketProposal */
+        "MarketProposal-Input": {
+            /**
+             * Observation Id
+             * Format: uuid
+             * @description Latest reviewed market observation.
+             */
+            observation_id: string;
+            /**
+             * Karat
+             * @description Gold purity designation, 1k..24k. Only explicitly enabled purities can be offered.
+             */
+            karat: string;
+            /**
+             * Expected Revision
+             * @description Current selling revision or null for a new rate.
+             */
+            expected_revision: string | null;
+            /**
+             * Supplier Revision
+             * @description Reviewed supplier revision or null if absent.
+             */
+            supplier_revision: string | null;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "supplier" | "market" | "custom";
+            /**
+             * Markup Percent
+             * @description Required for supplier and market, omitted for custom.
+             */
+            markup_percent?: (number | string) | null;
+            /**
+             * Custom Rate
+             * @description Final NGN per gram for custom only. No markup added.
+             */
+            custom_rate?: number | string | null;
+        };
+        /** MarketProposal */
+        "MarketProposal-Output": {
+            /**
+             * Observation Id
+             * Format: uuid
+             * @description Latest reviewed market observation.
+             */
+            observation_id: string;
+            /**
+             * Karat
+             * @description Gold purity designation, 1k..24k. Only explicitly enabled purities can be offered.
+             */
+            karat: string;
+            /**
+             * Expected Revision
+             * @description Current selling revision or null for a new rate.
+             */
+            expected_revision: string | null;
+            /**
+             * Supplier Revision
+             * @description Reviewed supplier revision or null if absent.
+             */
+            supplier_revision: string | null;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "supplier" | "market" | "custom";
+            /**
+             * Markup Percent
+             * @description Required for supplier and market, omitted for custom.
+             */
+            markup_percent?: string | null;
+            /**
+             * Custom Rate
+             * @description Final NGN per gram for custom only. No markup added.
+             */
+            custom_rate?: string | null;
+        };
         /** MarketReview */
         MarketReview: {
             /**
@@ -5095,13 +5276,31 @@ export interface components {
             /**
              * Expires At
              * Format: date-time
+             * @description Deadline for using this observation in a new approval.
              */
             expires_at: string;
             /**
-             * Choices
-             * @description Enabled purities with their proposed NGN per gram and current selling revision.
+             * Usd Per Ounce
+             * @description USD per troy ounce of gold.
              */
-            choices: components["schemas"]["Approval-Output"][];
+            usd_per_ounce: string;
+            /**
+             * Ngn Per Usd
+             * @description NGN per USD. Private conversion input.
+             */
+            ngn_per_usd: string;
+            /** Reference 24K */
+            reference_24k: string;
+            /**
+             * Default Markup Percent
+             * @description Percentage markup on cost, up to 100.
+             */
+            default_markup_percent: string;
+            /**
+             * Choices
+             * @description Enabled purities, ascending.
+             */
+            choices: components["schemas"]["MarketChoice"][];
         };
         /** MediaData */
         MediaData: {
@@ -13487,13 +13686,23 @@ export interface operations {
                      *       "data": {
                      *         "gold_at": "2026-12-17T09:00:00Z",
                      *         "fx_at": "2026-12-17T00:00:00Z",
+                     *         "usd_per_ounce": "3110.34768",
+                     *         "ngn_per_usd": "1500",
+                     *         "reference_24k": "150000.00",
+                     *         "default_markup_percent": "15",
                      *         "expires_at": "2026-12-18T09:00:00Z",
                      *         "choices": [
                      *           {
                      *             "observation_id": "76d2d3cb-766b-4f8b-8e94-149bb9049d7a",
                      *             "karat": "18k",
-                     *             "rate": "140000.00",
-                     *             "expected_revision": "c7aabbad-e9ad-460e-8f4f-bf83042dac16"
+                     *             "supplier_revision": "00000000-0000-4000-8000-000000000002",
+                     *             "expected_revision": "c7aabbad-e9ad-460e-8f4f-bf83042dac16",
+                     *             "rate": "112500.00",
+                     *             "supplier_rate": "120000.00",
+                     *             "selling_rate": "135000.00",
+                     *             "supplier_observed_at": "2026-12-17T09:00:00Z",
+                     *             "selling_expires_at": "2026-12-18T07:00:00Z",
+                     *             "suggested_rate": "138000.00"
                      *           }
                      *         ]
                      *       }
@@ -13552,7 +13761,172 @@ export interface operations {
                      *       "status": 409,
                      *       "error": {
                      *         "code": "MARKET_UNAVAILABLE",
-                     *         "message": "No fresh gold reference is available."
+                     *         "message": "No gold reference has been collected yet."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The database or object storage is unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DEPENDENCY_UNAVAILABLE",
+                     *         "message": "The database or object storage is unavailable."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    previewGoldMarket: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                "X-CSRF-Token"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketProposal-Input"];
+            };
+        };
+        responses: {
+            /** @description Selling rate preview calculated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Selling rate preview calculated.",
+                     *       "data": {
+                     *         "proposal": {
+                     *           "observation_id": "76d2d3cb-766b-4f8b-8e94-149bb9049d7a",
+                     *           "karat": "18k",
+                     *           "supplier_revision": "00000000-0000-4000-8000-000000000002",
+                     *           "expected_revision": "c7aabbad-e9ad-460e-8f4f-bf83042dac16",
+                     *           "basis": "supplier",
+                     *           "markup_percent": "15"
+                     *         },
+                     *         "selling_rate": "138000.00",
+                     *         "change": "3000.00",
+                     *         "change_percent": "2.22",
+                     *         "gross_spread": "18000.00",
+                     *         "warnings": []
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_MarketPreview_"];
+                };
+            };
+            /** @description A valid Neon bearer token is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "A valid Neon bearer token is required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description An administrator role and verified identity are required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "An administrator role and verified identity are required."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "GOLD_RATE_CHANGED",
+                     *         "message": "Gold rates changed. Reload them before saving."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
                      *       }
                      *     }
                      */
@@ -13570,14 +13944,11 @@ export interface operations {
                      *       "success": false,
                      *       "status": 422,
                      *       "error": {
-                     *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "code": "INVALID_MARKET_PROPOSAL",
+                     *         "message": "Choose a market reference or custom rate when supplier cost is unavailable.",
                      *         "fieldErrors": {
-                     *           "name": [
-                     *             "Enter a product name."
-                     *           ],
-                     *           "stock": [
-                     *             "Stock cannot be negative."
+                     *           "basis": [
+                     *             "Choose a market reference or custom rate when supplier cost is unavailable."
                      *           ]
                      *         }
                      *       }
@@ -13586,7 +13957,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
             429: {
                 headers: {
                     /** @description Seconds to wait for local limits. */
@@ -13640,7 +14011,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Approval-Input"];
+                "application/json": components["schemas"]["Approval"];
             };
         };
         responses: {
@@ -13657,13 +14028,13 @@ export interface operations {
                      *       "message": "Gold selling rate approved.",
                      *       "data": {
                      *         "karat": "18k",
-                     *         "rate": "140000.00",
+                     *         "rate": "138000.00",
                      *         "basis": "selling",
-                     *         "source_label": "Gold API / ExchangeRate-API 76d2d3cb-766b-4f8b-8e94-149bb9049d7a",
+                     *         "source_label": "Gold API / ExchangeRate-API 76d2d3cb-766b-4f8b-8e94-149bb9049d7a (supplier +15%)",
                      *         "revision": "00000000-0000-4000-8000-000000000001",
                      *         "observed_at": "2026-12-17T09:00:00Z",
                      *         "updated_at": "2026-12-17T09:01:00Z",
-                     *         "expires_at": "2026-12-18T09:00:00Z"
+                     *         "expires_at": "2026-12-19T09:01:00Z"
                      *       }
                      *     }
                      */
@@ -13757,14 +14128,11 @@ export interface operations {
                      *       "success": false,
                      *       "status": 422,
                      *       "error": {
-                     *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "code": "INVALID_MARKET_PROPOSAL",
+                     *         "message": "Choose a market reference or custom rate when supplier cost is unavailable.",
                      *         "fieldErrors": {
-                     *           "name": [
-                     *             "Enter a product name."
-                     *           ],
-                     *           "stock": [
-                     *             "Stock cannot be negative."
+                     *           "basis": [
+                     *             "Choose a market reference or custom rate when supplier cost is unavailable."
                      *           ]
                      *         }
                      *       }

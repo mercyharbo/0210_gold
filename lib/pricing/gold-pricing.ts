@@ -67,3 +67,9 @@ export function rateChange(previous: string, proposed: string) {
   const percentage = (amount * BigInt(10000) + base / BigInt(2)) / base
   return sign + formatServerMoney(hundredths(amount)) + ' (' + sign + hundredths(percentage) + '%)'
 }
+
+export function needsReview(expiry: string | null | undefined, now: number) {
+  if (!expiry) return false
+  const left = Date.parse(expiry) - now
+  return left > 0 && left <= 24 * 60 * 60 * 1000
+}

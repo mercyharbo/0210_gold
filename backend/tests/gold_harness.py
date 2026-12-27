@@ -23,7 +23,9 @@ class Adapter:
         rows = self.db.scalars(query).all()
         # SQLite drops timezone information; production PostgreSQL TIMESTAMPTZ does not.
         for row in rows:
-            if isinstance(row, Reservation) and row.expires_at.tzinfo is None:
+            if isinstance(row, GoldRate) and row.observed_at and row.observed_at.tzinfo is None:
+                row.observed_at = row.observed_at.replace(tzinfo=timezone.utc)
+            if isinstance(row, (Reservation, GoldRate)) and row.expires_at and row.expires_at.tzinfo is None:
                 row.expires_at = row.expires_at.replace(tzinfo=timezone.utc)
         return SimpleNamespace(all=lambda: rows)
 

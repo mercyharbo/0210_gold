@@ -2,7 +2,7 @@
 
 ## Pricing rule
 
-Staff set a final NGN selling rate per gram for each alloy, including workmanship, overhead and profit once. A supplier entry is private cost information. It never creates, replaces or backs up a selling rate. No margin percentage is activated. An approved market reference still becomes the exact selling rate with an expiry. Only approve it if it already meets the final selling price requirement. A manual override removes that expiry.
+Staff set a final NGN selling rate per gram for each alloy, including workmanship, overhead and profit once. A supplier entry is private cost information. It never creates, replaces or backs up a selling rate. No margin percentage is activated. Follow [F10 market review](gold-market.md) for the proposed selling rate and 48-hour approval window. A manual override removes that expiry.
 
 Multiply the selected weight by the valid selling rate once. Round the final price half-up to whole NGN. For example, 2.125 g at NGN 150,000/g costs NGN 318,750 regardless of supplier cost. Never apply purity again. Disabled, missing and expired selling rates cannot price purchases. A product can still have other priced options.
 

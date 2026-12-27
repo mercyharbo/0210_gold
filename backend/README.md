@@ -1,7 +1,7 @@
 # 0210 Gold API
 
 Follow [F09 rollout](docs/dual-gold-rates.md) before starting this version. Migration `0023_dual_gold_rates` requires review of active gold prices and a coordinated worker restart. See [catalog guidance](docs/catalog-content.md) for the new optional product link. See [B04 order email](docs/order-email.md) for the optional worker and retry history.
-See [B02 gold rates](docs/gold-market.md) for scheduled refresh and approval. Both integrations default off.
+See [F10 market rates](docs/gold-market.md) for scheduled refresh, GOLD_MARKET_MARKUP_PERCENT and owner approval. Both integrations default off.
 See [B01 product variants](docs/variants.md) for stock, SKU and checkout contracts. Existing products retain their previous stock model.
 
 For [B03 security and abuse prevention](docs/security.md), install updated dependencies and migrate through `0018_auth_limits` before deploying. Review proxy address handling and image codec support.

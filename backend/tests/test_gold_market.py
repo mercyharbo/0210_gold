@@ -16,7 +16,7 @@ from app.main import app
 from app.modules.catalog.models.catalog import GoldRate, Product, ProductOption
 from app.modules.catalog.schemas.catalog_settings import RateData
 from app.modules.pricing.refresh_market import main, stage
-from app.modules.pricing.schemas.market import MarketReview
+from app.modules.pricing.schemas.market import MarketPreview, MarketReview
 from app.modules.pricing.services.market_feed import GOLD_URL, fetch, parse, reference_rate
 from app.modules.pricing.services.rate_reads import load_rates
 from commerce_harness import SHIPPING
@@ -65,7 +65,7 @@ def test_disabled_and_failed_refresh(monkeypatch):
 
 def test_market_examples():
     paths = app.openapi()["paths"]
-    for path, method, model in ((PATH, "get", MarketReview), (PUBLISH, "post", RateData)):
+    for path, method, model in ((PATH, "get", MarketReview), (PATH + "/preview", "post", MarketPreview), (PUBLISH, "post", RateData)):
         operation = paths["/v1/" + path][method]
         assert operation["security"] and operation["x-required-permissions"] == ["gold_rates.update"]
         example = operation["responses"]["200"]["content"]["application/json"]["example"]
@@ -86,7 +86,14 @@ def test_review_and_approval(commerce, monkeypatch):
             return await stage(session, parse(*inputs(when), now))
 
     assert h.run(refresh(now - timedelta(minutes=1)))
-    first = h.call("GET", PATH)["data"]["choices"][0]
+    def reviewed():
+        choice = h.call("GET", PATH)["data"]["choices"][0]
+        body = {k: choice[k] for k in ("observation_id", "karat", "expected_revision", "supplier_revision")}
+        body.update(basis="market", markup_percent="15")
+        result = h.call("POST", PATH + "/preview", body)["data"]
+        return {**body, "confirmed_rate": result["selling_rate"], "acknowledge_warnings": True}
+
+    first = reviewed()
     async def simultaneous_refresh():
         return await asyncio.gather(refresh(now), refresh(now))
 
@@ -96,8 +103,8 @@ def test_review_and_approval(commerce, monkeypatch):
     assert not h.run(refresh(now))
     assert h.call("GET", "admin/gold-rates")["data"] == []
     h.call("POST", PUBLISH, first, status=409)
-    proposal = h.call("GET", PATH)["data"]["choices"][0]
-    h.call("POST", PUBLISH, {**proposal, "rate": "1"}, status=409)
+    proposal = reviewed()
+    h.call("POST", PUBLISH, {**proposal, "confirmed_rate": "1"}, status=409)
     async def simultaneous_approval():
         return await asyncio.gather(h.request("POST", PUBLISH, proposal), h.request("POST", PUBLISH, proposal))
 
@@ -105,10 +112,10 @@ def test_review_and_approval(commerce, monkeypatch):
     assert sorted(response.status_code for response in attempts) == [200, 409]
     saved = next(response.json()["data"] for response in attempts if response.status_code == 200)
     assert saved["expires_at"] and saved["basis"] == "selling"
-    assert Decimal(saved["rate"]) == 112500
+    assert Decimal(saved["rate"]) == 129375
     h.call("POST", PUBLISH, proposal, status=409)
     h.call("PUT", "admin/gold-rates", {"rates": {"18k": "123"}}, status=409)
-    pending = h.call("GET", PATH)["data"]["choices"][0]
+    pending = reviewed()
 
     product = h.product()
     h.edit(Product, product, is_gold_karat_priced=True, gold_weight_grams=Decimal("2"))
