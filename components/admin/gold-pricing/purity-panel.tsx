@@ -12,19 +12,21 @@ import type { components } from '@/types/api-schema'
 import type { CatalogPurity } from '@/types/catalog'
 
 type Props = {
+  owner: boolean
   rows: PricingRow[]
   choosing: boolean
   blocked: boolean
   saved: (message: string) => Promise<void>
 }
 
-export function PurityPanel({ rows, choosing, blocked, saved }: Props) {
+export function PurityPanel({ owner, rows, choosing, blocked, saved }: Props) {
   const { open } = useStoreGoldPricing()
   const { toast } = useToast()
   const { execute, loading } = useApiRequest<CatalogPurity, components['schemas']['PurityBody']>()
   const [change, setChange] = useState<{ karat: string; enable: boolean } | null>(null)
 
-  const visible = choosing ? rows.filter((row) => row.enabled && (!row.selling || !row.supplier)) : rows
+  const bases = owner ? (['selling', 'supplier'] as const) : (['selling'] as const)
+  const visible = choosing ? rows.filter((row) => row.enabled && (!row.selling || (owner && !row.supplier))) : rows
   const pending = rows.find((row) => row.karat === change?.karat && row.enabled !== change?.enable)
 
   async function confirm() {
@@ -58,7 +60,7 @@ export function PurityPanel({ rows, choosing, blocked, saved }: Props) {
               <span className='font-medium'>{formatKaratLabel(karat)}</span>
               {choosing ? (
                 <div className='flex flex-wrap gap-2'>
-                  {(['selling', 'supplier'] as const).map((basis) => (
+                  {bases.map((basis) => (
                     !(basis === 'selling' ? selling : supplier) && (
                       <Button
                         key={basis}

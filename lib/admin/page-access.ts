@@ -12,7 +12,7 @@ export function canOpenAdminPage(access: AdminAccess | undefined, path: string) 
     case '':
       return has('dashboard.view')
     case 'gold-pricing':
-      return !id && has('gold_rates.view')
+      return (!id || id === 'history') && has('gold_rates.view')
     case 'settings':
       return has('settings.view') || has('gold_rates.view')
     case 'products':

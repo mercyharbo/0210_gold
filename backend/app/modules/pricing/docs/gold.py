@@ -8,9 +8,18 @@ RATE_DATA = {"karat": "18k", "rate": "140000.00", "basis": "selling", "source_la
 SUPPLIER_BODY = {**RATE_BODY, "basis": "supplier", "rate": "120000.00", "source_label": "Supplier quote"}
 SUPPLIER_DATA = {**RATE_DATA, **{key: SUPPLIER_BODY[key] for key in ("basis", "rate", "source_label")},
                  "revision": "00000000-0000-4000-8000-000000000002"}
-HISTORY = {"id": RATE_DATA["revision"], "karat": "18k", "rate": "140000.00", "basis": "selling",
-           "source_label": RATE_BODY["source_label"], "observed_at": RATE_BODY["observed_at"],
-           "recorded_at": RATE_DATA["updated_at"], "actor_id": None, "action": "set"}
+HISTORY = {
+    "total": 1, "page": 1, "page_size": 24, "summary": {"supplier": 0, "selling": 1, "approvals": 1},
+    "actors": [{"id": "operator-1", "name": "Store owner"}],
+    "items": [{
+        "id": RATE_DATA["revision"], "karat": "18k", "basis": "selling", "action": "set",
+        "rate": "138000.00", "previous_rate": "120000.00", "change": "18000.00", "change_percent": "15.00",
+        "method": "supplier_markup", "source_label": "Reviewed market rate", "observed_at": RATE_DATA["observed_at"],
+        "recorded_at": RATE_DATA["updated_at"], "actor_id": "operator-1", "actor_name": "Store owner",
+        "market_reference": "112500.00", "supplier_cost": "120000.00", "markup_percent": "15",
+        "gross_spread": "18000.00", "expires_at": "2026-12-19T09:01:00Z",
+    }],
+}
 
 
 def responses(message, data, *, conflict=None, errors=(401, 403, 422, 503)):

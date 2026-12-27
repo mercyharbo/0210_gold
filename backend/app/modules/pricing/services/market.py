@@ -115,13 +115,14 @@ async def preview(session, body):
     return calculate(choice(sample, body.karat, await rate_pairs(session)), body)
 
 
-async def approve(session, body, actor_id):
+async def approve(session, body, actor_id, *, actor_name=None):
     require_market()
     await advisory(session, "catalog:gold-pricing")
     sample = await current(session)
     await enabled_purities(session, [body.karat])
     proposal = MarketProposal.model_validate(body.model_dump(include=set(MarketProposal.model_fields)))
-    result = calculate(choice(sample, body.karat, await rate_pairs(session)), proposal)
+    reviewed = choice(sample, body.karat, await rate_pairs(session))
+    result = calculate(reviewed, proposal)
     if body.confirmed_rate != result.selling_rate:
         conflict()
     if result.warnings and not body.acknowledge_warnings:
@@ -130,5 +131,12 @@ async def approve(session, body, actor_id):
     rate = ManualRateBody(rate=result.selling_rate, basis="selling", observed_at=sample.gold_at,
                           source_label=f"Gold API / ExchangeRate-API {sample.id} ({method})",
                           expected_revision=body.expected_revision)
-    return await set_manual_rate(session, body.karat, rate, actor_id, approval_deadline=sample.expires_at,
+    decision = {
+        "method": {"custom": "custom", "market": "market_markup", "supplier": "supplier_markup"}[body.basis],
+        "market_reference": reviewed.rate,
+        "supplier_cost": reviewed.supplier_rate,
+        "markup_percent": body.markup_percent,
+    }
+    return await set_manual_rate(session, body.karat, rate, actor_id, actor_name=actor_name,
+                                 decision=decision, approval_deadline=sample.expires_at,
                                  expires_at=datetime.now(timezone.utc) + timedelta(hours=48))

@@ -37,7 +37,7 @@ After success the tab resets to the saved values, the server message (“Setting
 
 ### Gold rates
 
-Use [Gold pricing](../components/admin/gold-rates.tsx). FastAPI now requires `gold_rates.view` / `gold_rates.update`.
+Use [Gold pricing](../components/admin/gold-rates.tsx). FastAPI requires `gold_rates.view` / `gold_rates.update`. [Pricing history](../backend/docs/pricing-history.md) uses view permission. Only super admins can read or edit supplier rates or inspect private calculation details.
 
 ## 3. User roles
 

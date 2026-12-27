@@ -5,14 +5,16 @@ import { filters, matches, needsReview, rateStatus, wat, type PricingRow } from 
 import { useStoreGoldPricing } from '@/stores/hooks/use-admin-gold-pricing'
 
 type Props = {
+  owner: boolean
   rows: PricingRow[]
   now: number
   editable: boolean
   blocked: boolean
 }
 
-export function RateList({ rows, now, editable, blocked }: Props) {
+export function RateList({ owner, rows, now, editable, blocked }: Props) {
   const { filter, setFilter, open } = useStoreGoldPricing()
+  const bases = owner ? (['selling', 'supplier'] as const) : (['selling'] as const)
   const visible = rows.filter((row) => matches(row, filter)).sort((a, b) => Number(b.enabled) - Number(a.enabled))
   const counts = [
     ['Enabled purities', rows.filter((row) => row.enabled).length],
@@ -32,7 +34,7 @@ export function RateList({ rows, now, editable, blocked }: Props) {
         ))}
       </dl>
       <div role='group' aria-label='Filter purities' className='flex flex-wrap gap-2'>
-        {filters.map((item) => (
+        {filters.filter((item) => owner || item !== 'Supplier').map((item) => (
           <Button
             key={item}
             size='sm'
@@ -47,12 +49,12 @@ export function RateList({ rows, now, editable, blocked }: Props) {
       {!visible.length && <p role='status'>No purities match this filter.</p>}
       <ul className='min-w-0 divide-y rounded-lg border text-sm'>
         {visible.map((row) => (
-          <li key={row.karat} className='grid min-w-0 gap-4 p-4 md:grid-cols-5'>
+          <li key={row.karat} className={owner ? 'grid min-w-0 gap-4 p-4 md:grid-cols-5' : 'grid min-w-0 gap-4 p-4 md:grid-cols-3'}>
             <h2 className='flex flex-wrap items-baseline gap-2'>
               <span className='text-lg font-semibold'>{formatKaratLabel(row.karat)}</span>
               <span className='text-gray-600'>{row.enabled ? 'Enabled' : 'Disabled'}</span>
             </h2>
-            {(['selling', 'supplier'] as const).map((basis) => {
+            {bases.map((basis) => {
               const rate = row[basis]
               const label = basis === 'selling' ? 'Selling' : 'Supplier'
               const action = rate ? 'Edit' : 'Add'

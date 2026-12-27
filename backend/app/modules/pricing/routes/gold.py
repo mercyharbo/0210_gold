@@ -1,7 +1,8 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Body, Depends, Query
-from sqlalchemy import func, select
+from fastapi import APIRouter, Body, Depends
+from sqlalchemy import select
+from app.core.errors import AppError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db_session
@@ -9,8 +10,9 @@ from app.modules.catalog.schemas.catalog_settings import RateData
 from app.modules.identity.models.profile import Profile
 from app.modules.identity.services.identity import require_permission
 from app.modules.pricing.docs.gold import ADMIN, SUPPLIER_BODY, HISTORY, RATE_BODY, RATE_DATA, responses
-from app.modules.pricing.models.gold import GoldPurity, GoldRateVersion
-from app.modules.pricing.schemas.gold import Karat, ManualRateBody, PurityBody, PurityData, RateHistoryPage, RateVersionData
+from app.modules.pricing.models.gold import GoldPurity
+from app.modules.pricing.schemas.gold import Karat, ManualRateBody, PurityBody, PurityData, RateHistoryPage
+from app.modules.pricing.services.history import HistoryFilters, read_history
 from app.modules.pricing.services.purities import set_purity
 from app.modules.pricing.services.rate_writes import set_manual_rate
 from app.schemas.envelope import ApiSuccess
@@ -52,7 +54,7 @@ async def purity(karat: Karat, body: PurityBody, session: Session):
 
 @router.put("/admin/gold-rates/{karat}", response_model=ApiSuccess[RateData], operation_id="setVersionedGoldRate",
             summary="Save a versioned manual gold rate", description=ADMIN +
-            "Required update permission. JSON includes positive rate, basis, private source_label, observed_at with timezone, "
+            "Requires gold_rates.update. Supplier writes require super_admin (403 FORBIDDEN). JSON includes positive rate, basis, private source_label, observed_at with timezone, "
             "and expected_revision. Use the current revision for this karat and basis, or null for a new slot. "
             "Writes affect only this slot, clear its market expiry and append an immutable actor/time history event. "
             "Supplier costs never change selling prices. Selling rates include all charges and margin.",
@@ -60,25 +62,22 @@ async def purity(karat: Karat, body: PurityBody, session: Session):
                 conflict=("GOLD_RATE_CHANGED", "Gold rates changed. Reload them before saving.")))
 async def rate(karat: Karat, body: Annotated[ManualRateBody, Body(openapi_examples={"newSellingRate": {"value": RATE_BODY}, "supplierCost": {"value": SUPPLIER_BODY}})],
                session: Session, actor: Profile = Depends(require_permission("gold_rates.update"))):
-    row = await set_manual_rate(session, karat, body, actor.id)
+    if body.basis == "supplier" and actor.role != "super_admin":
+        raise AppError(code="FORBIDDEN", status_code=403, message="Only a super admin can change supplier costs.")
+    row = await set_manual_rate(session, karat, body, actor.id, actor_name=actor.name)
     return ApiSuccess(status=200, message="Gold rate saved.", data=RateData.model_validate(row, from_attributes=True))
 
 
 @router.get("/admin/gold-rate-history", response_model=ApiSuccess[RateHistoryPage], operation_id="listGoldRateHistory",
-            dependencies=[Depends(require_permission("gold_rates.view"))],
             summary="Read private gold-rate history", description=ADMIN +
-            "Optional karat filter. Page starts at 1; page_size 1..100, default 24. Newest recorded_at then ID first. "
-            "Removed rates have action=removed and rate=null. Migration imports have unknown actor/observation time. "
-            "There are no history update/delete endpoints.",
-            responses=responses("Gold rate history loaded.", {"items": [HISTORY], "total": 1, "page": 1, "page_size": 24}))
-async def history(session: Session, karat: Karat | None = None,
-                  page: int = Query(1, ge=1), page_size: int = Query(24, ge=1, le=100)):
-    query = select(GoldRateVersion)
-    if karat:
-        query = query.where(GoldRateVersion.karat == karat)
-    total = await session.scalar(select(func.count()).select_from(query.subquery()))
-    rows = (await session.scalars(query.order_by(GoldRateVersion.recorded_at.desc(), GoldRateVersion.id.desc())
-                                 .offset((page - 1) * page_size).limit(page_size))).all()
-    return ApiSuccess(status=200, message="Gold rate history loaded.", data={
-        "items": [RateVersionData.model_validate(row, from_attributes=True) for row in rows],
-        "total": total, "page": page, "page_size": page_size})
+            "Requires gold_rates.view. Only super admins see supplier records, private sources and calculation inputs. "
+            "Other admins see selling rates only and a generic market method. Private filters return 403. "
+            "Filter by karat, basis, method, actor and inclusive Lagos dates. Inverted dates return 422 INVALID_HISTORY_DATES. "
+            "Summary counts include all matches. Actor options cover all visible events. Newest recorded_at then ID first. "
+            "Previous rate uses the previous event for that karat and basis before filtering. Removed rates are null. "
+            "Change is signed NGN/g and percent rounded to two decimals. Missing snapshots remain null. Read only.",
+            responses=responses("Gold rate history loaded.", HISTORY))
+async def history(session: Session, filters: Annotated[HistoryFilters, Depends()],
+                  actor: Profile = Depends(require_permission("gold_rates.view"))):
+    data = await read_history(session, filters, actor.role == "super_admin")
+    return ApiSuccess(status=200, message="Gold rate history loaded.", data=data)

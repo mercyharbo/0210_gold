@@ -33,12 +33,36 @@ class ManualRateBody(GoldBody):
     expected_revision: UUID | None = Field(default=None, description="Required to replace a current rate; use its last-read revision. Null only when no current rate exists.")
 
 
+HistoryMethod = Literal["manual", "supplier_markup", "market_markup", "custom", "market", "imported", "removed", "unknown"]
+
+
+class HistoryActor(GoldBody):
+    id: str
+    name: str | None
+
+
+class HistorySummary(GoldBody):
+    selling: int
+    supplier: int | None
+    approvals: int
+
+
 class RateVersionData(GoldBody):
     id: str
     karat: Karat
     rate: PositiveRate | None
     basis: Literal["supplier", "selling"]
-    source_label: str
+    source_label: str | None
+    method: HistoryMethod
+    actor_name: str | None
+    previous_rate: PositiveRate | None
+    change: Decimal | None
+    change_percent: Decimal | None
+    market_reference: PositiveRate | None
+    supplier_cost: PositiveRate | None
+    markup_percent: Decimal | None
+    gross_spread: Decimal | None
+    expires_at: datetime | None
     observed_at: datetime | None = None
     recorded_at: datetime
     actor_id: str | None = None
@@ -46,6 +70,8 @@ class RateVersionData(GoldBody):
 
 
 class RateHistoryPage(BaseModel):
+    summary: HistorySummary
+    actors: list[HistoryActor]
     items: list[RateVersionData]
     total: int
     page: int

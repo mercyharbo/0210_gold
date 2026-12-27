@@ -7,6 +7,7 @@ from app.db.session import get_db_session
 from app.modules.catalog.models.catalog import GoldRate, StoreSettings
 from app.modules.catalog.schemas.catalog_settings import RateBody, RateData, SettingsBody
 from app.schemas.envelope import ApiSuccess
+from app.modules.identity.models.profile import Profile
 from app.modules.identity.services.identity import require_permission
 from app.core.errors import AppError
 from app.modules.pricing.docs.gold import RATE_DATA, SUPPLIER_DATA, responses
@@ -37,15 +38,22 @@ async def update_settings(body: SettingsBody, session: AsyncSession = Depends(ge
 
 
 @router.get("/admin/gold-rates", response_model=ApiSuccess[list[RateData]], operation_id="getGoldRates",
-            dependencies=[Depends(require_permission("gold_rates.view"))],
             summary="Read private configured gold rates",
             description="Requires gold_rates.view via verified session or bearer. Up to two rows per purity, keyed by "
             "(karat, basis). Includes inactive and expired rows. Only unexpired selling rates for enabled purities "
-            "price purchases. Supplier cost, provenance and revisions are private. NGN per gram.",
+            "price purchases. Only super admins receive supplier rows or private source labels. Other admins see selling rows with a generic source. NGN per gram.",
             responses=responses("Gold rates loaded.", [SUPPLIER_DATA, RATE_DATA], errors=(401, 403, 503)))
-async def gold_rates(session: AsyncSession = Depends(get_db_session)):
-    rows = (await session.scalars(select(GoldRate).order_by(GoldRate.karat, GoldRate.basis))).all()
-    return ApiSuccess(status=200, message="Gold rates loaded.", data=[RateData.model_validate(row, from_attributes=True) for row in rows])
+async def gold_rates(session: AsyncSession = Depends(get_db_session),
+                     actor: Profile = Depends(require_permission("gold_rates.view"))):
+    owner = actor.role == "super_admin"
+    query = select(GoldRate).order_by(GoldRate.karat, GoldRate.basis)
+    if not owner:
+        query = query.where(GoldRate.basis == "selling")
+    data = [RateData.model_validate(row, from_attributes=True) for row in (await session.scalars(query)).all()]
+    if not owner:
+        for item in data:
+            item.source_label = "Selling rate"
+    return ApiSuccess(status=200, message="Gold rates loaded.", data=data)
 
 
 RETIRED = "Bulk replacement is disabled. Save one purity and rate basis at a time."

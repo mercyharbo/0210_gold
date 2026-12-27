@@ -50,10 +50,10 @@ async def simulate(session: Session, actor: Owner,
              summary="Publish one reviewed selling rate", description=WRITE +
              "Resubmit the reviewed proposal with confirmed_rate and acknowledge_warnings if needed. "
              "Recalculates under lock. Changes to the reviewed amount return 409 GOLD_RATE_CHANGED. "
-             "Replaces only the selling rate, records history and expires 48 hours after approval. Review after 24 hours. "
+             "Replaces only the selling rate, records private decision inputs and actor name in history and expires 48 hours after approval. Review after 24 hours. "
              "Existing orders are unchanged. Active product conflicts return 409 ACTIVE_PRODUCT_RATE_CONFLICT.",
              responses=market_responses("Gold selling rate approved.", SAVED))
 async def publish(session: Session, actor: Owner,
                   body: Annotated[Approval, Body(openapi_examples={"approval": {"value": CONFIRM}})]):
-    row = await approve(session, body, actor.id)
+    row = await approve(session, body, actor.id, actor_name=actor.name)
     return ApiSuccess(status=200, message="Gold selling rate approved.", data=RateData.model_validate(row, from_attributes=True))
