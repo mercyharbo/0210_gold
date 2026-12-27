@@ -21,7 +21,7 @@ export function ProposalFields({ form, supplierAvailable, disabled }: Props) {
         <FieldLabel htmlFor='market-method'>Pricing method</FieldLabel>
         <select
           id='market-method'
-          className='h-11 w-full min-w-0 rounded-md border bg-background px-3 text-sm focus-visible:outline-primary'
+          className='h-10 w-full min-w-0 rounded-md border bg-background px-3 text-sm focus-visible:outline-primary'
           aria-invalid={!!errors.basis}
           aria-describedby='method-error'
           {...form.register('basis')}

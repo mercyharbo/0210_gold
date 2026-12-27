@@ -81,7 +81,7 @@ export function ProductGuideSelector({
               if (value === '__none__') setShowPreview(false)
             }}
           >
-            <SelectTrigger id={name} ref={field.ref} size='lg' className='w-full rounded-md' aria-invalid={!!errors[name]}>
+            <SelectTrigger id={name} ref={field.ref} size='md' className='w-full rounded-md' aria-invalid={!!errors[name]}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

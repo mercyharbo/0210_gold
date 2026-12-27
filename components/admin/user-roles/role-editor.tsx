@@ -120,7 +120,7 @@ export function RoleEditor({ user, currentId, children }: Props) {
                       <FieldLabel htmlFor={`${id}-role`}>Role</FieldLabel>
                       <select
                         id={`${id}-role`}
-                        className='h-11 rounded-md border border-input bg-background px-3 text-sm'
+                        className='h-10 rounded-md border border-input bg-background px-3 text-sm'
                         {...form.register('role')}
                       >
                         {assignableRoles.map((name) => <option key={name} value={name}>{roleLabels[name]}</option>)}

@@ -5,7 +5,10 @@ import { ApiFeedback } from '@/components/ui/api-feedback'
 import { canOpenAdminPage } from '@/lib/admin/page-access'
 import { productPermissions } from '@/lib/products/admin-list'
 import { ProductDetailsLoading } from './product-details-loading'
-import { ProductHeader, ProductSummary } from './details/product-header'
+import { ProductIntro, ProductDetailLayout } from '@/components/catalog/product-detail-layout'
+import { CatalogPriceLabel } from '@/components/catalog/price'
+import { Accordion } from '@/components/ui/accordion'
+import { ProductHeader, ProductActions, ProductSummary } from './details/product-header'
 import { ProductGallery } from './details/product-gallery'
 import { ProductPricing, ProductInventory } from './details/product-pricing'
 import { ProductGoldOptions, ProductVariants } from './details/product-selections'
@@ -44,21 +47,31 @@ export function ProductDetails({ id }: { id: string }) {
   const canEdit = !access.isValidating && !read.isValidating && productPermissions(access.data?.data).edit
 
   return (
-    <section className='flex min-w-0 flex-col gap-6'>
-      <ProductHeader product={product} canEdit={canEdit} />
-      <div className='grid min-w-0 items-start gap-6 lg:grid-cols-2'>
-        <ProductGallery key={product.id} product={product} />
-        <ProductSummary product={product} />
-        <ProductPricing product={product} />
-        <ProductInventory product={product} />
-      </div>
-      <ProductGoldOptions product={product} />
-      <ProductVariants product={product} />
-      <div className='grid min-w-0 items-start gap-6 lg:grid-cols-2'>
-        <ProductDescriptions product={product} />
-        <ProductSpecifications product={product} />
-      </div>
-      <ProductGuides product={product} />
+    <section className='mx-auto flex w-full max-w-screen-2xl min-w-0 flex-col gap-8 lg:gap-10'>
+      <ProductHeader product={product} />
+      <ProductDetailLayout gallery={<ProductGallery key={product.id} product={product} />}>
+        <ProductIntro
+          product={product}
+          price={<CatalogPriceLabel price={product.display_price} starting={product.pricing_type === 'starting_from'} />}
+        />
+        <ProductActions product={product} canEdit={canEdit} />
+        <Accordion
+          key={product.id}
+          type='single'
+          collapsible
+          defaultValue={product.display_price.available ? 'Product details' : 'Pricing'}
+          className='border-y border-gray-200'
+        >
+          <ProductSpecifications product={product} />
+          <ProductDescriptions product={product} />
+          <ProductGuides product={product} />
+          <ProductGoldOptions product={product} />
+          <ProductVariants product={product} />
+          <ProductPricing product={product} />
+          <ProductInventory product={product} />
+          <ProductSummary product={product} />
+        </Accordion>
+      </ProductDetailLayout>
       <ProductRelatedItems product={product} />
     </section>
   )

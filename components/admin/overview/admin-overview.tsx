@@ -74,7 +74,7 @@ export function AdminOverview() {
           <Select value={period} onValueChange={changePeriod}>
             <SelectTrigger
               aria-label='Reporting period'
-              size='lg'
+              size='md'
               className='w-40 rounded-md'
             >
               <SelectValue />

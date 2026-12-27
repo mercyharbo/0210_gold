@@ -28,7 +28,7 @@ function Setting({ name, label, type = 'text', inputMode, options }: Props) {
       {options ? (
         <select
           {...props}
-          className='h-11 w-full rounded-md border bg-white px-3 text-sm focus-visible:ring-2 focus-visible:ring-primary'
+          className='h-10 w-full rounded-md border bg-white px-3 text-sm focus-visible:ring-2 focus-visible:ring-primary'
         >
           {options.map(([value, title]) => <option key={value} value={value}>{title}</option>)}
         </select>

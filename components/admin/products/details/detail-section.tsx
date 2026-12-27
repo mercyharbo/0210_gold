@@ -1,19 +1,17 @@
 import type { ReactNode } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import type { AdminProductDetail } from '@/types/catalog'
 
 export type DetailProps = { product: AdminProductDetail }
 
 export function DetailSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Card className='min-w-0 gap-0 rounded-lg shadow-none'>
-      <CardHeader className='border-b border-border pb-4'>
-        <CardTitle><h2 className='font-sans text-base font-semibold'>{title}</h2></CardTitle>
-      </CardHeader>
-      <CardContent className='flex min-w-0 flex-col gap-4 p-5 text-sm wrap-anywhere'>
-        {children}
-      </CardContent>
-    </Card>
+    <AccordionItem value={title} className='min-w-0 border-gray-200'>
+      <AccordionTrigger className='rounded-none py-5 text-sm'>{title}</AccordionTrigger>
+      <AccordionContent className='h-auto pb-5'>
+        <div className='flex min-w-0 flex-col gap-4 text-sm wrap-anywhere'>{children}</div>
+      </AccordionContent>
+    </AccordionItem>
   )
 }
 

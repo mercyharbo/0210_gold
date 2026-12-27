@@ -23,7 +23,7 @@ export function HistoryFilters({ actors, owner }: Props) {
       <Field>
         <FieldLabel htmlFor={'history-' + name}>{label}</FieldLabel>
         <select
-          className='h-11 w-full min-w-0 rounded-md border bg-background px-3 text-sm focus-visible:outline-primary'
+          className='h-10 w-full min-w-0 rounded-md border bg-background px-3 text-sm focus-visible:outline-primary'
           id={'history-' + name}
           {...form.register(name)}
         >

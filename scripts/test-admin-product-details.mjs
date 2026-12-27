@@ -21,7 +21,7 @@ const stubs = {
   'next/image': { default: 'img' },
   '@/components/ui/api-feedback': { ApiFeedback: ({ message }) => message },
   '@/components/ui/button': { Button: wrap },
-  '@/components/ui/card': { Card: wrap, CardHeader: wrap, CardContent: wrap, CardTitle: wrap },
+  '@/components/ui/accordion': { Accordion: wrap, AccordionItem: wrap, AccordionTrigger: wrap, AccordionContent: wrap },
   '@/components/ui/status-badge': { StatusBadge: ({ status }) => status },
   '@/components/ui/dialog': { Dialog: wrap, DialogContent: wrap, DialogTitle: wrap, DialogTrigger: wrap },
   '@/components/ui/skeleton': { Skeleton: () => null },
@@ -100,17 +100,43 @@ test('inactive admin guide, verified text and product content stay separate', ()
     'Specific &lt;facts&gt;', 'Guidance', 'inactive', 'Shared copy']) assert.ok(html.includes(value), value)
 })
 
-test('gallery wraps in both directions and thumbnail selection changes the main image', () => {
+test('admin shares the storefront detail layout and keeps purchasing out of the private view', () => {
+  const html = render({ short_description: 'Unique description', key_highlights: ['First highlight'] })
+  assert.match(html, /lg:grid-cols-2.*carousel.*lg:sticky.*<h1.*Unique description.*First highlight.*Edit product.*Product details/s)
+  assert.equal(html.split('Unique description').length, 2)
+  assert.doesNotMatch(html, /Add to (bag|cart)|Buy now|Contact us/i)
+})
+
+test('gallery wraps in both directions and shares thumbnail selection with zoom', (t) => {
   let index = 0
-  const gallery = sourceLoader({ ...stubs, react: { useState: () => [index, (value) => { index = value }] } })
+  let tree
+  const viewport = {
+    clientWidth: 400,
+    scrollTo: ({ left }) => {
+      const scroll = findAll(tree, (node) => node.props?.onScroll)[0]
+      scroll.props.onScroll({ currentTarget: { clientWidth: 400, scrollLeft: left } })
+    },
+  }
+  t.after(() => { delete globalThis.window })
+  globalThis.window = { matchMedia: () => ({ matches: true }) }
+  const gallery = sourceLoader({ ...stubs, react: {
+    useState: () => [index, (value) => { index = value }],
+    useRef: () => ({ current: viewport }),
+  } })
   const { ProductGallery } = gallery('components/admin/products/details/product-gallery.tsx')
   const images = [...product.images, { media_id: 'side', url: 'side.webp', alt: 'Side' }]
-  const view = () => ProductGallery({ product: { ...product, images } })
+  const view = () => {
+    const element = ProductGallery({ product: { ...product, images } })
+    tree = element.type(element.props)
+    const overlay = findAll(tree, (node) => node.type === element.props.overlay)[0]
+    return [tree, overlay.type(overlay.props)]
+  }
   const click = (label) => findAll(view(), (node) => node.props?.['aria-label'] === label)[0].props.onClick()
   click('Previous image')
   assert.equal(index, 1)
-  click('Next image')
+  click('Next product image')
   assert.equal(index, 0)
-  click('Show image 2')
-  assert.equal(findAll(view(), (node) => node.type === 'img')[0].props.src, 'side.webp')
+  click('View product image 2')
+  assert.equal(index, 1)
+  assert.equal(findAll(view(), (node) => node.type === 'img' && node.props.width === 1200)[0].props.src, 'side.webp')
 })

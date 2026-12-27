@@ -96,7 +96,7 @@ export function ProductGuidesClient() {
         <div className='w-full sm:max-w-xs'>
           <Select value={kind || '__all__'} disabled={loading}
             onValueChange={(value) => setKind(isGuideKind(value) ? value : '')}>
-            <SelectTrigger aria-label='Filter guide type'><SelectValue /></SelectTrigger>
+            <SelectTrigger size='md' className='w-full' aria-label='Filter guide type'><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value='__all__'>All guide types</SelectItem>
               {guideKinds.map((option) => (

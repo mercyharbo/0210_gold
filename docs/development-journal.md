@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-27 - Admin guide controls and product view
+
+- Switched the Active field to horizontal orientation so the default full-width child rule no longer stretches the switch. Aligned the guide title, type, tabs and actions to 40px while keeping a multiline editor. Admin select triggers use medium sizing and native admin selects use h-10.
+- Shared the storefront gallery, two-column layout and introduction with the admin product view. The admin route retains protected reads, editing permissions, zoom, SKU copying, inactive guides, availability, pricing and variant information. Shopping actions and view-item analytics remain storefront-only. Added explicit private metadata to the admin route.
+- Across focused runs, 126 tests passed including switch changes, sizing, image navigation, product permissions and storefront checks. TypeScript, scoped ESLint and the production build passed. Reviewed layout, keyboard controls and labels in source. Browser visual and interaction review remains pending.
+
 ## 2026-12-27 - F13 business and delivery settings
 
 - Added private General and Delivery revisions, last editor and UTC time in migration `0025_settings_edits`. A section PATCH requires its reviewed revision. Replacing both sections through legacy PUT requires current revisions for edited sections. Public settings exclude edit metadata. Removed the unused Supabase settings actions and types.
