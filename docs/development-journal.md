@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-27 - F09 admin gold pricing
+
+- Separated supplier cost and selling revisions per purity. Only current selling rates for enabled purities can price purchases. Weight times selling rate includes workmanship and profit once. Product writes reject extra charges and the editor requires explicit review of old charges. No automatic markup.
+- Replaced bulk editing with /admin/gold-pricing, permission checks, purity controls, private provenance, WAT timestamps, paired rate review, conflict handling and a Settings link. Admin metadata excludes indexing. No analytics events added. Reviewed labels, responsive layout, loading semantics and confirmation controls in source.
+- Focused checks across runs passed 84 backend tests and 85 frontend tests after fixes. TypeScript, scoped ESLint, production build and isolated migration rehearsal passed. Nineteen opt-in PostgreSQL tests skipped. No browser, live database or payment verification. No rates activated.
+- Follow [migration 0023 prerequisites](../backend/docs/dual-gold-rates.md) before deploying. Coordinate worker shutdown and review active supplier-only or extra-charge products first. Market approval remains an exact selling-rate override. History, market and cost estimator screens remain separate.
+
 ## 2026-12-26 — F08 admin product details
 
 - Extended the existing read-only admin page with gallery controls, classification, NGN prices, stock and supplier availability, gold and variant selections, descriptions, specifications, guide previews, ordered related items and Lagos timestamps. Edits stay in F07.

@@ -50,9 +50,12 @@ test('fixed pricing remains fixed when karats are selected; gold pricing require
   assert.equal(productPayload(fixed).price, '100.50')
   assert.equal(productFormSchema.safeParse({ ...valid(), is_gold_karat_priced: true }).success, false)
   const gold = productFormSchema.parse({ ...valid(), price: '', is_gold_karat_priced: true,
-    pricing_type: 'starting_from', gold_weight_grams: '2.125', making_charge: '50.25', gold_karats: ['18k', '24k'] })
+    pricing_type: 'starting_from', gold_weight_grams: '2.125', making_charge: '0', gold_karats: ['18k', '24k'] })
   assert.equal(productPayload(gold).price, null)
-  assert.equal(productPayload(gold).making_charge, '50.25')
+  for (const key of ['making_charge', 'retail_addition_fixed', 'retail_addition_percent', 'retail_addition_per_gram']) {
+    assert.equal(productFormSchema.safeParse({ ...gold, [key]: '50.25' }).success, false)
+    assert.equal(productPayload({ ...gold, [key]: '50.25' })[key], '0')
+  }
   assert.equal(productFormSchema.safeParse({ ...gold, gold_karats: ['18k'] }).success, false)
 })
 

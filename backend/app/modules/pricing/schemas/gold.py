@@ -25,7 +25,9 @@ class PurityData(PurityBody):
 
 class ManualRateBody(GoldBody):
     rate: PositiveRate = Field(description="NGN per gram of the designated alloy. Do not apply karat/24 again.")
-    basis: Literal["supplier", "selling"] = "supplier"
+    basis: Literal["supplier", "selling"] = Field(
+        description="Required independent rate slot. Supplier is private cost. Selling is the final all-inclusive rate per gram."
+    )
     source_label: str = Field(min_length=1, max_length=200, description="Private provenance, never included in public breakdowns.")
     observed_at: AwareDatetime = Field(description="When this rate was checked, including timezone. Not a promised live feed.")
     expected_revision: UUID | None = Field(default=None, description="Required to replace a current rate; use its last-read revision. Null only when no current rate exists.")

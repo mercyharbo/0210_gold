@@ -29,7 +29,7 @@ async def current(session):
 async def review(session):
     sample = await current(session)
     rows = await session.execute(select(GoldPurity.karat, GoldRate.revision).outerjoin(
-        GoldRate, GoldRate.karat == GoldPurity.karat).where(GoldPurity.is_active.is_(True)))
+        GoldRate, (GoldRate.karat == GoldPurity.karat) & (GoldRate.basis == "selling")).where(GoldPurity.is_active.is_(True)))
     choices = [Approval(observation_id=sample.id, karat=karat, rate=reference_rate(sample, karat),
                         expected_revision=revision) for karat, revision in rows]
     return MarketReview(gold_at=sample.gold_at, fx_at=sample.fx_at, expires_at=sample.expires_at,

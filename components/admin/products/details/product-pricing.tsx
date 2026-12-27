@@ -33,12 +33,7 @@ export function ProductPricing({ product }: DetailProps) {
         {gold && (
           <>
             {price.karat && <DetailRow label='Priced karat'>{formatKaratLabel(price.karat)}</DetailRow>}
-            {!product.uses_gold_options && (
-              <DetailRow label='Making charge'>{formatServerMoney(product.making_charge)}</DetailRow>
-            )}
-            <DetailRow label='Fixed addition'>{formatServerMoney(product.retail_addition_fixed)}</DetailRow>
-            <DetailRow label='Addition per gram'>{formatServerMoney(product.retail_addition_per_gram)}</DetailRow>
-            <DetailRow label='Percentage addition'>{product.retail_addition_percent ?? '0'}%</DetailRow>
+            <DetailRow label='Price calculation'>Weight times the all-inclusive selling rate</DetailRow>
             <DetailRow label='Customer breakdown'>
               {breakdown ? 'Shown' : product.show_gold_breakdown ? 'Enabled, currently unavailable' : 'Hidden'}
             </DetailRow>
@@ -57,10 +52,6 @@ export function ProductPricing({ product }: DetailProps) {
             <DetailRow label='Weight'>{formatMeasurement(breakdown.weight_grams, 'g')}</DetailRow>
             <DetailRow label='Selling rate per gram'>{formatServerMoney(breakdown.selling_rate_per_gram)}</DetailRow>
             <DetailRow label='Gold value'>{formatServerMoney(breakdown.gold_amount)}</DetailRow>
-            <DetailRow label='Making charge'>{formatServerMoney(breakdown.making_charge)}</DetailRow>
-            <DetailRow label='Fixed addition'>{formatServerMoney(breakdown.retail_fixed)}</DetailRow>
-            <DetailRow label='Weight addition'>{formatServerMoney(breakdown.retail_per_gram_amount)}</DetailRow>
-            <DetailRow label='Percentage amount'>{formatServerMoney(breakdown.retail_percentage_amount)}</DetailRow>
             <DetailRow label='Rounding (NGN)'>{breakdown.rounding_adjustment}</DetailRow>
             <DetailRow label='Total'>{formatServerMoney(breakdown.total)}</DetailRow>
           </dl>

@@ -3,7 +3,7 @@
 import { useAdminAccess } from '@/hooks/use-admin-endpoint'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { AdminPageHeader } from '../admin-page-header'
-import { AdminGoldRates } from '../gold-rates'
+import Link from 'next/link'
 import { SettingsSection } from './settings-section'
 
 export function AdminSettings() {
@@ -14,7 +14,7 @@ export function AdminSettings() {
   const tabs = [
     { name: 'General', module: 'settings', content: <SettingsSection section='general' /> },
     { name: 'Delivery', module: 'settings', content: <SettingsSection section='delivery' /> },
-    { name: 'Gold rates', module: 'gold_rates', content: <AdminGoldRates /> },
+    { name: 'Gold rates', module: 'gold_rates', content: <Link href='/admin/gold-pricing' className='text-sm font-medium underline underline-offset-4'>Manage gold pricing</Link> },
   ] as const
   const visible = tabs.filter(({ module }) => permissions.includes(`${module}.view`))
   if (!visible.length) return null

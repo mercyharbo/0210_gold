@@ -47,7 +47,7 @@ async def references(session: Session, actor: Owner):
 @router.post("/admin/gold-market/approve", response_model=ApiSuccess[RateData], operation_id="approveGoldMarket",
              summary="Publish one reviewed selling rate", description=ACCESS +
              "Cookie requests require trusted Origin and X-CSRF-Token. Send one unchanged JSON choice. Replaces "
-             "the current rate including supplier basis, records history and expires at the earlier of gold +24h "
+             "only the selling rate, preserves supplier cost, records history and expires at the earlier of gold +24h "
              "and FX +36h. Existing orders are unchanged. Replays, changed reference or revision return 409 "
              "GOLD_RATE_CHANGED. Active product conflicts return 409 ACTIVE_PRODUCT_RATE_CONFLICT. "
              "Disabled purity returns 422 GOLD_PURITY_DISABLED. A manual individual write clears expiry.",

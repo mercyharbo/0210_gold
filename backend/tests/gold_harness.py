@@ -36,8 +36,8 @@ class Adapter:
     async def execute(self, query):
         return self.db.execute(query)
 
-    async def get(self, model, identifier):
-        return self.db.get(model, identifier)
+    async def get(self, model, identifier, **kwargs):
+        return self.db.get(model, identifier, **kwargs)
 
     def add(self, value):
         self.db.add(value)
@@ -67,7 +67,7 @@ def fixture():
     db.add(product)
     db.add_all([GoldOption(id=FIRST, product_id=PRODUCT, karat="18k", weight_grams=Decimal("2"), stock=3),
         GoldOption(id=SECOND, product_id=PRODUCT, karat="22k", weight_grams=Decimal("3.5"), stock=1),
-        GoldRate(karat="18k", rate=Decimal("140000")), GoldRate(karat="22k", rate=Decimal("160000")),
+        GoldRate(basis="selling", karat="18k", rate=Decimal("140000")), GoldRate(basis="selling", karat="22k", rate=Decimal("160000")),
         ProductOption(product_id=PRODUCT, kind="gold_karats", value="18k", position=0),
         ProductOption(product_id=PRODUCT, kind="gold_karats", value="22k", position=1)])
     db.commit()

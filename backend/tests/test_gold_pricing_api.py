@@ -42,6 +42,10 @@ async def test_gold_routes_require_permissions_and_cookie_csrf(monkeypatch):
         response = await client.put(path, json=RATE_BODY, headers={"Authorization": "Bearer fixture"})
         assert response.status_code == 200 and response.json()["message"] == "Gold rate saved."
         assert gold.set_manual_rate.await_args.args[-1] == "fixture"
+        untyped = {k: v for k, v in RATE_BODY.items() if k != "basis"}
+        assert (await client.put(path, json=untyped)).status_code == 422
+        retired = await client.put("/v1/admin/gold-rates", json={"rates": {}}, headers={"Authorization": "Bearer fixture"})
+        assert retired.status_code == 409 and retired.json()["error"]["code"] == "BULK_RATES_DISABLED"
         assert (await client.put("/v1/admin/gold-rates/25k", json=RATE_BODY)).status_code == 422
         response = await client.post("/v1/admin/gold-pricing/estimate", json={"supplier_cost": "500000"})
         assert response.status_code == 200 and response.json()["data"]["proposed_total"] == 500000
@@ -68,7 +72,7 @@ def test_new_gold_openapi_examples_validate_and_have_required_permissions():
     schema = create_app().openapi()
     models = {
         "listPublicGoldPurities": list[PurityData], "listAdminGoldPurities": list[PurityData],
-        "configureGoldPurity": PurityData, "setVersionedGoldRate": RateData,
+        "getGoldRates": list[RateData], "configureGoldPurity": PurityData, "setVersionedGoldRate": RateData,
         "listGoldRateHistory": RateHistoryPage, "estimateGoldOrderCosts": CostEstimateData,
     }
     from pydantic import TypeAdapter

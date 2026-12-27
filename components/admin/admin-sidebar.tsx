@@ -8,6 +8,7 @@ import {
   Library,
   MessageSquare,
   Package,
+  Coins,
   Settings,
   ShieldCheck,
   ShoppingCart,
@@ -77,6 +78,11 @@ const navItems = [
     title: 'User roles',
     href: '/admin/user-roles',
     icon: ShieldCheck,
+  },
+  {
+    title: 'Gold pricing',
+    href: '/admin/gold-pricing',
+    icon: Coins,
   },
   {
     title: 'Settings',

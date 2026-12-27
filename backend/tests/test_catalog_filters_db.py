@@ -49,7 +49,7 @@ def catalog_data(commerce):
                     for index, value in enumerate(values):
                         session.add(ProductOption(product_id=rows[key].id, kind=kind, value=value, position=index))
             for karat, rate in [("18k", "100.10"), ("24k", "200.20")]:
-                await session.merge(GoldRate(karat=karat, rate=Decimal(rate)))
+                await session.merge(GoldRate(karat=karat, basis="selling", rate=Decimal(rate)))
             await session.commit()
             return visible.slug, hidden.slug, {key: item.id for key, item in rows.items()}
     slug, hidden_slug, ids = harness.run(seed())
@@ -74,9 +74,9 @@ def test_price_ranges_match_displayed_fixed_and_gold_prices(catalog_data):
     fixed = listing(min_price=101, max_price=101, gold_karat="24k")
     assert [item["id"] for item in fixed["items"]] == [ids["alpha"]]
     assert fixed["items"][0]["display_price"]["amount"] == 101
-    gold = listing(min_price=263, max_price=263, is_gold_karat_priced="true")
+    gold = listing(min_price=213, max_price=213, is_gold_karat_priced="true")
     assert [item["id"] for item in gold["items"]] == [ids["gamma"]]
-    assert gold["items"][0]["display_price"]["amount"] == 263
+    assert gold["items"][0]["display_price"]["amount"] == 213
     async def remove_rates():
         async with harness.factory() as session:
             await session.execute(delete(GoldRate))

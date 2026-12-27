@@ -1,5 +1,6 @@
 import { useCatalogSelection } from '@/stores/catalog-ui'
 import { useStorefrontNavigation } from '@/stores/storefront-navigation'
+import { useGoldPricingUi } from '@/stores/admin-gold-pricing-ui'
 import { useAdminProductGuidesUi } from '@/stores/admin-product-guides-ui'
 import { useAdminProductsUi } from '@/stores/admin-products-ui'
 import { useAdminOrdersUi } from '@/stores/admin-orders-ui'
@@ -18,6 +19,7 @@ export function resetSessionUi() {
   useCatalogSelection.getState().reset()
   useStorefrontNavigation.getState().reset()
   useAdminProductsUi.getState().reset()
+  useGoldPricingUi.getState().reset()
   useAdminProductGuidesUi.getState().reset()
   useAdminOrdersUi.getState().reset()
   useAdminOrderDetailUi.getState().reset()

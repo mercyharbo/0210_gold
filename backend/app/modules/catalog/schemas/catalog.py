@@ -107,6 +107,10 @@ class ProductFields(CatalogBody, ProductContent, GoldAdjustments):
 
 
 class ProductBody(ProductFields):
+    making_charge: Annotated[Decimal, Field(ge=0, le=0, description="Included in the selling rate.")] = Decimal(0)
+    retail_addition_fixed: Annotated[Decimal, Field(ge=0, le=0)] = Decimal(0)
+    retail_addition_per_gram: Annotated[Decimal, Field(ge=0, le=0)] = Decimal(0)
+    retail_addition_percent: Annotated[Decimal, Field(ge=0, le=0)] = Decimal(0)
     variants: list[VariantBody] = Field(default_factory=list, max_length=100,
         description="Full fixed-price selection list. Derives aggregate stock, price, sizes and colours.")
     variant_revision: int = Field(0, ge=0, strict=True, description="Return the last saved revision on variant edits.")

@@ -5,33 +5,35 @@ import { findAll } from './helpers/admin-ui-harness.mjs'
 import { catalogCopyUi, copyProduct, copyCategory } from './helpers/catalog-copy-harness.mjs'
 
 test('configured price remains visible and a draft gold selection clears inherited pricing/stock', () => {
-  const values = { is_gold_karat_priced: true, uses_gold_options: true, weight_setup: 'range',
-    price: '800000', stock: 7, gold_karats: ['18k'], gold_weight_grams: '1', making_charge: '5000' }
+  let pending = null
+  const values = { ...copyProduct, variants: [], price: '', making_charge: '5000' }
   const stubs = {
+    react: { useState: () => [pending, (value) => { pending = value }] },
     'react-hook-form': {
       useWatch: ({ name }) => values[name],
-      useFormContext: () => ({ control: {}, formState: { errors: {} }, getValues: (name) => values[name],
-        setValue: (name, value) => { values[name] = value } }),
-      Controller: 'Controller',
+      useFormContext: () => ({
+        control: {}, formState: { errors: {} }, getValues: (name) => name ? values[name] : values,
+        clearErrors: () => {}, setValue: (name, value) => { values[name] = value },
+      }),
     },
-    './product-input': { ProductInput: 'Input', ProductSelect: 'ProductSelect' },
-    './product-options': { ProductOptions: 'Options' }, './product-gold-options': { ProductGoldOptions: 'GoldOptions' },
-  }
-  for (const [file, names] of Object.entries({ card: ['Card', 'CardContent', 'CardHeader', 'CardTitle'],
-    field: ['Field', 'FieldError', 'FieldGroup', 'FieldLabel'],
-    select: ['Select', 'SelectContent', 'SelectGroup', 'SelectItem', 'SelectTrigger', 'SelectValue'] })) {
-    stubs[`@/components/ui/${file}`] = Object.fromEntries(names.map((name) => [name, name]))
+    '@/components/admin/confirm-dialog': { ConfirmDialog: 'Confirm' },
+    '@/components/ui/card': { Card: 'Card', CardHeader: 'Header', CardTitle: 'Title', CardContent: 'Content' },
+    '@/components/ui/field': { FieldError: 'Error', FieldGroup: 'Group' },
+    './product-input': { ProductInput: 'Input' },
+    './product-settings-fields': { ProductOptionalFields: 'Settings' },
+    './product-gold-options': { ProductGoldOptions: 'Options' },
+    './product-gold-settings': { ProductGoldSettings: 'GoldSettings' },
+    './product-variants': { ProductVariants: 'Variants' },
   }
   const { ProductPricingFields } = sourceLoader(stubs)('components/admin/products/product-pricing-fields.tsx')
-  const field = { onChange: (value) => { values.is_gold_karat_priced = value } }
-  const render = (lockedGoldOptions) => {
-    const tree = ProductPricingFields({ lockedGoldOptions, lockedRanges: true })
-    return findAll(tree, (node) => node.type === 'Controller')[0].props.render({ field })
-  }
-  const option = (tree) => findAll(tree, (node) => node.type === 'SelectItem' && node.props.value === 'fixed')[0]
-  assert.equal(option(render(true)).props.disabled, true)
-  assert.equal(option(render(false)).props.disabled, false)
-  findAll(render(false), (node) => node.type === 'Select')[0].props.onValueChange('fixed')
+  const render = (status) => ProductPricingFields({ product: { ...copyProduct, status } })
+  const option = (status) => findAll(render(status), (node) => node.type === 'input')[0]
+  assert.equal(option('active').props.disabled, true)
+  assert.equal(option('draft').props.disabled, false)
+  option('draft').props.onChange()
+  assert.equal(values.making_charge, '5000')
+  findAll(render('draft'), (node) => node.type === 'Confirm')[0].props.onConfirm()
+  assert.equal(values.making_charge, '0')
   assert.equal(values.is_gold_karat_priced, false)
   assert.equal(values.uses_gold_options, false)
   assert.equal(values.price, '')
@@ -43,8 +45,8 @@ test('saved draft copy offers fixed pricing and saves through PUT with a confirm
   const h = catalogCopyUi(), { ProductForm } = h.load('components/admin/products/product-form.tsx')
   const draft = { ...copyProduct, status: 'draft' }
   const tree = ProductForm({ product: draft, categories: [copyCategory] })
-  assert.equal(findAll(tree, (node) => node.type === 'Pricing')[0].props.lockedGoldOptions, false)
-  const values = { ...h.defaults[0], is_gold_karat_priced: false, uses_gold_options: false,
+  assert.equal(findAll(tree, (node) => node.type === 'Pricing')[0].props.product.status, 'draft')
+  const values = { ...h.defaults[0], is_gold_karat_priced: false, uses_gold_options: false, gold_options: [],
     pricing_type: 'fixed', price: '250000.00', stock: 2, gold_karats: [], gold_weight_grams: '', making_charge: '0' }
   const { productFormSchema } = h.load('lib/validations/admin-product.ts')
   assert.equal(productFormSchema.safeParse({ ...values, price: '' }).success, false)

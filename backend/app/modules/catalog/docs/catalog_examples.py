@@ -35,10 +35,6 @@ def add_catalog_examples(schema):
         for method, operation in methods.items():
             if not isinstance(operation, dict) or "responses" not in operation:
                 continue
-            if path == "/v1/admin/gold-rates" and method in {"get", "put"}:
-                operation["responses"]["200"]["content"]["application/json"]["example"] = {
-                    "success": True, "status": 200, "message": "Gold rates loaded." if method == "get" else "Gold rates saved.",
-                    "data": [{"karat": "18k", "rate": "140000.00", "updated_at": "2026-12-04T10:00:00Z"}]}
             example = deepcopy({"products": PRODUCT, "categories": CATEGORY, "banners": BANNER}.get(kind, {}))
             if "requestBody" in operation and (kind or path.endswith(("/settings", "/gold-rates", "/uploads"))):
                 if path.endswith("/settings"):

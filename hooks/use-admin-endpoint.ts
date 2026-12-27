@@ -9,8 +9,8 @@ import { adminOverviewSchema } from '@/lib/validations/admin-overview'
 import { adminOrderSchema, adminOrderPageSchema } from '@/lib/validations/admin-orders'
 import type { AdminOrder, AdminOrderPage } from '@/types/admin-orders'
 import { adminOrderKey } from '@/lib/commerce/admin-order-detail'
-import { goldRatesSchema } from '@/lib/validations/gold-rates'
-import type { CatalogRate } from '@/types/catalog'
+import { goldRatesSchema, adminPuritiesSchema } from '@/lib/validations/gold-rates'
+import type { CatalogRate, CatalogPurity } from '@/types/catalog'
 import { bannerListSchema, bannerSchema } from '@/lib/validations/admin-banner'
 import { adminCustomerKey, adminReviewsKey } from '@/lib/admin/customer-review-query'
 import { adminCustomerPageSchema, adminCustomerSchema, adminReviewPageSchema, customerMetricsSchema } from '@/lib/validations/admin-customer-review'
@@ -22,8 +22,14 @@ import type { AdminAccess, AdminUserPage } from '@/types/admin-user-roles'
 
 export const adminCheckKey = '/api/admin/auth-check'
 
-export function useAdminGoldRates() {
-  return useApiRead<CatalogRate[]>('/api/admin/gold-rates', { schema: goldRatesSchema, shouldRetryOnError: false })
+export function useAdminGoldPurities(enabled: boolean) {
+  return useApiRead<CatalogPurity[]>(enabled ? '/api/admin/gold-purities' : null, {
+    schema: adminPuritiesSchema, shouldRetryOnError: false,
+  })
+}
+
+export function useAdminGoldRates(enabled = true) {
+  return useApiRead<CatalogRate[]>(enabled ? '/api/admin/gold-rates' : null, { schema: goldRatesSchema, shouldRetryOnError: false })
 }
 
 export function useAdminOrder(id: string | null) {

@@ -28,7 +28,7 @@ def test_fixed_price_ignores_gold_selection_and_making_charge():
 @pytest.mark.parametrize("karat,rate", [("18k", "100.10"), ("22k", "200.20"), ("24k", "300.30")])
 def test_gold_price_decimal_rounding(karat, rate):
     item = product(is_gold_karat_priced=True)
-    expected = int((Decimal("2.125") * Decimal(rate) + Decimal(50)).quantize(Decimal(1), rounding="ROUND_HALF_UP"))
+    expected = int((Decimal("2.125") * Decimal(rate)).quantize(Decimal(1), rounding="ROUND_HALF_UP"))
     assert calculate_price(item, {karat: Decimal(rate)}, [karat], karat).amount == expected
 
 

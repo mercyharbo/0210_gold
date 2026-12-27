@@ -14,10 +14,10 @@ def calculate_price(product: Product, rates: dict[str, Decimal], karats: list[st
                    and (karat is None or row.karat == karat) and (gold_option_id is None or row.id == gold_option_id)]
         if not choices:
             return PriceData(amount=None, available=False, reason="GOLD_OPTION_UNAVAILABLE", karat=karat)
-        chosen = min(choices, key=lambda row: gold_total(product, row.weight_grams, rates[row.karat]))
+        chosen = min(choices, key=lambda row: gold_total(row.weight_grams, rates[row.karat]))
         from app.modules.pricing.services.gold_weights import selected_weight
         weight, karat = selected_weight(chosen, weight_grams), chosen.karat
-        amount = gold_total(product, weight, rates[karat])
+        amount = gold_total(weight, rates[karat])
     elif not product.is_gold_karat_priced:
         amount = product.price
     else:
@@ -27,7 +27,7 @@ def calculate_price(product: Product, rates: dict[str, Decimal], karats: list[st
         if karat is None:
             chosen = min((key for key in karats if key in rates), key=lambda key: rates[key])
         weight = product.gold_weight_grams
-        amount = gold_total(product, weight, rates[chosen])
+        amount = gold_total(weight, rates[chosen])
         karat = chosen
     if amount is None:
         return PriceData(amount=None, available=False, reason="PRICE_UNAVAILABLE")

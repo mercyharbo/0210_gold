@@ -28,16 +28,14 @@ both sources, display attribution, freshness limits and a review schedule.
    cost of acquiring a piece.
 5. To accept a reference as the selling rate send one unchanged choice to
    `POST /v1/admin/gold-market/approve` with the usual authenticated mutation
-   headers. Approval replaces the current rate for that purity, even a supplier
-   basis. Previous values remain in private history. The source label links to
+   headers. Approval replaces only the final selling rate. Supplier cost is unchanged. Previous values remain in private history. The source label links to
    the observation. Only products opted into public breakdowns show selling rates.
    Reload on 409. Review each purity separately.
 6. Expiry is the earlier of gold observation +24 hours and FX observation +36 hours.
    Plan reviews before expiry, including weekends. An expired rate remains visible
    to staff but cannot price new purchases. If unavailable or unsuitable, save an
    independently checked rate via `PUT /v1/admin/gold-rates/{karat}` using its current
-   revision. This clears expiry. Bulk replacement is blocked while any market
-   rates remain. Disabling the flag stops refresh and approvals. Already approved
+   selling revision. This clears expiry. Bulk replacement is retired. Disabling the flag stops refresh and approvals. Already approved
    rates retain their original cutoff until individually replaced.
 
 ## Verification

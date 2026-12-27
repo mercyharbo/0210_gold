@@ -8,7 +8,7 @@ from app.db.session import get_db_session
 from app.modules.catalog.schemas.catalog_settings import RateData
 from app.modules.identity.models.profile import Profile
 from app.modules.identity.services.identity import require_permission
-from app.modules.pricing.docs.gold import ADMIN, HISTORY, RATE_BODY, RATE_DATA, responses
+from app.modules.pricing.docs.gold import ADMIN, SUPPLIER_BODY, HISTORY, RATE_BODY, RATE_DATA, responses
 from app.modules.pricing.models.gold import GoldPurity, GoldRateVersion
 from app.modules.pricing.schemas.gold import Karat, ManualRateBody, PurityBody, PurityData, RateHistoryPage, RateVersionData
 from app.modules.pricing.services.purities import set_purity
@@ -53,11 +53,12 @@ async def purity(karat: Karat, body: PurityBody, session: Session):
 @router.put("/admin/gold-rates/{karat}", response_model=ApiSuccess[RateData], operation_id="setVersionedGoldRate",
             summary="Save a versioned manual gold rate", description=ADMIN +
             "Required update permission. JSON includes positive rate, basis, private source_label, observed_at with timezone, "
-            "and expected_revision. Existing rates require their current revision; a new rate requires null. "
-            "This clears market expiry and updates only the selected purity and appends an immutable history event with actor/time.",
+            "and expected_revision. Use the current revision for this karat and basis, or null for a new slot. "
+            "Writes affect only this slot, clear its market expiry and append an immutable actor/time history event. "
+            "Supplier costs never change selling prices. Selling rates include all charges and margin.",
             responses=responses("Gold rate saved.", RATE_DATA,
                 conflict=("GOLD_RATE_CHANGED", "Gold rates changed. Reload them before saving.")))
-async def rate(karat: Karat, body: Annotated[ManualRateBody, Body(openapi_examples={"newSellingRate": {"value": RATE_BODY}})],
+async def rate(karat: Karat, body: Annotated[ManualRateBody, Body(openapi_examples={"newSellingRate": {"value": RATE_BODY}, "supplierCost": {"value": SUPPLIER_BODY}})],
                session: Session, actor: Profile = Depends(require_permission("gold_rates.update"))):
     row = await set_manual_rate(session, karat, body, actor.id)
     return ApiSuccess(status=200, message="Gold rate saved.", data=RateData.model_validate(row, from_attributes=True))
