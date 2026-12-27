@@ -41,7 +41,7 @@ export function CustomerToolbar() {
       </div>
       <select
         aria-label='Filter customers by paid orders'
-        className='h-11 w-full rounded-lg border border-input bg-background px-3 text-sm @xl:w-auto'
+        className='h-10 w-full rounded-lg border border-input bg-background px-3 text-sm @xl:w-auto'
         value={buyer}
         onChange={(event) => {
           const selected = buyers.find(([key]) => key === event.target.value)
@@ -55,7 +55,7 @@ export function CustomerToolbar() {
       <div className='flex w-full gap-2 @4xl:hidden'>
         <select
           aria-label='Sort customers by'
-          className='h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3 text-sm'
+          className='h-10 min-w-0 flex-1 rounded-lg border border-input bg-background px-3 text-sm'
           value={sort}
           onChange={(event) => {
             const column = columns.find(([key]) => key === event.target.value)

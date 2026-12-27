@@ -11,7 +11,7 @@ import type { CatalogProduct } from '@/types/catalog'
 
 import { CatalogPriceLabel } from './price'
 import { ProductGallery } from './product-gallery'
-import { ProductHighlights } from './product-highlights'
+import { ProductDetailLayout, ProductIntro } from './product-detail-layout'
 import { ProductInformation } from './product-information'
 import { ProductReviews } from './product-reviews'
 import { ProductOptions } from './product-options'
@@ -19,7 +19,6 @@ import { ProductPurchaseControls } from './product-purchase-controls'
 import { useStoreAnalytics } from '@/stores/hooks/use-store-analytics'
 import { trackEcommerce } from '@/lib/analytics/events'
 import { catalogAnalyticsItem } from '@/lib/analytics/items'
-import { productSummary } from '@/lib/catalog/product-information'
 import { validRangeWeight } from '@/lib/catalog/weight-selection'
 
 export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
@@ -37,7 +36,6 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
   const selectedOption = productId === product.id ? goldOptionId : null
   const maximum = product.gold_options?.find((row) => row.id === selectedOption)?.max_weight_grams
   const validWeight = maximum == null || validRangeWeight(weight, maximum)
-  const summary = productSummary(product)
   const { data, error, isValidating, mutate } = useCatalogPrice(
     product.slug, selectedKarat, selectedOption, maximum != null && validWeight ? Number(weight) : null, validWeight,
   )
@@ -77,61 +75,46 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
         </ol>
       </nav>
 
-      <div className='grid min-w-0 gap-8 lg:grid-cols-2 lg:items-start lg:gap-16'>
-        <ProductGallery key={product.id} images={product.images} productName={product.name} />
-
-        <div className='flex min-w-0 flex-col gap-7 lg:sticky lg:top-28'>
-          <div className='flex flex-col gap-4'>
-            {product.label && <p className='text-xs font-medium capitalize text-primary'>{product.label}</p>}
-
-            <h1 className='wrap-break-words text-[28px] font-medium leading-tight md:text-[34px]'>
-              {product.name}
-            </h1>
-
-            <div aria-live='polite' aria-busy={isValidating} className='flex flex-col gap-2'>
-              <p className='text-xl'>
-                {!validWeight ? 'Choose a valid weight' : (selectedKarat || selectedOption) && !data?.data ? 'Calculating price…' : (
-                  <CatalogPriceLabel
-                    price={data?.data ?? product.display_price}
-                    starting={product.pricing_type === 'starting_from' && (product.uses_gold_options ? !selectedOption : !selectedKarat)}
-                  />
-                )}
-              </p>
-            </div>
-
+      <ProductDetailLayout
+        gallery={<ProductGallery key={product.id} images={product.images} productName={product.name} />}
+      >
+        <ProductIntro
+          product={product}
+          pending={isValidating}
+          price={!validWeight ? 'Choose a valid weight' : (selectedKarat || selectedOption) && !data?.data ? 'Calculating price…' : (
+            <CatalogPriceLabel
+              price={data?.data ?? product.display_price}
+              starting={product.pricing_type === 'starting_from' && (product.uses_gold_options ? !selectedOption : !selectedKarat)}
+            />
+          )}
+          feedback={(
             <ApiFeedback
               message={error?.message}
               error
               onRetry={() => void mutate()}
               isRetrying={isValidating}
             />
+          )}
+        />
 
-            {summary && (
-              <p className='whitespace-pre-line break-words text-sm leading-7'>{summary}</p>
-            )}
-
-            <ProductHighlights highlights={product.key_highlights} />
-          </div>
-
-          <div className='flex min-w-0 flex-col gap-3'>
-            <ProductOptions product={product} />
-            <ProductPurchaseControls
-              product={product}
-              price={selectedKarat ? data?.data : (data?.data ?? product.display_price)}
-              pricePending={!validWeight || isValidating || Boolean(error)}
-            />
-          </div>
-
-          <ProductInformation product={product} />
-
-          <p className='text-sm'>
-            Have a question about this piece?{' '}
-            <Link href='/contact' className='text-foreground underline underline-offset-4 hover:text-primary'>
-              Contact us
-            </Link>
-          </p>
+        <div className='flex min-w-0 flex-col gap-3'>
+          <ProductOptions product={product} />
+          <ProductPurchaseControls
+            product={product}
+            price={selectedKarat ? data?.data : (data?.data ?? product.display_price)}
+            pricePending={!validWeight || isValidating || Boolean(error)}
+          />
         </div>
-      </div>
+
+        <ProductInformation product={product} />
+
+        <p className='text-sm'>
+          Have a question about this piece?{' '}
+          <Link href='/contact' className='text-foreground underline underline-offset-4 hover:text-primary'>
+            Contact us
+          </Link>
+        </p>
+      </ProductDetailLayout>
       <ProductReviews productId={product.id} productSlug={product.slug} />
     </section>
   )

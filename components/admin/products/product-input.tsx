@@ -36,7 +36,7 @@ export function ProductSelect({ name, label, options, placeholder }: {
     <Field data-invalid={!!errors[name]}>
       <FieldLabel htmlFor={name}>{label}</FieldLabel>
       <Select value={field.value || '__none__'} onValueChange={(value) => field.onChange(value === '__none__' ? '' : value)}>
-        <SelectTrigger id={name} ref={field.ref} onBlur={field.onBlur} size='lg' className='w-full rounded-md' aria-invalid={!!errors[name]}><SelectValue /></SelectTrigger>
+        <SelectTrigger id={name} ref={field.ref} onBlur={field.onBlur} size='md' className='w-full rounded-md' aria-invalid={!!errors[name]}><SelectValue /></SelectTrigger>
         <SelectContent><SelectGroup>
           <SelectItem value='__none__'>{placeholder ?? 'Select an option'}</SelectItem>
           {options.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}

@@ -1,31 +1,42 @@
 'use client'
 
 import Image from 'next/image'
-import { useRef, useState } from 'react'
+import { useRef, useState, type ComponentType } from 'react'
 import { ArrowLeft, ArrowRight, ImageOff } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import type { ManagedImage } from '@/types/catalog'
 
-export function ProductGallery({ images, productName }: {
+export type GalleryOverlayProps = {
+  index: number
   images: ManagedImage[]
   productName: string
+  select: (index: number) => void
+}
+
+export function ProductGallery({ images, productName, loop = false, overlay: Overlay }: {
+  images: ManagedImage[]
+  productName: string
+  loop?: boolean
+  overlay?: ComponentType<GalleryOverlayProps>
 }) {
   const galleryRef = useRef<HTMLDivElement>(null)
-  const [imageIndex, setImageIndex] = useState(0)
+  const [selection, setImageIndex] = useState(0)
+  const imageIndex = Math.min(selection, Math.max(0, images.length - 1))
 
   function handleSelectImage(index: number) {
     const gallery = galleryRef.current
 
-    if (!gallery) {
+    if (!gallery || !images.length) {
       return
     }
 
+    const target = (index + images.length) % images.length
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     gallery.scrollTo({
-      left: index * gallery.clientWidth,
-      behavior: reducedMotion ? 'instant' : 'smooth',
+      left: target * gallery.clientWidth,
+      behavior: reducedMotion || target !== index ? 'instant' : 'smooth',
     })
   }
 
@@ -43,7 +54,7 @@ export function ProductGallery({ images, productName }: {
             const gallery = event.currentTarget
 
             if (gallery.clientWidth) {
-              setImageIndex(Math.round(gallery.scrollLeft / gallery.clientWidth))
+              setImageIndex(Math.max(0, Math.round(gallery.scrollLeft / gallery.clientWidth)))
             }
           }}
           className='flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain
@@ -55,7 +66,7 @@ export function ProductGallery({ images, productName }: {
               role='group'
               aria-roledescription='slide'
               aria-label={`${index + 1} of ${images.length}`}
-              className='relative aspect-[4/5] w-full shrink-0 snap-start'
+              className='relative aspect-4/5 w-full shrink-0 snap-start'
             >
               <Image
                 src={image.url}
@@ -69,12 +80,21 @@ export function ProductGallery({ images, productName }: {
           ))}
 
           {!images.length && (
-            <div className='flex aspect-[4/5] w-full flex-col items-center justify-center gap-3 text-gray-500'>
+            <div className='flex aspect-4/5 w-full flex-col items-center justify-center gap-3 text-gray-500'>
               <ImageOff className='size-8' strokeWidth={1} />
               <p className='text-sm'>No image available</p>
             </div>
           )}
         </div>
+
+        {images.length > 0 && Overlay && (
+          <Overlay
+            index={imageIndex}
+            images={images}
+            productName={productName}
+            select={handleSelectImage}
+          />
+        )}
 
         {images.length > 1 && (
           <div className='pointer-events-none absolute inset-x-4 top-1/2 flex -translate-y-1/2 items-center justify-between gap-4'>
@@ -82,7 +102,7 @@ export function ProductGallery({ images, productName }: {
               type='button'
               variant='outline'
               aria-label='Previous product image'
-              disabled={imageIndex === 0}
+              disabled={!loop && imageIndex === 0}
               onClick={() => handleSelectImage(imageIndex - 1)}
               className='pointer-events-auto size-11 rounded-none border-gray-200 bg-background disabled:opacity-40'
             >
@@ -93,7 +113,7 @@ export function ProductGallery({ images, productName }: {
               type='button'
               variant='outline'
               aria-label='Next product image'
-              disabled={imageIndex === images.length - 1}
+              disabled={!loop && imageIndex === images.length - 1}
               onClick={() => handleSelectImage(imageIndex + 1)}
               className='pointer-events-auto size-11 rounded-none border-gray-200 bg-background disabled:opacity-40'
             >

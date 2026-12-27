@@ -73,13 +73,20 @@ export function ProductGuideForm({ open, guide, onOpenChange, onSubmit, loading,
       <SheetContent side='right' className='w-full gap-0 sm:max-w-xl'>
         <SheetHeader className='border-b border-border p-6'><SheetTitle>{guide ? 'Edit guide' : 'Add guide'}</SheetTitle></SheetHeader>
         <form onSubmit={form.handleSubmit(submit, (errors) => { if (errors.content_markdown) setTab('write') })} className='flex min-h-0 flex-1 flex-col'>
-          <FieldGroup className='min-h-0 flex-1 gap-5 overflow-y-auto p-6'>
+          <FieldGroup className='min-h-0 min-w-0 flex-1 gap-5 overflow-y-auto p-6'>
             {guide && (
               <p className='text-sm text-gray-700'>Changes to this guide apply to every product linked to it.</p>
             )}
             <Field data-invalid={!!form.formState.errors.title}>
               <FieldLabel htmlFor='guide-title'>Guide title</FieldLabel>
-              <Input id='guide-title' maxLength={150} disabled={busy} aria-invalid={!!form.formState.errors.title} {...form.register('title')} />
+              <Input
+                id='guide-title'
+                className='h-10'
+                maxLength={150}
+                disabled={busy}
+                aria-invalid={!!form.formState.errors.title}
+                {...form.register('title')}
+              />
               <FieldError>{form.formState.errors.title?.message}</FieldError>
             </Field>
             <Field>
@@ -91,7 +98,9 @@ export function ProductGuideForm({ open, guide, onOpenChange, onSubmit, loading,
                   if (isGuideKind(value)) form.setValue('kind', value, { shouldDirty: true })
                 }}
               >
-                <SelectTrigger id='guide-kind'><SelectValue /></SelectTrigger>
+                <SelectTrigger size='md' id='guide-kind' className='h-10 w-full'>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   {guideKinds.map((option) => (
                     <SelectItem key={option} value={option}>{guideLabels[option]}</SelectItem>
@@ -106,27 +115,52 @@ export function ProductGuideForm({ open, guide, onOpenChange, onSubmit, loading,
               <FieldError>{form.formState.errors.kind?.message}</FieldError>
             </Field>
             <Tabs value={tab} onValueChange={setTab}>
-              <TabsList>
+              <TabsList aria-label='Guide content' className='h-10 group-data-horizontal/tabs:h-10'>
                 <TabsTrigger value='write'>Write</TabsTrigger>
                 <TabsTrigger value='preview'>Preview</TabsTrigger>
-                </TabsList>
+              </TabsList>
               <TabsContent value='write' forceMount className='pt-4 data-[state=inactive]:hidden'>
                 <Field data-invalid={!!form.formState.errors.content_markdown}>
                   <FieldLabel htmlFor='guide-content'>Content</FieldLabel>
-                  <Textarea id='guide-content' maxLength={20000} disabled={busy} className='min-h-64' aria-invalid={!!form.formState.errors.content_markdown} {...form.register('content_markdown')} />
-                  <div className='flex items-center justify-between text-xs text-gray-500'><FieldError>{form.formState.errors.content_markdown?.message}</FieldError><span>{content.length}/20,000</span></div>
+                  <Textarea
+                    id='guide-content'
+                    maxLength={20000}
+                    disabled={busy}
+                    className='min-h-64'
+                    aria-invalid={!!form.formState.errors.content_markdown}
+                    {...form.register('content_markdown')}
+                  />
+                  <div className='flex items-center justify-between gap-2 text-xs text-gray-500'>
+                    <FieldError>{form.formState.errors.content_markdown?.message}</FieldError>
+                    <span>{content.length}/20,000</span>
+                  </div>
                 </Field>
               </TabsContent>
               <TabsContent value='preview' className='pt-4'><ProductGuidePreview markdown={content} /></TabsContent>
             </Tabs>
-            <Field className='flex-row items-center justify-between gap-4'>
+            <Field orientation='horizontal' className='min-h-10 justify-between gap-4'>
               <FieldLabel htmlFor='guide-active'>Active</FieldLabel>
-              <Switch id='guide-active' checked={isActive} disabled={busy} onCheckedChange={(checked) => form.setValue('is_active', checked, { shouldDirty: true })} />
+              <Switch
+                id='guide-active'
+                checked={isActive}
+                disabled={busy}
+                onCheckedChange={(checked) => form.setValue('is_active', checked, { shouldDirty: true })}
+              />
             </Field>
           </FieldGroup>
           <SheetFooter className='border-t border-border p-6'>
-            <Button type='button' variant='outline' onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
-            <Button type='submit' disabled={disabled || loading || form.formState.isSubmitting}>{loading ? 'Saving...' : 'Save guide'}</Button>
+            <Button
+              type='button'
+              className='h-10'
+              variant='outline'
+              onClick={() => onOpenChange(false)}
+              disabled={busy}
+            >
+              Cancel
+            </Button>
+            <Button type='submit' className='h-10' disabled={disabled || busy}>
+              {loading ? 'Saving...' : 'Save guide'}
+            </Button>
           </SheetFooter>
         </form>
       </SheetContent>

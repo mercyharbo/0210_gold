@@ -70,7 +70,7 @@ export function UserRoles() {
         </label>
         <select
           aria-label='Filter by role'
-          className='h-11 rounded-md border border-input bg-background px-3 text-sm @md:min-w-40'
+          className='h-10 rounded-md border border-input bg-background px-3 text-sm @md:min-w-40'
           value={role}
           onChange={(event) => setRole(event.target.value as RoleFilter)}
         >

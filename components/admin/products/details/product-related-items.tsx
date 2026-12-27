@@ -2,13 +2,14 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { CatalogPriceLabel } from '@/components/catalog/price'
 import { StatusBadge } from '@/components/ui/status-badge'
-import { DetailSection, type DetailProps } from './detail-section'
+import type { DetailProps } from './detail-section'
 
 export function ProductRelatedItems({ product }: DetailProps) {
   const items = product.related_products
 
   return (
-    <DetailSection title='Related products'>
+    <section className='grid min-w-0 gap-5 border-t border-gray-200 pt-6 text-sm'>
+      <h2 className='text-xl font-medium'>Related products</h2>
       {!items ? (
         <p role='status'>Related product details are unavailable.</p>
       ) : !items.length ? (
@@ -42,6 +43,6 @@ export function ProductRelatedItems({ product }: DetailProps) {
           ))}
         </ol>
       )}
-    </DetailSection>
+    </section>
   )
 }

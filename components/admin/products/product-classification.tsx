@@ -27,7 +27,7 @@ export function ProductClassification() {
               <Field data-invalid={!!errors.status}>
                 <FieldLabel htmlFor='status'>Status</FieldLabel>
                 <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger id='status' ref={field.ref} size='lg' className='w-full rounded-md' aria-invalid={!!errors.status}>
+                  <SelectTrigger id='status' ref={field.ref} size='md' className='w-full rounded-md' aria-invalid={!!errors.status}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -55,7 +55,7 @@ export function ProductClassification() {
               <Field data-invalid={!!errors.product_type}>
                 <FieldLabel htmlFor='product_type'>Product type</FieldLabel>
                 <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger id='product_type' ref={field.ref} size='lg' className='w-full rounded-md' aria-invalid={!!errors.product_type}>
+                  <SelectTrigger id='product_type' ref={field.ref} size='md' className='w-full rounded-md' aria-invalid={!!errors.product_type}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

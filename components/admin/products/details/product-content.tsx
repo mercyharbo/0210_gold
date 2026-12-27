@@ -1,6 +1,6 @@
 import { MarkdownContent } from '@/components/shared/markdown-content'
 import { StatusBadge } from '@/components/ui/status-badge'
-import { productHighlights, productLegacyDetails, productSpecifications } from '@/lib/catalog/product-information'
+import { productLegacyDetails, productSpecifications } from '@/lib/catalog/product-information'
 import { formatKaratLabel } from '@/lib/products/product-options'
 import { guideLabels } from '@/lib/products/admin-guides'
 import { DetailRow, DetailSection, type DetailProps } from './detail-section'
@@ -19,25 +19,21 @@ function TextList({ title, items }: { title: string; items: string[] }) {
 }
 
 export function ProductDescriptions({ product }: DetailProps) {
+  const legacy = product.short_description?.trim() && product.description?.trim() !== product.short_description.trim()
+    ? product.description?.trim()
+    : null
+  const extended = product.extended_description_markdown?.trim()
+  if (!extended && !legacy) return null
+
   return (
-    <DetailSection title='Descriptions'>
-      {product.short_description && (
+    <DetailSection title='Description'>
+      {extended && <MarkdownContent content={extended} />}
+      {legacy && (
         <div className='flex flex-col gap-2'>
-          <h3 className='font-medium'>Short description</h3>
-          <p className='whitespace-pre-wrap text-gray-700'>{product.short_description}</p>
+          <h3 className='font-medium'>Legacy description</h3>
+          <p className='whitespace-pre-wrap text-gray-700'>{legacy}</p>
         </div>
       )}
-      <TextList title='Key highlights' items={productHighlights(product.key_highlights)} />
-      {product.extended_description_markdown && (
-        <div className='flex min-w-0 flex-col gap-2'>
-          <h3 className='font-medium'>Extended description</h3>
-          <MarkdownContent content={product.extended_description_markdown} />
-        </div>
-      )}
-      <div className='flex flex-col gap-2'>
-        <h3 className='font-medium'>Legacy description</h3>
-        <p className='whitespace-pre-wrap text-gray-700'>{product.description || 'No description added.'}</p>
-      </div>
     </DetailSection>
   )
 }
@@ -47,7 +43,7 @@ export function ProductSpecifications({ product }: DetailProps) {
   const karats = product.gold_karats?.map(formatKaratLabel)
 
   return (
-    <DetailSection title='Specifications'>
+    <DetailSection title='Product details'>
       <dl>
         {rows.map(({ label, value }) => <DetailRow key={label} label={label}>{value}</DetailRow>)}
         <DetailRow label='Karats'>{karats?.join(', ') || '—'}</DetailRow>

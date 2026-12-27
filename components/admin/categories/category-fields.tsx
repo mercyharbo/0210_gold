@@ -66,7 +66,7 @@ export function CategoryDetailsFields({
             <Field data-invalid={!!errors.category_type}>
               <FieldLabel htmlFor='category-type'>Category type</FieldLabel>
               <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger id='category-type' size='lg' className='w-full rounded-md' ref={field.ref} onBlur={field.onBlur} aria-invalid={!!errors.category_type}><SelectValue /></SelectTrigger>
+                <SelectTrigger id='category-type' size='md' className='w-full rounded-md' ref={field.ref} onBlur={field.onBlur} aria-invalid={!!errors.category_type}><SelectValue /></SelectTrigger>
                 <SelectContent><SelectGroup>{categoryTypeOptions.map((type) => <SelectItem key={type} value={type}>{type}</SelectItem>)}</SelectGroup></SelectContent>
               </Select>
               <FieldError>{errors.category_type?.message}</FieldError>
