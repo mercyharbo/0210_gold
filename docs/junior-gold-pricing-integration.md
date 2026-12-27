@@ -111,18 +111,11 @@ No new purchase-confirmation, acceptance or refund UI belongs in this task.
 
 ## G07 — private cost estimator
 
-POST `/api/admin/gold-pricing/estimate` requires gold_rates.update and cookie CSRF.
-It writes nothing and contacts no provider. Inputs are private hypothetical NGN
-costs: supplier_cost, procurement_transport, packaging, customer_delivery,
-other_order_costs, contingency, payment_fee_fixed, payment_fee_percent and
-target_contribution_percent. All optional costs/percentages default to zero.
-
-Enter actual costs and fee assumptions. Percentages must total less than 100.
-The target contribution is after supplied order costs/fees, before any unspecified
-overheads/taxes. It is not guaranteed net profit. Formula:
-`(order costs + fixed payment fee) / (1 - payment fee fraction - target contribution fraction)`.
-The proposed whole-NGN total rounds up and accounts for rounded fee effects.
-Example 15% targets are illustrations, not configured recommendations.
+Open `/admin/gold-pricing/calculator` from Gold pricing. POST `/api/admin/gold-pricing/estimate`
+requires a super admin and cookie CSRF. The [F12 calculator guide](../backend/docs/pricing-calculator.md)
+covers selling, profit and discount examples, saved supplier revisions, actual expenses,
+the optional combined fee cap and the editable 10% target. Refresh a changed rate before
+recalculating. The all-inclusive selling comparison is independent of the cost estimate.
 
 Use useApiRequest directly in the owning RHF calculator form. Do not auto-save a
 calculated total into a product/rate or send costs to analytics. Show the server

@@ -797,8 +797,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Privately estimate a selling total from supplied order costs
-         * @description Admin only; cookie mutation-style requests require CSRF even though nothing is persisted. All inputs are hypothetical NGN costs; no supplier/FX/payment-provider rate is fetched. Target contribution is a share of the final selling total after supplied order costs and estimated payment fees, before unspecified overheads/taxes. It is not guaranteed net profit or a recommended margin. Formula: (order costs + fixed fee)/(1 - fee percentage - target contribution percentage), rounded up to whole NGN. Percentages must total less than 100 (422). Does not activate retail additions, update products, lock a quote, reserve stock or charge money. Example costs and 15% target are illustrative only.
+         * Calculate a private order estimate
+         * @description Super admin only (gold_rates.update). Cookie sessions require CSRF. No writes, external requests or checkout effects. Submit a supplier total or enabled alloy and grams with one manual NGN/g rate or reviewed supplier revision (409 if missing, changed or expired). Costs in NGN, up to two decimals. Exclude separately billed workmanship unless workmanship_included is false. Selling returns the minimum whole naira meeting the target share after costs and fees. Profit evaluates selling_price. Discount applies one fixed amount or percentage to selling_price, rounding the final price half up to whole NGN. Combined fixed and percentage fee rounded half up to kobo then capped. Fee percentage plus target must be below 100. Current comparison uses the unexpired selling rate without additional markup. 422 VALIDATION_ERROR, INVALID_ESTIMATE or GOLD_PURITY_DISABLED.
          *
          *     Required permission: gold_rates.update (super_admin always passes).
          */
@@ -4488,13 +4488,57 @@ export interface components {
         };
         /** CostEstimateBody */
         CostEstimateBody: {
-            /** Supplier Cost */
-            supplier_cost: number | string;
+            /**
+             * Mode
+             * @default selling
+             * @enum {string}
+             */
+            mode: "selling" | "profit" | "discount";
+            /**
+             * Supplier Cost
+             * @description Total supplier quote in NGN. Omit for gold by weight.
+             */
+            supplier_cost?: number | string | null;
+            /** Karat */
+            karat?: string | null;
+            /** Weight Grams */
+            weight_grams?: number | string | null;
+            /**
+             * Supplier Rate
+             * @description Hypothetical NGN/g for this alloy instead of a saved rate.
+             */
+            supplier_rate?: number | string | null;
+            /**
+             * Supplier Revision
+             * @description Reviewed supplier revision when using a saved rate.
+             */
+            supplier_revision?: string | null;
+            /**
+             * Workmanship Included
+             * @description Clear only for separately billed workmanship.
+             * @default true
+             */
+            workmanship_included: boolean;
+            /**
+             * Workmanship
+             * @default 0
+             */
+            workmanship: number | string;
             /**
              * Procurement Transport
              * @default 0
              */
             procurement_transport: number | string;
+            /**
+             * Customs
+             * @default 0
+             */
+            customs: number | string;
+            /**
+             * Local Transport
+             * @default 0
+             */
+            local_transport: number | string;
             /**
              * Packaging
              * @default 0
@@ -4502,6 +4546,7 @@ export interface components {
             packaging: number | string;
             /**
              * Customer Delivery
+             * @description Actual delivery expense. No shipping revenue assumed.
              * @default 0
              */
             customer_delivery: number | string;
@@ -4526,28 +4571,94 @@ export interface components {
              */
             payment_fee_percent: number | string;
             /**
+             * Payment Fee Cap
+             * @description Maximum combined fixed and percentage fee in NGN.
+             */
+            payment_fee_cap?: number | string | null;
+            /**
              * Target Contribution Percent
-             * @default 0
+             * @description Target share of selling total after supplied costs and fees.
+             * @default 10
              */
             target_contribution_percent: number | string;
+            /**
+             * Selling Price
+             * @description Original whole NGN price for profit and discount modes.
+             */
+            selling_price?: number | null;
+            /**
+             * Discount Amount
+             * @description Fixed whole NGN reduction, exclusive of discount_percent.
+             */
+            discount_amount?: number | null;
+            /** Discount Percent */
+            discount_percent?: number | string | null;
         };
         /** CostEstimateData */
         CostEstimateData: {
             /**
              * Currency
              * @default NGN
+             * @constant
              */
-            currency: string;
+            currency: "NGN";
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "selling" | "profit" | "discount";
+            /** Supplier Cost */
+            supplier_cost: string;
+            /** Supplier Rate */
+            supplier_rate?: string | null;
             /** Order Costs */
             order_costs: string;
             /** Estimated Payment Fee */
             estimated_payment_fee: string;
-            /** Proposed Total */
+            /**
+             * Proposed Total
+             * @description Minimum whole NGN price meeting the requested contribution target.
+             */
             proposed_total: number;
+            /**
+             * Break Even
+             * @description Minimum whole NGN price covering costs and fees.
+             */
+            break_even: number;
+            /**
+             * Suggested Rate
+             * @description All-inclusive NGN/g rounded up to kobo for this weight.
+             */
+            suggested_rate?: string | null;
+            /** Evaluated Total */
+            evaluated_total: number;
             /** Estimated Contribution */
             estimated_contribution: string;
             /** Contribution Percent */
             contribution_percent: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "loss" | "break_even" | "below_target" | "target_met";
+            /** Target Percent */
+            target_percent: string;
+            /** Original Price */
+            original_price?: number | null;
+            /**
+             * Discount
+             * @default 0
+             */
+            discount: number;
+            /** Max Break Even Discount */
+            max_break_even_discount?: number | null;
+            /** Max Target Discount */
+            max_target_discount?: number | null;
+            /** Current Rate */
+            current_rate?: string | null;
+            current?: components["schemas"]["PriceOutcome"] | null;
+            /** Warnings */
+            warnings: string[];
         };
         /** CsrfData */
         CsrfData: {
@@ -5807,6 +5918,22 @@ export interface components {
             reason?: string | null;
             /** Karat */
             karat?: string | null;
+        };
+        /** PriceOutcome */
+        PriceOutcome: {
+            /** Total */
+            total: number;
+            /** Fee */
+            fee: string;
+            /** Contribution */
+            contribution: string;
+            /** Percent */
+            percent: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "loss" | "break_even" | "below_target" | "target_met";
         };
         /** ProcurementData */
         ProcurementData: {
@@ -15022,11 +15149,19 @@ export interface operations {
                      *       "message": "Cost estimate calculated. Review actual costs before setting prices.",
                      *       "data": {
                      *         "currency": "NGN",
+                     *         "mode": "selling",
+                     *         "supplier_cost": "500000",
                      *         "order_costs": "550000",
-                     *         "estimated_payment_fee": "13253.02",
-                     *         "proposed_total": 662651,
-                     *         "estimated_contribution": "99397.98",
-                     *         "contribution_percent": "15.00"
+                     *         "estimated_payment_fee": "12500.00",
+                     *         "proposed_total": 625000,
+                     *         "break_even": 561225,
+                     *         "evaluated_total": 625000,
+                     *         "estimated_contribution": "62500.00",
+                     *         "contribution_percent": "10.00",
+                     *         "status": "target_met",
+                     *         "target_percent": "10",
+                     *         "discount": 0,
+                     *         "warnings": []
                      *       }
                      *     }
                      */
@@ -15064,7 +15199,26 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "FORBIDDEN",
-                     *         "message": "An administrator role and verified identity are required."
+                     *         "message": "Only a super admin can use the pricing calculator."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "GOLD_RATE_CHANGED",
+                     *         "message": "The supplier rate changed or expired. Review the latest rate and calculate again."
                      *       }
                      *     }
                      */
@@ -15101,14 +15255,11 @@ export interface operations {
                      *       "success": false,
                      *       "status": 422,
                      *       "error": {
-                     *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "code": "INVALID_ESTIMATE",
+                     *         "message": "The required selling total exceeds the calculator limit.",
                      *         "fieldErrors": {
-                     *           "name": [
-                     *             "Enter a product name."
-                     *           ],
-                     *           "stock": [
-                     *             "Stock cannot be negative."
+                     *           "target_contribution_percent": [
+                     *             "The required selling total exceeds the calculator limit."
                      *           ]
                      *         }
                      *       }

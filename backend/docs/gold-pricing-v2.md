@@ -50,7 +50,7 @@ GET `/v1/admin/gold-rates`, PUT `/v1/admin/gold-rates/{karat}`,
 GET `/v1/admin/gold-rate-history`, POST `/v1/admin/gold-pricing/estimate`.
 Bulk replacement is retired and returns 409. Use the individual versioned rate endpoint.
 
-Read routes require gold_rates.view; mutations/estimation require gold_rates.update.
+Read routes require gold_rates.view; mutations require gold_rates.update. The [F12 calculator](pricing-calculator.md) additionally requires super_admin.
 Cookie requests retain existing trusted-origin and CSRF protections. Schemas,
 actual success messages and sanitized examples are generated through OpenAPI.
 
