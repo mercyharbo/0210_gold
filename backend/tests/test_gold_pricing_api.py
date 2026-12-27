@@ -48,7 +48,7 @@ async def test_gold_routes_require_permissions_and_cookie_csrf(monkeypatch):
         assert retired.status_code == 409 and retired.json()["error"]["code"] == "BULK_RATES_DISABLED"
         assert (await client.put("/v1/admin/gold-rates/25k", json=RATE_BODY)).status_code == 422
         response = await client.post("/v1/admin/gold-pricing/estimate", json={"supplier_cost": "500000"})
-        assert response.status_code == 200 and response.json()["data"]["proposed_total"] == 500000
+        assert response.status_code == 403 and response.json()["error"]["code"] == "FORBIDDEN"
         app.dependency_overrides.pop(current_profile)
         client.cookies.set("fmluxe_session", "fixture")
         assert (await client.put(path, json=RATE_BODY)).status_code == 403

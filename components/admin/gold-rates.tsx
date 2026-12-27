@@ -97,6 +97,11 @@ export function AdminGoldRates() {
                 <Link href='/admin/gold-pricing/market-rates'>Market rates</Link>
               </Button>
             )}
+            {owner && (
+              <Button asChild variant='outline'>
+                <Link href='/admin/gold-pricing/calculator'>Pricing calculator</Link>
+              </Button>
+            )}
             {editable ? (
               <>
                 <Button variant='outline' disabled={blocked} onClick={() => open('purities')}>Manage purities</Button>

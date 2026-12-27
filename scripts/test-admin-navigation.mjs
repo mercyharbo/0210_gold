@@ -118,6 +118,9 @@ test('navigation and direct routes follow the current grants across account chan
   const historyPath = '/admin/gold-pricing/history'
   assert.equal(canOpenAdminPage(admin, historyPath), true)
   assert.equal(canOpenAdminPage({ ...admin, permissions: ['settings.view'] }, historyPath), false)
+  const calculator = '/admin/gold-pricing/calculator'
+  assert.equal(canOpenAdminPage({ ...admin, permissions: ['gold_rates.view', 'gold_rates.update'] }, calculator), false)
+  assert.equal(canOpenAdminPage({ ...admin, role: 'super_admin' }, calculator), true)
   const marketPath = '/admin/gold-pricing/market-rates'
   assert.equal(canOpenAdminPage({ ...admin, permissions: ['gold_rates.view', 'gold_rates.update'] }, marketPath), false)
   assert.equal(canOpenAdminPage({ ...admin, role: 'super_admin' }, marketPath), true)

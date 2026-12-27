@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-27 - F12 private pricing calculator
+
+- Added the super-admin calculator under Gold pricing. Selling price, profit and discount scenarios use one supplier quote or an enabled purity with manual or revision-checked supplier cost. The current all-inclusive selling price is compared separately. No estimate is applied or saved.
+- The editable 10% contribution target measures the share remaining after entered expenses and fees. Fee assumptions start at zero. The calculator flags old quotes and potential delivery overlap. See the [calculator guide](../backend/docs/pricing-calculator.md).
+- Across focused runs, 45 backend tests passed and two opt-in PostgreSQL checks skipped. The 57 frontend tests, TypeScript, scoped ESLint and production build passed. Reviewed form labels, focus, mobile layout, private metadata and exclusion from analytics in source. Browser interaction and live deployment were not exercised. No migration, live rate change or provider request was needed.
+
 ## 2026-12-27 - F11 pricing history and supplier privacy
 
 - Added a private read-only history page, WAT date filters, pagination, matched totals, comparisons by karat and basis, and snapshot details. Manual and market writes now capture the operator name. Market approvals preserve the calculation inputs and expiry. No historical decision is reconstructed from current rates.
