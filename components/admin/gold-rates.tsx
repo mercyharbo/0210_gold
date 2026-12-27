@@ -33,7 +33,11 @@ export function AdminGoldRates() {
   const restricted = error && [401, 403].includes(error.status)
   const busy = rates.isValidating || purities.isValidating
   const blocked = busy || !!error
-  const rows = pricingRows(purities.data?.data ?? [], rates.data?.data ?? [], now)
+  const records = rates.data?.data ?? []
+  const visibleRates = owner ? records : records
+    .filter((rate) => rate.basis === 'selling')
+    .map((rate) => ({ ...rate, source_label: 'Selling rate' }))
+  const rows = pricingRows(purities.data?.data ?? [], visibleRates, now)
   const selected = panel && typeof panel === 'object' ? rows.find((row) => row.karat === panel.karat) : null
   const ready = allowed && !restricted && rates.data?.data && purities.data?.data
 
@@ -73,7 +77,7 @@ export function AdminGoldRates() {
     <div className='grid min-w-0 gap-6'>
       <AdminPageHeader
         title='Gold pricing'
-        description='Selling rates include workmanship and profit. Supplier costs stay private. All rates are in NGN per gram.'
+        description='Selling rates include workmanship and profit. All rates are in NGN per gram.'
       />
       {error && <ApiFeedback error message={error.message} onRetry={() => void refresh().catch(() => undefined)} />}
       {!error && !ready && (
@@ -84,6 +88,9 @@ export function AdminGoldRates() {
           <div className='flex flex-wrap gap-2'>
             <Button variant='outline' disabled={busy} onClick={() => void refresh().catch(() => undefined)}>
               {busy ? 'Refreshing…' : 'Refresh'}
+            </Button>
+            <Button asChild variant='outline'>
+              <Link href='/admin/gold-pricing/history'>Pricing history</Link>
             </Button>
             {owner && (
               <Button asChild variant='outline'>
@@ -97,11 +104,17 @@ export function AdminGoldRates() {
               </>
             ) : <p className='self-center text-sm'>View only</p>}
           </div>
-          <RateList rows={rows} now={now} editable={editable} blocked={blocked} />
+          <RateList owner={owner} rows={rows} now={now} editable={editable} blocked={blocked} />
           {editable && (panel === 'purities' || panel === 'choose') && (
-            <PurityPanel rows={rows} choosing={panel === 'choose'} blocked={blocked} saved={saved} />
+            <PurityPanel
+              owner={owner}
+              rows={rows}
+              choosing={panel === 'choose'}
+              blocked={blocked}
+              saved={saved}
+            />
           )}
-          {editable && selected && panel && typeof panel === 'object' && (
+          {editable && selected && panel && typeof panel === 'object' && (owner || panel.basis === 'selling') && (
             <RateEditor
               key={panel.karat + panel.basis}
               row={selected}

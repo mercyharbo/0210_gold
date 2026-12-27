@@ -668,7 +668,7 @@ export interface paths {
         put?: never;
         /**
          * Publish one reviewed selling rate
-         * @description Verified super_admin with implicit gold_rates.update required. Reads stored observations only. Disabled, absent or stale references return 409 MARKET_DISABLED, MARKET_UNAVAILABLE or MARKET_EXPIRED. All datetimes include timezone. NGN per alloy gram. Exchange rates by https://www.exchangerate-api.com. JSON. Cookie writes require trusted Origin and X-CSRF-Token. Supply the observation ID, enabled karat and both reviewed revisions (explicit null for absent rates). Changes return 409 GOLD_RATE_CHANGED. Choose supplier or market with markup_percent >0 through 100, or custom with custom_rate alone. Invalid proposals and disabled purities return 422. Resubmit the reviewed proposal with confirmed_rate and acknowledge_warnings if needed. Recalculates under lock. Changes to the reviewed amount return 409 GOLD_RATE_CHANGED. Replaces only the selling rate, records history and expires 48 hours after approval. Review after 24 hours. Existing orders are unchanged. Active product conflicts return 409 ACTIVE_PRODUCT_RATE_CONFLICT.
+         * @description Verified super_admin with implicit gold_rates.update required. Reads stored observations only. Disabled, absent or stale references return 409 MARKET_DISABLED, MARKET_UNAVAILABLE or MARKET_EXPIRED. All datetimes include timezone. NGN per alloy gram. Exchange rates by https://www.exchangerate-api.com. JSON. Cookie writes require trusted Origin and X-CSRF-Token. Supply the observation ID, enabled karat and both reviewed revisions (explicit null for absent rates). Changes return 409 GOLD_RATE_CHANGED. Choose supplier or market with markup_percent >0 through 100, or custom with custom_rate alone. Invalid proposals and disabled purities return 422. Resubmit the reviewed proposal with confirmed_rate and acknowledge_warnings if needed. Recalculates under lock. Changes to the reviewed amount return 409 GOLD_RATE_CHANGED. Replaces only the selling rate, records private decision inputs and actor name in history and expires 48 hours after approval. Review after 24 hours. Existing orders are unchanged. Active product conflicts return 409 ACTIVE_PRODUCT_RATE_CONFLICT.
          *
          *     Required permission: gold_rates.update (super_admin always passes).
          */
@@ -753,7 +753,7 @@ export interface paths {
         get?: never;
         /**
          * Save a versioned manual gold rate
-         * @description Verified administrator; cookie mutations require trusted Origin and X-CSRF-Token. Existing gold_rates.view/update permissions are enforced; super_admin holds them implicitly. No provider request, FX conversion or automatic rate activation occurs. All amounts are NGN per gram of the designated alloy, not per fine-gold gram; do not multiply by karat/24 again. Supplier basis and private source labels never appear in a public price breakdown. Public breakdown requires selling basis and product show_gold_breakdown=true. Invalid fields return 422 VALIDATION_ERROR; disabled purity 422 GOLD_PURITY_DISABLED, future observation 422 INVALID_RATE_TIME; stale revision 409 GOLD_RATE_CHANGED; incompatible active products 409 ACTIVE_PRODUCT_RATE_CONFLICT. Database failures use the safe 503 envelope. Required update permission. JSON includes positive rate, basis, private source_label, observed_at with timezone, and expected_revision. Use the current revision for this karat and basis, or null for a new slot. Writes affect only this slot, clear its market expiry and append an immutable actor/time history event. Supplier costs never change selling prices. Selling rates include all charges and margin.
+         * @description Verified administrator; cookie mutations require trusted Origin and X-CSRF-Token. Existing gold_rates.view/update permissions are enforced; super_admin holds them implicitly. No provider request, FX conversion or automatic rate activation occurs. All amounts are NGN per gram of the designated alloy, not per fine-gold gram; do not multiply by karat/24 again. Supplier basis and private source labels never appear in a public price breakdown. Public breakdown requires selling basis and product show_gold_breakdown=true. Invalid fields return 422 VALIDATION_ERROR; disabled purity 422 GOLD_PURITY_DISABLED, future observation 422 INVALID_RATE_TIME; stale revision 409 GOLD_RATE_CHANGED; incompatible active products 409 ACTIVE_PRODUCT_RATE_CONFLICT. Database failures use the safe 503 envelope. Requires gold_rates.update. Supplier writes require super_admin (403 FORBIDDEN). JSON includes positive rate, basis, private source_label, observed_at with timezone, and expected_revision. Use the current revision for this karat and basis, or null for a new slot. Writes affect only this slot, clear its market expiry and append an immutable actor/time history event. Supplier costs never change selling prices. Selling rates include all charges and margin.
          *
          *     Required permission: gold_rates.update (super_admin always passes).
          */
@@ -774,7 +774,7 @@ export interface paths {
         };
         /**
          * Read private gold-rate history
-         * @description Verified administrator; cookie mutations require trusted Origin and X-CSRF-Token. Existing gold_rates.view/update permissions are enforced; super_admin holds them implicitly. No provider request, FX conversion or automatic rate activation occurs. All amounts are NGN per gram of the designated alloy, not per fine-gold gram; do not multiply by karat/24 again. Supplier basis and private source labels never appear in a public price breakdown. Public breakdown requires selling basis and product show_gold_breakdown=true. Invalid fields return 422 VALIDATION_ERROR; disabled purity 422 GOLD_PURITY_DISABLED, future observation 422 INVALID_RATE_TIME; stale revision 409 GOLD_RATE_CHANGED; incompatible active products 409 ACTIVE_PRODUCT_RATE_CONFLICT. Database failures use the safe 503 envelope. Optional karat filter. Page starts at 1; page_size 1..100, default 24. Newest recorded_at then ID first. Removed rates have action=removed and rate=null. Migration imports have unknown actor/observation time. There are no history update/delete endpoints.
+         * @description Verified administrator; cookie mutations require trusted Origin and X-CSRF-Token. Existing gold_rates.view/update permissions are enforced; super_admin holds them implicitly. No provider request, FX conversion or automatic rate activation occurs. All amounts are NGN per gram of the designated alloy, not per fine-gold gram; do not multiply by karat/24 again. Supplier basis and private source labels never appear in a public price breakdown. Public breakdown requires selling basis and product show_gold_breakdown=true. Invalid fields return 422 VALIDATION_ERROR; disabled purity 422 GOLD_PURITY_DISABLED, future observation 422 INVALID_RATE_TIME; stale revision 409 GOLD_RATE_CHANGED; incompatible active products 409 ACTIVE_PRODUCT_RATE_CONFLICT. Database failures use the safe 503 envelope. Requires gold_rates.view. Only super admins see supplier records, private sources and calculation inputs. Other admins see selling rates only and a generic market method. Private filters return 403. Filter by karat, basis, method, actor and inclusive Lagos dates. Inverted dates return 422 INVALID_HISTORY_DATES. Summary counts include all matches. Actor options cover all visible events. Newest recorded_at then ID first. Previous rate uses the previous event for that karat and basis before filtering. Removed rates are null. Change is signed NGN/g and percent rounded to two decimals. Missing snapshots remain null. Read only.
          *
          *     Required permission: gold_rates.view (super_admin always passes).
          */
@@ -1237,7 +1237,7 @@ export interface paths {
         };
         /**
          * Read private configured gold rates
-         * @description Requires gold_rates.view via verified session or bearer. Up to two rows per purity, keyed by (karat, basis). Includes inactive and expired rows. Only unexpired selling rates for enabled purities price purchases. Supplier cost, provenance and revisions are private. NGN per gram.
+         * @description Requires gold_rates.view via verified session or bearer. Up to two rows per purity, keyed by (karat, basis). Includes inactive and expired rows. Only unexpired selling rates for enabled purities price purchases. Only super admins receive supplier rows or private source labels. Other admins see selling rows with a generic source. NGN per gram.
          *
          *     Required permission: gold_rates.view (super_admin always passes).
          */
@@ -4873,6 +4873,22 @@ export interface components {
             /** Details */
             details: components["schemas"]["Ordered"] | components["schemas"]["Paid-Output"] | components["schemas"]["Transit"] | components["schemas"]["Received"] | components["schemas"]["Inspection-Output"] | components["schemas"]["Packaged"];
         };
+        /** HistoryActor */
+        HistoryActor: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string | null;
+        };
+        /** HistorySummary */
+        HistorySummary: {
+            /** Selling */
+            selling: number;
+            /** Supplier */
+            supplier: number | null;
+            /** Approvals */
+            approvals: number;
+        };
         /** IdentityData */
         IdentityData: {
             /**
@@ -6422,6 +6438,9 @@ export interface components {
         };
         /** RateHistoryPage */
         RateHistoryPage: {
+            summary: components["schemas"]["HistorySummary"];
+            /** Actors */
+            actors: components["schemas"]["HistoryActor"][];
             /** Items */
             items: components["schemas"]["RateVersionData"][];
             /** Total */
@@ -6448,7 +6467,30 @@ export interface components {
              */
             basis: "supplier" | "selling";
             /** Source Label */
-            source_label: string;
+            source_label: string | null;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "manual" | "supplier_markup" | "market_markup" | "custom" | "market" | "imported" | "removed" | "unknown";
+            /** Actor Name */
+            actor_name: string | null;
+            /** Previous Rate */
+            previous_rate: string | null;
+            /** Change */
+            change: string | null;
+            /** Change Percent */
+            change_percent: string | null;
+            /** Market Reference */
+            market_reference: string | null;
+            /** Supplier Cost */
+            supplier_cost: string | null;
+            /** Markup Percent */
+            markup_percent: string | null;
+            /** Gross Spread */
+            gross_spread: string | null;
+            /** Expires At */
+            expires_at: string | null;
             /** Observed At */
             observed_at?: string | null;
             /**
@@ -14771,6 +14813,15 @@ export interface operations {
         parameters: {
             query?: {
                 karat?: string | null;
+                basis?: ("supplier" | "selling") | null;
+                /** @description market includes every structured market approval. */
+                method?: ("manual" | "supplier_markup" | "market_markup" | "custom" | "market" | "imported" | "removed" | "unknown") | null;
+                /** @description Administrator from the visible actors list. */
+                actor_id?: string | null;
+                /** @description First included calendar date in Lagos. */
+                date_from?: string | null;
+                /** @description Last included calendar date in Lagos. */
+                date_to?: string | null;
                 page?: number;
                 page_size?: number;
             };
@@ -14792,21 +14843,43 @@ export interface operations {
                      *       "status": 200,
                      *       "message": "Gold rate history loaded.",
                      *       "data": {
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "page_size": 24,
+                     *         "summary": {
+                     *           "supplier": 0,
+                     *           "selling": 1,
+                     *           "approvals": 1
+                     *         },
+                     *         "actors": [
+                     *           {
+                     *             "id": "operator-1",
+                     *             "name": "Store owner"
+                     *           }
+                     *         ],
                      *         "items": [
                      *           {
                      *             "id": "00000000-0000-4000-8000-000000000001",
                      *             "karat": "18k",
-                     *             "rate": "140000.00",
                      *             "basis": "selling",
-                     *             "source_label": "Owner-approved selling rate",
+                     *             "action": "set",
+                     *             "rate": "138000.00",
+                     *             "previous_rate": "120000.00",
+                     *             "change": "18000.00",
+                     *             "change_percent": "15.00",
+                     *             "method": "supplier_markup",
+                     *             "source_label": "Reviewed market rate",
                      *             "observed_at": "2026-12-17T09:00:00Z",
                      *             "recorded_at": "2026-12-17T09:01:00Z",
-                     *             "action": "set"
+                     *             "actor_id": "operator-1",
+                     *             "actor_name": "Store owner",
+                     *             "market_reference": "112500.00",
+                     *             "supplier_cost": "120000.00",
+                     *             "markup_percent": "15",
+                     *             "gross_spread": "18000.00",
+                     *             "expires_at": "2026-12-19T09:01:00Z"
                      *           }
-                     *         ],
-                     *         "total": 1,
-                     *         "page": 1,
-                     *         "page_size": 24
+                     *         ]
                      *       }
                      *     }
                      */

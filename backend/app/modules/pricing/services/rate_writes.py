@@ -23,14 +23,17 @@ async def enabled_purities(session, karats):
                        field_errors={"karat": ["Choose an enabled purity."]})
 
 
-def record_version(session, karat, rate, metadata, actor_id, action="set"):
+def record_version(session, karat, rate, metadata, actor_id, actor_name, expires_at, decision):
     identifier = str(uuid4())
     session.add(GoldRateVersion(id=identifier, karat=karat, rate=rate, basis=metadata.basis,
-        source_label=metadata.source_label, observed_at=metadata.observed_at, actor_id=actor_id, action=action))
+        source_label=metadata.source_label, observed_at=metadata.observed_at, actor_id=actor_id, action="set",
+        recorded_at=datetime.now(timezone.utc), actor_name=actor_name, expires_at=expires_at,
+        **(decision or {"method": "manual"})))
     return identifier
 
 
-async def set_manual_rate(session, karat, body, actor_id, *, expires_at=None, approval_deadline=None):
+async def set_manual_rate(session, karat, body, actor_id, *, expires_at=None, approval_deadline=None,
+                          actor_name=None, decision=None):
     await advisory(session, "catalog:gold-pricing")
     await enabled_purities(session, [karat])
     if body.observed_at > datetime.now(timezone.utc) + timedelta(minutes=5):
@@ -50,7 +53,7 @@ async def set_manual_rate(session, karat, body, actor_id, *, expires_at=None, ap
         conflict()
     if expires_at is not None and expires_at <= datetime.now(timezone.utc):
         conflict()
-    revision = record_version(session, karat, body.rate, body, actor_id)
+    revision = record_version(session, karat, body.rate, body, actor_id, actor_name, expires_at, decision)
     row = current or GoldRate(karat=karat, basis=body.basis)
     for field in ("rate", "basis", "source_label", "observed_at"):
         setattr(row, field, getattr(body, field))

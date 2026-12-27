@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-27 - F11 pricing history and supplier privacy
+
+- Added a private read-only history page, WAT date filters, pagination, matched totals, comparisons by karat and basis, and snapshot details. Manual and market writes now capture the operator name. Market approvals preserve the calculation inputs and expiry. No historical decision is reconstructed from current rates.
+- Restricted supplier reads and changes, cost breakdowns, markup methods and source labels to super admins. Pricing staff can still view selling history. Updated OpenAPI and regenerated website contracts.
+- Focused checks across runs passed 34 backend and 58 frontend tests, including isolated migration preservation, permission boundaries and date filters. Two PostgreSQL integration tests skipped. TypeScript, scoped ESLint and the production build passed. Reviewed mobile and desktop markup, labels, admin noindex and analytics exclusion. No browser checks.
+- The supplied Render log stopped at the 0023 safety check. A separate read-only check of the configured development database found revision 0022 and four active products relying on supplier prices. The log alone cannot establish target identity. See [preflight](../backend/docs/check-0023.sql) and [F11 deployment](../backend/docs/pricing-history.md). No database migrations were run against a live target.
+
 ## 2026-12-27 - F10 market rates and owner approvals
 
 - Implemented FastAPI review, preview and locked approval before connecting the private /admin/gold-pricing/market-rates page. Replaced raw reference publishing with explicit supplier or market markup, or a custom final price. Default suggested markup is 15%. F09 product charges stay zero.

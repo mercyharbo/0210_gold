@@ -9,6 +9,9 @@ import { adminOverviewSchema } from '@/lib/validations/admin-overview'
 import { adminOrderSchema, adminOrderPageSchema } from '@/lib/validations/admin-orders'
 import type { AdminOrder, AdminOrderPage } from '@/types/admin-orders'
 import { adminOrderKey } from '@/lib/commerce/admin-order-detail'
+import type { RateHistoryPage } from '@/types/pricing-history'
+import { historySchema } from '@/lib/validations/pricing-history'
+import type { HistoryFilters } from '@/lib/pricing/history'
 import { marketSchema } from '@/lib/validations/gold-market'
 import type { MarketReview } from '@/types/gold-market'
 import { goldRatesSchema, adminPuritiesSchema } from '@/lib/validations/gold-rates'
@@ -23,6 +26,18 @@ import { adminAccessSchema, adminUserPageSchema } from '@/lib/validations/admin-
 import type { AdminAccess, AdminUserPage } from '@/types/admin-user-roles'
 
 export const adminCheckKey = '/api/admin/auth-check'
+
+export function useAdminPricingHistory(filters: HistoryFilters, page: number, enabled: boolean) {
+  const params = new URLSearchParams({ page: String(page), page_size: '24' })
+  for (const [key, value] of Object.entries(filters)) {
+    if (value) params.set(key, value)
+  }
+
+  return useApiRead<RateHistoryPage>(enabled ? '/api/admin/gold-rate-history?' + params.toString() : null, {
+    schema: historySchema,
+    shouldRetryOnError: false,
+  })
+}
 
 export function useAdminGoldMarket(enabled: boolean, onSuccess: () => void) {
   return useApiRead<MarketReview>(enabled ? '/api/admin/gold-market' : null, {

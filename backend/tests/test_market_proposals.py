@@ -16,6 +16,7 @@ from app.modules.catalog.services import catalog_publication
 from app.modules.identity.models.profile import Profile
 from app.modules.identity.services.identity import admin_permissions, current_profile
 from app.modules.pricing.docs.market import CHOICE, CONFIRM, PREVIEW, PROPOSAL, SELECTION
+from app.modules.pricing.models.gold import GoldRateVersion
 from app.modules.pricing.models.market import MarketObservation
 from app.modules.pricing.schemas.market import Approval, MarketChoice, MarketProposal
 from app.modules.pricing.services import market, rate_writes
@@ -84,7 +85,11 @@ async def test_approval_with_isolated_catalog(monkeypatch):
                                                        "custom_rate": "112500"}, confirmed_rate=112500), None)
         assert error.value.code == "INVALID_MARKET_PROPOSAL"
         body = Approval(**proposal, confirmed_rate=preview.selling_rate)
-        saved = await market.approve(session, body, None)
+        saved = await market.approve(session, body, None, actor_name="Owner")
+        snapshot = db.get(GoldRateVersion, saved.revision)
+        assert snapshot.method == "supplier_markup" and snapshot.actor_name == "Owner"
+        assert snapshot.market_reference == 112500 and snapshot.supplier_cost == 120000
+        assert snapshot.markup_percent == 15 and snapshot.expires_at == saved.expires_at
         expiry = saved.expires_at.replace(tzinfo=timezone.utc)
         assert now + timedelta(hours=48) <= expiry <= datetime.now(timezone.utc) + timedelta(hours=48)
         assert saved.rate == 138000 and cost.rate == 120000
