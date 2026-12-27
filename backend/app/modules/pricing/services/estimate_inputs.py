@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 from app.core.errors import AppError
 from app.modules.catalog.models.catalog import StoreSettings
-from app.modules.catalog.schemas.catalog_settings import SettingsBody
+from app.modules.catalog.services.store_settings import delivery_fee, public_settings
 from app.modules.pricing.services.estimate import estimate_costs
 from app.modules.pricing.services.market import rate_pairs
 from app.modules.pricing.services.rate_writes import enabled_purities
@@ -30,8 +30,7 @@ async def calculate_estimate(session, body):
     result = estimate_costs(body, saved_rate=saved, current_rate=current, warnings=warnings)
     if body.customer_delivery:
         row = await session.get(StoreSettings, 1)
-        settings = SettingsBody.model_validate(row.values if row else {})
-        threshold = settings.free_shipping_threshold
-        if settings.local_shipping_fee > 0 and (not threshold or result.evaluated_total < threshold):
+        settings = public_settings(row)
+        if delivery_fee(settings, result.evaluated_total) > 0:
             result.warnings.append("Checkout may also charge delivery at this subtotal. Check for double counting.")
     return result

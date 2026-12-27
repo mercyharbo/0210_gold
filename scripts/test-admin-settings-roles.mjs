@@ -11,60 +11,91 @@ const roleSchemas = load('lib/validations/admin-user-roles.ts')
 const query = load('lib/admin/user-roles-query.ts')
 const { permissionKeys } = load('lib/admin/permissions.ts')
 
-test('settings validation mirrors the backend limits', () => {
-  const general = settingsSchemas.generalSettingsSchema
-  assert.ok(general.safeParse({ ...settings, support_email: '' }).success)
-  assert.equal(general.safeParse({ ...settings, store_name: '   ' }).success, false)
-  assert.equal(general.safeParse({ ...settings, support_email: 'not-an-email' }).success, false)
-  assert.equal(general.safeParse({ ...settings, business_hours: 'a'.repeat(301) }).success, false)
-  const delivery = settingsSchemas.deliverySettingsSchema
-  assert.ok(delivery.safeParse({ local_shipping_fee: '0', free_shipping_threshold: '100000.50' }).success)
-  for (const value of ['-1', '1.234', 'abc', '']) {
-    assert.equal(delivery.safeParse({ local_shipping_fee: value, free_shipping_threshold: '0' }).success, false, value)
+const { sectionValues, settingsPatch } = load('lib/admin/settings.ts')
+const general = sectionValues('general', settings)
+const delivery = sectionValues('delivery', settings)
+
+test('validate phone, public contacts and delivery bounds without assuming a schedule', () => {
+  const valid = (values) => settingsSchemas.settingsSchema.safeParse(values).success
+  assert.ok(valid(general) && valid(delivery))
+  for (const change of [
+    { store_name: '  ' }, { support_email: 'invalid' }, { support_phone: '+1' },
+    { whatsapp_number: 'abc' }, { business_hours: 'a'.repeat(301) },
+  ]) assert.equal(valid({ ...general, ...change }), false)
+  for (const value of ['0', '-1', '1.234', 'abc', '']) {
+    assert.equal(valid({ ...delivery, local_shipping_fee: value }), false)
   }
-  assert.deepEqual(settingsSchemas.pickStoreSettings({ ...settings, id: 1, success: true }), settings)
+  const timed = { ...delivery, delivery_min_days: '3', delivery_max_days: '7', delivery_day_type: 'calendar' }
+  assert.ok(valid(timed))
+  assert.equal(settingsPatch(timed).delivery_max_days, 7)
+  assert.equal(valid({ ...timed, delivery_max_days: '2' }), false)
+  assert.equal(valid({ ...timed, delivery_day_type: '' }), false)
 })
 
-test('saving one tab sends all 11 fields, keeps the latest values of every other field and refreshes settings', async () => {
-  const latest = { ...settings, store_name: 'Renamed elsewhere', gbp_rate: '2200.00' }
-  const ui = settingsUi({ latest })
-  await ui.submit('delivery', { local_shipping_fee: '6000', free_shipping_threshold: '0' })
-
+test('patch only one reviewed section and keep private edit stamps out of the public cache', async () => {
+  const ui = settingsUi({ latest: { ...settings, store_name: 'Renamed elsewhere' } })
+  await ui.submit('delivery', { ...delivery, local_shipping_fee: '6000', delivery_mode: 'flat' })
   const [[method, endpoint, payload]] = ui.state.calls
-  assert.equal(method, 'put')
+  assert.equal(method, 'patch')
   assert.equal(endpoint, '/admin/settings')
-  assert.deepEqual(Object.keys(payload).sort(), Object.keys(settings).sort())
-  assert.equal(payload.store_name, 'Renamed elsewhere')
-  assert.equal(payload.gbp_rate, '2200.00')
+  assert.equal(payload.expected_revision, null)
   assert.equal(payload.local_shipping_fee, '6000')
-  assert.deepEqual(ui.state.resets.at(-1), { local_shipping_fee: '6000', free_shipping_threshold: '0' })
+  assert.equal(payload.free_shipping_threshold, '0')
+  assert.equal(payload.delivery_day_type, null)
+  assert.equal(payload.store_name, undefined)
+  assert.equal(payload.gbp_rate, undefined)
+  assert.ok(ui.state.resets.at(-1).expected_revision)
   assert.deepEqual(ui.state.toasts.at(-1), ['Settings saved.', 'success'])
-  assert.deepEqual(ui.state.refreshes.map(({ matcher, options }) => [matcher, options]),
-    [['/api/catalog/settings', { revalidate: false }], ['/api/catalog/settings', undefined]])
+  const [admin, storefront] = ui.state.refreshes
+  assert.equal(admin.matcher, '/api/admin/settings')
+  assert.equal(storefront.matcher, '/api/catalog/settings')
+  assert.equal(admin.data.data.delivery_edit.actor_id, 'private')
+  assert.equal(storefront.data.data.store_name, 'Renamed elsewhere')
+  assert.equal(storefront.data.data.delivery_edit, undefined)
+  assert.equal(storefront.data.data.general_edit, undefined)
+  const included = settingsPatch({ ...delivery, delivery_mode: 'included' })
+  assert.equal(included.local_shipping_fee, '0')
+  assert.equal(included.free_shipping_threshold, '0')
 })
 
-test('a failed settings save maps field errors with focus, keeps the draft and shows the server message', async () => {
+test('failed saves focus the first invalid field, keep edits and distinguish refresh failures', async (t) => {
+  t.after(() => { delete globalThis.requestAnimationFrame })
+  globalThis.requestAnimationFrame = (callback) => callback()
   const ui = settingsUi()
-  ui.state.failure = { message: 'The request contains invalid fields.', fieldErrors: { support_email: ['Invalid email.'] } }
-  await ui.submit('general', { ...settings })
-  assert.deepEqual(ui.state.errors[0], ['support_email', { message: 'Invalid email.' }, { shouldFocus: true }])
-  assert.deepEqual(ui.state.toasts, [['The request contains invalid fields.', 'failure']])
+  ui.state.failure = { message: 'Invalid fields.', fieldErrors: { 'general.support_email': ['Invalid email.'] } }
+  await ui.submit('general', general)
+  assert.equal(ui.state.focused, 'support_email')
+  assert.deepEqual(ui.state.toasts, [['Invalid fields.', 'failure']])
   assert.equal(ui.state.resets.length, 0)
-
   const refresh = settingsUi()
   refresh.state.refreshFails = true
-  await refresh.submit('general', { ...settings })
+  await refresh.submit('general', general)
   assert.equal(refresh.state.toasts.at(-1)[1], 'warning')
 })
 
-test('settings form starts from the API values and disables saving while a request runs', () => {
-  const ui = settingsUi({ loading: true })
-  const tree = ui.render('general')
-  assert.equal(ui.state.options.values.store_name, '0210 Gold')
-  assert.equal(ui.state.options.values.local_shipping_fee, undefined)
-  const buttons = findAll(tree, (node) => node.type === 'Button')
-  assert.ok(buttons.every((button) => button.props.disabled))
-  assert.ok(findAll(tree, (node) => node.type === 'fieldset')[0].props.disabled)
+test('prevent stale, pending and read-only submissions and refresh a conflict without discarding input', async () => {
+  for (const options of [{ loading: true }, { editable: false }]) {
+    const ui = settingsUi(options)
+    const tree = ui.render('general')
+    assert.ok(findAll(tree, (node) => node.type === 'fieldset')[0].props.disabled)
+    await ui.submit('general', general)
+    assert.equal(ui.state.calls.length, 0)
+  }
+  const ui = settingsUi()
+  ui.state.failure = { status: 409, message: 'Settings changed.' }
+  await ui.submit('general', general)
+  assert.equal(ui.state.refreshes[0].matcher, '/api/admin/settings')
+  assert.equal(ui.state.resets.length, 0)
+  ui.state.original = general
+  await ui.submit('general', general, { ...settings, general_edit: { revision: 'newer' } })
+  assert.equal(ui.state.calls.length, 1)
+})
+
+test('pricing links respect supplier privacy', () => {
+  const { PricingTools } = sourceLoader({ 'next/link': { default: 'Link' } })('components/admin/settings/pricing-tools.tsx')
+  const links = (owner) => findAll(PricingTools({ owner }), (node) => node.type === 'Link').map((node) => node.props.href)
+  assert.deepEqual(links(false), ['/admin/gold-pricing', '/admin/gold-pricing/history'])
+  assert.deepEqual(links(true), [...links(false), '/admin/gold-pricing/market-rates', '/admin/gold-pricing/calculator'])
 })
 
 test('frontend permission keys match the FastAPI catalogue exactly', () => {

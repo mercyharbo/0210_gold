@@ -8,12 +8,13 @@ from uuid import uuid4
 import httpx
 import pytest
 from sqlalchemy import delete, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.event_loop import new_event_loop
-from app.db.session import get_engine, get_session_factory
+from app.db.session import get_db_session, get_engine, get_session_factory
 from app.main import app
-from app.modules.catalog.models.catalog import Banner, Category, Product, StoreSettings
+from app.modules.catalog.models.catalog import Banner, Category, Product
 from app.modules.media.models.media import Media
 from app.modules.identity.models.profile import Profile
 from app.modules.identity.services.identity import require_admin
@@ -118,28 +119,29 @@ def test_live_settings():
 
 async def run_settings():
     assert "ep-summer-shadow-b4c3cmqi" in (get_settings().database_url or ""), "Development branch only"
-    factory = get_session_factory()
-    async with factory() as session:
-        row = await session.get(StoreSettings, 1)
-        previous = dict(row.values) if row else None
     async def admin_identity():
-        return Profile(id="settings-fixture", role="admin")
-    app.dependency_overrides[require_admin] = admin_identity
-    try:
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
-            response = await client.put("/v1/admin/settings", json={"store_name": "Temporary settings QA", "local_shipping_fee": "5000.50"})
-            assert response.status_code == 200
-            read = (await client.get("/v1/catalog/settings")).json()["data"]
-            assert read["store_name"] == "Temporary settings QA" and read["local_shipping_fee"] == "5000.50"
-            assert "paystack_mode" not in read and "mfa_required" not in read
-            assert (await client.put("/v1/admin/settings", json={"local_shipping_fee": -1})).status_code == 422
-            assert (await client.put("/v1/admin/settings", json={"paystack_mode": "live"})).status_code == 422
-            print("PASS: real settings persistence, safe public response and invalid-field rejection")
-    finally:
-        app.dependency_overrides.clear()
-        async with factory() as session:
-            await session.execute(delete(StoreSettings).where(StoreSettings.id == 1))
-            if previous is not None:
-                session.add(StoreSettings(id=1, values=previous))
-            await session.commit()
-        await get_engine().dispose()
+        return Profile(id="settings-fixture", role="super_admin")
+
+    async with get_engine().connect() as connection:
+        transaction = await connection.begin()
+        async with AsyncSession(bind=connection, join_transaction_mode="create_savepoint", expire_on_commit=False) as db:
+            app.dependency_overrides[require_admin] = admin_identity
+            app.dependency_overrides[get_db_session] = lambda: db
+            try:
+                async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+                    settings = (await client.get("/v1/admin/settings")).json()["data"]
+                    revisions = {section + "_revision": settings[section + "_edit"]["revision"]
+                                 for section in ("general", "delivery") if settings.get(section + "_edit")}
+                    response = await client.put("/v1/admin/settings", params=revisions,
+                                                json={"store_name": "Temporary settings QA", "local_shipping_fee": "5000.50"})
+                    assert response.status_code == 200
+                    db.expire_all()
+                    read = (await client.get("/v1/catalog/settings")).json()["data"]
+                    assert read["store_name"] == "Temporary settings QA" and read["local_shipping_fee"] == "5000.50"
+                    assert not {"paystack_mode", "mfa_required", "section_edits"}.intersection(read)
+                    assert (await client.put("/v1/admin/settings", json={"local_shipping_fee": -1})).status_code == 422
+                    assert (await client.put("/v1/admin/settings", json={"paystack_mode": "live"})).status_code == 422
+            finally:
+                app.dependency_overrides.clear()
+        await transaction.rollback()
+    await get_engine().dispose()

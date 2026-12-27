@@ -1186,48 +1186,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/catalog/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Read safe store configuration
-         * @description Public. Contains store contact information and NGN shipping/currency display configuration only. No secrets or payment/security controls.
-         */
-        get: operations["getStorefrontSettings"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Replace store configuration
-         * @description Requires administrator. Full JSON replacement. Amounts are NGN; FX rates are NGN per unit of foreign currency. Does not configure payments, notifications, sessions or MFA.
-         *
-         *     Required permission: settings.update (super_admin always passes).
-         */
-        put: operations["replaceStoreSettings"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/admin/gold-rates": {
         parameters: {
             query?: never;
@@ -1251,6 +1209,83 @@ export interface paths {
          */
         put: operations["replaceGoldRates"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read public business and delivery information
+         * @description Public. Fees are NGN. An empty coverage or null schedule makes no delivery promise. No operator details or revisions are returned.
+         */
+        get: operations["getStorefrontSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Review the latest settings and private section revisions
+         * @description Verified admin session or bearer. Cookie writes and previews require a trusted Origin and X-CSRF-Token. Includes the latest editor and UTC time per section. No write.
+         *
+         *     Required permission: settings.view (super_admin always passes).
+         */
+        get: operations["getAdminSettings"];
+        /**
+         * Replace both settings sections with revision checks
+         * @deprecated
+         * @description Verified admin session or bearer. Cookie writes and previews require a trusted Origin and X-CSRF-Token. Legacy full replacement. Omitted fields reset to defaults. Send both current section revisions as query parameters, omitting only untouched sections. Stale or missing revisions return 409. Invalid combined settings return 422 INVALID_SETTINGS. Use PATCH for new integrations.
+         *
+         *     Required permission: settings.update (super_admin always passes).
+         */
+        put: operations["replaceStoreSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Save one reviewed business or delivery section
+         * @description Verified admin session or bearer. Cookie writes and previews require a trusted Origin and X-CSRF-Token. Send the complete selected section and its last revision or explicit null initially. 409 SETTINGS_CHANGED preserves the newer version. Success records the latest editor, UTC time and revision for this section. Other sections and historical orders remain unchanged. New quotes use the updated NGN fee. A positive threshold waives it at or above that subtotal. Coverage is information only.
+         *
+         *     Required permission: settings.update (super_admin always passes).
+         */
+        patch: operations["updateSettingsSection"];
+        trace?: never;
+    };
+    "/v1/admin/settings/delivery-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview delivery on a sample subtotal
+         * @description Verified admin session or bearer. Cookie writes and previews require a trusted Origin and X-CSRF-Token. Uses checkout rules on the submitted NGN amounts. No writes, quotes or reservations.
+         *
+         *     Required permission: settings.view (super_admin always passes).
+         */
+        post: operations["previewDeliveryFee"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3010,6 +3045,99 @@ export interface components {
             /** @description Current product summary, administrator-only; null if unavailable. */
             product?: components["schemas"]["ReviewProduct"] | null;
         };
+        /** AdminSettings */
+        AdminSettings: {
+            /**
+             * Store Name
+             * @default 0210 Gold
+             */
+            store_name: string;
+            /**
+             * Support Email
+             * @default
+             */
+            support_email: string;
+            /**
+             * Support Phone
+             * @default
+             */
+            support_phone: string;
+            /**
+             * Store Address
+             * @default
+             */
+            store_address: string;
+            /**
+             * Business Hours
+             * @default
+             */
+            business_hours: string;
+            /**
+             * Whatsapp Number
+             * @description Optional public WhatsApp contact.
+             * @default
+             */
+            whatsapp_number: string;
+            /**
+             * Delivery Coverage
+             * @description Confirmed coverage information only. Does not restrict checkout.
+             * @default
+             */
+            delivery_coverage: string;
+            /** Delivery Min Days */
+            delivery_min_days?: number | null;
+            /** Delivery Max Days */
+            delivery_max_days?: number | null;
+            /**
+             * Delivery Day Type
+             * @description Set only with both delivery bounds.
+             */
+            delivery_day_type?: ("business" | "calendar") | null;
+            /**
+             * Primary Currency
+             * @default NGN
+             */
+            primary_currency: string;
+            /**
+             * Gbp Rate
+             * @description NGN amount, not kobo.
+             * @default 0
+             */
+            gbp_rate: string;
+            /**
+             * Usd Rate
+             * @description NGN amount, not kobo.
+             * @default 0
+             */
+            usd_rate: string;
+            /**
+             * Local Shipping Fee
+             * @description NGN amount, not kobo.
+             * @default 0
+             */
+            local_shipping_fee: string;
+            /**
+             * Uk Shipping Rate Per Kg
+             * @description NGN amount, not kobo.
+             * @default 0
+             */
+            uk_shipping_rate_per_kg: string;
+            /**
+             * Free Shipping Threshold
+             * @description NGN amount, not kobo.
+             * @default 0
+             */
+            free_shipping_threshold: string;
+            /**
+             * Delivery Mode
+             * @enum {string}
+             */
+            delivery_mode: "included" | "flat" | "threshold";
+            /** @description Null for an unversioned business section. */
+            general_edit?: components["schemas"]["EditStamp"] | null;
+            /** @description Null for an unversioned delivery section. */
+            delivery_edit?: components["schemas"]["EditStamp"] | null;
+        };
         /** AdminTransitionData */
         AdminTransitionData: {
             /**
@@ -3193,6 +3321,20 @@ export interface components {
             /** Message */
             message?: string | null;
         };
+        /** ApiSuccess[AdminSettings] */
+        ApiSuccess_AdminSettings_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["AdminSettings"];
+            /** Message */
+            message?: string | null;
+        };
         /** ApiSuccess[AdminUserPage] */
         ApiSuccess_AdminUserPage_: {
             /**
@@ -3372,6 +3514,20 @@ export interface components {
             /** Status */
             status: number;
             data: components["schemas"]["Deleted"];
+            /** Message */
+            message?: string | null;
+        };
+        /** ApiSuccess[DeliveryExample] */
+        ApiSuccess_DeliveryExample_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["DeliveryExample"];
             /** Message */
             message?: string | null;
         };
@@ -4726,6 +4882,103 @@ export interface components {
              */
             deleted: boolean;
         };
+        /** DeliveryEdit */
+        DeliveryEdit: {
+            /**
+             * Delivery Mode
+             * @description Included requires two zero amounts. Flat requires only a fee. Threshold requires both positive.
+             * @enum {string}
+             */
+            delivery_mode: "included" | "flat" | "threshold";
+            /**
+             * Local Shipping Fee
+             * @description NGN amount, not kobo.
+             */
+            local_shipping_fee: number | string;
+            /**
+             * Free Shipping Threshold
+             * @description Subtotal in NGN at or above which the delivery fee is waived.
+             */
+            free_shipping_threshold: number | string;
+            /**
+             * Expected Revision
+             * @description Last reviewed section revision. Send null for an untouched section.
+             */
+            expected_revision: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            section: "delivery";
+            /**
+             * Delivery Coverage
+             * @description Public text only. Leave empty until confirmed.
+             */
+            delivery_coverage: string;
+            /** Delivery Min Days */
+            delivery_min_days: number | null;
+            /** Delivery Max Days */
+            delivery_max_days: number | null;
+            /** Delivery Day Type */
+            delivery_day_type: ("business" | "calendar") | null;
+        };
+        /** DeliveryExample */
+        DeliveryExample: {
+            /**
+             * Currency
+             * @default NGN
+             * @constant
+             */
+            currency: "NGN";
+            /** Subtotal */
+            subtotal: string;
+            /** Delivery */
+            delivery: string;
+            /** Total */
+            total: string;
+        };
+        /** DeliveryPreview */
+        DeliveryPreview: {
+            /**
+             * Delivery Mode
+             * @description Included requires two zero amounts. Flat requires only a fee. Threshold requires both positive.
+             * @enum {string}
+             */
+            delivery_mode: "included" | "flat" | "threshold";
+            /**
+             * Local Shipping Fee
+             * @description NGN amount, not kobo.
+             */
+            local_shipping_fee: number | string;
+            /**
+             * Free Shipping Threshold
+             * @description Subtotal in NGN at or above which the delivery fee is waived.
+             */
+            free_shipping_threshold: number | string;
+            /**
+             * Subtotal
+             * @description Positive sample order subtotal in NGN.
+             */
+            subtotal: number | string;
+        };
+        /** EditStamp */
+        EditStamp: {
+            /**
+             * Revision
+             * Format: uuid
+             */
+            revision: string;
+            /** Actor Id */
+            actor_id: string;
+            /** Actor Name */
+            actor_name: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             * @description UTC time of the last successful section write.
+             */
+            updated_at: string;
+        };
         /**
          * EmailBody
          * @example {
@@ -4758,6 +5011,31 @@ export interface components {
             fieldErrors?: {
                 [key: string]: string[];
             } | null;
+        };
+        /** GeneralEdit */
+        GeneralEdit: {
+            /**
+             * Expected Revision
+             * @description Last reviewed section revision. Send null for an untouched section.
+             */
+            expected_revision: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            section: "general";
+            /** Store Name */
+            store_name: string;
+            /** Support Email */
+            support_email: string;
+            /** Support Phone */
+            support_phone: string;
+            /** Whatsapp Number */
+            whatsapp_number: string;
+            /** Store Address */
+            store_address: string;
+            /** Business Hours */
+            business_hours: string;
         };
         /** GoldBreakdown */
         GoldBreakdown: {
@@ -6996,6 +7274,27 @@ export interface components {
              */
             business_hours: string;
             /**
+             * Whatsapp Number
+             * @description Optional public WhatsApp contact.
+             * @default
+             */
+            whatsapp_number: string;
+            /**
+             * Delivery Coverage
+             * @description Confirmed coverage information only. Does not restrict checkout.
+             * @default
+             */
+            delivery_coverage: string;
+            /** Delivery Min Days */
+            delivery_min_days?: number | null;
+            /** Delivery Max Days */
+            delivery_max_days?: number | null;
+            /**
+             * Delivery Day Type
+             * @description Set only with both delivery bounds.
+             */
+            delivery_day_type?: ("business" | "calendar") | null;
+            /**
              * Primary Currency
              * @default NGN
              */
@@ -7058,6 +7357,27 @@ export interface components {
              * @default
              */
             business_hours: string;
+            /**
+             * Whatsapp Number
+             * @description Optional public WhatsApp contact.
+             * @default
+             */
+            whatsapp_number: string;
+            /**
+             * Delivery Coverage
+             * @description Confirmed coverage information only. Does not restrict checkout.
+             * @default
+             */
+            delivery_coverage: string;
+            /** Delivery Min Days */
+            delivery_min_days?: number | null;
+            /** Delivery Max Days */
+            delivery_max_days?: number | null;
+            /**
+             * Delivery Day Type
+             * @description Set only with both delivery bounds.
+             */
+            delivery_day_type?: ("business" | "calendar") | null;
             /**
              * Primary Currency
              * @default NGN
@@ -19612,365 +19932,6 @@ export interface operations {
             };
         };
     };
-    getStorefrontSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiSuccess_SettingsBody_"];
-                };
-            };
-            /** @description A valid Neon bearer token is required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 401,
-                     *       "error": {
-                     *         "code": "UNAUTHENTICATED",
-                     *         "message": "A valid Neon bearer token is required."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-            /** @description An administrator role and verified identity are required. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 403,
-                     *       "error": {
-                     *         "code": "FORBIDDEN",
-                     *         "message": "An administrator role and verified identity are required."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-            /** @description The catalog record was not found or is not public. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 404,
-                     *       "error": {
-                     *         "code": "NOT_FOUND",
-                     *         "message": "The catalog record was not found or is not public."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 409,
-                     *       "error": {
-                     *         "code": "CATALOG_CONFLICT",
-                     *         "message": "Slug, referenced record, reserved stock or active-product rate requirements conflict with this change."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 422,
-                     *       "error": {
-                     *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
-                     *         "fieldErrors": {
-                     *           "name": [
-                     *             "Enter a product name."
-                     *           ],
-                     *           "stock": [
-                     *             "Stock cannot be negative."
-                     *           ]
-                     *         }
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
-            429: {
-                headers: {
-                    /** @description Seconds to wait for local limits. */
-                    "Retry-After"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 429,
-                     *       "error": {
-                     *         "code": "RATE_LIMITED",
-                     *         "message": "Too many requests. Please wait before trying again."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-            /** @description The database or object storage is unavailable. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 503,
-                     *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "The database or object storage is unavailable."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-        };
-    };
-    replaceStoreSettings: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
-                "X-CSRF-Token"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                /**
-                 * @example {
-                 *       "store_name": "0210 Gold",
-                 *       "primary_currency": "NGN",
-                 *       "local_shipping_fee": "5000.00"
-                 *     }
-                 */
-                "application/json": components["schemas"]["SettingsBody-Input"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiSuccess_SettingsBody_"];
-                };
-            };
-            /** @description A valid Neon bearer token is required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 401,
-                     *       "error": {
-                     *         "code": "UNAUTHENTICATED",
-                     *         "message": "A valid Neon bearer token is required."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-            /** @description An administrator role and verified identity are required. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 403,
-                     *       "error": {
-                     *         "code": "FORBIDDEN",
-                     *         "message": "An administrator role and verified identity are required."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-            /** @description The catalog record was not found or is not public. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 404,
-                     *       "error": {
-                     *         "code": "NOT_FOUND",
-                     *         "message": "The catalog record was not found or is not public."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-            /** @description Slug, referenced record, reserved stock or active-product rate requirements conflict with this change. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 409,
-                     *       "error": {
-                     *         "code": "CATALOG_CONFLICT",
-                     *         "message": "Slug, referenced record, reserved stock or active-product rate requirements conflict with this change."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-            /** @description Request body exceeds 1 MiB. */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 413,
-                     *       "error": {
-                     *         "code": "REQUEST_TOO_LARGE",
-                     *         "message": "Request body exceeds 1 MiB."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-            /** @description Invalid fields; error.fieldErrors maps field names to messages. */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 422,
-                     *       "error": {
-                     *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
-                     *         "fieldErrors": {
-                     *           "name": [
-                     *             "Enter a product name."
-                     *           ],
-                     *           "stock": [
-                     *             "Stock cannot be negative."
-                     *           ]
-                     *         }
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-            /** @description Shared write budget of 300 requests per peer per worker per minute. */
-            429: {
-                headers: {
-                    /** @description Seconds to wait for local limits. */
-                    "Retry-After"?: number;
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 429,
-                     *       "error": {
-                     *         "code": "RATE_LIMITED",
-                     *         "message": "Too many requests. Please wait before trying again."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-            /** @description The database or object storage is unavailable. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 503,
-                     *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "The database or object storage is unavailable."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-        };
-    };
     getGoldRates: {
         parameters: {
             query?: never;
@@ -20342,6 +20303,804 @@ export interface operations {
                      *       "error": {
                      *         "code": "DEPENDENCY_UNAVAILABLE",
                      *         "message": "The database or object storage is unavailable."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getStorefrontSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Settings loaded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Settings loaded.",
+                     *       "data": {
+                     *         "store_name": "0210 Gold",
+                     *         "support_email": "support@example.com",
+                     *         "support_phone": "",
+                     *         "store_address": "",
+                     *         "business_hours": "",
+                     *         "whatsapp_number": "",
+                     *         "delivery_coverage": "",
+                     *         "primary_currency": "NGN",
+                     *         "gbp_rate": "0",
+                     *         "usd_rate": "0",
+                     *         "local_shipping_fee": "0",
+                     *         "uk_shipping_rate_per_kg": "0",
+                     *         "free_shipping_threshold": "0"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_SettingsBody_"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description This service is temporarily unavailable. Please try again. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DATABASE_UNAVAILABLE",
+                     *         "message": "This service is temporarily unavailable. Please try again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    getAdminSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Settings loaded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Settings loaded.",
+                     *       "data": {
+                     *         "store_name": "0210 Gold",
+                     *         "support_email": "support@example.com",
+                     *         "support_phone": "",
+                     *         "store_address": "",
+                     *         "business_hours": "",
+                     *         "whatsapp_number": "",
+                     *         "delivery_coverage": "",
+                     *         "primary_currency": "NGN",
+                     *         "gbp_rate": "0",
+                     *         "usd_rate": "0",
+                     *         "local_shipping_fee": "0",
+                     *         "uk_shipping_rate_per_kg": "0",
+                     *         "free_shipping_threshold": "0",
+                     *         "delivery_mode": "included",
+                     *         "general_edit": {
+                     *           "revision": "6bc8ee93-a42c-4daf-978b-7aece83d708b",
+                     *           "actor_name": "Example operator",
+                     *           "actor_id": "example-admin",
+                     *           "updated_at": "2026-12-27T10:00:00Z"
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_AdminSettings_"];
+                };
+            };
+            /** @description Sign in to continue. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Sign in to continue."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "You do not have permission to do this."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Initialize your profile to continue. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "PROFILE_NOT_INITIALIZED",
+                     *         "message": "Initialize your profile to continue."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description This service is temporarily unavailable. Please try again. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DATABASE_UNAVAILABLE",
+                     *         "message": "This service is temporarily unavailable. Please try again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    replaceStoreSettings: {
+        parameters: {
+            query?: {
+                /** @description Latest business revision. */
+                general_revision?: string | null;
+                /** @description Latest delivery revision. */
+                delivery_revision?: string | null;
+            };
+            header?: {
+                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                "X-CSRF-Token"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingsBody-Input"];
+            };
+        };
+        responses: {
+            /** @description Settings saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Settings saved.",
+                     *       "data": {
+                     *         "store_name": "0210 Gold",
+                     *         "support_email": "support@example.com",
+                     *         "support_phone": "",
+                     *         "store_address": "",
+                     *         "business_hours": "",
+                     *         "whatsapp_number": "",
+                     *         "delivery_coverage": "",
+                     *         "primary_currency": "NGN",
+                     *         "gbp_rate": "0",
+                     *         "usd_rate": "0",
+                     *         "local_shipping_fee": "0",
+                     *         "uk_shipping_rate_per_kg": "0",
+                     *         "free_shipping_threshold": "0"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_SettingsBody_"];
+                };
+            };
+            /** @description Sign in to continue. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Sign in to continue."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "You do not have permission to do this."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Settings changed since you opened this section. Review the latest values before saving. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "SETTINGS_CHANGED",
+                     *         "message": "Settings changed since you opened this section. Review the latest values before saving."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "The request contains invalid fields.",
+                     *         "fieldErrors": {
+                     *           "local_shipping_fee": [
+                     *             "Input should be greater than or equal to 0"
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description This service is temporarily unavailable. Please try again. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DATABASE_UNAVAILABLE",
+                     *         "message": "This service is temporarily unavailable. Please try again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    updateSettingsSection: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                "X-CSRF-Token"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GeneralEdit"] | components["schemas"]["DeliveryEdit"];
+            };
+        };
+        responses: {
+            /** @description Settings saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Settings saved.",
+                     *       "data": {
+                     *         "store_name": "0210 Gold",
+                     *         "support_email": "support@example.com",
+                     *         "support_phone": "",
+                     *         "store_address": "",
+                     *         "business_hours": "",
+                     *         "whatsapp_number": "",
+                     *         "delivery_coverage": "",
+                     *         "primary_currency": "NGN",
+                     *         "gbp_rate": "0",
+                     *         "usd_rate": "0",
+                     *         "local_shipping_fee": "0",
+                     *         "uk_shipping_rate_per_kg": "0",
+                     *         "free_shipping_threshold": "0",
+                     *         "delivery_mode": "included",
+                     *         "general_edit": {
+                     *           "revision": "6bc8ee93-a42c-4daf-978b-7aece83d708b",
+                     *           "actor_name": "Example operator",
+                     *           "actor_id": "example-admin",
+                     *           "updated_at": "2026-12-27T10:00:00Z"
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_AdminSettings_"];
+                };
+            };
+            /** @description Sign in to continue. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Sign in to continue."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "You do not have permission to do this."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Settings changed since you opened this section. Review the latest values before saving. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "SETTINGS_CHANGED",
+                     *         "message": "Settings changed since you opened this section. Review the latest values before saving."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "The request contains invalid fields.",
+                     *         "fieldErrors": {
+                     *           "general.store_name": [
+                     *             "Field required"
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description This service is temporarily unavailable. Please try again. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DATABASE_UNAVAILABLE",
+                     *         "message": "This service is temporarily unavailable. Please try again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    previewDeliveryFee: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                "X-CSRF-Token"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryPreview"];
+            };
+        };
+        responses: {
+            /** @description Delivery preview calculated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Delivery preview calculated.",
+                     *       "data": {
+                     *         "currency": "NGN",
+                     *         "subtotal": "100000.00",
+                     *         "delivery": "0",
+                     *         "total": "100000.00"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_DeliveryExample_"];
+                };
+            };
+            /** @description Sign in to continue. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Sign in to continue."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "You do not have permission to do this."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Initialize your profile to continue. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "PROFILE_NOT_INITIALIZED",
+                     *         "message": "Initialize your profile to continue."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Request body exceeds 1 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 413,
+                     *       "error": {
+                     *         "code": "REQUEST_TOO_LARGE",
+                     *         "message": "Request body exceeds 1 MiB."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "The request contains invalid fields.",
+                     *         "fieldErrors": {
+                     *           "local_shipping_fee": [
+                     *             "Input should be greater than or equal to 0"
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared write budget of 300 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description This service is temporarily unavailable. Please try again. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DATABASE_UNAVAILABLE",
+                     *         "message": "This service is temporarily unavailable. Please try again."
                      *       }
                      *     }
                      */
