@@ -30,7 +30,7 @@ def record_version(session, karat, rate, metadata, actor_id, action="set"):
     return identifier
 
 
-async def set_manual_rate(session, karat, body, actor_id, *, expires_at=None):
+async def set_manual_rate(session, karat, body, actor_id, *, expires_at=None, approval_deadline=None):
     await advisory(session, "catalog:gold-pricing")
     await enabled_purities(session, [karat])
     if body.observed_at > datetime.now(timezone.utc) + timedelta(minutes=5):
@@ -46,6 +46,8 @@ async def set_manual_rate(session, karat, body, actor_id, *, expires_at=None):
         ))).all()
         proposed = SimpleNamespace(karat=karat, revision=None, **body.model_dump(exclude={"expected_revision"}))
         await validate_rate_replacement(session, RateBook([*others, proposed]))
+    if approval_deadline is not None and approval_deadline <= datetime.now(timezone.utc):
+        conflict()
     if expires_at is not None and expires_at <= datetime.now(timezone.utc):
         conflict()
     revision = record_version(session, karat, body.rate, body, actor_id)

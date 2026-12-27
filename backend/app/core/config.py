@@ -1,3 +1,4 @@
+from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 
@@ -20,6 +21,7 @@ class Settings(BaseSettings):
 
     app_env: str = "development"
     gold_market_enabled: bool = False
+    gold_market_markup_percent: Decimal = Field(default=Decimal("15"), gt=0, le=100, decimal_places=2)
     order_email_enabled: bool = False
     order_email_from: str | None = None
     order_email_admin: str | None = None
