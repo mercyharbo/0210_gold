@@ -1,5 +1,7 @@
 # 0210 Gold API
 
+For F13, apply `0025_settings_edits` after `0024_rate_history` before starting the new backend. The migration adds one nullable JSON column on `catalog_settings` without changing current contacts, charges or thresholds. Upgrade all API workers before enabling edits in the new website. Earlier workers cannot interpret the new public fields after the first F13 save. The downgrade guard protects saved edits. See the [settings contracts and rollout](../docs/admin-settings-user-roles.md).
+
 Apply migration `0024_rate_history` after F09 and before starting this API. See [F11 pricing history and access](docs/pricing-history.md). The [F12 pricing calculator](docs/pricing-calculator.md) requires a super admin and no additional migration or configuration.
 
 Follow [F09 rollout](docs/dual-gold-rates.md) before starting this version. Migration `0023_dual_gold_rates` requires review of active gold prices and a coordinated worker restart. See [catalog guidance](docs/catalog-content.md) for the new optional product link. See [B04 order email](docs/order-email.md) for the optional worker and retry history.

@@ -6,7 +6,7 @@ from app.modules.catalog.models.catalog import Category, Product, ProductOption,
 from app.modules.orders.models.commerce import Quote
 from app.modules.catalog.services.variants import read_variants
 from app.modules.checkout.services.variant_quote import variant_line
-from app.modules.catalog.schemas.catalog_settings import SettingsBody
+from app.modules.catalog.services.store_settings import delivery_fee, public_settings
 from app.modules.checkout.schemas.checkout import QuoteBody, QuoteData
 from app.modules.orders.services.commerce_common import now, reject
 from app.modules.inventory.services.inventory import held_quantity
@@ -85,10 +85,8 @@ async def price_cart(session, body: QuoteBody, products=None):
     if not hasattr(body, "shipping"):
         return {"items": lines, "subtotal": format(subtotal, ".2f"), "currency": "NGN", "delivery": None, "total": None}, quantities
     row = await session.get(StoreSettings, 1)
-    settings = SettingsBody.model_validate(row.values if row else {})
-    delivery = settings.local_shipping_fee
-    if settings.free_shipping_threshold > 0 and subtotal >= settings.free_shipping_threshold:
-        delivery = Decimal(0)
+    settings = public_settings(row)
+    delivery = delivery_fee(settings, subtotal)
     if subtotal + delivery > Decimal("9999999999999999.99"):
         reject("ORDER_TOTAL_TOO_LARGE", "Reduce the quantities in this order.", 422, "items")
     return {"items": lines, "shipping": body.shipping.model_dump(), "subtotal": format(subtotal, '.2f'),

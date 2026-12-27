@@ -1,6 +1,6 @@
 # Admin Settings and User roles — developer handoff
 
-**Integrated 13 December 2026.** General and Delivery save through the existing settings API. Gold rates now links to Gold pricing. User roles uses the new access API, and FastAPI now enforces a permission on every admin route.
+**Updated 27 December 2026.** General and Delivery use independent revisions. Pricing tools link to the F09-F12 pages according to the administrator's access.
 
 [Swagger UI](https://zero210-gold.onrender.com/docs) · [ReDoc](https://zero210-gold.onrender.com/redoc) · [OpenAPI JSON](https://zero210-gold.onrender.com/openapi.json) · [Local Swagger](http://127.0.0.1:8000/docs)
 
@@ -12,7 +12,10 @@ Click the method to open its Swagger operation. Use the browser paths below in N
 |---|---|---|
 | [GET](https://zero210-gold.onrender.com/docs#/identity/checkAdminAccess) | `/api/admin/auth-check` | `useAdminCheck(true)` returns the current admin profile and role. It does not list users or permissions. |
 | [GET](https://zero210-gold.onrender.com/docs#/catalog%20settings/getStorefrontSettings) | `/api/catalog/settings` | [Read settings](https://zero210-gold.onrender.com/v1/catalog/settings) with `useCatalogSettings()`. Public data only. |
-| [PUT](https://zero210-gold.onrender.com/docs#/catalog%20settings/replaceStoreSettings) | `/api/admin/settings` | Replace the complete settings object. |
+| GET | `/api/admin/settings` | Private settings and latest section edits. Requires `settings.view`. |
+| PATCH | `/api/admin/settings` | Save one complete section. Requires `settings.update`. |
+| POST | `/api/admin/settings/delivery-preview` | Calculate a sample without saving. Requires `settings.view`. |
+| PUT | `/api/admin/settings` | Deprecated full replacement, subject to both revision checks. |
 | GET, PUT | Individual gold rates and purities | [F09 contracts](../backend/docs/dual-gold-rates.md) |
 
 | [GET](https://zero210-gold.onrender.com/docs#/admin%20access/getAdminAccess) | `/api/admin/access` | `useAdminAccess()`: the caller's `id`, `role` and effective `permissions`. Any admin. |
@@ -24,20 +27,27 @@ Use a verified `admin` or `super_admin` account. Send JSON via [useApiRequest](.
 
 ## 2. Settings
 
-| File | Responsibility |
-|---|---|
-| [settings-section.tsx](../components/admin/settings/settings-section.tsx) | `useCatalogSettings()` read: skeleton, error with retry, stale-data note. Renders the form only after data loads. |
-| [settings-form.tsx](../components/admin/settings/settings-form.tsx) | Form state, `execute('put', '/admin/settings', payload)`, field-error mapping, toasts and refresh. |
-| [settings-fields.tsx](../components/admin/settings/settings-fields.tsx) | Unchanged layout; inputs use API field names. |
-| [admin-settings.ts](../lib/validations/admin-settings.ts) | Response schema, per-tab rules (backend limits), `pickStoreSettings`, `sectionValues`. |
+[Settings](../components/admin/settings/admin-settings.tsx) mounts both section forms for staff with `settings.view`. Only staff with `settings.update` can save. The [admin read](../hooks/use-admin-endpoint.ts) loads contact and delivery values plus the last editor, time and UUID revision for each section. The storefront receives only public fields. The editor ID, name, timestamp and revision are private. Do not enter a private address, phone or unconfirmed delivery terms in the public fields.
 
-**Payload.** Every save sends all 11 fields: `pickStoreSettings(latest)` merged with the submitted tab's values. `latest` is the current SWR value, not the values from when the form opened, so `primary_currency`, `gbp_rate`, `usd_rate`, `uk_shipping_rate_per_kg` and the other tab's saved values are preserved. Each tab is a separate form, so the other tab's unsaved edits are never sent.
+The [form](../components/admin/settings/settings-form.tsx) sends a single section via PATCH. Send `expected_revision` from the reviewed section, explicitly null for a section without an edit stamp. Empty contacts and coverage are allowed. Leave all three schedule fields null until both bounds and the day type are known. Coverage is descriptive and does not restrict shipping destinations. The public API exposes these optional fields for future storefront use.
 
-After success the tab resets to the saved values, the server message (“Settings saved.”, added to the endpoint) is toasted and `/api/catalog/settings` is replaced and revalidated. A refresh failure shows a separate warning. Failures keep the draft and focus the first server field error.
+A transaction lock serializes first creation and later updates. Each section has an independent revision. A 409 SETTINGS_CHANGED keeps the unsaved form and refreshes the server copy. Discard to load it before reapplying edits. A successful save resets only that tab and refreshes both caches with separate projections. The deprecated PUT replaces both sections, including defaulting omitted fields. Provide `general_revision` and `delivery_revision` query parameters for every previously saved section. Unversioned clients receive 409 after the first edit.
 
-### Gold rates
+### Delivery
 
-Use [Gold pricing](../components/admin/gold-rates.tsx). FastAPI requires `gold_rates.view` / `gold_rates.update`. [Pricing history](../backend/docs/pricing-history.md) uses view permission. Only super admins can read or edit supplier rates or inspect private calculation details.
+The preview takes a positive NGN subtotal plus the three fee fields. It uses the same fee calculation as checkout and the private pricing calculator. It never saves a setting or creates an order.
+
+| Mode | Local fee | Threshold | Checkout |
+|---|---|---|---|
+| included | 0 | 0 | No extra fee |
+| flat | Positive | 0 | Charge the same fee per order |
+| threshold | Positive | Positive | Waive the fee at or above the threshold |
+
+Existing values determine the initial mode. No fee or dispatch promise is automatically activated. Fees use up to two decimals. A changed quote requires renewed customer review. Existing orders retain accepted totals. General and Delivery cannot modify exchange rates, UK rates or the NGN currency setting.
+
+### Pricing tools
+
+Staff with `gold_rates.view` can access Gold pricing and Pricing history. Only super admins see Market rates and Pricing calculator. Links grant no additional endpoint permissions.
 
 ## 3. User roles
 
@@ -63,7 +73,7 @@ Use [Gold pricing](../components/admin/gold-rates.tsx). FastAPI requires `gold_r
 | `orders.view` / `manage_delivery` / `reconcile_payments` | order list and detail / fulfilment transitions / Bachs reconciliation |
 | `customers.view` / `view_order_history` | directory, metrics and profile / the order list filtered by `customer_id` (the full list needs `orders.view`) |
 | `reviews.view` / `approve` / `reject` | moderation list / PATCH or bulk with `approved` / with `rejected` |
-| `gold_rates.*`, `settings.update` | gold rates; settings PUT. `settings.view` is display-only because settings are public. |
+| `gold_rates.*`, `settings.view`, `settings.update` | Gold pricing tools, private settings read and preview, settings writes respectively. |
 
 ### Frontend
 
@@ -71,6 +81,6 @@ Use [Gold pricing](../components/admin/gold-rates.tsx). FastAPI requires `gold_r
 
 ## 4. Deploy and verify
 
-1. Deploy the backend and run `python -m alembic upgrade head` (adds migration 0011). Deploy the website afterwards.
+1. Review [migration prerequisites](../backend/README.md), apply through `0025_settings_edits` and upgrade the backend before deploying the website. Verify both workers and web processes use the new release before allowing edits.
 2. Sign in as the super admin from `INITIAL_ADMIN_EMAIL`. Existing admins keep full access until edited.
 3. Owner checks: promote a test customer with a few permissions, confirm their denied pages show the server message, then revoke. Check both settings tabs, keyboard and focus in the sheet, and mobile layouts.

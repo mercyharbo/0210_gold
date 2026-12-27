@@ -36,10 +36,13 @@ def add_catalog_examples(schema):
             if not isinstance(operation, dict) or "responses" not in operation:
                 continue
             example = deepcopy({"products": PRODUCT, "categories": CATEGORY, "banners": BANNER}.get(kind, {}))
-            if "requestBody" in operation and (kind or path.endswith(("/settings", "/gold-rates", "/uploads"))):
-                if path.endswith("/settings"):
-                    example = {"store_name": "0210 Gold", "primary_currency": "NGN", "local_shipping_fee": "5000.00"}
-                elif path.endswith("/gold-rates"):
+            if path == "/v1/admin/settings" and method == "patch":
+                # FastAPI removes nulls from examples, including required first-edit tokens.
+                from app.modules.catalog.docs.store_settings import GENERAL, DELIVERY
+                content = operation["requestBody"]["content"]["application/json"]
+                content["examples"] = {"business": {"value": deepcopy(GENERAL)}, "delivery": {"value": deepcopy(DELIVERY)}}
+            if "requestBody" in operation and (kind or path.endswith(("/gold-rates", "/uploads"))):
+                if path.endswith("/gold-rates"):
                     example = {"rates": {"18k": "133700.00", "22k": "163400.00", "24k": "178300.00"}}
                 elif path.endswith("/uploads"):
                     example = {"kind": "banner", "content_type": "image/webp", "size": 102400}

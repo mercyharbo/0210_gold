@@ -3,7 +3,8 @@ import { findAll } from './admin-ui-harness.mjs'
 
 // Synthetic records shaped like the generated contracts; no real identities.
 export const settings = {
-  store_name: '0210 Gold', support_email: 'support@example.com', support_phone: '', store_address: '',
+  store_name: '0210 Gold', support_email: 'support@example.com', support_phone: '', store_address: '', whatsapp_number: '', general_edit: null, delivery_edit: null,
+  delivery_mode: 'threshold', delivery_coverage: '', delivery_day_type: null, delivery_min_days: null, delivery_max_days: null,
   business_hours: 'Monday to Friday, 9 am to 5 pm', primary_currency: 'NGN', gbp_rate: '2100.00', usd_rate: '1600.00',
   local_shipping_fee: '5000.00', uk_shipping_rate_per_kg: '12000.00', free_shipping_threshold: '100000.00',
 }
@@ -34,16 +35,25 @@ function mocks({ loading = false, response }) {
   const form = {
     control: {}, formState: { errors: {}, isDirty: true }, register: () => ({}),
     handleSubmit: (submit) => submit,
+    setFocus: (field) => { state.focused = field },
     setError: (...args) => state.errors.push(args),
     reset: (value) => state.resets.push(value),
   }
   const modules = {
-    react: { useMemo: (create) => create(), useId: () => 'id', useState: (value) => [value, () => {}] },
+    react: { useEffect: () => {}, useMemo: (create) => create(), useId: () => 'id', useState: (value) => [value, () => {}] },
     swr: { useSWRConfig: () => ({
       cache: { keys: () => ['/api/admin/users?page=1&page_size=24'], get: () => ({ error: state.refreshFails ? {} : undefined }) },
       mutate: async (matcher, data, options) => { state.refreshes.push({ matcher, data, options }) },
     }) },
-    'react-hook-form': { useForm: (options) => { state.options = options; return form }, useWatch: () => state.role ?? 'admin' },
+    'react-hook-form': {
+      FormProvider: 'Provider',
+      useForm: (options) => {
+        state.options = options
+        form.formState.defaultValues = state.original ?? options.defaultValues
+        return form
+      },
+      useWatch: () => state.role ?? 'admin',
+    },
     '@hookform/resolvers/zod': { zodResolver: () => null },
     '@/hooks/use-api-request': { useApiRequest: () => request },
     '@/lib/api/client': { ApiError },
@@ -54,19 +64,32 @@ function mocks({ loading = false, response }) {
 
 const formIn = (tree) => findAll(tree, (node) => node.type === 'form')[0]
 
-export function settingsUi({ latest = settings, loading = false } = {}) {
-  const { state, modules } = mocks({ loading, response: ([, , body]) => ({ message: 'Settings saved.', data: body }) })
+export function settingsUi({ latest = settings, loading = false, editable = true } = {}) {
+  const edit = {
+    revision: '6bc8ee93-a42c-4daf-978b-7aece83d708b', actor_id: 'private',
+    actor_name: 'Example', updated_at: '2026-12-27T10:00:00Z',
+  }
+  const { state, modules } = mocks({
+    loading,
+    response: ([, , body]) => ({
+      message: 'Settings saved.',
+      data: { ...latest, ...body, [body.section + '_edit']: edit },
+    }),
+  })
   const load = sourceLoader({
     ...modules,
-    '@/hooks/use-catalog-endpoint': { catalogSettingsKey: '/api/catalog/settings', useCatalogSettings: () => ({ data: { data: latest } }) },
+    '@/hooks/use-catalog-endpoint': { catalogSettingsKey: '/api/catalog/settings' },
+    '@/hooks/use-admin-endpoint': { adminSettingsKey: '/api/admin/settings' },
     './settings-fields': { SettingsFields: 'Fields' },
-    ...ui({ button: ['Button'], field: ['FieldError'] }),
+    './delivery-preview': { PreviewPanel: 'Preview' },
+    ...ui({ button: ['Button'] }),
   })
   const { SettingsForm } = load('components/admin/settings/settings-form.tsx')
+  const render = (section, props = settings) => SettingsForm({ section, settings: props, editable, stale: false })
   return {
     state,
-    render: (section, props = settings) => SettingsForm({ section, settings: props }),
-    submit: (section, values, props) => formIn(SettingsForm({ section, settings: props ?? settings })).props.onSubmit(values),
+    render,
+    submit: (section, values, props) => formIn(render(section, props)).props.onSubmit(values),
   }
 }
 

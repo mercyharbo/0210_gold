@@ -4,8 +4,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.catalog.docs.catalog_docs import ERRORS
 from app.db.session import get_db_session
-from app.modules.catalog.models.catalog import GoldRate, StoreSettings
-from app.modules.catalog.schemas.catalog_settings import RateBody, RateData, SettingsBody
+from app.modules.catalog.models.catalog import GoldRate
+from app.modules.catalog.schemas.catalog_settings import RateBody, RateData
 from app.schemas.envelope import ApiSuccess
 from app.modules.identity.models.profile import Profile
 from app.modules.identity.services.identity import require_permission
@@ -14,27 +14,6 @@ from app.modules.pricing.docs.gold import RATE_DATA, SUPPLIER_DATA, responses
 from app.schemas.envelope import ApiFailure
 
 router = APIRouter(tags=["catalog settings"], responses=ERRORS)
-
-
-@router.get("/catalog/settings", response_model=ApiSuccess[SettingsBody], operation_id="getStorefrontSettings",
-            summary="Read safe store configuration", description="Public. Contains store contact information and NGN shipping/currency display configuration only. No secrets or payment/security controls.")
-async def settings(session: AsyncSession = Depends(get_db_session)):
-    row = await session.get(StoreSettings, 1)
-    return ApiSuccess(status=200, data=SettingsBody.model_validate(row.values if row else {}))
-
-
-@router.put("/admin/settings", response_model=ApiSuccess[SettingsBody], operation_id="replaceStoreSettings",
-            dependencies=[Depends(require_permission("settings.update"))],
-            summary="Replace store configuration",
-            description="Requires administrator. Full JSON replacement. Amounts are NGN; FX rates are NGN per unit of foreign currency. Does not configure payments, notifications, sessions or MFA.")
-async def update_settings(body: SettingsBody, session: AsyncSession = Depends(get_db_session)):
-    row = await session.get(StoreSettings, 1)
-    if not row:
-        row = StoreSettings(id=1)
-        session.add(row)
-    row.values = body.model_dump(mode="json")
-    await session.commit()
-    return ApiSuccess(status=200, message="Settings saved.", data=body)
 
 
 @router.get("/admin/gold-rates", response_model=ApiSuccess[list[RateData]], operation_id="getGoldRates",

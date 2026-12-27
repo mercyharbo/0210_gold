@@ -1,6 +1,8 @@
 'use client'
 
 import { useApiRead } from './use-api-read'
+import { adminSettingsSchema } from '@/lib/validations/admin-settings'
+import type { AdminSettings } from '@/types/admin-settings'
 import { accountProfileSchema } from '@/lib/validations/account-profile'
 import type { CatalogBanner, CatalogCategory, CatalogGuide, CatalogGuidePage, CatalogPage, AdminProductDetail } from '@/types/catalog'
 import type { IdentityProfile } from '@/types/identity'
@@ -24,6 +26,15 @@ import type { AdminReviewPage } from '@/types/admin-reviews'
 import { adminAccessKey, adminUsersKey } from '@/lib/admin/user-roles-query'
 import { adminAccessSchema, adminUserPageSchema } from '@/lib/validations/admin-user-roles'
 import type { AdminAccess, AdminUserPage } from '@/types/admin-user-roles'
+
+export const adminSettingsKey = '/api/admin/settings'
+
+export function useAdminSettings() {
+  return useApiRead<AdminSettings>(adminSettingsKey, {
+    schema: adminSettingsSchema,
+    shouldRetryOnError: false,
+  })
+}
 
 export const adminCheckKey = '/api/admin/auth-check'
 

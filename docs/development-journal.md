@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-27 - F13 business and delivery settings
+
+- Added private General and Delivery revisions, last editor and UTC time in migration `0025_settings_edits`. A section PATCH requires its reviewed revision. Replacing both sections through legacy PUT requires current revisions for edited sections. Public settings exclude edit metadata. Removed the unused Supabase settings actions and types.
+- The admin page now supports optional WhatsApp, delivery information, three fee configurations, and a server preview using the checkout calculation. Pricing links respect role restrictions. Existing fees and thresholds are preserved. Coverage is descriptive only. No coverage, delivery times or contact details were published.
+- The [settings guide](admin-settings-user-roles.md) documents deployment and conflict handling. Apply the migration before the API and upgrade workers before using the new editor. Verified a single Alembic head, isolated migration preservation, concurrent PostgreSQL saves, stale quote rejection and historical order preservation.
+- Across focused checks, 73 backend tests passed with two live integration tests skipped. 70 frontend tests passed, including role visibility, preview payloads, validation and public cache separation. TypeScript, scoped ESLint and the production build passed. Reviewed labels, focus, mobile layout, admin noindex and analytics exclusions in source. Browser interactions and production deployment remain unverified. No remote database or provider operations were run.
+
 ## 2026-12-27 - F12 private pricing calculator
 
 - Added the super-admin calculator under Gold pricing. Selling price, profit and discount scenarios use one supplier quote or an enabled purity with manual or revision-checked supplier cost. The current all-inclusive selling price is compared separately. No estimate is applied or saved.

@@ -8,7 +8,7 @@ from app.modules.catalog.routes import catalog
 from app.modules.catalog.routes import admin_products
 from app.modules.catalog.routes import admin_categories
 from app.modules.catalog.routes import admin_banners
-from app.modules.catalog.routes import catalog_settings
+from app.modules.catalog.routes import catalog_settings, store_settings
 from app.modules.catalog.routes import guides
 from app.modules.pricing.routes import gold as gold_pricing
 from app.modules.pricing.routes import market
@@ -59,7 +59,7 @@ api_router.include_router(gold_pricing.router)
 document_permissions(pricing_estimate.router)
 api_router.include_router(pricing_estimate.router)
 
-for module in (catalog, admin_products, admin_categories, admin_banners, catalog_settings, media, commerce, admin_orders, acceptance, admin_overview, payment_webhooks):
+for module in (catalog, admin_products, admin_categories, admin_banners, catalog_settings, store_settings, media, commerce, admin_orders, acceptance, admin_overview, payment_webhooks):
     document_permissions(module.router)
     api_router.include_router(module.router)
 

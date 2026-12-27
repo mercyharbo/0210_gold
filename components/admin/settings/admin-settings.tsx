@@ -1,51 +1,52 @@
 'use client'
 
 import { useAdminAccess } from '@/hooks/use-admin-endpoint'
+import { ApiFeedback } from '@/components/ui/api-feedback'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { AdminPageHeader } from '../admin-page-header'
-import Link from 'next/link'
+import { PricingTools } from './pricing-tools'
 import { SettingsSection } from './settings-section'
+import { SettingsLoading } from './settings-loading'
 
 export function AdminSettings() {
-  const { data, error } = useAdminAccess()
-  const permissions = data?.data?.permissions
-  if (!permissions || error) return null
+  const access = useAdminAccess()
+  const admin = access.data?.data
 
-  const tabs = [
-    { name: 'General', module: 'settings', content: <SettingsSection section='general' /> },
-    { name: 'Delivery', module: 'settings', content: <SettingsSection section='delivery' /> },
-    { name: 'Gold rates', module: 'gold_rates', content: <Link href='/admin/gold-pricing' className='text-sm font-medium underline underline-offset-4'>Manage gold pricing</Link> },
-  ] as const
-  const visible = tabs.filter(({ module }) => permissions.includes(`${module}.view`))
-  if (!visible.length) return null
+  if (access.error) {
+    return <ApiFeedback error message={access.error.message} onRetry={() => void access.mutate().catch(() => undefined)} />
+  }
+  if (!admin) return <SettingsLoading />
+
+  const owner = admin.role === 'super_admin'
+  const staff = admin.role === 'admin'
+  const settings = owner || (staff && admin.permissions.includes('settings.view'))
+  const pricing = owner || (staff && admin.permissions.includes('gold_rates.view'))
+  const editable = owner || admin.permissions.includes('settings.update')
+  if (!settings && !pricing) return <p role='status'>You do not have access to settings.</p>
 
   return (
     <div className='@container flex min-w-0 max-w-4xl flex-col gap-6'>
-      <AdminPageHeader title='Settings' />
-      <Tabs key={visible[0].name} defaultValue={visible[0].name} className='gap-6'>
-        <TabsList
-          aria-label='Settings'
-          className='max-w-full justify-start overflow-x-auto rounded-md p-1 group-data-horizontal/tabs:h-11'
-        >
-          {visible.map(({ name: tab }) => (
-            <TabsTrigger key={tab} value={tab} className='h-full rounded px-2 text-xs @sm:px-5 @sm:text-sm'>
-              {tab}
-            </TabsTrigger>
-          ))}
+      <AdminPageHeader title='Settings' description='Manage business information, delivery and gold pricing.' />
+      <Tabs
+        key={[admin.id, settings, pricing, editable].join('-')}
+        defaultValue={settings ? 'general' : 'pricing'}
+        className='gap-5'
+      >
+        <TabsList aria-label='Settings' className='max-w-full flex-wrap justify-start rounded-md p-1 group-data-horizontal/tabs:h-auto'>
+          {settings && <TabsTrigger className='h-10 px-2 text-xs @sm:px-4 @sm:text-sm' value='general'>General</TabsTrigger>}
+          {settings && <TabsTrigger className='h-10 px-2 text-xs @sm:px-4 @sm:text-sm' value='delivery'>Delivery</TabsTrigger>}
+          {pricing && <TabsTrigger className='h-10 px-2 text-xs @sm:px-4 @sm:text-sm' value='pricing'>Pricing tools</TabsTrigger>}
         </TabsList>
-
-        {visible.map(({ name, module, content }) => (
-          <TabsContent
-            key={name}
-            value={name}
-            forceMount={module === 'settings' ? true : undefined}
-            className='data-[state=inactive]:hidden'
-          >
-            <fieldset className='min-w-0' disabled={!permissions.includes(`${module}.update`)}>
-              {content}
-            </fieldset>
+        {settings && (['general', 'delivery'] as const).map((section) => (
+          <TabsContent key={section} value={section} forceMount className='data-[state=inactive]:hidden'>
+            <SettingsSection section={section} editable={editable} />
           </TabsContent>
         ))}
+        {pricing && (
+          <TabsContent value='pricing'>
+            <PricingTools owner={owner} />
+          </TabsContent>
+        )}
       </Tabs>
     </div>
   )
