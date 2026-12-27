@@ -19,12 +19,10 @@ def test_rate_dependencies_and_publication_guard(commerce):
             await session.commit()
     commerce.run(options())
     commerce.activate(commerce.admin)
-    commerce.call('PUT', 'admin/gold-rates', {'rates': {'18k': '100', '22k': '200'}})
-    commerce.call('PUT', 'admin/gold-rates', {'rates': {'18k': '100'}}, status=409)
-    commerce.call('PUT', 'admin/gold-rates', {'rates': {'18k': '100', '22k': '100'}}, status=409)
-    assert len(commerce.call('GET', 'admin/gold-rates')['data']) == 2
     commerce.edit(Product, product, status='draft')
-    commerce.call('PUT', 'admin/gold-rates', {'rates': {'18k': '100'}})
+    payload = dict(rate='100', basis='selling', observed_at='2026-01-01T12:00:00Z', source_label='QA')
+    commerce.call('PUT', 'admin/gold-rates/18k', payload)
+    commerce.call('PUT', 'admin/gold-rates', {'rates': {}}, status=409)
     body = {'name': 'QA gold pendant', 'slug': f'qa-{uuid4()}', 'category_id': commerce.category.id,
         'description': 'QA', 'status': 'active', 'stock': 1, 'is_gold_karat_priced': True,
         'uses_gold_options': True, 'gold_options': [
@@ -32,6 +30,11 @@ def test_rate_dependencies_and_publication_guard(commerce):
             {'karat': '22k', 'weight_grams': '2', 'stock': 1}],
         'images': [{'media_id': str(uuid4()), 'alt': 'Gold pendant'}]}
     assert commerce.call('POST', 'admin/products', body, status=422)['error']['code'] == 'GOLD_RATE_REQUIRED'
+    saved = commerce.call('PUT', 'admin/gold-rates/22k', dict(payload, rate='200'))['data']
+    commerce.edit(Product, product, status='active')
+    conflict = commerce.call('PUT', 'admin/gold-rates/22k', dict(payload, expected_revision=saved['revision']), status=409)
+    assert conflict['error']['code'] == 'ACTIVE_PRODUCT_RATE_CONFLICT'
+    assert len(commerce.call('GET', 'admin/gold-rates')['data']) == 2
 
 
 def test_inquiry_migration_preserves_record_and_publicly_unpublishes(commerce):

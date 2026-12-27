@@ -11,6 +11,8 @@ export function canOpenAdminPage(access: AdminAccess | undefined, path: string) 
     case undefined:
     case '':
       return has('dashboard.view')
+    case 'gold-pricing':
+      return has('gold_rates.view')
     case 'settings':
       return has('settings.view') || has('gold_rates.view')
     case 'products':

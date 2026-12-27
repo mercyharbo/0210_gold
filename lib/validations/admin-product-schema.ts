@@ -47,6 +47,12 @@ export const productFormSchema = z.object({
   const addIssue = (path: (string | number)[], message: string) => context.addIssue({ code: 'custom', path, message })
   const invalid = (field: keyof typeof values, message: string) => addIssue([field], message)
 
+  if (values.is_gold_karat_priced && [
+    values.making_charge, values.retail_addition_fixed, values.retail_addition_percent, values.retail_addition_per_gram,
+  ].some((charge) => Number(charge) !== 0)) {
+    invalid('making_charge', 'Clear the previous charges before saving. Selling rates already include them.')
+  }
+
   if (!values.pricing_type) invalid('pricing_type', 'Choose supported price presentation before saving.')
 
   if (values.uses_variants && (values.is_gold_karat_priced || values.uses_gold_options || values.gold_karats.length > 0)) {

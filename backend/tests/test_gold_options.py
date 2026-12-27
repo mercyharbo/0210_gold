@@ -91,6 +91,9 @@ def test_body_derives_stock_and_carats_and_rejects_duplicate_weights():
     values = dict(name="Bracelet", slug="bracelet", category_id=PRODUCT, description="Bracelet",
         is_gold_karat_priced=True, uses_gold_options=True, stock=999, making_charge="5000",
         gold_options=[{"karat": "18k", "weight_grams": "2.125", "stock": 3}])
+    with pytest.raises(ValidationError):
+        ProductBody(**values)
+    values["making_charge"] = "0"
     body = ProductBody(**values)
     assert body.stock == 3 and body.gold_karats == ["18k"] and body.making_charge == 0 and body.gold_weight_grams is None
     with pytest.raises(ValidationError):

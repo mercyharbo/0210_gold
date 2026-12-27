@@ -9,7 +9,6 @@ from sqlalchemy import select
 from app.core.errors import AppError
 from app.modules.catalog.models.catalog import GoldOption, GoldRate, Product
 from app.modules.catalog.schemas.catalog import ProductBody
-from app.modules.catalog.schemas.catalog_settings import RateBody
 from app.modules.catalog.services import catalog_publication
 from app.modules.catalog.services.catalog_filters import display_price_expression
 from app.modules.catalog.services.gold_options import read_options
@@ -90,14 +89,15 @@ async def test_breakdown_privacy_and_python_sql_checkout_agree(database):
     product.retail_addition_fixed = Decimal("1000.50")
     product.retail_addition_per_gram = Decimal("250.25")
     product.retail_addition_percent = Decimal("10.50")
-    product.show_gold_breakdown = True
+    product.show_gold_breakdown = False
     option = db.get(GoldOption, FIRST)
     option.weight_grams, option.max_weight_grams = Decimal(1), 20
     db.commit()
     rates = await load_rates(session)
     choices = await read_options(session, [PRODUCT])
     assert calculate_price(product, rates, ["18k"], "18k", choices, FIRST).breakdown is None
-    row = db.get(GoldRate, "18k")
+    product.show_gold_breakdown = True
+    row = db.get(GoldRate, ("18k", "selling"))
     row.basis, row.source_label = "selling", "Private source details"
     db.commit()
     rates = await load_rates(session)
@@ -109,7 +109,8 @@ async def test_breakdown_privacy_and_python_sql_checkout_agree(database):
         "retail_per_gram_amount", "retail_percentage_amount", "rounding_adjustment")), Decimal(0)) == preview.amount
     minimum = calculate_price(product, rates, ["18k", "22k"], gold_options=choices)
     sql = db.scalar(select(display_price_expression()).where(Product.id == PRODUCT))
-    assert minimum.amount == int(sql)
+    assert minimum.amount == int(sql) == 140000
+    assert preview.amount == 297500
     body = CartQuoteBody(items=[{"product_id": PRODUCT, "gold_option_id": FIRST, "weight_grams": "2.125", "quantity": 2}])
     snapshot, quantities = await price_cart(session, body)
     assert snapshot["subtotal"] == f"{Decimal(preview.amount) * 2:.2f}"
@@ -119,34 +120,54 @@ async def test_breakdown_privacy_and_python_sql_checkout_agree(database):
 
 
 @pytest.mark.asyncio
-async def test_bulk_replacement_is_audited_and_refuses_removing_required_rates(database):
+async def test_separate_costs_do_not_reprice_or_supply_missing_selling_rates(database):
     db, session, product = database
-    with pytest.raises(AppError) as error:
-        await rate_writes.replace_manual_rates(session, RateBody(rates={"18k": "140000"}), None)
-    assert error.value.code == "ACTIVE_PRODUCT_RATE_CONFLICT"
-    await session.rollback()
-    product.status = "draft"
+    selling = db.get(GoldRate, ("18k", "selling"))
+    revision = selling.revision
+    cost = await rate_writes.set_manual_rate(session, "18k", rate_body(basis="supplier", rate="101000"), None)
+    assert cost.revision != revision and selling.revision == revision
+    assert (await load_rates(session))["18k"] == Decimal(140000)
+    assert db.scalar(select(display_price_expression()).where(Product.id == PRODUCT)) == 280000
+    assert db.get(GoldRateVersion, cost.revision).basis == "supplier"
+    new_cost = await rate_writes.set_manual_rate(session, "18k", rate_body(
+        basis="supplier", rate="105000", expected_revision=cost.revision), None)
+    assert (await load_rates(session))["18k"] == Decimal(140000)
+    product.show_gold_breakdown = True
     db.commit()
-    await rate_writes.replace_manual_rates(session, RateBody(rates={"18k": "140000"}), None)
-    assert db.get(GoldRate, "22k") is None
-    events = db.query(GoldRateVersion).all()
-    assert {event.action for event in events} == {"set", "removed"}
-    assert db.get(GoldRate, "18k").basis == "supplier"
+    cost_revision = new_cost.revision
+    await rate_writes.set_manual_rate(session, "18k", rate_body(expected_revision=revision), None)
+    assert db.get(GoldRate, ("18k", "supplier")).revision == cost_revision
+    assert (await load_rates(session))["18k"] == Decimal(150000)
+    selling.expires_at = now() - timedelta(minutes=1)
+    db.commit()
+    assert "18k" not in await load_rates(session)
+    assert db.scalar(select(display_price_expression()).where(Product.id == PRODUCT)) == 560000
+    body = CartQuoteBody(items=[{"product_id": PRODUCT, "gold_option_id": FIRST, "quantity": 1}])
+    with pytest.raises(AppError) as error:
+        await price_cart(session, body)
+    assert error.value.code == "PRICE_UNAVAILABLE"
+
+
+@pytest.mark.parametrize("field", ["retail_addition_fixed", "retail_addition_per_gram", "retail_addition_percent", "making_charge"])
+def test_product_write_cannot_stack_margin(field):
+    with pytest.raises(ValidationError) as failure:
+        ProductBody(name="Piece", slug="piece", category_id=CATEGORY, description="Details",
+                    is_gold_karat_priced=True, uses_gold_options=True,
+                    gold_options=[{"karat": "18k", "weight_grams": "2", "stock": 1}], **{field: "1"})
+    assert failure.value.errors()[0]["loc"] == (field,)
 
 
 @pytest.mark.asyncio
-async def test_rate_cannot_demote_public_selling_basis_or_claim_future_observation(database):
+async def test_cross_basis_revision_and_future_observation_are_rejected(database):
     db, session, product = database
     product.show_gold_breakdown = True
-    for karat in ("18k", "22k"):
-        db.get(GoldRate, karat).basis = "selling"
     db.commit()
-    revision = db.get(GoldRate, "18k").revision
+    revision = db.get(GoldRate, ("18k", "selling")).revision
     with pytest.raises(AppError) as error:
         await rate_writes.set_manual_rate(session, "18k", rate_body(basis="supplier", expected_revision=revision), None)
-    assert error.value.code == "ACTIVE_PRODUCT_RATE_CONFLICT"
+    assert error.value.code == "GOLD_RATE_CHANGED"
     await session.rollback()
-    assert db.get(GoldRate, "18k").basis == "selling" and db.query(GoldRateVersion).count() == 0
+    assert db.get(GoldRate, ("18k", "selling")).basis == "selling" and db.query(GoldRateVersion).count() == 0
     with pytest.raises(AppError) as error:
         await rate_writes.set_manual_rate(session, "18k", rate_body(expected_revision=revision,
             observed_at=now() + timedelta(days=1)), None)

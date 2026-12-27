@@ -2,17 +2,7 @@
 
 ## Release boundary
 
-Backend revision `0013_gold_pricing` follows `0012_catalog_content_skus`. Test/apply
-it to an explicitly selected development target before integrating these fields.
-This task does not apply a remote migration or activate new rates/charges. Existing
-rates stay private supplier-basis values; existing products retain zero retail
-additions and hidden breakdowns. Only 18k, 22k and 24k are initially enabled.
-
-The backend accepts configuration labels 1k..24k. Enabling a label is an owner
-decision about actual merchandise; it is not certification or proof of sourcing.
-There is no live market feed, automatic FX conversion or unattended price update.
-The earlier catalog handoff remains applicable. Keep variant inventory, supplier
-availability, order acceptance/refunds, deposits and wallets outside this batch.
+Follow [F09](../backend/docs/dual-gold-rates.md) for deployment, rate management and the all-inclusive selling rule. The earlier task IDs below are historical.
 
 ## Assignable tasks
 
@@ -21,7 +11,7 @@ availability, order acceptance/refunds, deposits and wallets outside this batch.
 | G01 | Owner | Development migration, API smoke check, regenerate types | Backend ready | One migration head; matching development schema |
 | G02 | Junior | Purity list/configuration controls | G01 | Disabled labels cannot be offered; in-use failures preserved |
 | G03 | Owner + junior | Versioned manual-rate editor and private history | G02 | Revision conflicts, permissions and provenance handled |
-| G04 | Junior | Product retail-addition fields and breakdown toggle | G03 | Zero defaults, omitted-field preservation, clear failures |
+| G04 | Junior | Breakdown toggle and legacy charge review | G03 | Require zero product charges |
 | G05 | Junior | Fractional range selection and exact decimal requests | G01 | Preview/cart agree for 2.125g; piece stock unchanged |
 | G06 | Junior | Public selling-rate breakdown and saved order lines | G04, G05 | Uses server values; no supplier-data leakage |
 | G07 | Owner | Private cost-estimate screen and business pricing review | G01 | Actual inputs checked; no invented margin activated |
@@ -42,7 +32,9 @@ availability, order acceptance/refunds, deposits and wallets outside this batch.
   focused Zustand stores own only shared UI controls through stores/hooks.
   Clear user-scoped caches/state on logout or role/account changes.
 
-## G02/G03 — purity and manual rate operations
+## G02 through G04
+
+F09 covers purity configuration and rate editing. The private history screen belongs to F11. See [rate and purity contracts](../backend/docs/dual-gold-rates.md). The only product control for rate-based prices beyond option selection is breakdown visibility. Never apply a product premium.
 
 | Browser request | Data/message | Required permission |
 | --- | --- | --- |
@@ -68,17 +60,6 @@ ManualRateBody fields:
 }
 ```
 
-This is a sanitised example, not an actual price recommendation. Rate is positive
-NGN per gram of the selected alloy. Do not apply karat/24 again. Basis is supplier
-or selling; supplier is the default. Require an explicit owner-approved selling
-basis before promising a customer rate breakdown. Source labels remain private.
-Observation timestamps must include a timezone; more than five minutes in the
-future is rejected. Manual rate freshness is informational; stale rates are not
-automatically disabled in this checkpoint. Never label a manual value “live”.
-
-Use the current RateData.revision on edits. Null expected_revision is only for a
-purity with no current rate. On 409 GOLD_RATE_CHANGED, retain draft input, reload
-and let the operator review/rebase it; do not silently retry with a newer revision.
 An active product can prevent incompatible rate changes (409
 ACTIVE_PRODUCT_RATE_CONFLICT). Disabled purity returns 422 GOLD_PURITY_DISABLED;
 bad observation time returns 422 INVALID_RATE_TIME. Disabling an in-use purity
@@ -87,47 +68,6 @@ returns 409 PURITY_IN_USE. Show the actual server message and field errors.
 History is private, paginated (maximum 100), newest time/ID first. It records set
 and removed events; removed amounts are null. Imported events can lack actor and
 observation time. There is no history edit/delete API. Do not show history publicly.
-
-Owning UI: `components/admin/gold-rates.tsx` and its existing read hook. Remove
-hardcoded purity lists from the new controls; public product forms can use the
-safe public purity list without requesting private rates. Keep cost/rate metadata
-out of analytics, URLs and public caches.
-
-The compatibility PUT `/api/admin/gold-rates` still replaces ALL configured rates.
-It now audits every replacement/removal and returns `Gold rates saved.` It retains
-existing basis, uses `Manual bulk update` provenance, and cannot claim an observed
-time. It has no optimistic revision precondition. Prefer the new individual PUT;
-never submit only a visible page/subset through the bulk endpoint, which could
-remove other unused rates. Active products protect required rates from removal.
-
-## G04 — product pricing controls
-
-Update `components/admin/products/product-pricing-fields.tsx`, the form sections,
-`lib/validations/admin-product.ts` defaults/payload and `lib/catalog/duplicate.ts`.
-
-| Product field | Unit/default | Meaning |
-| --- | --- | --- |
-| retail_addition_fixed | NGN/item, 0 | Fixed retail premium |
-| retail_addition_per_gram | NGN/gram, 0 | Premium multiplied by selected grams |
-| retail_addition_percent | 0..100, 2 decimal places, 0 | Markup on the gold component; not profit margin |
-| show_gold_breakdown | false | Explicit customer-facing publication toggle |
-
-Gold additions require gold-rate pricing. Legacy making_charge remains an
-additional fixed component; option-priced products continue making_charge=0.
-Do not reuse making_charge to hide delivery, percentage markup or browser totals.
-If switching to configured fixed price, explicitly clear additions/toggle first.
-
-New pricing fields omitted from PUT retain saved values. Send explicit zero/false
-to clear. Never initialise them to zero after a failed/loading read and overwrite
-saved values. Drafts can prepare an opt-in breakdown, but publication requires
-selling-basis rates for every selected purity (422 SELLING_RATE_REQUIRED).
-
-There is no automatic recommended markup. The private cost estimator supports
-review; someone with permission must deliberately set and save product additions.
-Check estimated contribution at the smallest and largest offered weights against
-real acquisition/fulfilment costs; one illustrative order does not validate the
-entire range. Retained additions during a fixed-price switch return
-GOLD_ADDITIONS_REQUIRE_GOLD with inline is_gold_karat_priced feedback.
 
 ## G05 — fractional range weights
 
@@ -160,7 +100,7 @@ Amounts are decimal strings; total is whole NGN. Display the supplied components
 and rounding adjustment so they sum to total. Do not apply percentage/karat
 adjustments again. PriceData.amount remains authoritative for purchasing.
 Per-unit breakdown.total excludes order-level shipping; checkout delivery/total
-remain backend-owned. Agree whether delivery is built into the product addition
+remain backend-owned. Agree whether delivery is built into the selling rate
 or charged separately in store settings so it is not counted twice.
 
 New cart/checkout/order lines can contain price_breakdown and an opaque
@@ -197,9 +137,8 @@ is a proposed trial, not an industry benchmark, guaranteed net profit or approva
 to change live prices. Compare actual costs and customer response before applying
 it across the catalog. With illustrative costs of NGN 550,000 and a 2% fee, a 10%
 target yields NGN 625,000 selling total, NGN 12,500 fees and NGN 62,500 contribution.
-The product retail percentage is still a markup on gold, so entering 10 there is
-not equivalent. Calculator defaults remain zero; an operator must supply actual
-costs and explicitly set the contribution target before choosing product additions.
+Product charges must remain zero. Calculator defaults remain zero; an operator must supply actual
+costs and explicitly set the contribution target before approving an all-inclusive selling rate.
 
 ## G08 — completion checks
 

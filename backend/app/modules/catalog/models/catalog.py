@@ -137,7 +137,7 @@ class GoldRate(Base):
     karat: Mapped[str] = mapped_column(String(3), primary_key=True)
     rate: Mapped[Decimal] = mapped_column(Numeric(16, 2))
     revision: Mapped[str | None] = mapped_column(String(36), default=lambda: str(uuid4()))
-    basis: Mapped[str] = mapped_column(String(10), default="supplier", server_default="supplier")
+    basis: Mapped[str] = mapped_column(String(10), primary_key=True)
     source_label: Mapped[str] = mapped_column(String(200), default="Legacy manual rate", server_default="Legacy manual rate")
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     observed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

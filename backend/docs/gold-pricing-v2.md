@@ -1,9 +1,6 @@
 # Gold pricing checkpoint
 
-Migration `0013_gold_pricing` adds explicit purity configuration, versioned manual
-rates and zero-default product retail additions. The frontend assignment board,
-API payloads and release prerequisites are in
-[the gold-pricing handoff](../../docs/junior-gold-pricing-integration.md).
+Current pricing and deployment instructions are in [F09](dual-gold-rates.md).
 
 ## Compatibility and privacy
 
@@ -20,22 +17,11 @@ API payloads and release prerequisites are in
   multi-connection PostgreSQL verification; local tests are not capacity evidence.
 - Customer breakdowns require both explicit product opt-in and approved selling
   basis. Private source labels and supplier values are never included in them.
-- Retail fixed/per-gram/percentage fields default to zero; old clients omitting
-  them retain saved values. Percentage is a markup on the gold component, not a
-  contribution-margin promise. Owner must set real costs/prices deliberately.
-- Decimal range selections allow three decimal places within the existing 1g to
-  integer-maximum bounds. They reserve pieces from existing pools, not grams.
-  Exact saved weights and all verified/idempotent payment rules remain intact.
+- Product charges must be zero. Explicitly clear old draft values before saving. Fractional weights reserve pieces, not grams.
 
 ## Authoritative calculation
 
-For gold-rate products, `gold = selected grams × configured alloy NGN/gram`.
-No second karat/24 conversion is applied to an alloy rate. Total before rounding
-is gold plus legacy making charge (only legacy products), fixed retail addition,
-gram-based addition and percentage of gold. Positive final prices round half-up
-to whole NGN, consistently in Python and PostgreSQL expressions used for public
-filters/sorting/recommendations. Public component amounts round to cents and a
-rounding adjustment reconciles them with the authoritative whole-NGN total.
+Use the approved all-inclusive selling rate times grams. Round half-up once to whole NGN. Only current selling rates for enabled purities qualify.
 
 Checkout lines snapshot the approved public breakdown when present and an opaque
 rate revision. Rate/configuration changes invalidate changed pending quotes.
@@ -62,7 +48,8 @@ reads/price previews expose optional breakdowns without private rate metadata.
 Private: GET `/v1/admin/gold-purities`, PUT `/v1/admin/gold-purities/{karat}`,
 GET `/v1/admin/gold-rates`, PUT `/v1/admin/gold-rates/{karat}`,
 GET `/v1/admin/gold-rate-history`, POST `/v1/admin/gold-pricing/estimate`.
-Existing PUT `/v1/admin/gold-rates` remains full replacement with audited removals for manual-only books. Market rates require individual overrides.
+Bulk replacement is retired and returns 409. Use the individual versioned rate endpoint.
+
 Read routes require gold_rates.view; mutations/estimation require gold_rates.update.
 Cookie requests retain existing trusted-origin and CSRF protections. Schemas,
 actual success messages and sanitized examples are generated through OpenAPI.

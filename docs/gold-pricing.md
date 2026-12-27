@@ -1,18 +1,6 @@
-# Supplier rates and selectable gold weights
+# Selling rates and selectable gold weights
 
-Implemented locally on 4 December 2026; not deployed or activated against customer data.
-
-## Pricing and administration
-
-Settings now contains private supplier-rate entry for 18k, 22k and 24k in NGN per gram. GET/PUT `/api/admin/gold-rates` use verified administrator access and automatic CSRF for browser writes. The old public `/api/catalog/gold-rates` route is retired. Missing rates never receive fictional defaults. Omitted rates are removed only when existing active-product validation permits it. No market API or automatic selling-rate update is connected.
-
-New gold setup chooses **Gold by carat and weight range**. Add one row per offered carat, set its maximum whole grams and confirmed shared piece stock. Customers choose whole grams from 1 to the maximum using a number field with −/+ controls. For example, 18k / maximum 20 g / 3 pieces permits weights 1–20 g; a purchase of one 5 g piece leaves 2 pieces, not 15 g. Stock is not multiplied by the number of selectable weights. This setup asserts the business can supply each offered weight from that shared pool.
-
-Existing exact-weight products are retained, including fractional weights up to three decimals. Their editor labels them **Existing exact-weight options**. Selecting the range method explicitly converts the draft to one row per carat with zero shared stock, which the administrator must enter deliberately. A saved 1 g row retains its ID/last-read stock where reusable; other old rows are retired on successful save. No product is automatically converted, no new product post is required and range mode cannot revert to exact mode. Fixed-price and legacy single-weight products remain supported.
-
-The backend derives carat choices, aggregate product stock and price presentation. Multiple rows or a range maximum above 1 use “Starting from”; a single 1 g-only range uses an exact price. The displayed minimum is the lowest purchasable base weight after holds. Filters/sorting and wishlist use the same pricing. All amounts use Decimal and existing whole-NGN half-up rounding. Publication requires a positive minimum price and a supplier rate for every offered carat, including sold-out rows. No profit or making charge applies to option/range pricing; legacy calculations/order amounts remain unchanged until explicit product conversion.
-
-Range stock is separate for each product/carat and shared across its weights, sizes and colors. Exact rows retain their old separate piece counts. Store carats remain 18k/22k/24k. The maximum is a whole number up to 999999999, matching the existing gram column's integer capacity; this is a technical bound, not a jewellery rule. The UI never constructs an array of every weight. Fractional choices are allowed only for existing exact options.
+See [F09 gold pricing](../backend/docs/dual-gold-rates.md) for the current pricing rule, admin workflow and migration. Weight and reservation history follows.
 
 ## API and website flow
 

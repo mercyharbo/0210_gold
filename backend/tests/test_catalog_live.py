@@ -13,7 +13,7 @@ from app.core.config import get_settings
 from app.core.event_loop import new_event_loop
 from app.db.session import get_engine, get_session_factory
 from app.main import app
-from app.modules.catalog.models.catalog import Banner, Category, GoldRate, Product, StoreSettings
+from app.modules.catalog.models.catalog import Banner, Category, Product, StoreSettings
 from app.modules.media.models.media import Media
 from app.modules.identity.models.profile import Profile
 from app.modules.identity.services.identity import require_admin
@@ -37,7 +37,6 @@ async def run_catalog():
     async with factory() as session:
         admin = await session.scalar(select(Profile).where(Profile.email == settings.initial_admin_email))
         assert admin and admin.role == "super_admin"
-        previous_rates = {row.karat: row.rate for row in (await session.scalars(select(GoldRate))).all()}
     async def admin_identity():
         return admin
     app.dependency_overrides[require_admin] = admin_identity
@@ -79,12 +78,9 @@ async def run_catalog():
             assert page["total"] == 1 and page["items"][0]["id"] == product["id"]
             await request("DELETE", f"admin/categories/{category['id']}", expected=409)
             await request("DELETE", f"admin/media/{image['media_id']}", expected=409)
-            body.update(is_gold_karat_priced=True, gold_weight_grams="2.125", making_charge="50")
-            await request("PUT", "admin/gold-rates", {"rates": {"18k": "100.10", "22k": "200.20", "24k": "300.30"}})
-            await request("PUT", f"admin/products/{product['id']}", body)
-            assert (await request("GET", f"catalog/products/{prefix}/price?karat=18k"))["amount"] == 263
-            await request("PUT", "admin/gold-rates", {"rates": {}})
-            assert (await request("GET", f"catalog/products/{prefix}"))["display_price"]["reason"] == "GOLD_RATE_UNAVAILABLE"
+            # Exercise the retired endpoint without modifying shared development rates.
+            await request("PUT", "admin/gold-rates", {"rates": {}}, expected=409)
+            assert (await request("GET", f"catalog/products/{prefix}/price"))["amount"] == 101
             replacement = await upload("product")
             body["images"] = [replacement, image]
             await request("PUT", f"admin/products/{product['id']}", body)
@@ -105,8 +101,6 @@ async def run_catalog():
             async with factory() as session:
                 for model, identifiers in ((Banner, banner_ids), (Product, product_ids), (Category, category_ids)):
                     await session.execute(delete(model).where(model.id.in_(identifiers)))
-                await session.execute(delete(GoldRate))
-                session.add_all(GoldRate(karat=key, rate=value) for key, value in previous_rates.items())
                 await session.commit()
                 for identifier in media_ids:
                     media = await session.get(Media, identifier)

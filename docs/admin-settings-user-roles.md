@@ -1,6 +1,6 @@
 # Admin Settings and User roles — developer handoff
 
-**Integrated 13 December 2026.** General and Delivery save through the existing settings API. Gold rates is unchanged. User roles uses the new access API, and FastAPI now enforces a permission on every admin route.
+**Integrated 13 December 2026.** General and Delivery save through the existing settings API. Gold rates now links to Gold pricing. User roles uses the new access API, and FastAPI now enforces a permission on every admin route.
 
 [Swagger UI](https://zero210-gold.onrender.com/docs) · [ReDoc](https://zero210-gold.onrender.com/redoc) · [OpenAPI JSON](https://zero210-gold.onrender.com/openapi.json) · [Local Swagger](http://127.0.0.1:8000/docs)
 
@@ -13,8 +13,8 @@ Click the method to open its Swagger operation. Use the browser paths below in N
 | [GET](https://zero210-gold.onrender.com/docs#/identity/checkAdminAccess) | `/api/admin/auth-check` | `useAdminCheck(true)` returns the current admin profile and role. It does not list users or permissions. |
 | [GET](https://zero210-gold.onrender.com/docs#/catalog%20settings/getStorefrontSettings) | `/api/catalog/settings` | [Read settings](https://zero210-gold.onrender.com/v1/catalog/settings) with `useCatalogSettings()`. Public data only. |
 | [PUT](https://zero210-gold.onrender.com/docs#/catalog%20settings/replaceStoreSettings) | `/api/admin/settings` | Replace the complete settings object. |
-| [GET](https://zero210-gold.onrender.com/docs#/catalog%20settings/getGoldRates) | `/api/admin/gold-rates` | [Read rates](https://zero210-gold.onrender.com/v1/admin/gold-rates) with `useAdminGoldRates()`. Returns an array of `karat`, `rate` and `updated_at`. |
-| [PUT](https://zero210-gold.onrender.com/docs#/catalog%20settings/replaceGoldRates) | `/api/admin/gold-rates` | Replace all configured rates. Already wired. |
+| GET, PUT | Individual gold rates and purities | [F09 contracts](../backend/docs/dual-gold-rates.md) |
+
 | [GET](https://zero210-gold.onrender.com/docs#/admin%20access/getAdminAccess) | `/api/admin/access` | `useAdminAccess()`: the caller's `id`, `role` and effective `permissions`. Any admin. |
 | [GET](https://zero210-gold.onrender.com/docs#/admin%20access/listAdminUsers) | `/api/admin/users` | `useAdminUsers(query)`: `q`, `role`, `page`, `page_size=24`. Super admin only. |
 | [PUT](https://zero210-gold.onrender.com/docs#/admin%20access/replaceUserAccess) | `/api/admin/users/{id}/access` | Replace a user's role and permissions. Super admin only. |
@@ -37,7 +37,7 @@ After success the tab resets to the saved values, the server message (“Setting
 
 ### Gold rates
 
-Unchanged: [gold-rates.tsx](../components/admin/gold-rates.tsx). FastAPI now requires `gold_rates.view` / `gold_rates.update`.
+Use [Gold pricing](../components/admin/gold-rates.tsx). FastAPI now requires `gold_rates.view` / `gold_rates.update`.
 
 ## 3. User roles
 

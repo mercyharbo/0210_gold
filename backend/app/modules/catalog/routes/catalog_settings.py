@@ -8,8 +8,9 @@ from app.modules.catalog.models.catalog import GoldRate, StoreSettings
 from app.modules.catalog.schemas.catalog_settings import RateBody, RateData, SettingsBody
 from app.schemas.envelope import ApiSuccess
 from app.modules.identity.services.identity import require_permission
-from app.modules.identity.models.profile import Profile
-from app.modules.pricing.services.rate_writes import replace_manual_rates
+from app.core.errors import AppError
+from app.modules.pricing.docs.gold import RATE_DATA, SUPPLIER_DATA, responses
+from app.schemas.envelope import ApiFailure
 
 router = APIRouter(tags=["catalog settings"], responses=ERRORS)
 
@@ -37,18 +38,26 @@ async def update_settings(body: SettingsBody, session: AsyncSession = Depends(ge
 
 @router.get("/admin/gold-rates", response_model=ApiSuccess[list[RateData]], operation_id="getGoldRates",
             dependencies=[Depends(require_permission("gold_rates.view"))],
-            summary="Read private configured gold rates", description="Requires gold_rates.view. NGN per gram of each enabled purity. Expired rates remain visible for editing. Includes revision, supplier/selling basis and private provenance. No provider sync or public supplier rates. Use current revision for individual rate writes.")
+            summary="Read private configured gold rates",
+            description="Requires gold_rates.view via verified session or bearer. Up to two rows per purity, keyed by "
+            "(karat, basis). Includes inactive and expired rows. Only unexpired selling rates for enabled purities "
+            "price purchases. Supplier cost, provenance and revisions are private. NGN per gram.",
+            responses=responses("Gold rates loaded.", [SUPPLIER_DATA, RATE_DATA], errors=(401, 403, 503)))
 async def gold_rates(session: AsyncSession = Depends(get_db_session)):
-    rows = (await session.scalars(select(GoldRate).order_by(GoldRate.karat))).all()
+    rows = (await session.scalars(select(GoldRate).order_by(GoldRate.karat, GoldRate.basis))).all()
     return ApiSuccess(status=200, message="Gold rates loaded.", data=[RateData.model_validate(row, from_attributes=True) for row in rows])
 
 
-@router.put("/admin/gold-rates", response_model=ApiSuccess[list[RateData]], operation_id="replaceGoldRates",
-            summary="Set manual gold rates",
-            description="Requires gold_rates.update. Returns 409 GOLD_RATE_CHANGED if any market rates remain. Override them individually first. Compatibility full replacement with positive NGN per gram for enabled purities. Every set/removal is versioned. Retains existing supplier/selling basis, records Manual bulk update with unknown observation time. This endpoint has no optimistic revision precondition; prefer individual writes for stale-edit protection. Omitted rates become unavailable unless active products require them (409 ACTIVE_PRODUCT_RATE_CONFLICT). Disabled purity returns 422 GOLD_PURITY_DISABLED. No external service is called.")
-async def update_rates(body: RateBody, session: AsyncSession = Depends(get_db_session),
-                       actor: Profile = Depends(require_permission("gold_rates.update"))):
-    await replace_manual_rates(session, body, actor.id)
-    response = await gold_rates(session)
-    response.message = "Gold rates saved."
-    return response
+RETIRED = "Bulk replacement is disabled. Save one purity and rate basis at a time."
+
+
+@router.put("/admin/gold-rates", response_model=ApiFailure, status_code=409, deprecated=True,
+            operation_id="replaceGoldRates", dependencies=[Depends(require_permission("gold_rates.update"))],
+            summary="Retired bulk gold rate replacement",
+            description="Requires gold_rates.update and trusted Origin and X-CSRF-Token for cookie writes. "
+            "Valid legacy JSON returns 409 BULK_RATES_DISABLED without changes. Use PUT /admin/gold-rates/{karat}.",
+            responses={409: {"model": ApiFailure, "description": RETIRED, "content": {"application/json": {"example": {
+                "success": False, "status": 409, "error": {"code": "BULK_RATES_DISABLED", "message": RETIRED},
+            }}}}})
+async def update_rates(body: RateBody):
+    raise AppError(code="BULK_RATES_DISABLED", message=RETIRED, status_code=409)

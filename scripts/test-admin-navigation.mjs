@@ -8,6 +8,7 @@ test('sidebar selects only the actual route family, preserving collapsed link na
   const h = adminUi()
   const { AdminSidebar } = h.load('components/admin/admin-sidebar.tsx')
   for (const [path, expected] of [['/admin', 'Dashboard'], ['/admin/products', 'Products'],
+    ['/admin/gold-pricing', 'Gold pricing'],
     ['/admin/user-roles', 'User roles'], ['/admin/settings', 'Settings'],
     ['/admin/products/example/edit', 'Products'], ['/admin/products-other', undefined]]) {
     h.navigate(path)
@@ -107,12 +108,14 @@ test('navigation and direct routes follow the current grants across account chan
   h.access.data.data = admin
   const items = () => findAll(AdminSidebar(), (node) => node.type === 'SidebarMenuButton' && node.props.tooltip)
     .map((node) => node.props.tooltip)
-  assert.deepEqual(items(), ['Products', 'Product guides', 'Settings', 'View Store'])
+  assert.deepEqual(items(), ['Products', 'Product guides', 'Gold pricing', 'Settings', 'View Store'])
   assert.equal(canOpenAdminPage(admin, '/admin/products/example/edit'), false)
   assert.equal(canOpenAdminPage(admin, '/admin/products/new'), false)
   assert.equal(canOpenAdminPage(admin, '/admin/user-roles'), false)
   assert.equal(canOpenAdminPage(admin, '/admin/products/example'), true)
   assert.equal(canOpenAdminPage(admin, '/admin/product-guides'), true)
+  assert.equal(canOpenAdminPage(admin, '/admin/gold-pricing'), true)
+  assert.equal(canOpenAdminPage({ ...admin, permissions: ['settings.view'] }, '/admin/gold-pricing'), false)
   h.access.error = { status: 403 }
   assert.equal(items().includes('Products'), false)
   assert.equal(canOpenAdminPage({ ...admin, role: 'customer' }, '/admin/products'), false)

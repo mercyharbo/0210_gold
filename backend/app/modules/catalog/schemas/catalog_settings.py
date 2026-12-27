@@ -23,7 +23,7 @@ class SettingsBody(CatalogBody):
 
 
 class RateBody(CatalogBody):
-    rates: dict[Karat, PositiveRate] = Field(description="Positive NGN per gram of each enabled alloy. Full replacement; omitted unused rates are removed and recorded in history.")
+    rates: dict[Karat, PositiveRate] = Field(description="Retired bulk input. No rates are changed.")
 
 
 class RateData(CatalogBody):
@@ -31,7 +31,7 @@ class RateData(CatalogBody):
     rate: Money
     updated_at: datetime
     revision: str | None = None
-    basis: Literal["supplier", "selling"] = "supplier"
+    basis: Literal["supplier", "selling"]
     source_label: str = "Legacy manual rate"
     observed_at: datetime | None = None
     expires_at: datetime | None = Field(default=None, description="Market cutoff. Null for manual rates. Expired rows remain editable but cannot price purchases.")

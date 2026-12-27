@@ -22,7 +22,7 @@ async def test_rate_changes_require_a_new_quote_and_do_not_rewrite_created_order
         "country": "Nigeria", "state": "Lagos", "local_area": "Ikeja"})
     first = await quotes.create_quote(session, owner, body)
     original = db.get(Quote, first.id).snapshot.copy()
-    db.get(GoldRate, "18k").rate = Decimal("150000")
+    db.get(GoldRate, ("18k", "selling")).rate = Decimal("150000")
     db.flush()
     with pytest.raises(AppError) as failure:
         await orders.create_order(session, owner, OrderBody(quote_id=first.id), "first-key")
@@ -31,7 +31,7 @@ async def test_rate_changes_require_a_new_quote_and_do_not_rewrite_created_order
     current = await quotes.create_quote(session, owner, body)
     created = await orders.create_order(session, owner, OrderBody(quote_id=current.id), "second-key")
     assert created.total == Decimal("300000.00")
-    db.get(GoldRate, "18k").rate = Decimal("160000")
+    db.get(GoldRate, ("18k", "selling")).rate = Decimal("160000")
     db.flush()
     repeated = await orders.create_order(session, owner, OrderBody(quote_id=current.id), "second-key")
     assert repeated.id == created.id and repeated.total == Decimal("300000.00")

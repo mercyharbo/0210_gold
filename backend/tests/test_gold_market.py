@@ -125,7 +125,7 @@ def test_review_and_approval(commerce, monkeypatch):
     async def expire():
         async with h.factory() as session:
             assert "18k" in await load_rates(session)
-            row = await session.get(GoldRate, "18k")
+            row = await session.get(GoldRate, ("18k", "selling"))
             row.expires_at = now - timedelta(seconds=1)
             await session.commit()
             assert "18k" not in await load_rates(session)
@@ -135,7 +135,11 @@ def test_review_and_approval(commerce, monkeypatch):
                                               "shipping": SHIPPING}, status=422)
     assert result["error"]["code"] == "PRICE_UNAVAILABLE"
     h.activate(h.admin)
-    manual = h.call("PUT", "admin/gold-rates/18k", {"rate": "100000", "basis": "supplier",
+    cost = h.call("PUT", "admin/gold-rates/18k", {"rate": "90000", "basis": "supplier",
+        "source_label": "Private", "observed_at": now.isoformat(), "expected_revision": None})["data"]
+    assert cost["basis"] == "supplier"
+    assert h.call("GET", PATH)["data"]["choices"][0]["expected_revision"] == saved["revision"]
+    manual = h.call("PUT", "admin/gold-rates/18k", {"rate": "100000", "basis": "selling",
         "source_label": "Private", "observed_at": now.isoformat(), "expected_revision": saved["revision"]})["data"]
     assert manual["expires_at"] is None
     h.activate()
