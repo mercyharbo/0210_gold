@@ -1,5 +1,22 @@
 # Admin orders
 
+## F24 refund details
+
+Choose **View refund** from **Admin → Refunds**, or **Refund management** on a declined order. The private route `/admin/orders/[id]/refund` requires order viewing and refund management permissions or super admin access. The queue uses the shared filter sheet. Resetting its filters preserves the search text.
+
+The page shows the saved full NGN amount including delivery, original decline, audit events, latest attempt ID and any Bachs refund ID. **Refresh records** rereads the order and case. It does not initiate a provider operation. A mismatch or read error blocks writes. Private details are excluded from print and storefront analytics.
+
+| Case | Staff workflow |
+| --- | --- |
+| Requested with no attempt | Review the order reference and amount, then confirm a full sandbox refund. The server checks eligibility. |
+| Submitting, processing or review with an attempt | Use **Check with Bachs** for a saved provider ID. If missing, enter the matching Bachs refund ID for verification. |
+| Failed with an attempt | Review the history before confirming a retry tied to that failed attempt. |
+| Review without an attempt | Check eligibility with Bachs. No automatic resubmission. |
+| Manual | Keep open for independent verification. There is no manual completion action. |
+| Confirmed | Read-only. Original payment remains recorded as paid. |
+
+The page reads `GET /api/admin/refunds/{orderId}`. Explicit submissions use POST on that path with an empty object or `retry_of`. Verification uses POST on its `/reconcile` subpath with an empty object or `provider_id`. FastAPI owns amounts, attempt identity, verification and notifications. After an uncertain response, check the saved records before continuing. The integration remains sandbox-only.
+
 ## F23 refund management
 
 Open **Admin → Refunds** at `/admin/refunds`. Staff need both `orders.view` and `orders.manage_refunds` to open this queue. Super admins have access. Existing order viewers still see the summary status on their orders.

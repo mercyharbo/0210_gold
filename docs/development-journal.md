@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-29 - F24 refund details
+
+- Verified the existing FastAPI refund operations and integrated private case details from the refund queue and declined orders. Added history, sandbox submission, provider verification and explicit failed-attempt retries. Conflicting data blocks actions. Manual cases remain open for independent verification.
+- Switched the queue to AdminFilterSheet with search-preserving resets. Reviewed private metadata, analytics exclusion, permissions, labels, field feedback, confirmation and cache refresh. No backend contract changes or migrations.
+- Passed 31 isolated backend tests and 127 distinct frontend tests (124 in the regression run plus three new cases in the nine-test refund rerun), changed-file ESLint, Next.js production build and route loading checks.
+- No live Bachs calls, transfers or customer operations. Browser layout, keyboard behaviour and end-to-end provider testing remain unverified.
+
 ## 2026-12-28 - F23 refund management
 
 - Added the private Refunds queue using the existing declined-order filter and seven refund statuses. The status and date sort controls live in a sheet. Search, pagination, case guidance, errors and order links are available. No new backend endpoints or migrations.

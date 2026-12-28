@@ -50,6 +50,15 @@ export function RefundList({ orders }: { orders: AdminOrder[] }) {
               <span className='text-xs leading-5 text-muted-foreground'>
                 {status ? guidance[status] : 'Review the order record.'}
               </span>
+              {status && (
+                <Link
+                  href={`/admin/orders/${order.id}/refund`}
+                  aria-label={`View refund for order ${order.id}`}
+                  className='w-fit rounded-sm font-medium text-primary underline underline-offset-4 focus-visible:outline-2'
+                >
+                  View refund
+                </Link>
+              )}
             </div>
           </li>
         )

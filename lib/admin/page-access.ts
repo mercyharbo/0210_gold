@@ -41,6 +41,9 @@ export function canOpenAdminPage(access: AdminAccess | undefined, path: string) 
     case 'refunds':
       return path === '/admin/refunds' && has('orders.view') && has('orders.manage_refunds')
     case 'orders':
+      if (mode === 'refund') {
+        return has('orders.view') && has('orders.manage_refunds') && z.uuid().safeParse(id).success
+      }
       if (mode === 'procurement') {
         return has('orders.view') && has('orders.manage_procurement') && z.uuid().safeParse(id).success
       }

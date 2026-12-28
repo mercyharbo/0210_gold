@@ -1,5 +1,6 @@
 'use client'
 
+import { refundSchema, type Refund } from '@/lib/validations/admin-refund'
 import { procurementSchema, type Procurement } from '@/lib/validations/procurement'
 import { movementKey, reportKey, type MovementFilters, type Period } from '@/lib/admin/inventory-history'
 import { movementSchema, reportSchema } from '@/lib/validations/inventory-history'
@@ -113,6 +114,11 @@ export function useAdminOverview(period: OverviewPeriod) {
   return useApiRead<AdminOverview>(key, { ...readOptions(adminOverviewSchema), keepPreviousData: true })
 }
 
+export function useAdminRefund(id: string | null) {
+  const key = id ? `/api/admin/refunds/${encodeURIComponent(id)}` : null
+  return useApiRead<Refund>(key, readOptions(refundSchema))
+}
+
 export function useAdminProcurement(id: string | null) {
   const key = id ? `/api/admin/procurement/${encodeURIComponent(id)}` : null
   return useApiRead<Procurement>(key, readOptions(procurementSchema))
@@ -141,21 +147,18 @@ export function useAdminCategory(id: string | null) {
 }
 
 export function useAdminProductGuides(query: string | null) {
-  return useApiRead<CatalogGuidePage>(query === null ? null : `/api/admin/product-guides?${query}`, {
-    shouldRetryOnError: false,
-  })
+  const key = query === null ? null : `/api/admin/product-guides?${query}`
+  return useApiRead<CatalogGuidePage>(key, { shouldRetryOnError: false })
 }
 
 export function useAdminProductGuide(id: string | null) {
-  return useApiRead<CatalogGuide>(id ? `/api/admin/product-guides/${encodeURIComponent(id)}` : null, {
-    shouldRetryOnError: false,
-  })
+  const key = id ? `/api/admin/product-guides/${encodeURIComponent(id)}` : null
+  return useApiRead<CatalogGuide>(key, { shouldRetryOnError: false })
 }
 
 export function useAdminProducts(query: string | null) {
-  return useApiRead<CatalogPage>(query === null ? null : `/api/admin/products?${query}`, {
-    shouldRetryOnError: false, keepPreviousData: true,
-  })
+  const key = query === null ? null : `/api/admin/products?${query}`
+  return useApiRead<CatalogPage>(key, { shouldRetryOnError: false, keepPreviousData: true })
 }
 
 export function adminProductKey(id: string) {
@@ -163,9 +166,7 @@ export function adminProductKey(id: string) {
 }
 
 export function useAdminProduct(id: string | null) {
-  return useApiRead<AdminProductDetail>(id ? adminProductKey(id) : null, {
-    shouldRetryOnError: false,
-  })
+  return useApiRead<AdminProductDetail>(id ? adminProductKey(id) : null, { shouldRetryOnError: false })
 }
 
 export function useAdminCustomerMetrics() {

@@ -39,7 +39,7 @@ function queue() {
     '@/components/admin/orders/orders-loading': { OrdersLoading: 'Loading' },
     '@/components/ui/api-feedback': { ApiFeedback: 'Feedback' },
     '@/components/ui/button': { Button: 'Button' },
-    '@/components/ui/input': { Input: 'Input' },
+    '@/components/admin/admin-filter-sheet': { AdminFilterSheet: 'Sheet' },
     '@/hooks/use-admin-endpoint': { useAdminOrders: (key, options) => {
       assert.equal(options.keepPreviousData, false)
       query = key
@@ -47,7 +47,7 @@ function queue() {
     } },
     '@/hooks/use-debounced-value': { useDebouncedValue: value => debounce ?? value },
     './refund-list': { RefundList: 'List' },
-    './refund-filters': { RefundFiltersSheet: 'Filters', defaults: { status: '', sort: 'newest' } },
+    './refund-filters': { RefundFilterFields: 'Filters', defaults: { status: '', sort: 'newest' } },
   })
   const { RefundQueue } = ui('components/admin/refunds/refund-queue.tsx')
   return { render: RefundQueue, read, results, key: () => query, delay: value => { debounce = value } }
@@ -60,7 +60,7 @@ test('server pagination, all seven statuses and search preserve the declined-ord
   findAll(tree, node => node.type === 'Button' && node.props.children === 'Next')[0].props.onClick()
   h.render()
   assert.equal(new URLSearchParams(h.key()).get('page'), '2')
-  find(h.render(), 'Input').props.onChange({ target: { value: 'A + B' } })
+  find(h.render(), 'Sheet').props.onSearch('A + B')
   for (const status of Object.keys(refundLabels)) {
     find(h.render(), 'Filters').props.change({ status, sort: 'oldest' })
     h.render()
@@ -86,7 +86,10 @@ test('failed refresh warns, lost authorization hides records and empty results o
   h.results.items = []
   h.results.total = 0
   find(h.render(), 'Filters').props.change({ status: 'review', sort: 'oldest' })
-  findAll(h.render(), node => node.props?.children === 'Clear search and filters')[0].props.onClick()
+  find(h.render(), 'Sheet').props.onSearch('Ada')
+  find(h.render(), 'Sheet').props.onReset()
+  assert.equal(find(h.render(), 'Sheet').props.search, 'Ada')
+  assert.equal(new URLSearchParams(h.key()).get('sort'), 'newest')
   h.render()
   assert.equal(new URLSearchParams(h.key()).has('refund_status'), false)
 })
@@ -95,6 +98,7 @@ test('case rows show full amounts and follow-up guidance without financial actio
   const { RefundList } = sourceLoader({ 'next/link': { default: 'Link' } })('components/admin/refunds/refund-list.tsx')
   const tree = RefundList({ orders: [manual] })
   assert.equal(find(tree, 'Link').props.href, '/admin/orders/' + order.id)
+  assert.ok(findAll(tree, node => node.props?.href === '/admin/orders/' + order.id + '/refund').length)
   assert.match(JSON.stringify(tree), /₦150.01/)
   assert.match(JSON.stringify(tree), /independently verified/)
   assert.equal(find(tree, 'button'), undefined)

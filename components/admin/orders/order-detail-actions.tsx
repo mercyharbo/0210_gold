@@ -26,6 +26,9 @@ export function OrderDetailActions({ order }: { order: AdminOrder }) {
   const { toast } = useToast()
   const next = permissions.delivery ? nextOrderStep(order) : null
   const payment = permissions.payment ? checkablePayment(order) : null
+  const refundPath = `/admin/orders/${order.id}/refund`
+  const showRefund = order.acceptance_status === 'declined' && order.refund_status &&
+    !access.error && canOpenAdminPage(access.data?.data, refundPath)
   const procurementPath = `/admin/orders/${order.id}/procurement`
   const showProcurement = order.procurement_status && !access.error && canOpenAdminPage(access.data?.data, procurementPath)
   const confirmationOpen = next && dialog?.orderId === order.id && dialog.action === next.status && next.status !== 'shipped'
@@ -57,10 +60,15 @@ export function OrderDetailActions({ order }: { order: AdminOrder }) {
   }
 
   if (canDecide(order) && permissions.delivery) return <OrderDecision order={order} />
-  if (!next && !payment && !showProcurement) return null
+  if (!next && !payment && !showProcurement && !showRefund) return null
 
   return (
     <div className='flex flex-wrap items-center justify-between gap-3 print:hidden'>
+      {showRefund && (
+        <Button asChild variant='outline' className='h-10 rounded-md'>
+          <Link href={refundPath}>Refund management</Link>
+        </Button>
+      )}
       {showProcurement && (
         <Button asChild variant='outline' className='h-10 rounded-md'>
           <Link href={procurementPath}>Supplier procurement</Link>

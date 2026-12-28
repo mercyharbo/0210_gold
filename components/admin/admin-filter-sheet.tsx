@@ -12,6 +12,7 @@ type Props = {
   title: string
   search?: string
   searchLabel?: string
+  searchMaxLength?: number
   placeholder?: string
   onSearch?: (value: string) => void
   activeCount: number
@@ -22,7 +23,7 @@ type Props = {
 }
 
 export function AdminFilterSheet({
-  title, search, searchLabel, placeholder, onSearch, activeCount, onReset, onDismiss, invalid, children,
+  title, search, searchLabel, searchMaxLength = 100, placeholder, onSearch, activeCount, onReset, onDismiss, invalid, children,
 }: Props) {
   return (
     <div className='flex min-w-0 items-center justify-between gap-2 sm:gap-3'>
@@ -34,7 +35,7 @@ export function AdminFilterSheet({
             className='h-10 bg-background pl-9'
             aria-label={searchLabel}
             placeholder={placeholder}
-            maxLength={100}
+            maxLength={searchMaxLength}
             value={search}
             onChange={event => onSearch(event.target.value)}
           />
