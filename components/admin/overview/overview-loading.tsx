@@ -13,6 +13,7 @@ export function OverviewLoading() {
             </div>
           ))}
         </div>
+        <Skeleton className='h-24 w-full rounded-xl' />
         <div className='grid gap-5 xl:grid-cols-4'>
           <Skeleton className='h-120 rounded-xl xl:col-span-3' /><Skeleton className='h-120 rounded-xl' />
           <Skeleton className='h-112 rounded-xl xl:col-span-3' /><Skeleton className='h-112 rounded-xl' />

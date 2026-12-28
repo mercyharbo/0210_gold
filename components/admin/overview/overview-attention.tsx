@@ -1,72 +1,83 @@
+import Link from 'next/link'
+import { canOpenAdminPage } from '@/lib/admin/page-access'
 import type { AdminOverview } from '@/types/admin-overview'
-import { AlertCircle, Boxes, PackageCheck } from 'lucide-react'
+import type { AdminAccess } from '@/types/admin-user-roles'
 
-export function OverviewAttention({
-  attention,
-}: {
+type Props = {
   attention: AdminOverview['attention']
-}) {
+  access?: AdminAccess
+}
+
+export function OverviewStock({ attention, access }: Props) {
   const items = [
-    {
-      label: 'Awaiting preparation',
-      value: attention.awaiting_preparation,
-      icon: PackageCheck,
-      tone: 'text-foreground',
-      description: 'Paid orders ready for preparation.',
-    },
-    {
-      label: 'Payment reviews',
-      value: attention.payment_reviews,
-      icon: AlertCircle,
-      tone: 'text-warning',
-      description: 'Payments that need a closer look.',
-    },
-    {
-      label: 'Low-stock products',
-      value: attention.low_stock_products,
-      icon: Boxes,
-      tone: 'text-destructive',
-      description: 'Five or fewer units available, including out of stock.',
-    },
-  ]
+    ['Available units', attention.available_units],
+    ['Low stock · 1–5 units', attention.low_stock_products],
+    ['Out of stock', attention.out_of_stock_products],
+  ] as const
+
+  return (
+    <section className='grid min-w-0 gap-5 rounded-xl border p-5 xl:grid-cols-4 xl:items-center'>
+      <div className='grid gap-1'>
+        <h2 className='font-semibold'>Stock now</h2>
+        <p className='text-xs text-muted-foreground'>Active owned stock after reservations.</p>
+        {canOpenAdminPage(access, '/admin/inventory') && (
+          <Link href='/admin/inventory' className='w-fit text-sm text-primary underline underline-offset-4'>
+            View inventory
+          </Link>
+        )}
+      </div>
+      <dl className='grid gap-4 sm:grid-cols-3 xl:col-span-3'>
+        {items.map(([label, count], index) => (
+          <div key={label} className='flex flex-wrap items-center justify-between gap-2 sm:flex-col sm:items-start'>
+            <dt className='text-sm'>{label}</dt>
+            <dd className='text-xl font-semibold tabular-nums'>
+              {count.toLocaleString('en-NG')}
+              {index > 0 && (
+                <span className='text-xs font-normal text-muted-foreground'> {count === 1 ? 'product' : 'products'}</span>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+export function OverviewAttention({ attention, access }: Props) {
+  const items = [
+    ['Pending decisions', attention.pending_decisions],
+    ['Payment reviews', attention.payment_reviews],
+    ['Inspection holds', attention.inspection_holds],
+    ['Refund follow-up', attention.refund_follow_up],
+    ['Awaiting preparation', attention.awaiting_preparation],
+    ['Ready to dispatch', attention.ready_to_dispatch],
+  ] as const
 
   return (
     <section
       aria-labelledby='attention-title'
-      className='flex h-112 min-h-0 min-w-0 flex-col gap-5 rounded-xl border border-border bg-background p-5 sm:p-6'
+      className='flex min-w-0 flex-col gap-4 rounded-xl border bg-background p-5 sm:p-6 xl:min-h-112'
     >
-      <div className='flex flex-col gap-1'>
-        <h2 id='attention-title' className='text-base font-semibold'>
-          Needs attention
-        </h2>
-        <p className='text-sm'>Current totals across all dates.</p>
+      <div className='grid gap-1'>
+        <h2 id='attention-title' className='text-base font-semibold'>Needs attention</h2>
+        <p className='text-sm'>Current orders across all dates.</p>
       </div>
-      <dl
-        tabIndex={0}
-        aria-label='Current operational attention counts'
-        className='scrollbar-hide flex min-h-0 flex-1 flex-col divide-y divide-border overflow-y-auto rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
-      >
-        {items.map(({ label, value, icon: Icon, tone, description }) => (
-          <div
-            key={label}
-            className='flex flex-col gap-2 py-4 first:pt-0 last:pb-0'
-          >
-            <div className='flex items-start justify-between gap-3'>
-              <dt className='flex items-center gap-2 text-sm font-medium'>
-                <Icon
-                  aria-hidden='true'
-                  className={`size-4 shrink-0 ${tone}`}
-                />
-                {label}
-              </dt>
-              <dd className={`text-xl font-semibold tabular-nums ${tone}`}>
-                {value.toLocaleString('en-NG')}
-              </dd>
-            </div>
-            <p className='text-sm'>{description}</p>
+      <dl className='divide-y divide-border'>
+        {items.map(([label, count]) => (
+          <div key={label} className='flex items-center justify-between gap-3 py-3 text-sm'>
+            <dt>{label}</dt>
+            <dd className='font-semibold tabular-nums'>{count.toLocaleString('en-NG')}</dd>
           </div>
         ))}
       </dl>
+      <div className='flex flex-wrap gap-4 text-sm text-primary underline-offset-4'>
+        {canOpenAdminPage(access, '/admin/orders') && (
+          <Link href='/admin/orders' className='underline'>View orders</Link>
+        )}
+        {canOpenAdminPage(access, '/admin/refunds') && (
+          <Link href='/admin/refunds' className='underline'>View refunds</Link>
+        )}
+      </div>
     </section>
   )
 }

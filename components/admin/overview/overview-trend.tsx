@@ -18,7 +18,7 @@ export function OverviewTrend({ data }: { data: AdminOverview }) {
       <div className='flex flex-col gap-2'>
         <h2 id='payment-trend-title' className='text-base font-semibold'>Payment trend</h2>
         <p className='text-2xl font-semibold tabular-nums wrap-anywhere'>{formatServerMoney(data.metrics.payment_received)}</p>
-        <p className='text-sm'>Verified payments, including delivery.</p>
+        <p className='text-sm'>Gross website payments include delivery and declined orders, before refunds.</p>
       </div>
       {hasPayments ? (
         <div className='h-64 min-w-0' aria-hidden='true'>

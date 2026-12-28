@@ -9,11 +9,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { useAdminOverview } from '@/hooks/use-admin-endpoint'
+import { useAdminAccess, useAdminCollections, useAdminOverview } from '@/hooks/use-admin-endpoint'
+import { historyAccess } from '@/lib/admin/inventory-history'
+import { canOpenAdminPage } from '@/lib/admin/page-access'
+import { ChannelResults } from '@/components/admin/inventory-history/history-results'
 import type { OverviewPeriod } from '@/types/admin-overview'
 import { RefreshCw } from 'lucide-react'
 import { useState } from 'react'
-import { OverviewAttention } from './overview-attention'
+import { OverviewAttention, OverviewStock } from './overview-attention'
 import { OverviewLoading } from './overview-loading'
 import { OverviewMetrics } from './overview-metrics'
 import { OverviewOrders } from './overview-orders'
@@ -35,6 +38,8 @@ function dateLabel(value: string) {
 
 export function AdminOverview() {
   const [period, setPeriod] = useState<OverviewPeriod>('30d')
+  const accessRead = useAdminAccess()
+  const access = accessRead.error ? undefined : accessRead.data?.data
   const {
     data: response,
     error,
@@ -44,7 +49,11 @@ export function AdminOverview() {
   } = useAdminOverview(period)
   const restricted = error?.status === 401 || error?.status === 403
   const data = restricted ? undefined : response?.data
-  const busy = isLoading || isValidating
+  const dates = data && historyAccess(access).reports
+    ? { date_from: data.start_date, date_to: data.end_date }
+    : null
+  const collections = useAdminCollections(dates)
+  const busy = isLoading || isValidating || collections.isValidating
 
   function changePeriod(value: string) {
     if (value === '7d' || value === '30d' || value === '90d') {
@@ -54,12 +63,13 @@ export function AdminOverview() {
 
   function refresh() {
     void mutate().catch(() => undefined)
+    if (dates) void collections.mutate().catch(() => undefined)
   }
 
   return (
     <section
       aria-labelledby='overview-title'
-      className='flex min-w-0 flex-col gap-6'
+      className='@container flex min-w-0 flex-col gap-6 print:hidden'
     >
       <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
         <div className='flex flex-col gap-2'>
@@ -67,7 +77,7 @@ export function AdminOverview() {
             Overview
           </h1>
           <p className='text-sm'>
-            Your store’s payments, orders and inventory at a glance.
+            Website payments use the Bachs sandbox. Stock and order alerts reflect current records.
           </p>
         </div>
         <div className='flex flex-wrap items-center gap-3'>
@@ -91,7 +101,7 @@ export function AdminOverview() {
             variant='outline'
             onClick={refresh}
             disabled={busy}
-            className='h-11 rounded-md'
+            className='h-10 rounded-md'
           >
             <RefreshCw
               aria-hidden='true'
@@ -137,17 +147,36 @@ export function AdminOverview() {
             </p>
           </div>
           <OverviewMetrics metrics={data.metrics} />
+          <OverviewStock attention={data.attention} access={access} />
           <div className='grid min-w-0 items-stretch gap-5 xl:grid-cols-4'>
             <div className='min-w-0 xl:col-span-3'>
               <OverviewTrend data={data} />
             </div>
-            <OverviewProducts products={data.top_products} />
+            <OverviewProducts
+              products={data.top_products}
+              canEdit={access?.role === 'super_admin' || Boolean(access?.permissions.includes('products.edit'))}
+            />
 
             <div className='min-w-0 xl:col-span-3'>
-              <OverviewOrders orders={data.recent_orders} />
+              <OverviewOrders orders={data.recent_orders} canView={canOpenAdminPage(access, '/admin/orders')} />
             </div>
-            <OverviewAttention attention={data.attention} />
+            <OverviewAttention attention={data.attention} access={access} />
           </div>
+          {dates && (
+            <section className='grid min-w-0 gap-3' aria-label='Collections for the selected period'>
+              <h2 className='font-semibold'>Gross collections by channel</h2>
+              {collections.error ? (
+                <ApiFeedback
+                  error
+                  message={collections.error.message}
+                  onRetry={() => void collections.mutate().catch(() => undefined)}
+                  isRetrying={collections.isValidating}
+                />
+              ) : collections.data?.data ? (
+                <ChannelResults rows={collections.data.data} />
+              ) : <p role='status' className='text-sm'>Loading collections…</p>}
+            </section>
+          )}
         </div>
       )}
     </section>

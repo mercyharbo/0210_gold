@@ -1,5 +1,13 @@
 # Development journal
 
+## 2026-12-29 - F25 dashboard
+
+- Extended the existing read-only overview and OpenAPI example. Separated accepted website sales from gross sandbox payments and corrected recent recipient names. Top products use accepted and legacy receipts. Current alerts distinguish decisions, preparation, eligible dispatch, inspection holds, review and refund follow-up. Stock excludes supplier products and separates empty from low stock.
+- Regenerated TypeScript contracts. Reused permission-gated channel collections for the displayed Lagos dates. Reviewed admin indexing and analytics exclusions, keyboard focus, narrow layouts and destination permissions. No database migration or payment operation.
+- Passed 34 isolated backend checks, 132 frontend tests, changed-file ESLint and the Next.js production build. Tests include duplicate receipts, order decisions, inventory holds, permission gates, API example parity and reporting windows.
+- Browser, live admin data, actual notification behaviour and production database performance were not tested.
+- After backend commit a27c585 reached main, the public Render OpenAPI schema exposed the new stock, decision, dispatch, refund and accepted sales fields before the frontend push.
+
 ## 2026-12-29 - F24 refund details
 
 - Verified the existing FastAPI refund operations and integrated private case details from the refund queue and declined orders. Added history, sandbox submission, provider verification and explicit failed-attempt retries. Conflicting data blocks actions. Manual cases remain open for independent verification.

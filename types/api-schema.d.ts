@@ -1707,7 +1707,7 @@ export interface paths {
         };
         /**
          * Read the store overview
-         * @description Admin/super_admin with verified identity only; cookie session or bearer authentication. No body. period is 7d, 30d (default), or 90d including today in Africa/Lagos; today is partial. First verified payment_received audit per currently paid NGN order defines receipt date and amount, including delivery. Paid counts/AOV/top products use that cohort; orders placed/recent orders use creation date. AOV rounds half-up to 2 decimals; empty metrics are zero. Top five products rank by quantity then item amount; recent five orders are newest first. Attention counts are current, independent of period. Low stock covers owned pieces only, subtracting unexpired holds. No provider calls, database writes, financial reconciliation, visitor tracking or profit calculations. Sandbox only. Amounts are decimal strings in NGN; timestamps are UTC. Responses must not be cached publicly.
+         * @description Verified admin with dashboard.view or super_admin. Cookie session or bearer authentication. No body. period is 7d, 30d (default), or 90d including today in Africa/Lagos; today is partial. First verified payment_received audit per currently paid NGN order defines receipt date and amount, including delivery. Paid counts and AOV use gross receipts before refunds. Accepted sales and top products exclude undecided and declined orders and include legacy orders without a decision. Orders placed/recent orders use creation date. AOV rounds half-up to 2 decimals; empty metrics are zero. Top five products rank by quantity then item amount; recent five orders are newest first. Attention counts are current, independent of period. Low stock means one to five owned units after live holds. Empty products are separate. No provider calls, database writes, financial reconciliation, visitor tracking or profit calculations. Sandbox only. Amounts are decimal strings in NGN; timestamps are UTC. Responses must not be cached publicly.
          *
          *     Required permission: dashboard.view (super_admin always passes).
          */
@@ -6332,10 +6332,40 @@ export interface components {
         /** OverviewAttention */
         OverviewAttention: {
             /**
+             * Pending Decisions
+             * @description Paid unfulfilled orders awaiting acceptance.
+             */
+            pending_decisions: number;
+            /**
              * Awaiting Preparation
-             * @description Currently paid, unfulfilled orders, independent of period.
+             * @description Accepted or legacy paid orders still unfulfilled.
              */
             awaiting_preparation: number;
+            /**
+             * Ready To Dispatch
+             * @description Paid processing orders eligible for dispatch, including packaged supplier orders.
+             */
+            ready_to_dispatch: number;
+            /**
+             * Inspection Holds
+             * @description Paid supplier orders held for inspection.
+             */
+            inspection_holds: number;
+            /**
+             * Refund Follow Up
+             * @description Requested, failed, manual and review refund cases.
+             */
+            refund_follow_up: number;
+            /**
+             * Available Units
+             * @description Sellable owned units across active products and categories after live holds.
+             */
+            available_units: number;
+            /**
+             * Out Of Stock Products
+             * @description Active owned products in active categories with no available units.
+             */
+            out_of_stock_products: number;
             /**
              * Payment Reviews
              * @description Current payment_review orders, independent of period.
@@ -6343,7 +6373,7 @@ export interface components {
             payment_reviews: number;
             /**
              * Low Stock Products
-             * @description Active owned-stock products in active categories with available stock <=5 after live holds.
+             * @description Active owned-stock products in active categories with one to five units available after live holds.
              */
             low_stock_products: number;
         };
@@ -6361,6 +6391,16 @@ export interface components {
         };
         /** OverviewMetrics */
         OverviewMetrics: {
+            /**
+             * Accepted Sales
+             * @description NGN receipts including delivery for accepted and legacy paid orders only.
+             */
+            accepted_sales: string;
+            /**
+             * Accepted Orders
+             * @description Paid orders in accepted_sales by original receipt date.
+             */
+            accepted_orders: number;
             /**
              * Payment Received
              * @description Verified NGN receipts, including delivery; each currently paid order counted once.
@@ -6405,6 +6445,11 @@ export interface components {
              * @enum {string}
              */
             status: "awaiting_payment" | "paid" | "cancelled" | "expired" | "payment_review";
+            /**
+             * Acceptance Status
+             * @enum {string}
+             */
+            acceptance_status: "not_required" | "pending" | "accepted" | "declined";
             /**
              * Fulfilment Status
              * @enum {string}
@@ -26723,6 +26768,8 @@ export interface operations {
                      *         "currency": "NGN",
                      *         "payment_environment": "sandbox",
                      *         "metrics": {
+                     *           "accepted_sales": "0.00",
+                     *           "accepted_orders": 0,
                      *           "payment_received": "0.00",
                      *           "paid_orders": 0,
                      *           "average_order_value": "0.00",
@@ -26768,9 +26815,15 @@ export interface operations {
                      *         "top_products": [],
                      *         "recent_orders": [],
                      *         "attention": {
-                     *           "awaiting_preparation": 0,
+                     *           "pending_decisions": 2,
+                     *           "awaiting_preparation": 1,
                      *           "payment_reviews": 0,
-                     *           "low_stock_products": 0
+                     *           "ready_to_dispatch": 3,
+                     *           "inspection_holds": 1,
+                     *           "refund_follow_up": 1,
+                     *           "available_units": 18,
+                     *           "out_of_stock_products": 2,
+                     *           "low_stock_products": 1
                      *         }
                      *       }
                      *     }

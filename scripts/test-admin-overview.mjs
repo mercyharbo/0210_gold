@@ -6,19 +6,28 @@ import { findAll } from './helpers/admin-ui-harness.mjs'
 const fixture = {
   period: '30d', start_date: '2026-11-04', end_date: '2026-12-03', timezone: 'Africa/Lagos',
   generated_at: '2026-12-03T12:00:00Z', currency: 'NGN', payment_environment: 'sandbox',
-  metrics: { payment_received: '100.01', paid_orders: 2, average_order_value: '50.01', orders_placed: 3 },
+  metrics: { accepted_sales: '80.00', accepted_orders: 1, payment_received: '100.01', paid_orders: 2, average_order_value: '50.01', orders_placed: 3 },
   trend: [{ date: '2026-12-03', payment_received: '100.01', paid_orders: 2 }],
   top_products: [], recent_orders: [],
-  attention: { awaiting_preparation: 1, payment_reviews: 0, low_stock_products: 2 },
+  attention: { awaiting_preparation: 1, payment_reviews: 0, low_stock_products: 2, pending_decisions: 1,
+    ready_to_dispatch: 3, inspection_holds: 0, refund_follow_up: 1, available_units: 4, out_of_stock_products: 1 },
 }
 
 function harness() {
-  const reads = [], updates = []
+  const reads = [], updates = [], permissions = ['dashboard.view']
   let period = '30d', refreshes = 0
   const response = { isLoading: true, isValidating: true, mutate: async () => { refreshes++ } }
   const stubs = {
     react: { useState: () => [period, (value) => { period = value }] },
-    '@/hooks/use-admin-endpoint': { useAdminOverview: (value) => { reads.push(value); return response } },
+    '@/components/admin/inventory-history/history-results': { ChannelResults: 'Channels' },
+    '@/hooks/use-admin-endpoint': {
+      useAdminAccess: () => ({ data: { data: { role: 'admin', permissions } } }),
+      useAdminCollections: dates => {
+        updates.push(dates)
+        return { isValidating: false, data: { data: [] } }
+      },
+      useAdminOverview: (value) => { reads.push(value); return response },
+    },
     '@/components/ui/api-feedback': { ApiFeedback: 'Feedback' },
     '@/components/ui/button': { Button: 'Button' },
   }
@@ -30,7 +39,8 @@ function harness() {
     stubs[`./overview-${name.toLowerCase()}`] = { [`Overview${name}`]: name }
   }
   const { AdminOverview } = sourceLoader(stubs)('components/admin/overview/admin-overview.tsx')
-  return { response, reads, updates, render: AdminOverview, refreshes: () => refreshes }
+  stubs['./overview-attention'].OverviewStock = 'Stock'
+  return { response, reads, updates, permissions, render: AdminOverview, refreshes: () => refreshes }
 }
 
 function text(node) {
@@ -93,7 +103,7 @@ test('overview hook keys each period separately and validates the response with 
 test('deleted products retain their names without editor links', () => {
   const load = sourceLoader({ 'next/link': { default: 'Link' } })
   const { OverviewProducts } = load('components/admin/overview/overview-products.tsx')
-  const tree = OverviewProducts({ products: [
+  const tree = OverviewProducts({ canEdit: true, products: [
     { product_id: null, name: 'Deleted necklace', quantity: 1, amount: '100.01' },
     { product_id: 'active-id', name: 'Current necklace', quantity: 2, amount: '200.02' },
   ] })
@@ -101,6 +111,10 @@ test('deleted products retain their names without editor links', () => {
   assert.equal(links.length, 1)
   assert.equal(links[0].props.href, '/admin/products/active-id/edit')
   assert.match(text(tree), /Deleted necklace/)
+  const restricted = OverviewProducts({ canEdit: false, products: fixture.top_products.concat({
+    product_id: 'active-id', name: 'Necklace', quantity: 1, amount: '1.00',
+  }) })
+  assert.equal(findAll(restricted, node => node.type === 'Link').length, 0)
 })
 
 test('orders show explicit payment states, fulfilment only when paid and no action controls', () => {
@@ -112,8 +126,14 @@ test('orders show explicit payment states, fulfilment only when paid and no acti
   const { OverviewOrders } = load('components/admin/overview/overview-orders.tsx')
   const base = { id: 'reference', recipient_name: 'Fixture', checkout_type: 'guest',
     created_at: '2026-12-03T12:00:00Z', total: '100.01', fulfilment_status: 'processing' }
+  for (const acceptance_status of ['pending', 'declined']) {
+    const tree = OverviewOrders({ canView: false, orders: [{ ...base, status: 'paid', acceptance_status }] })
+    const labels = findAll(tree, node => node.type === 'StatusBadge').map(node => node.props.label)
+    assert.deepEqual(labels, ['Payment confirmed', acceptance_status === 'pending' ? 'Pending decision' : 'Declined'])
+    assert.equal(findAll(tree, node => node.type === 'Link').length, 0)
+  }
   for (const status of ['paid', 'awaiting_payment', 'payment_review', 'cancelled', 'expired']) {
-    const tree = OverviewOrders({ orders: [{ ...base, status }] })
+    const tree = OverviewOrders({ canView: true, orders: [{ ...base, status, acceptance_status: 'accepted' }] })
     assert.equal(findAll(tree, (node) => node.type === 'StatusBadge' && node.props.label === 'Preparing your order').length, status === 'paid' ? 1 : 0)
     assert.equal(findAll(tree, (node) => ['button', 'Button'].includes(node.type)).length, 0)
     assert.equal(findAll(tree, (node) => node.type === 'Link')[0].props.href, '/admin/orders/reference')
@@ -134,4 +154,29 @@ test('trend has exact accessible daily values and an honest empty state', () => 
   const empty = OverviewTrend({ data: { ...fixture, metrics: { ...fixture.metrics, paid_orders: 0 } } })
   assert.match(text(empty), /No verified payments in this period/)
   assert.equal(findAll(empty, (node) => node.type === 'BarChart').length, 0)
+})
+
+test('channel receipts require reports permission and use the displayed Lagos dates', () => {
+  const ui = harness()
+  Object.assign(ui.response, { data: { data: fixture }, isLoading: false, isValidating: false })
+  assert.equal(findAll(ui.render(), node => node.type === 'Channels').length, 0)
+  assert.equal(ui.updates.at(-1), null)
+  ui.permissions.push('inventory.reports')
+  assert.equal(findAll(ui.render(), node => node.type === 'Channels').length, 1)
+  assert.deepEqual(ui.updates.at(-1), { date_from: fixture.start_date, date_to: fixture.end_date })
+  ui.response.error = { status: 403, message: 'Denied' }
+  assert.equal(findAll(ui.render(), node => node.type === 'Channels').length, 0)
+  assert.equal(ui.updates.at(-1), null)
+})
+
+test('accepted sales, stock and action links reflect the API and grants', () => {
+  const load = sourceLoader({ 'next/link': { default: 'Link' } })
+  const { OverviewMetrics } = load('components/admin/overview/overview-metrics.tsx')
+  const { OverviewAttention, OverviewStock } = load('components/admin/overview/overview-attention.tsx')
+  const props = { attention: fixture.attention, access: { role: 'admin', permissions: ['orders.view'] } }
+  assert.match(text(OverviewMetrics(fixture)), /₦80.00/)
+  assert.match(text(OverviewStock(props)), /Out of stock/)
+  assert.match(text(OverviewAttention(props)), /Pending decisions/)
+  const links = findAll([OverviewAttention(props), OverviewStock(props)], node => node.type === 'Link')
+  assert.deepEqual(links.map(link => link.props.href), ['/admin/orders'])
 })
