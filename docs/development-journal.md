@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-28 - F20 admin orders listing
+
+- Verified all five filters on the existing orders API. Added a backend regression test that executes the count and page queries against isolated SQLite data. No API or migration changes were needed.
+- Added acceptance, procurement and refund filters and visible status information alongside payment and fulfilment. Preserved the date pickers, checkout filter, sorting and search. Searches and filter changes no longer display stale rows from a previous query. Narrow layouts stack the order details.
+- Confirmed the existing private admin metadata, analytics exclusion and role guard. Added the page title. Local checks passed for 17 backend and 94 frontend cases, ESLint and the production build with TypeScript. Browser layout, keyboard and live staff-data checks remain unverified. F21 covers order detail actions.
+
 ## 2026-12-28 - Product form actions and admin calendars
 
 - Kept the header actions on create, duplicate and edit product forms and removed the bottom copy.

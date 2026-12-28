@@ -1,3 +1,4 @@
+import { procurementLabels } from '@/lib/commerce/order-workflow'
 import { z } from 'zod'
 import { accountOrderSchema } from './account-order'
 import type { AdminOrderPage } from '@/types/admin-orders'
@@ -8,6 +9,7 @@ const money = z.string().regex(/^\d+(\.\d{1,2})?$/)
 export const adminOrderSchema = accountOrderSchema.extend({
   created_at: z.iso.datetime({ offset: true }),
   expires_at: z.iso.datetime({ offset: true }),
+  procurement_status: z.enum(Object.keys(procurementLabels) as (keyof typeof procurementLabels)[]).nullish(),
   customer_id: nullableText,
   customer_email: z.string(),
   items: z.array(accountOrderSchema.shape.items.element.extend({

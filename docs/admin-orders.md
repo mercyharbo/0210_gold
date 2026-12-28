@@ -1,6 +1,6 @@
 # Admin orders
 
-Implemented locally on 4 December 2026. The connected list/filter page now links to single-order details with preparation, dispatch, delivery and contextual payment checking. Live deployment and visual verification remain pending.
+F20 updates the Orders listing on 28 December 2026. Access requires `orders.view`. The existing single-order detail route remains separate.
 
 ## Reference and interface
 
@@ -8,7 +8,7 @@ The owner approved [Vinod Kumar Palli's Dribbble order-history table](https://dr
 
 The list dropdown contains **View order details** and **Copy reference**. Overview order references also link to the same detail route. No cancellation, refund, export or bulk-selection controls were added.
 
-The table displays reference, saved recipient/email, Lagos-formatted placement date, guest/account checkout, payment status, paid-only delivery status and stored NGN total. It uses the shared status pills, admin sans-serif typography and semantic colors. Table overflow is confined to the horizontal table wrapper. Layout and actual keyboard behavior remain owner visual verification; no browser was used.
+The table groups the reference and Lagos placement time, customer and checkout type, payment and stored NGN total, and order progress. Smaller screens use stacked rows. A paid order can still be declined. A manual refund stays open until independently verified. Supplier stages refer to inbound procurement. Delivery progress appears for paid, accepted or legacy orders. Current visual and keyboard behaviour still needs browser review.
 
 ## Filters and API
 
@@ -19,11 +19,16 @@ The table displays reference, saved recipient/email, Lagos-formatted placement d
 | `page`, `page_size` | Existing one-based pagination; UI requests 24, backend maximum 100 |
 | `q` | Optional literal case-insensitive reference, shipping `name` or email search; trimmed, maximum 200 characters; `%`, `_` and backslashes escaped |
 | `status` | Existing awaiting_payment, paid, cancelled, expired or payment_review; expired includes effectively expired unpaid orders |
+| `acceptance_status` | pending, accepted, declined or not_required for legacy orders |
+| `procurement_status` | pending, ordered, supplier_paid, in_transit, received, on_hold, inspected or packaged |
+| `refund_status` | requested, submitting, processing, failed, confirmed, review or manual |
 | `fulfilment_status` | unfulfilled, processing, shipped or delivered; always restricts to paid orders |
 | `checkout_type` | guest or signed_in; ownership is not inferred from email |
 | `date_from`, `date_to` | Optional inclusive order-creation dates in Africa/Lagos, converted into inclusive-start/exclusive-end UTC bounds |
 | `sort` | newest default, oldest, total_asc or total_desc; numeric stored amounts with stable ID ties and creation-date ties for total sorting |
 | `customer_id` | Existing opaque-ID filter preserved; no customer directory selector added |
+
+Choose **Payment confirmed** and **Pending decision** for orders ready for acceptance. Pending alone includes orders awaiting payment. Use **Inspection on hold** to find supplier issues or **Manual follow-up** to locate refunds requiring independent verification. Procurement and refund stages apply to different acceptance decisions, so filtering on both returns no matches.
 
 All supplied filters combine with AND before both counting and pagination. Reversed/unsupported date ranges return a safe 422 `INVALID_DATE_RANGE` with `query.date_to`/`query.date_from` field errors. Malformed dates, invalid enum values and pagination/search limits use the existing validation envelope. Success message: **Orders loaded.** Swagger documents the actual parameters, authentication, examples and messages; frontend contracts were regenerated.
 
@@ -33,9 +38,9 @@ The existing per-order detail reads, expiry normalization, hold release and owne
 
 - A feature-specific Zustand store holds filter values, requested page and date-popover UI state only. Components destructure named values/actions from `stores/hooks/use-admin-orders.ts`. No persisted storage, records, fetchers, requests, request errors or request loading live in that store.
 - SWR reads stay in the consuming list component through the focused endpoint hook. Existing mutation architecture is untouched. Session cleanup resets the new UI store and existing admin cache-key rules already include these reads.
-- Search uses the existing debounce. Filter changes reset the requested page; Reset clears all filters/search and closes date popovers. Sheet changes apply immediately; Done closes it.
+- Search stays outside the sheet. Changes reset the page and apply immediately. Reset filters in the sheet retains search. The empty-state action clears both. Done closes the sheet.
 - Both dates use existing shadcn Calendar/Popover components with selection, clearing, labels, focus handling and inline range validation. No native HTML date input is used. All feature SelectTriggers explicitly use `size='md'` and controls match h-10. The visible timezone explanatory line was removed at the owner's request; date semantics remain documented here.
-- Invalid draft ranges suspend the read rather than issuing an invalid request. Initial reads and route suspension reuse the Orders skeleton. Background reads silently retain records; failures retain records and use shared API feedback/retry. Authorization failures suppress cached rows. Pagination labels use the returned page metadata while newer requests are pending. See [refresh policy](./refresh-policy.md).
+- Invalid date ranges suspend reads. Switching filters hides previous results while leaving the sheet available. Same-query refreshes retain records with shared API feedback on failure. Authorization errors suppress cached data. See [refresh policy](./refresh-policy.md).
 - Admin noindex and exclusion from storefront analytics remain. No events, customer-data tracking or external scripts were added.
 
 ## Verification and remaining boundaries

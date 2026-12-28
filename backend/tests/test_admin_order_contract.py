@@ -1,4 +1,6 @@
 from app.core.permissions import ALL_PERMISSIONS
+from app.modules.orders.models.commerce import Order
+from test_overview_queries import database, order
 from app.modules.identity.services.identity import admin_permissions
 from copy import deepcopy
 from types import SimpleNamespace
@@ -64,6 +66,7 @@ def test_empty_results_invalid_inputs_auth_and_safe_field_errors(api):
     assert client.get("/v1/admin/orders").json()["data"]["items"] == []
     read.assert_not_awaited()
     for params in [dict(sort="unknown"), dict(page=0), dict(page_size=101), dict(q="x" * 201),
+                   dict(acceptance_status="bad"), dict(procurement_status="bad"), dict(refund_status="bad"),
                    dict(checkout_type="email"), dict(fulfilment_status="cancelled"), dict(date_from="not-a-date")]:
         assert client.get("/v1/admin/orders", params=params).status_code == 422
     response = client.get("/v1/admin/orders?date_from=2026-12-04&date_to=2026-12-01")
@@ -82,6 +85,31 @@ def test_openapi_documents_filters_and_validates_success_example(api):
     assert operation["security"]
     parameters = {item["name"] for item in operation["parameters"]}
     assert {"q", "status", "fulfilment_status", "checkout_type", "date_from", "date_to", "sort", "customer_id", "page", "page_size"} <= parameters
+    assert {"acceptance_status", "procurement_status", "refund_status"} <= parameters
     example = operation["responses"]["200"]["content"]["application/json"]["example"]
     assert example["message"] == "Orders loaded."
     TypeAdapter(AdminOrderPage).validate_python(example["data"])
+
+
+def test_workflow_filters_count_and_page_only_matching_orders(api, database):
+    client, session, _, _ = api
+    for name, decision, stage, refund in [
+        ("first", "accepted", "on_hold", None), ("second", "accepted", "on_hold", None),
+        ("third", "accepted", "packaged", None), ("fourth", "declined", None, "manual"),
+        ("fifth", "declined", None, "confirmed"), ("sixth", "pending", None, None),
+    ]:
+        order(database, name)
+        database.execute(Order.__table__.update().where(Order.id == name).values(
+            acceptance_status=decision, procurement_status=stage, refund_status=refund))
+
+    def matching(**filters):
+        params = dict(status="paid", fulfilment_status="unfulfilled", page_size=1, **filters)
+        assert client.get("/v1/admin/orders", params=params).status_code == 200
+        total = database.scalar(session.scalar.await_args.args[0])
+        ids = list(database.scalars(session.scalars.await_args.args[0]))
+        return total, ids
+
+    assert matching(acceptance_status="accepted", procurement_status="on_hold", page=2) == (2, ["second"])
+    assert matching(acceptance_status="pending") == (1, ["sixth"])
+    assert matching(acceptance_status="declined", refund_status="manual") == (1, ["fourth"])
+    assert matching(procurement_status="on_hold", refund_status="manual") == (0, [])

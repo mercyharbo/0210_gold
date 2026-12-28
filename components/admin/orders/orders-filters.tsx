@@ -5,16 +5,16 @@ import { Button } from '@/components/ui/button'
 import { FieldGroup } from '@/components/ui/field'
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { useStoreAdminOrders, useStoreOrderDatePicker } from '@/stores/hooks/use-admin-orders'
-import { orderDateError } from '@/lib/commerce/admin-order-query'
+import { acceptanceLabels, procurementLabels, refundLabels, statusOptions } from '@/lib/commerce/order-workflow'
+import { orderDateError, orderFilterCount } from '@/lib/commerce/admin-order-query'
 import { OrderFilterSelect } from './order-filter-select'
 import { OrderDateFilter } from './order-date-filter'
 
 export function OrdersFilters() {
-  const { filters, reset } = useStoreAdminOrders()
+  const { filters, resetFilters } = useStoreAdminOrders()
   const { setOpenDatePicker } = useStoreOrderDatePicker()
-  const { status, fulfilment_status, checkout_type, date_from, date_to, sort } = filters
-  const dateError = orderDateError(date_from, date_to)
-  const count = [status, fulfilment_status, checkout_type, date_from || date_to, sort === 'newest' ? '' : sort].filter(Boolean).length
+  const dateError = orderDateError(filters.date_from, filters.date_to)
+  const count = orderFilterCount(filters)
 
   return (
     <Sheet onOpenChange={(open) => { if (!open) setOpenDatePicker(null) }}>
@@ -31,7 +31,10 @@ export function OrdersFilters() {
       >
         <SheetHeader className='gap-2 border-b border-border p-6'>
           <SheetTitle>Filter orders</SheetTitle>
-          <SheetDescription>Changes update the list immediately. Delivery filters apply to paid orders only.</SheetDescription>
+          <SheetDescription>
+            Filters apply together. Choose Payment confirmed and Pending decision to find orders awaiting acceptance.
+            Fulfilment filters only include paid orders.
+          </SheetDescription>
         </SheetHeader>
         <FieldGroup className='min-h-0 flex-1 gap-5 overflow-y-auto p-6'>
           <OrderFilterSelect name='status' label='Payment status' options={[
@@ -39,8 +42,23 @@ export function OrdersFilters() {
             { value: 'paid', label: 'Payment confirmed' }, { value: 'payment_review', label: 'Payment needs review' },
             { value: 'cancelled', label: 'Cancelled' }, { value: 'expired', label: 'Payment window closed' },
           ]} />
-          <OrderFilterSelect name='fulfilment_status' label='Delivery status' options={[
-            { value: '', label: 'All delivery statuses' }, { value: 'unfulfilled', label: 'Awaiting preparation' },
+          <OrderFilterSelect
+            name='acceptance_status'
+            label='Acceptance status'
+            options={statusOptions(acceptanceLabels, 'All acceptance statuses')}
+          />
+          <OrderFilterSelect
+            name='procurement_status'
+            label='Procurement status'
+            options={statusOptions(procurementLabels, 'All procurement statuses')}
+          />
+          <OrderFilterSelect
+            name='refund_status'
+            label='Refund status'
+            options={statusOptions(refundLabels, 'All refund statuses')}
+          />
+          <OrderFilterSelect name='fulfilment_status' label='Fulfilment status' options={[
+            { value: '', label: 'All fulfilment statuses' }, { value: 'unfulfilled', label: 'Awaiting preparation' },
             { value: 'processing', label: 'Preparing order' }, { value: 'shipped', label: 'Dispatched' },
             { value: 'delivered', label: 'Delivered' },
           ]} />
@@ -56,8 +74,8 @@ export function OrdersFilters() {
           ]} />
         </FieldGroup>
         <SheetFooter className='border-t border-border p-6'>
-          <Button variant='outline' className='rounded-md' onClick={reset}>Reset filters</Button>
-          <SheetClose asChild><Button disabled={Boolean(dateError)} className='rounded-md'>Done</Button></SheetClose>
+          <Button variant='outline' className='h-10 rounded-md' onClick={resetFilters}>Reset filters</Button>
+          <SheetClose asChild><Button disabled={Boolean(dateError)} className='h-10 rounded-md'>Done</Button></SheetClose>
         </SheetFooter>
       </SheetContent>
     </Sheet>

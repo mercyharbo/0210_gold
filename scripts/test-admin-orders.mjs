@@ -36,7 +36,8 @@ test('server query encoding preserves all filters; invalid ranges disable reads'
 
 test('orders have matched initial loading, populated/empty/error states and retained background records', async () => {
   const h = ordersUi()
-  assert.equal(h.render().type, 'OrdersLoading')
+  assert.equal(find(h.render(), 'OrdersLoading').props.rowsOnly, true)
+  assert.ok(find(h.render(), 'OrdersFilters'))
   Object.assign(h.read, { isLoading: false, isValidating: false,
     data: { data: { items: [order], total: 25, page: 1, page_size: 24 } } })
   let tree = h.render()
