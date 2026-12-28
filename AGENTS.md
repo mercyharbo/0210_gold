@@ -35,6 +35,7 @@ Follow these rules strictly when building or editing the frontend.
 - Keep colors consistent with the brand/theme and avoid using too many colors in one interface.
 
 ## Layout and Components
+- On admin list pages, keep search and the Filters trigger in the toolbar. Place all other filter fields and reset controls inside the shared `AdminFilterSheet`. Preserve the search term when resetting filters.
 - Build reusable components where it makes sense.
 - Keep components clean, readable, and easy to maintain. Avoid over-engineering simple UI sections.
 - Use semantic HTML where possible.

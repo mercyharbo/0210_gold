@@ -86,7 +86,8 @@ test('inventory renders real controls, six metrics and supplier states, respecti
   assert.match(html, /Supplier-backed/)
   assert.match(html, /Unavailable/)
   assert.match(html, /Show options for Beaded bracelet/)
-  assert.match(html, /Filter by availability/)
+  assert.match(html, /Filters/)
+  assert.doesNotMatch(html, /All categories|All sources|All statuses|Reset filters/)
   assert.match(html, /Search inventory by product name/)
   assert.match(html, /WAT/)
   assert.equal(html.match(/<dd /g).length, 9) // Six totals plus three owned breakdown values on mobile.
@@ -100,7 +101,7 @@ test('access failures hide all cached stock while transient failures label stale
   for (const status of [401, 403]) {
     read.error = { status, message: 'Access denied.' }
     assert.match(render(), /Access denied\./)
-    assert.doesNotMatch(render(), /Beaded bracelet|Physical pieces|Filter by category/)
+    assert.doesNotMatch(render(), /Beaded bracelet|Physical pieces|Search inventory by product name/)
   }
   read.error = { status: 503, message: 'Service unavailable.' }
   assert.match(render(), /Counts may be outdated/)

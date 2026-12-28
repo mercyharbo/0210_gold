@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-28 - Shared admin filter sheet
+
+- Moved Inventory and External sales filters into a shared sheet. Search stays visible and survives filter reset. The trigger counts applied filters. Valid changes update results immediately. Closing discards an invalid date range and retains the last valid dates.
+- Documented the pattern for future admin lists. Existing request keys, APIs and permissions are unchanged.
+- 14 focused checks, scoped ESLint and the production build with TypeScript passed. Reviewed labels, keyboard controls and responsive classes in source. No browser verification.
+
 ## 2026-12-28 - F16 external sales history
 
 - Extended [the sales read](../backend/docs/inventory.md#review-external-sales) with historical product and SKU search, inclusive Lagos creation dates, outstanding-only filtering and totals across all matching pages. Each sale contributes once. Cancelled and returned sales remain visible with their original amounts and are excluded from all four summary figures. Updated OpenAPI and regenerated website types.
