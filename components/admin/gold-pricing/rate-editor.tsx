@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet'
 import { Field, FieldLabel, FieldError } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { ObservedAtField } from './observed-at-field'
 import { ConfirmDialog } from '../confirm-dialog'
 import { ApiError } from '@/lib/api/client'
 import { useApiRequest } from '@/hooks/use-api-request'
@@ -72,7 +73,7 @@ export function RateEditor({ row, basis, blocked, saved, refresh }: Props) {
       setReview(null)
       if (failure instanceof ApiError) {
         let focus = true
-        for (const name of ['rate', 'source_label', 'observed_at'] as const) {
+        for (const name of ['rate', 'source_label'] as const) {
           const message = failure.fieldErrors?.[name]?.[0]
           if (message) {
             form.setError(name, { message }, { shouldFocus: focus })
@@ -124,11 +125,10 @@ export function RateEditor({ row, basis, blocked, saved, refresh }: Props) {
           {(['rate', 'source_label', 'observed_at'] as const).map((name) => (
             <Field key={name}>
               <FieldLabel htmlFor={name}>
-                {name === 'rate' ? 'NGN per gram' : name === 'source_label' ? 'Private source' : 'Observed at (WAT)'}
+                {name === 'rate' ? 'NGN per gram' : 'Private source'}
               </FieldLabel>
               <Input
                 id={name}
-                type={name === 'observed_at' ? 'datetime-local' : 'text'}
                 inputMode={name === 'rate' ? 'decimal' : undefined}
                 disabled={loading}
                 aria-invalid={!!form.formState.errors[name]}
@@ -138,6 +138,7 @@ export function RateEditor({ row, basis, blocked, saved, refresh }: Props) {
               <FieldError id={name + '-error'}>{form.formState.errors[name]?.message}</FieldError>
             </Field>
           ))}
+          <ObservedAtField control={form.control} disabled={loading} />
           <Button type='submit' disabled={disabled || changed || conflict}>Review rate</Button>
         </form>
         {review && !changed && (

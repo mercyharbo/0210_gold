@@ -104,6 +104,7 @@ function editor(props = {}) {
   const h = catalogCopyUi()
   const { ProductForm } = h.load('components/admin/products/product-form.tsx')
   const tree = ProductForm({ categories: [copyCategory], ...props })
+  assert.equal(findAll(tree, node => node.type === 'SaveActions').length, 1)
   return { h, submit: findAll(tree, (node) => node.type === 'form')[0]?.props.onSubmit }
 }
 

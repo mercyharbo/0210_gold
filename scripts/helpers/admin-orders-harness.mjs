@@ -16,6 +16,7 @@ export function ordersUi() {
   const read = { isLoading: true, isValidating: true, mutate: async () => { refreshes++ } }
   const stubs = {
     'next/link': { default: 'Link' },
+    '@/components/ui/date-picker': { DatePicker: 'DatePicker' },
     '@/hooks/use-admin-endpoint': { useAdminOrders: (key) => { reads.push(key); return read } },
     '@/hooks/use-debounced-value': { useDebouncedValue: (value) => value },
     '@/stores/hooks/use-toast': { useToast: () => ({ toast: (...values) => toasts.push(values) }) },

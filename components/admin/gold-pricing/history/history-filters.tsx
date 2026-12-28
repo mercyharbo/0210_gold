@@ -1,7 +1,7 @@
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { DatePicker } from '@/components/ui/date-picker'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet'
 import { actorLabel, dateRange, methodLabels, presets, type HistoryFilters as Values } from '@/lib/pricing/history'
 import { useStorePricingHistory } from '@/stores/hooks/use-pricing-history'
@@ -60,24 +60,36 @@ export function HistoryFilters({ actors, owner }: Props) {
               </Button>
             ))}
           </div>
-          <Field>
-            <FieldLabel htmlFor='history-start'>Start date</FieldLabel>
-            <Input id='history-start' type='date' {...form.register('date_from')} />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor='history-end'>End date</FieldLabel>
-            <Input
-              id='history-end'
-              type='date'
-              aria-invalid={!!form.formState.errors.date_to}
-              aria-describedby='history-date-error'
-              {...form.register('date_to', {
-                validate: (end, values) => !end || !values.date_from || end >= values.date_from
-                  || 'End date must be on or after the start date.',
-              })}
-            />
-            <FieldError id='history-date-error'>{form.formState.errors.date_to?.message}</FieldError>
-          </Field>
+          {(['date_from', 'date_to'] as const).map(name => {
+            const start = name === 'date_from'
+            const label = start ? 'Start date' : 'End date'
+            const id = start ? 'history-start' : 'history-end'
+
+            return (
+              <Controller
+                key={name}
+                name={name}
+                control={form.control}
+                rules={{
+                  validate: (end, values) => start || !end || !values.date_from || end >= values.date_from
+                    || 'End date must be on or after the start date.',
+                }}
+                render={({ field, fieldState }) => (
+                  <Field>
+                    <FieldLabel htmlFor={id}>{label}</FieldLabel>
+                    <DatePicker
+                      {...field}
+                      id={id}
+                      label={label}
+                      invalid={!!fieldState.error}
+                      describedBy={fieldState.error ? id + '-error' : undefined}
+                    />
+                    <FieldError id={id + '-error'}>{fieldState.error?.message}</FieldError>
+                  </Field>
+                )}
+              />
+            )
+          })}
           <Button type='submit'>Apply filters</Button>
           <Button type='button' variant='outline' onClick={reset}>Reset filters</Button>
         </form>

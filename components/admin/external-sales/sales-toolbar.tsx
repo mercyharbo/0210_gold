@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AdminFilterSheet } from '@/components/admin/admin-filter-sheet'
 import { Filter } from '@/components/admin/inventory-filter'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
+import { DateRangeFields } from '@/components/admin/date-range-fields'
 import { channels, invalidDates, statuses } from '@/lib/admin/sale-history'
 import type { SaleFilters } from '@/types/admin-sales'
 import { useSaleFilters } from '@/stores/hooks/use-sale-history'
@@ -65,34 +65,12 @@ export function SalesToolbar() {
         value={filters.status}
         onChange={status => setFilters({ status })}
       />
-      <fieldset className='grid min-w-0 gap-3'>
-        <legend className='pb-2 text-sm font-medium'>Sale date (Lagos)</legend>
-        <label className='grid min-w-0 gap-2 text-sm'>
-          From
-          <Input
-            type='date'
-            className='h-10'
-            value={date_from}
-            onChange={event => changeDates({ date_from: event.target.value, date_to })}
-          />
-        </label>
-        <label className='grid min-w-0 gap-2 text-sm'>
-          To
-          <Input
-            type='date'
-            className='h-10'
-            aria-invalid={!!draft}
-            aria-describedby={draft ? 'sale-date-error' : undefined}
-            value={date_to}
-            onChange={event => changeDates({ date_from, date_to: event.target.value })}
-          />
-        </label>
-        {draft && (
-          <p id='sale-date-error' role='alert' className='text-sm text-destructive'>
-            Choose an end date on or after the start date. Closing discards invalid dates.
-          </p>
-        )}
-      </fieldset>
+      <DateRangeFields
+        legend='Sale date (Lagos)'
+        dates={{ date_from, date_to }}
+        onChange={changeDates}
+        error={draft ? 'Choose an end date on or after the start date. Closing discards invalid dates.' : undefined}
+      />
       <label className='flex min-h-10 items-center gap-2 text-sm'>
         <Checkbox
           checked={filters.outstanding_only}

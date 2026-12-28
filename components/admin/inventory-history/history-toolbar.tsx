@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AdminFilterSheet } from '@/components/admin/admin-filter-sheet'
 import { Filter } from '@/components/admin/inventory-filter'
-import { Input } from '@/components/ui/input'
+import { DateRangeFields } from '@/components/admin/date-range-fields'
 import { kinds, type Entry, type Period } from '@/lib/admin/inventory-history'
 import { useInventoryHistory } from '@/stores/hooks/use-inventory-history'
 
@@ -51,33 +51,12 @@ export function HistoryToolbar({ reportPeriod }: { reportPeriod?: Period }) {
           onChange={kind => setFilters({ kind })}
         />
       )}
-      <fieldset className='grid min-w-0 gap-4'>
-        <legend className='pb-2 text-sm font-medium'>{reportPeriod ? 'Receipt' : 'Movement'} date (Lagos)</legend>
-        <label className='grid gap-2 text-sm'>
-          From
-          <Input
-            type='date'
-            className='h-10'
-            value={date_from}
-            onChange={event => change({ date_from: event.target.value, date_to })}
-          />
-        </label>
-        <label className='grid gap-2 text-sm'>
-          To
-          <Input
-            type='date'
-            className='h-10'
-            value={date_to}
-            aria-invalid={!!draft}
-            onChange={event => change({ date_from, date_to: event.target.value })}
-          />
-        </label>
-        {draft && (
-          <p role='alert' className='text-sm text-destructive'>
-            Choose a valid date range with the end on or after the start. Closing discards invalid dates.
-          </p>
-        )}
-      </fieldset>
+      <DateRangeFields
+        legend={reportPeriod ? 'Receipt date (Lagos)' : 'Movement date (Lagos)'}
+        dates={{ date_from, date_to }}
+        onChange={change}
+        error={draft ? 'Choose a valid date range with the end on or after the start. Closing discards invalid dates.' : undefined}
+      />
     </AdminFilterSheet>
   )
 }

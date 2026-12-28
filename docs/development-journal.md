@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-28 - Product form actions and admin calendars
+
+- Kept the header actions on create, duplicate and edit product forms and removed the bottom copy.
+- Shared the shadcn calendar popover across Orders, External sales, Inventory history, pricing history and manual rate entry. Date values remain calendar days. The rate editor combines the selected date and a separate WAT time in the existing timestamp field.
+- 41 focused tests passed, including clearing dates, range errors, order filter state, WAT input and product form actions. Production build passed. A lint finding in the rate field was fixed and the affected lint, date tests and TypeScript checks passed afterward. Browser layout and keyboard interactions remain unverified.
+
 ## 2026-12-28 - F19 inventory history and channel reconciliation
 
 - Added a private Inventory history page with a searchable, paginated movement list, reasons, staff and sale references, product count changes and totals across filtered results. The filter sheet holds movement type and inclusive Lagos dates. Current names and option labels can differ from historical values.

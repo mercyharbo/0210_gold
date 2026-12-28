@@ -188,10 +188,6 @@ export function ProductForm({
           </fieldset>
 
           {uploading && <p role='status' className='text-sm'>Uploading and validating images...</p>}
-
-          <div className='flex justify-end border-t border-border pt-6'>
-            {actionButtons}
-          </div>
         </form>
       </FormProvider>
     </section>

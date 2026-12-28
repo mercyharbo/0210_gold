@@ -10,6 +10,7 @@ function toolbar(sales) {
     react: { useState: () => [draft, value => { draft = value }] },
     '@/components/ui/sheet': Object.fromEntries(sheet.map(name => [name, name])),
     '@/components/ui/input': { Input: 'Input' },
+    '@/components/admin/date-range-fields': { DateRangeFields: 'DateRangeFields' },
     '@/components/ui/button': { Button: 'Button' },
     '@/components/ui/checkbox': { Checkbox: 'Checkbox' },
     '@/components/admin/inventory-filter': { Filter: 'Filter' },
@@ -62,7 +63,10 @@ test('sales sheet applies valid controls live and discards invalid dates when di
   controls('Filter')[0].onChange('instagram')
   controls('Filter')[1].onChange('deposit')
   controls('Checkbox')[0].onCheckedChange(true)
-  const date = (index, value) => controls('Input')[index].onChange({ target: { value } })
+  function date(index, value) {
+    const [range] = controls('DateRangeFields')
+    range.onChange({ ...range.dates, [index ? 'date_to' : 'date_from']: value })
+  }
   date(0, '2026-12-21')
   date(1, '2026-12-25')
   assert.deepEqual(store.getState().filters, {
@@ -72,11 +76,11 @@ test('sales sheet applies valid controls live and discards invalid dates when di
   const [trigger] = findAll(render(), node => node.type === 'SheetTrigger')
   assert.equal(trigger.props.children.props.children.at(-1), ' (5)')
   date(1, '2026-12-18')
-  assert.equal(controls('p')[0].role, 'alert')
+  assert.match(controls('DateRangeFields')[0].error, /end date/)
   assert.equal(controls('Button').find(button => button.children === 'Done').disabled, true)
   assert.equal(store.getState().filters.date_to, '2026-12-25')
   findAll(render(), node => node.type === 'Sheet')[0].props.onOpenChange(false)
-  assert.equal(controls('Input')[1].value, '2026-12-25')
+  assert.equal(controls('DateRangeFields')[0].dates.date_to, '2026-12-25')
   reset()
   assert.deepEqual(Object.values(store.getState().filters).filter(Boolean), ['Gold'])
 })
