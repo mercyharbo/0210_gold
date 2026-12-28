@@ -18,6 +18,8 @@ export function canOpenAdminPage(access: AdminAccess | undefined, path: string) 
     case 'products':
       if (id === 'new') return has('products.create')
       return mode === 'edit' ? has('products.edit') : has('products.view')
+    case 'inventory':
+      return !id && has('inventory.view')
     case 'product-guides':
       return has('products.view')
     case 'categories':

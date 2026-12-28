@@ -19,6 +19,7 @@ from app.modules.catalog.docs.catalog_examples import add_catalog_examples
 from app.modules.checkout.docs.commerce_examples import add_commerce_examples
 from app.modules.customers.docs.account_examples import add_account_examples
 from app.modules.identity.docs.authentication_docs import add_authentication_docs
+from app.modules.inventory.docs.stock import add_inventory_example
 
 logger = get_logger(__name__)
 
@@ -65,6 +66,7 @@ def create_app() -> FastAPI:
 
     def documented_openapi():
         schema = add_authentication_docs(add_account_examples(add_commerce_examples(add_catalog_examples(original_openapi()))))
+        add_inventory_example(schema, settings.api_v1_prefix)
         return document_limits(schema, settings.api_v1_prefix)
 
     app.openapi = documented_openapi

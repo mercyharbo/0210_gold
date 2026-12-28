@@ -2,6 +2,7 @@
 
 import { BrandLogo } from '@/components/brand-logo'
 import {
+  Boxes,
   FolderTree,
   Images,
   LayoutDashboard,
@@ -43,6 +44,11 @@ const navItems = [
     title: 'Products',
     href: '/admin/products',
     icon: Package,
+  },
+  {
+    title: 'Inventory',
+    href: '/admin/inventory',
+    icon: Boxes,
   },
   {
     title: 'Categories',

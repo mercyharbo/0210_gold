@@ -1,6 +1,9 @@
 'use client'
 
 import { useApiRead } from './use-api-read'
+import { inventoryKey } from '@/lib/admin/inventory'
+import { inventorySchema } from '@/lib/validations/admin-inventory'
+import type { InventoryFilters, InventoryPage } from '@/types/admin-inventory'
 import { adminSettingsSchema } from '@/lib/validations/admin-settings'
 import type { AdminSettings } from '@/types/admin-settings'
 import { accountProfileSchema } from '@/lib/validations/account-profile'
@@ -28,6 +31,14 @@ import { adminAccessSchema, adminUserPageSchema } from '@/lib/validations/admin-
 import type { AdminAccess, AdminUserPage } from '@/types/admin-user-roles'
 
 export const adminSettingsKey = '/api/admin/settings'
+
+export function useAdminInventory(filters: InventoryFilters, page: number) {
+  return useApiRead<InventoryPage>(inventoryKey(filters, page), {
+    schema: inventorySchema,
+    refreshWhenHidden: false,
+    shouldRetryOnError: false,
+  })
+}
 
 export function useAdminSettings() {
   return useApiRead<AdminSettings>(adminSettingsKey, {
