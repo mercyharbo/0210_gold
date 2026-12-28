@@ -1,9 +1,12 @@
 'use client'
 
+import type { ZodType } from 'zod'
 import { useApiRead } from './use-api-read'
+import { saleHistoryKey } from '@/lib/admin/sale-history'
+import { saleHistorySchema, type HistoryPage } from '@/lib/validations/admin-sales'
 import { inventoryKey, saleProductsKey } from '@/lib/admin/inventory'
 import { saleProductsSchema, type SaleProducts } from '@/lib/validations/sale-products'
-import type { SaleSearch } from '@/types/admin-sales'
+import type { SaleFilters, SaleSearch } from '@/types/admin-sales'
 import { inventorySchema } from '@/lib/validations/admin-inventory'
 import type { InventoryFilters, InventoryPage } from '@/types/admin-inventory'
 import { adminSettingsSchema } from '@/lib/validations/admin-settings'
@@ -33,6 +36,15 @@ import type { AdminAccess, AdminUserPage } from '@/types/admin-user-roles'
 
 export const adminSettingsKey = '/api/admin/settings'
 
+function readOptions<T>(schema: ZodType<T>) {
+  return { schema, shouldRetryOnError: false }
+}
+
+export function useAdminSaleHistory(filters: SaleFilters | null, page: number) {
+  const key = filters ? saleHistoryKey(filters, page) : null
+  return useApiRead<HistoryPage>(key, { ...readOptions(saleHistorySchema), refreshWhenHidden: false })
+}
+
 export function useAdminInventory(filters: InventoryFilters, page: number) {
   return useApiRead<InventoryPage>(inventoryKey(filters, page), {
     schema: inventorySchema,
@@ -42,26 +54,17 @@ export function useAdminInventory(filters: InventoryFilters, page: number) {
 }
 
 export function useAdminSaleProducts(params: SaleSearch | null) {
-  return useApiRead<SaleProducts>(params ? saleProductsKey(params) : null, {
-    schema: saleProductsSchema,
-    shouldRetryOnError: false,
-  })
+  return useApiRead<SaleProducts>(params ? saleProductsKey(params) : null, readOptions(saleProductsSchema))
 }
 
 export function useAdminSettings() {
-  return useApiRead<AdminSettings>(adminSettingsKey, {
-    schema: adminSettingsSchema,
-    shouldRetryOnError: false,
-  })
+  return useApiRead<AdminSettings>(adminSettingsKey, readOptions(adminSettingsSchema))
 }
 
 export const adminCheckKey = '/api/admin/auth-check'
 
 export function useAdminPricingHistory(filters: HistoryFilters, page: number, enabled: boolean) {
-  return useApiRead<RateHistoryPage>(enabled ? pricingHistoryKey(filters, page) : null, {
-    schema: historySchema,
-    shouldRetryOnError: false,
-  })
+  return useApiRead<RateHistoryPage>(enabled ? pricingHistoryKey(filters, page) : null, readOptions(historySchema))
 }
 
 export function useAdminGoldMarket(enabled: boolean, onSuccess: () => void) {
@@ -83,10 +86,7 @@ export function useAdminGoldRates(enabled = true) {
 }
 
 export function useAdminOrder(id: string | null) {
-  return useApiRead<AdminOrder>(id ? adminOrderKey(id) : null, {
-    schema: adminOrderSchema,
-    shouldRetryOnError: false,
-  })
+  return useApiRead<AdminOrder>(id ? adminOrderKey(id) : null, readOptions(adminOrderSchema))
 }
 
 export function useAdminOrders(query: string | null, { keepPreviousData = true } = {}) {
@@ -106,10 +106,7 @@ export function useAdminOverview(period: OverviewPeriod) {
 }
 
 export function useAdminCheck(enabled: boolean) {
-  return useApiRead<IdentityProfile>(enabled ? adminCheckKey : null, {
-    schema: accountProfileSchema,
-    shouldRetryOnError: false,
-  })
+  return useApiRead<IdentityProfile>(enabled ? adminCheckKey : null, readOptions(accountProfileSchema))
 }
 
 export function useAdminCategories() {
@@ -159,31 +156,19 @@ export function useAdminProduct(id: string | null) {
 }
 
 export function useAdminCustomerMetrics() {
-  return useApiRead<CustomerMetrics>('/api/admin/customer-metrics', {
-    schema: customerMetricsSchema,
-    shouldRetryOnError: false,
-  })
+  return useApiRead<CustomerMetrics>('/api/admin/customer-metrics', readOptions(customerMetricsSchema))
 }
 
 export function useAdminCustomers(query: string) {
-  return useApiRead<AdminCustomerPage>(`/api/admin/customers?${query}`, {
-    schema: adminCustomerPageSchema,
-    shouldRetryOnError: false,
-  })
+  return useApiRead<AdminCustomerPage>(`/api/admin/customers?${query}`, readOptions(adminCustomerPageSchema))
 }
 
 export function useAdminCustomer(id: string | null) {
-  return useApiRead<AdminCustomer>(id ? adminCustomerKey(id) : null, {
-    schema: adminCustomerSchema,
-    shouldRetryOnError: false,
-  })
+  return useApiRead<AdminCustomer>(id ? adminCustomerKey(id) : null, readOptions(adminCustomerSchema))
 }
 
 export function useAdminReviews(query: string) {
-  return useApiRead<AdminReviewPage>(adminReviewsKey(query), {
-    schema: adminReviewPageSchema,
-    shouldRetryOnError: false,
-  })
+  return useApiRead<AdminReviewPage>(adminReviewsKey(query), readOptions(adminReviewPageSchema))
 }
 
 export function useAdminAccess() {

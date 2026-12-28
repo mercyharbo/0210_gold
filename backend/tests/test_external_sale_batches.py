@@ -11,6 +11,8 @@ from app.modules.catalog.services.catalog import remove
 from app.modules.inventory.models.ledger import ExternalSale, Movement
 from app.modules.inventory.schemas.ledger import CloseBody, Collection, SaleBatch
 from app.modules.inventory.services import inventory, ledger, reads
+from app.modules.inventory.schemas.sale_history import SaleFilters
+from app.modules.inventory.services.sale_history import sale_history
 from app.modules.orders.models.commerce import new_id
 from app.modules.orders.services.admin_order_filters import LAGOS
 from gold_harness import CATEGORY, FIRST, NOW, PRODUCT, SECOND, fixture, unpaid_order
@@ -176,7 +178,7 @@ async def test_pre_migration_deposit_reads_collects_and_restocks_as_one_line(sto
         snapshot=dict(name="Original ring", sku=None, availability_mode="owned_stock", unit_price="100.00"),
     ))
     db.commit()
-    history = await reads.history(session, ExternalSale, 1, 20, reference="OLD-REF")
+    history = await sale_history(session, SaleFilters(reference="OLD-REF"))
     legacy, = history["items"]
     line, = legacy.lines
     assert line.quantity == 2 and line.snapshot.name == "Original ring" and legacy.customer is None

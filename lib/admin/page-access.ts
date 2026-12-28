@@ -20,7 +20,7 @@ export function canOpenAdminPage(access: AdminAccess | undefined, path: string) 
       return mode === 'edit' ? has('products.edit') : has('products.view')
     case 'inventory':
       if (path === '/admin/inventory/record-sale') return has('inventory.record_sales')
-      return path === '/admin/inventory' && has('inventory.view')
+      return (path === '/admin/inventory' || path === '/admin/inventory/sales') && has('inventory.view')
     case 'product-guides':
       return has('products.view')
     case 'categories':

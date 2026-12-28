@@ -31,6 +31,12 @@ Optional `customer` data can contain a name, phone number or email. This creates
 3. GET `/sales?status=deposit` or filter by reference. POST `/sales/{identifier}/collections` with a fresh receipt and amount for each later payment. Only release the goods once the balance reaches zero. Completed means fully collected, with no delivery tracking implied.
 4. POST `/sales/{identifier}/close` to cancel an open deposit or return a completed sale in full. Confirm restock only after checking that every owned piece is saleable and still matches the current option. If sourcing or options have changed, close without restocking and reconcile separately. Keep independent evidence of any repayment. Closing a sale neither issues nor verifies refunds.
 
+## Review external sales
+
+Open **External sales** with `inventory.view`. The page reads `GET /v1/admin/inventory/sales?q=BR-0002&outstanding_only=true&page=1&page_size=20`. Combine optional channel, status, exact reference, inclusive Lagos creation dates (`date_from`, `date_to`) and literal partial search across the sale reference and saved product names, product SKUs and variant SKUs. Enter business identifiers only. Customer contacts require the additional `inventory.record_sales` permission.
+
+One matching line includes its entire sale once. Summary figures cover deposits and completed sales across all filtered pages. Collections include payments made after the selected creation dates. Cancelled and returned sales retain their historical receipts on each row and contribute nothing to the summary. These figures do not establish a refund or replace collection-by-receipt-date reports. Deploy the updated API before the page. F16 requires no migration beyond F15.
+
 ## Reconcile
 
 - GET `/movements` with product_id or sale_id for recorded activity. Aggregate catalogue count changes and verified website consumption appear here too. Catalogue changes with unchanged total pieces do not describe redistribution between options. Products linked to external sales must be archived.

@@ -1,39 +1,10 @@
 import { Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Filter, type FilterProps } from '@/components/admin/inventory-filter'
 import { inventoryStates } from '@/lib/admin/inventory'
 import { useStoreAdminInventory } from '@/stores/hooks/use-admin-inventory'
 import type { InventoryItem, InventoryPage } from '@/types/admin-inventory'
-
-type FilterProps<T extends string> = {
-  label: string
-  all: string
-  value: T | ''
-  choices: { key: T; label: string }[]
-  onChange: (value: T | '') => void
-}
-
-function Filter<T extends string>({ label, all, value, choices, onChange }: FilterProps<T>) {
-  const selected = choices.find((choice) => choice.key === value)
-
-  return (
-    <Select
-      value={value || '*'}
-      onValueChange={(key) => onChange(choices.find((choice) => choice.key === key)?.key ?? '')}
-    >
-      <SelectTrigger size='md' aria-label={label} className='w-full min-w-0'>
-        <SelectValue>{selected?.label ?? (value || all)}</SelectValue>
-      </SelectTrigger>
-      <SelectContent position='popper'>
-        <SelectItem value='*'>{all}</SelectItem>
-        {choices.map((choice) => (
-          <SelectItem key={choice.key} value={choice.key}>{choice.label}</SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  )
-}
 
 const sources = [
   { key: 'owned_stock', label: 'Owned stock' },

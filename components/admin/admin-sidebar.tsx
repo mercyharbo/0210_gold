@@ -1,22 +1,7 @@
 'use client'
 
 import { BrandLogo } from '@/components/brand-logo'
-import {
-  Boxes,
-  FolderTree,
-  Images,
-  LayoutDashboard,
-  Library,
-  MessageSquare,
-  Package,
-  Coins,
-  ReceiptText,
-  Settings,
-  ShieldCheck,
-  ShoppingCart,
-  Store,
-  Users,
-} from 'lucide-react'
+import { Store } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -35,73 +20,7 @@ import {
 import { useAdminAccess } from '@/hooks/use-admin-endpoint'
 import { canOpenAdminPage } from '@/lib/admin/page-access'
 
-const navItems = [
-  {
-    title: 'Dashboard',
-    href: '/admin',
-    icon: LayoutDashboard,
-  },
-  {
-    title: 'Products',
-    href: '/admin/products',
-    icon: Package,
-  },
-  {
-    title: 'Inventory',
-    href: '/admin/inventory',
-    icon: Boxes,
-  },
-  {
-    title: 'Record sale',
-    href: '/admin/inventory/record-sale',
-    icon: ReceiptText,
-  },
-  {
-    title: 'Categories',
-    href: '/admin/categories',
-    icon: FolderTree,
-  },
-  {
-    title: 'Product guides',
-    href: '/admin/product-guides',
-    icon: Library,
-  },
-  {
-    title: 'Banners',
-    href: '/admin/hero-banners',
-    icon: Images,
-  },
-  {
-    title: 'Orders',
-    href: '/admin/orders',
-    icon: ShoppingCart,
-  },
-  {
-    title: 'Customers',
-    href: '/admin/customers',
-    icon: Users,
-  },
-  {
-    title: 'Reviews',
-    href: '/admin/reviews',
-    icon: MessageSquare,
-  },
-  {
-    title: 'User roles',
-    href: '/admin/user-roles',
-    icon: ShieldCheck,
-  },
-  {
-    title: 'Gold pricing',
-    href: '/admin/gold-pricing',
-    icon: Coins,
-  },
-  {
-    title: 'Settings',
-    href: '/admin/settings',
-    icon: Settings,
-  },
-]
+import { navItems } from './admin-navigation'
 
 export function AdminSidebar() {
   const pathname = usePathname()

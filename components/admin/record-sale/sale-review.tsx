@@ -5,7 +5,7 @@ import {
 import { amounts } from '@/lib/admin/sale-draft'
 import { formatServerMoney } from '@/lib/commerce/money'
 import type { SaleBatch, SaleForm } from '@/types/admin-sales'
-import { channels } from './sale-fields'
+import { channels } from '@/lib/admin/sale-history'
 import { SaleSummary } from './sale-summary'
 
 export type Review = {
