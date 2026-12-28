@@ -19,14 +19,28 @@ BATCH = dict(
         dict(item=dict(product_id=SECOND, quantity=2), availability_mode="supplier", unit_price="20000.00"),
     ],
 )
-COLLECT = dict(receipt="RC-002", amount="75000.00")
-CLOSE = dict(action="cancelled", restock=True, reason="Piece released after cancellation.")
+COLLECT = dict(receipt="RC-002", amount="75000.00", expected_collected="75000.00")
+CLOSE = dict(action="cancelled", restock=True, reason="Piece released after cancellation.", expected_collected="75000.00")
+REVISION = ("Send expected_collected from the reviewed sale. A concurrent payment causes 409 SALE_CHANGED. "
+            "A confirmed retry with the original key and payload returns the current sale without repeating the action. ")
 ADJUST = dict(product_id=PRODUCT, kind="receipt", change=3, reason="Incoming stock checked.")
 SALE = dict(id=ID, reference="IG-021", channel="instagram", product_id=PRODUCT, quantity=1,
             snapshot=dict(name="Stud earrings", sku="0210-ER-0001", availability_mode="owned_stock",
                           unit_price="150000.00"), status="deposit", total="150000.00", collected="75000.00",
             balance_due="75000.00", created_at="2026-12-20T12:00:00Z")
 SALE["lines"] = [dict(product_id=PRODUCT, snapshot=SALE["snapshot"], quantity=1, line_total=SALE["total"])]
+DETAIL = dict(sale=dict(SALE, status="cancelled", balance_due="0.00"),
+              payments=dict(page=1, page_size=20, total=1, items=[dict(
+    id=SECOND, kind="sale", receipt=CREATE["receipt"], amount=SALE["collected"],
+    actor_id="staff_example", actor_name="Example staff", created_at=SALE["created_at"],
+)]), closure=dict(action="cancelled", reason=CLOSE["reason"], restored_quantity=1,
+                  actor_id="staff_example", actor_name="Example staff", created_at="2026-12-21T12:00:00Z"))
+DETAIL_READ = ACCESS + (
+    "Requires inventory.view. Customer contact also requires inventory.record_sales. Read-only. "
+    "GET /v1/admin/inventory/sales/{identifier}?page=1&page_size=20 returns every product and one page of "
+    "payments, newest first, one entry per receipt. Closure shows the reason, actor and owned pieces restored. "
+    "Payments are historical receipts even after cancellation or return. No refund is issued or verified."
+)
 BATCH_RESULT = dict(
     SALE, reference=BATCH["reference"], total="190000.00", balance_due="115000.00", customer=BATCH["customer"],
     lines=[*SALE["lines"], dict(product_id=SECOND, quantity=2, line_total="40000.00", snapshot=dict(
@@ -62,6 +76,8 @@ def responses(message, data, *, write=False, sale=False, field="query.page"):
         (422, "VALIDATION_ERROR", "The request contains invalid fields."),
         (503, "DATABASE_UNAVAILABLE", "This service is temporarily unavailable. Please try again."),
     ]
+    if sale and not write:
+        errors.append((404, "SALE_NOT_FOUND", "External sale was not found."))
     if write:
         errors.append((409, "IDEMPOTENCY_CONFLICT", "This inventory key was already used for a different request."))
         errors.append((404, "SALE_NOT_FOUND", "External sale was not found.") if sale else

@@ -82,7 +82,18 @@ class SaleBatch(Collection):
         return self
 
 
-class CloseBody(StrictBody):
+class SaleRevision(StrictBody):
+    expected_collected: Money | None = Field(
+        None, description="NGN already received when reviewed. A changed value rejects the write with 409. "
+        "Omit only for legacy clients.",
+    )
+
+
+class BalancePayment(Collection, SaleRevision):
+    """An additional payment against one open external sale."""
+
+
+class CloseBody(SaleRevision):
     action: Literal["cancelled", "returned"]
     restock: bool = Field(strict=True, description="True only for saleable owned pieces physically recovered.")
     reason: Reason

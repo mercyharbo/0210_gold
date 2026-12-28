@@ -37,6 +37,14 @@ Open **External sales** with `inventory.view`. The page reads `GET /v1/admin/inv
 
 One matching line includes its entire sale once. Summary figures cover deposits and completed sales across all filtered pages. Collections include payments made after the selected creation dates. Cancelled and returned sales retain their historical receipts on each row and contribute nothing to the summary. These figures do not establish a refund or replace collection-by-receipt-date reports. Deploy the updated API before the page. F16 requires no migration beyond F15.
 
+## Manage a single sale
+
+Use **View details** or `GET /v1/admin/inventory/sales/{identifier}?page=1&page_size=20` with the sale UUID. Requires `inventory.view`. Every page includes all product snapshots, current totals and any closure record. Payment history is paginated by receipt, newest first. Staff names reflect current profiles. Missing names fall back to recorded identifiers. Customer contacts and the admin write controls additionally require `inventory.record_sales`.
+
+For a payment or closure, send the current `sale.collected` as `expected_collected` in the existing JSON body and use a new Idempotency-Key per confirmed action. A changed total returns 409 SALE_CHANGED. Refresh the detail and review any additional payments. For an uncertain response retry the identical request and key. The field remains optional for legacy clients.
+
+Only record money already received. Closing applies to the entire sale. Restore stock only after physically recovering every eligible owned piece in saleable condition. Otherwise close without restocking and reconcile separately. Closing preserves receipts and never sends money. Deploy the updated API before the admin page. No new migration beyond 0026 is needed.
+
 ## Reconcile
 
 - GET `/movements` with product_id or sale_id for recorded activity. Aggregate catalogue count changes and verified website consumption appear here too. Catalogue changes with unchanged total pieces do not describe redistribution between options. Products linked to external sales must be archived.

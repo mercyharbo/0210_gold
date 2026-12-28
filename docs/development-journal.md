@@ -1,5 +1,13 @@
 # Development journal
 
+## 2026-12-28 - F17 external sale details
+
+- Added a private admin sale page with item snapshots, paginated payment history, staff attribution and closure details. Contact details and actions require permission to record sales.
+- Staff can record additional payments or cancel an open deposit, and record a full return for a completed sale. Only recovered owned stock can be restored. Closing a sale does not send a refund or change online payments.
+- Added an optional expected collection total checked under the sale lock to reject outdated actions. Retries reuse the original request key. Updated OpenAPI and regenerated website types. No new migration is required.
+- Local checks passed for 42 backend checks, 106 frontend tests, TypeScript, ESLint and the production build. A local SQLite sale passed frontend validation through deposit, partial payment, payoff and full return with two pieces restored.
+- Browser review, production database behaviour and live transactions were not tested. Owner changes now go directly to main after verification. Junior developer work continues through pull requests.
+
 ## 2026-12-28 - Shared admin filter sheet
 
 - Moved Inventory and External sales filters into a shared sheet. Search stays visible and survives filter reset. The trigger counts applied filters. Valid changes update results immediately. Closing discards an invalid date range and retains the last valid dates.

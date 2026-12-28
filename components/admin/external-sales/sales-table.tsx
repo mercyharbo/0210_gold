@@ -1,53 +1,15 @@
+import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { SaleBreakdown } from '@/components/admin/record-sale/sale-summary'
 import { channels, statuses } from '@/lib/admin/sale-history'
 import { formatServerMoney } from '@/lib/commerce/money'
 import { wat } from '@/lib/pricing/gold-pricing'
 import type { HistorySale } from '@/lib/validations/admin-sales'
-import { useSaleSelection } from '@/stores/hooks/use-sale-history'
 
 const amounts = [
   ['total', 'Total'],
   ['collected', 'Collected'],
   ['balance_due', 'Balance due'],
 ] as const
-
-function SaleDetails({ sale }: { sale: HistorySale }) {
-  const { selectedId, selectSale } = useSaleSelection()
-  const reversed = sale.status === 'cancelled' || sale.status === 'returned'
-
-  return (
-    <Sheet open={selectedId === sale.id} onOpenChange={open => selectSale(open ? sale.id : null)}>
-      <SheetTrigger asChild>
-        <Button
-          variant='outline'
-          className='h-10 w-full @5xl:w-auto'
-          aria-label={`View details for ${sale.reference}`}
-        >
-          View details
-        </Button>
-      </SheetTrigger>
-      <SheetContent className='gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-lg'>
-        <SheetHeader className='border-b p-5'>
-          <SheetTitle className='wrap-anywhere'>{sale.reference}</SheetTitle>
-          <SheetDescription>
-            {channels[sale.channel]} · {wat(sale.created_at)} · {statuses[sale.status]}
-          </SheetDescription>
-        </SheetHeader>
-        <div className='flex min-h-0 flex-col gap-5 overflow-y-auto p-5 text-sm'>
-          {sale.customer?.name && <p className='wrap-anywhere'>Customer · {sale.customer.name}</p>}
-          <SaleBreakdown sale={sale} />
-          {reversed && (
-            <p className='text-muted-foreground'>
-              This sale is excluded from totals. The amount collected shows previous payments and does not confirm a refund.
-            </p>
-          )}
-        </div>
-      </SheetContent>
-    </Sheet>
-  )
-}
 
 function SaleRow({ sale }: { sale: HistorySale }) {
   const units = sale.lines.reduce((total, line) => total + line.quantity, 0)
@@ -87,7 +49,15 @@ function SaleRow({ sale }: { sale: HistorySale }) {
         </td>
       ))}
       <td className='@5xl:p-3 @5xl:text-right'>
-        <SaleDetails sale={sale} />
+        <Button asChild variant='outline' className='h-10 w-full @5xl:w-auto'>
+          <Link
+            href={`/admin/inventory/sales/${sale.id}`}
+            aria-label={`View details for ${sale.reference}`}
+            prefetch={false}
+          >
+            View details
+          </Link>
+        </Button>
       </td>
     </tr>
   )

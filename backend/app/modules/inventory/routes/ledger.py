@@ -2,7 +2,7 @@ from datetime import date
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Depends, Header, Query, Response
+from fastapi import APIRouter, Body, Depends, Header, Path, Query, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db_session
@@ -12,8 +12,10 @@ from app.modules.identity.services.identity import admin_permissions, require_pe
 from app.modules.inventory.docs import ledger as docs
 from app.modules.inventory.models.ledger import Movement
 from app.modules.inventory.schemas.ledger import (
-    Adjustment, ChannelData, CloseBody, Collection, MovementData, SaleBatch, SaleBody, SaleData,
+    Adjustment, BalancePayment, ChannelData, CloseBody, MovementData, SaleBatch, SaleBody, SaleData,
 )
+from app.modules.inventory.schemas.sale_detail import SaleDetail
+from app.modules.inventory.services.sale_detail import sale_detail
 from app.modules.inventory.schemas.sale_history import SaleFilters, SaleHistory
 from app.modules.inventory.services.sale_history import sale_history
 from app.modules.inventory.services.ledger import write
@@ -64,20 +66,33 @@ async def record(session: Session, admin: Seller, key: Key, response: Response,
     return ApiSuccess(status=200, message="External sale recorded.", data=data)
 
 
+@router.get("/sales/{identifier}", operation_id="getExternalSale", response_model=ApiSuccess[SaleDetail],
+            summary="Review an external sale and its receipts", description=docs.DETAIL_READ,
+            responses=docs.responses("External sale loaded.", docs.DETAIL, sale=True))
+async def detail(identifier: Annotated[UUID, Path(description="External sale UUID from the sales list.")],
+                 session: Session, admin: Viewer, response: Response,
+                 permissions: Annotated[frozenset[str], Depends(admin_permissions)],
+                 page: Annotated[int, Query(ge=1, le=10000000, description="One-based payment page.")] = 1,
+                 page_size: Annotated[int, Query(ge=1, le=100, description="Receipts per page.")] = 20):
+    response.headers["Cache-Control"] = "private, no-store"
+    data = await sale_detail(session, str(identifier), page, page_size, "inventory.record_sales" in permissions)
+    return ApiSuccess(status=200, message="External sale loaded.", data=data)
+
+
 @router.post("/sales/{identifier}/collections", operation_id="collectExternalBalance", response_model=ApiSuccess[SaleData],
-             description=SALES + "Sale UUID. Unique receipt. Open deposits only. Overpayment conflicts. "
+             description=SALES + docs.REVISION + "Sale UUID. Unique receipt. Open deposits only. Overpayment conflicts. "
              "One balance across all lines. Exact payoff completes sale. No further stock deduction.",
              responses=docs.responses("Balance payment recorded.", dict(docs.SALE, collected="150000.00",
                  balance_due="0.00", status="completed"), write=True, sale=True, field="amount"))
 async def collect(identifier: UUID, session: Session, admin: Seller, key: Key, response: Response,
-                  body: Annotated[Collection, Body(examples=[docs.COLLECT])]):
+                  body: Annotated[BalancePayment, Body(examples=[docs.COLLECT])]):
     response.headers["Cache-Control"] = "private, no-store"
     data = await write(session, body, key, admin.id, str(identifier))
     return ApiSuccess(status=200, message="Balance payment recorded.", data=data)
 
 
 @router.post("/sales/{identifier}/close", operation_id="closeExternalSale", response_model=ApiSuccess[SaleData],
-             description=SALES + "Sale UUID. Cancel a deposit or return a completed sale in full once. "
+             description=SALES + docs.REVISION + "Sale UUID. Cancel a deposit or return a completed sale in full once. "
              "Explicit restock restores all eligible owned lines atomically. Supplier lines are skipped in mixed "
              "sales and supplier-only restocking conflicts. Prior collections remain in gross totals.",
              responses=docs.responses("External sale closed.", dict(docs.SALE, status="cancelled", balance_due="0.00"),

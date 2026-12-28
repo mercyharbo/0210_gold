@@ -185,5 +185,6 @@ Use the `nextjs-api-state` skill for frontend request and state architecture.
 # Git commits and pushes
 
 - After completing and verifying requested changes, commit and push the task files using the user's configured Git identity. Leave unrelated changes out.
+- For the project owner's work, push verified changes directly to `main` without opening a pull request. Junior developer contributions go through pull requests.
 - Do not add the assistant as an author, committer, co-author or contributor. Omit AI attribution trailers.
 - Respect explicit instructions to hold changes locally and the scheduled review restrictions above.

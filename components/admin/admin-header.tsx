@@ -21,7 +21,8 @@ export function AdminHeader() {
         <nav aria-label='Breadcrumb' className='hidden min-w-0 flex-wrap items-center gap-2 text-sm sm:flex'>
           {segments.map((segment, index) => {
             const href = `/${segments.slice(0, index + 1).join('/')}`
-            const title = segment === 'admin' ? 'Dashboard' : segment.replaceAll('-', ' ')
+            const title = segments[index - 1] === 'sales' ? 'Sale details'
+              : segment === 'admin' ? 'Dashboard' : segment.replaceAll('-', ' ')
             const current = index === segments.length - 1
             const link = !current && (href !== '/admin/inventory' || canViewInventory)
 

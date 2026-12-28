@@ -20,18 +20,16 @@ const page = {
   summary: { total: '30.00', collected: '20.01', balance_due: '9.99', open_deposits: 1 },
 }
 
-test('sales filters produce scoped reads and clear selection, pagination and search on account changes', () => {
+test('sales filters produce scoped reads and clear pagination and search on account changes', () => {
   const load = sourceLoader({ './use-api-read': { useApiRead: (key, options) => ({ key, options }) } })
   const { useAdminSaleHistory: read } = load('hooks/use-admin-endpoint.ts')
   const { useSaleHistoryUi: store } = load('stores/sale-history-ui.ts')
   const { isUserScopedKey, resetSessionUi } = load('lib/auth/client-session.ts')
-  const { setPage, selectSale, setFilters } = store.getState()
+  const { setPage, setFilters } = store.getState()
   assert.equal(read(null, 1).key, null)
   setPage(2)
-  selectSale(id)
   setFilters({ q: ' Ring & 1 ', status: 'returned', channel: 'whatsapp', date_from: '2026-12-20' })
   assert.equal(store.getState().page, 1)
-  assert.equal(store.getState().selectedId, null)
   setFilters({ outstanding_only: true })
   assert.equal(store.getState().filters.status, '')
   const { key, options } = read(store.getState().filters, 3)
@@ -45,10 +43,8 @@ test('sales filters produce scoped reads and clear selection, pagination and sea
   setFilters({ status: 'completed' })
   assert.equal(store.getState().filters.outstanding_only, false)
   setPage(3)
-  selectSale(id)
   resetSessionUi()
   assert.equal(store.getState().page, 1)
-  assert.equal(store.getState().selectedId, null)
   assert.equal(read(store.getState().filters, 1).key, '/api/admin/inventory/sales?page=1&page_size=20')
 })
 
@@ -61,9 +57,8 @@ function historyUi() {
     '@/stores/hooks/use-sale-history': {
       useSaleFilters: () => store.getState(),
       useSalePage: () => store.getState(),
-      useSaleSelection: () => store.getState(),
     },
-    'next/link': { default: 'a' },
+    'next/link': { default: props => createElement('a', { ...props, prefetch: undefined }) },
     '@/hooks/use-admin-endpoint': {
       useAdminSaleHistory: filters => { calls.push(filters); return read },
       useAdminAccess: () => ({ data: { data: access } }),
@@ -80,6 +75,7 @@ test('history shows multi-product totals and only exposes permitted customer and
   for (const value of ['EXT-ABC', 'Chain', '+ 1 more', '3 pieces', 'WhatsApp', '₦9.99', '21 Dec 2026', 'Deposit received',
     'View details', 'Filters', 'Search by sale reference', 'Amount collected']) assert.ok(html.includes(value), value)
   assert.doesNotMatch(html, /All channels|All statuses|Outstanding balances only|type="date"|Reset filters/)
+  assert.ok(html.includes(`/admin/inventory/sales/${id}`))
   assert.doesNotMatch(html, /Example buyer|Record sale|2341234567890/)
   access.permissions.push('inventory.record_sales')
   assert.match(render(), /Example buyer/)

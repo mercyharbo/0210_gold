@@ -7,7 +7,7 @@ export function kobo(value: string) {
   return BigInt(whole + fraction.padEnd(2, '0'))
 }
 
-function naira(value: bigint) {
+export function naira(value: bigint) {
   const digits = value.toString().padStart(3, '0')
   return digits.slice(0, -2) + '.' + digits.slice(-2)
 }

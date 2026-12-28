@@ -88,7 +88,7 @@ async def test_staff_permissions_and_validation(monkeypatch):
 
 def test_inventory_examples_and_security():
     paths = create_app().openapi()["paths"]
-    assert len(ledger.router.routes) == 7
+    assert len(ledger.router.routes) == 8
     for route in ledger.router.routes:
         method = next(iter(route.methods)).lower()
         operation = paths["/v1" + route.path][method]

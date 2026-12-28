@@ -15,10 +15,3 @@ export function useSalePage() {
     setPage: state.setPage,
   })))
 }
-
-export function useSaleSelection() {
-  return useSaleHistoryUi(useShallow(state => ({
-    selectedId: state.selectedId,
-    selectSale: state.selectSale,
-  })))
-}

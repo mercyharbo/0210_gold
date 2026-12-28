@@ -4,7 +4,7 @@ from sqlalchemy.exc import IntegrityError
 from app.core.errors import AppError
 from app.modules.inventory.services.external_sales import create, sale_data, update
 from app.modules.inventory.models.ledger import ExternalSale, Movement
-from app.modules.inventory.schemas.ledger import Adjustment, CloseBody, MovementData, SaleBatch, SaleBody
+from app.modules.inventory.schemas.ledger import Adjustment, BalancePayment, CloseBody, MovementData, SaleBatch, SaleBody
 from app.modules.inventory.services.inventory import lock_products
 from app.modules.inventory.services.movements import change_stock, log, option_for
 from app.modules.orders.services.commerce_common import advisory, digest, reject
@@ -28,7 +28,12 @@ async def adjust(session, body, fields):
 
 
 async def write(session, body, key, actor, identifier=None):
-    fingerprint = digest([actor, type(body).__name__, identifier, body.model_dump(mode="json")])
+    # Preserve pre-F17 fingerprints for retries from older clients.
+    kind = "Collection" if isinstance(body, BalancePayment) else type(body).__name__
+    payload = body.model_dump(mode="json")
+    if payload.get("expected_collected") is None:
+        payload.pop("expected_collected", None)
+    fingerprint = digest([actor, kind, identifier, payload])
     await advisory(session, f"inventory:{key}")
     existing = await session.scalar(select(Movement).where(Movement.request_key == key))
     adjustment = isinstance(body, Adjustment)

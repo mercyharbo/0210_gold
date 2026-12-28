@@ -3,6 +3,8 @@
 import type { ZodType } from 'zod'
 import { useApiRead } from './use-api-read'
 import { saleHistoryKey } from '@/lib/admin/sale-history'
+import { saleDetailSchema, type SaleDetail } from '@/lib/validations/sale-detail'
+import { saleDetailKey } from '@/lib/admin/sale-detail'
 import { saleHistorySchema, type HistoryPage } from '@/lib/validations/admin-sales'
 import { inventoryKey, saleProductsKey } from '@/lib/admin/inventory'
 import { saleProductsSchema, type SaleProducts } from '@/lib/validations/sale-products'
@@ -38,6 +40,14 @@ export const adminSettingsKey = '/api/admin/settings'
 
 function readOptions<T>(schema: ZodType<T>) {
   return { schema, shouldRetryOnError: false }
+}
+
+export function useAdminSaleDetail(id: string | null, page: number) {
+  return useApiRead<SaleDetail>(id ? saleDetailKey(id, page) : null, {
+    schema: saleDetailSchema,
+    refreshWhenHidden: false,
+    shouldRetryOnError: false,
+  })
 }
 
 export function useAdminSaleHistory(filters: SaleFilters | null, page: number) {

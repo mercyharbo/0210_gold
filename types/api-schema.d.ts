@@ -32,6 +32,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/inventory/sales/{identifier}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Review an external sale and its receipts
+         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. Requires inventory.view. Customer contact also requires inventory.record_sales. Read-only. GET /v1/admin/inventory/sales/{identifier}?page=1&page_size=20 returns every product and one page of payments, newest first, one entry per receipt. Closure shows the reason, actor and owned pieces restored. Payments are historical receipts even after cancellation or return. No refund is issued or verified.
+         *
+         *     Required permission: inventory.view (super_admin always passes).
+         */
+        get: operations["getExternalSale"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/inventory/sales/{identifier}/collections": {
         parameters: {
             query?: never;
@@ -43,7 +65,7 @@ export interface paths {
         put?: never;
         /**
          * Collect
-         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. JSON and a unique Idempotency-Key per operation. Cookie writes require trusted Origin and X-CSRF-Token. Same staff, key and payload return current sale or original adjustment. Changed retries conflict. No online payment confirmation, refund or transfer. Requires inventory.record_sales. Sale UUID. Unique receipt. Open deposits only. Overpayment conflicts. One balance across all lines. Exact payoff completes sale. No further stock deduction.
+         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. JSON and a unique Idempotency-Key per operation. Cookie writes require trusted Origin and X-CSRF-Token. Same staff, key and payload return current sale or original adjustment. Changed retries conflict. No online payment confirmation, refund or transfer. Requires inventory.record_sales. Send expected_collected from the reviewed sale. A concurrent payment causes 409 SALE_CHANGED. A confirmed retry with the original key and payload returns the current sale without repeating the action. Sale UUID. Unique receipt. Open deposits only. Overpayment conflicts. One balance across all lines. Exact payoff completes sale. No further stock deduction.
          *
          *     Required permission: inventory.record_sales (super_admin always passes).
          */
@@ -65,7 +87,7 @@ export interface paths {
         put?: never;
         /**
          * Close
-         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. JSON and a unique Idempotency-Key per operation. Cookie writes require trusted Origin and X-CSRF-Token. Same staff, key and payload return current sale or original adjustment. Changed retries conflict. No online payment confirmation, refund or transfer. Requires inventory.record_sales. Sale UUID. Cancel a deposit or return a completed sale in full once. Explicit restock restores all eligible owned lines atomically. Supplier lines are skipped in mixed sales and supplier-only restocking conflicts. Prior collections remain in gross totals.
+         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. JSON and a unique Idempotency-Key per operation. Cookie writes require trusted Origin and X-CSRF-Token. Same staff, key and payload return current sale or original adjustment. Changed retries conflict. No online payment confirmation, refund or transfer. Requires inventory.record_sales. Send expected_collected from the reviewed sale. A concurrent payment causes 409 SALE_CHANGED. A confirmed retry with the original key and payload returns the current sale without repeating the action. Sale UUID. Cancel a deposit or return a completed sale in full once. Explicit restock restores all eligible owned lines atomically. Supplier lines are skipped in mixed sales and supplier-only restocking conflicts. Prior collections remain in gross totals.
          *
          *     Required permission: inventory.record_sales (super_admin always passes).
          */
@@ -4051,6 +4073,20 @@ export interface components {
             /** Message */
             message?: string | null;
         };
+        /** ApiSuccess[SaleDetail] */
+        ApiSuccess_SaleDetail_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["SaleDetail"];
+            /** Message */
+            message?: string | null;
+        };
         /** ApiSuccess[SaleHistory] */
         ApiSuccess_SaleHistory_: {
             /**
@@ -4377,6 +4413,27 @@ export interface components {
              */
             created_at: string;
         };
+        /**
+         * BalancePayment
+         * @description An additional payment against one open external sale.
+         */
+        BalancePayment: {
+            /**
+             * Expected Collected
+             * @description NGN already received when reviewed. A changed value rejects the write with 409. Omit only for legacy clients.
+             */
+            expected_collected?: (number | string) | null;
+            /**
+             * Receipt
+             * @description Unique business identifier. Case insensitive.
+             */
+            receipt: string;
+            /**
+             * Amount
+             * @description Amount actually collected outside the website in NGN.
+             */
+            amount: number | string;
+        };
         /** BannerBody */
         BannerBody: {
             /** Title */
@@ -4689,6 +4746,11 @@ export interface components {
         /** CloseBody */
         CloseBody: {
             /**
+             * Expected Collected
+             * @description NGN already received when reviewed. A changed value rejects the write with 409. Omit only for legacy clients.
+             */
+            expected_collected?: (number | string) | null;
+            /**
              * Action
              * @enum {string}
              */
@@ -4700,19 +4762,6 @@ export interface components {
             restock: boolean;
             /** Reason */
             reason: string;
-        };
-        /** Collection */
-        Collection: {
-            /**
-             * Receipt
-             * @description Unique business identifier. Case insensitive.
-             */
-            receipt: string;
-            /**
-             * Amount
-             * @description Amount actually collected outside the website in NGN.
-             */
-            amount: number | string;
         };
         /** CostEstimateBody */
         CostEstimateBody: {
@@ -6311,6 +6360,17 @@ export interface components {
             /** Page Size */
             page_size: number;
         };
+        /** Page[SalePayment] */
+        Page_SalePayment_: {
+            /** Items */
+            items: components["schemas"]["SalePayment"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
         /** Page[WishlistData] */
         Page_WishlistData_: {
             /** Items */
@@ -7405,6 +7465,40 @@ export interface components {
              */
             unit_price: number | string;
         };
+        /** SaleClosure */
+        SaleClosure: {
+            /**
+             * Created At
+             * Format: date-time
+             * @description When staff recorded the event, in UTC.
+             */
+            created_at: string;
+            /**
+             * Actor Id
+             * @description Staff identifier, if recorded.
+             */
+            actor_id: string | null;
+            /**
+             * Actor Name
+             * @description Current staff display name if the profile is available.
+             */
+            actor_name: string | null;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "cancelled" | "returned";
+            /**
+             * Reason
+             * @description Staff explanation for closing the whole sale.
+             */
+            reason: string;
+            /**
+             * Restored Quantity
+             * @description Total owned pieces restored across all lines.
+             */
+            restored_quantity: number;
+        };
         /**
          * SaleCustomer
          * @description Optional external sale contact, independent of website accounts.
@@ -7482,6 +7576,15 @@ export interface components {
              */
             balance_due: string;
         };
+        /** SaleDetail */
+        SaleDetail: {
+            /** @description Current totals, all sold selections and authorised customer details. */
+            sale: components["schemas"]["SaleData"];
+            /** @description Newest receipts first. Product-only movements are excluded. */
+            payments: components["schemas"]["Page_SalePayment_"];
+            /** @description Recorded closure if available. Does not establish a refund. */
+            closure: components["schemas"]["SaleClosure"] | null;
+        };
         /** SaleHistory */
         SaleHistory: {
             /** Items */
@@ -7529,6 +7632,47 @@ export interface components {
              * @description Agreed NGN per piece multiplied by this line's quantity.
              */
             line_total: string;
+        };
+        /** SalePayment */
+        SalePayment: {
+            /**
+             * Created At
+             * Format: date-time
+             * @description When staff recorded the event, in UTC.
+             */
+            created_at: string;
+            /**
+             * Actor Id
+             * @description Staff identifier, if recorded.
+             */
+            actor_id: string | null;
+            /**
+             * Actor Name
+             * @description Current staff display name if the profile is available.
+             */
+            actor_name: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description Receipt movement UUID.
+             */
+            id: string;
+            /**
+             * Kind
+             * @description Initial receipt or later collection.
+             * @enum {string}
+             */
+            kind: "sale" | "balance";
+            /**
+             * Receipt
+             * @description External receipt reference, never a payment credential.
+             */
+            receipt: string;
+            /**
+             * Amount
+             * @description Amount received on this receipt in NGN.
+             */
+            amount: string;
         };
         /** SaleProduct */
         SaleProduct: {
@@ -8865,6 +9009,257 @@ export interface operations {
             };
         };
     };
+    getExternalSale: {
+        parameters: {
+            query?: {
+                /** @description One-based payment page. */
+                page?: number;
+                /** @description Receipts per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                /** @description External sale UUID from the sales list. */
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "External sale loaded.",
+                     *       "data": {
+                     *         "sale": {
+                     *           "id": "00000000-0000-4000-8000-000000000002",
+                     *           "reference": "IG-021",
+                     *           "channel": "instagram",
+                     *           "product_id": "00000000-0000-4000-8000-000000000001",
+                     *           "quantity": 1,
+                     *           "snapshot": {
+                     *             "name": "Stud earrings",
+                     *             "sku": "0210-ER-0001",
+                     *             "availability_mode": "owned_stock",
+                     *             "unit_price": "150000.00"
+                     *           },
+                     *           "status": "cancelled",
+                     *           "total": "150000.00",
+                     *           "collected": "75000.00",
+                     *           "balance_due": "0.00",
+                     *           "created_at": "2026-12-20T12:00:00Z",
+                     *           "lines": [
+                     *             {
+                     *               "product_id": "00000000-0000-4000-8000-000000000001",
+                     *               "snapshot": {
+                     *                 "name": "Stud earrings",
+                     *                 "sku": "0210-ER-0001",
+                     *                 "availability_mode": "owned_stock",
+                     *                 "unit_price": "150000.00"
+                     *               },
+                     *               "quantity": 1,
+                     *               "line_total": "150000.00"
+                     *             }
+                     *           ]
+                     *         },
+                     *         "payments": {
+                     *           "page": 1,
+                     *           "page_size": 20,
+                     *           "total": 1,
+                     *           "items": [
+                     *             {
+                     *               "id": "00000000-0000-4000-8000-000000000003",
+                     *               "kind": "sale",
+                     *               "receipt": "RC-001",
+                     *               "amount": "75000.00",
+                     *               "actor_id": "staff_example",
+                     *               "actor_name": "Example staff",
+                     *               "created_at": "2026-12-20T12:00:00Z"
+                     *             }
+                     *           ]
+                     *         },
+                     *         "closure": {
+                     *           "action": "cancelled",
+                     *           "reason": "Piece released after cancellation.",
+                     *           "restored_quantity": 1,
+                     *           "actor_id": "staff_example",
+                     *           "actor_name": "Example staff",
+                     *           "created_at": "2026-12-21T12:00:00Z"
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_SaleDetail_"];
+                };
+            };
+            /** @description Sign in to continue. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Sign in to continue."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "You do not have permission to do this."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description External sale was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 404,
+                     *       "error": {
+                     *         "code": "SALE_NOT_FOUND",
+                     *         "message": "External sale was not found."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Initialize your profile to continue. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "PROFILE_NOT_INITIALIZED",
+                     *         "message": "Initialize your profile to continue."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "The request contains invalid fields.",
+                     *         "fieldErrors": {
+                     *           "query.page": [
+                     *             "Input should be greater than or equal to 1"
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request could not be completed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description This service is temporarily unavailable. Please try again. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DATABASE_UNAVAILABLE",
+                     *         "message": "This service is temporarily unavailable. Please try again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
     collectExternalBalance: {
         parameters: {
             query?: never;
@@ -8880,7 +9275,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Collection"];
+                "application/json": components["schemas"]["BalancePayment"];
             };
         };
         responses: {

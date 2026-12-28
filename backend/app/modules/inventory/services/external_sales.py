@@ -127,6 +127,9 @@ async def update(session, identifier, body, fields):
                                 .with_for_update().execution_options(populate_existing=True))
     if not sale:
         reject("SALE_NOT_FOUND", "External sale was not found.", 404)
+    expected = getattr(body, "expected_collected", None)
+    if expected is not None and expected != sale.collected:
+        reject("SALE_CHANGED", "A payment was recorded since you reviewed this sale. Refresh and check the balance.")
     if isinstance(body, CloseBody):
         await close_sale(session, sale, body, fields)
     else:

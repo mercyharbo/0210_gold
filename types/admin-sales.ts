@@ -4,6 +4,8 @@ import type { CartLine } from './commerce'
 type Schemas = components['schemas']
 export type SaleBatch = Schemas['SaleBatch']
 export type RecordedSale = Schemas['SaleData']
+export type BalancePayment = Schemas['BalancePayment']
+export type CloseSale = Schemas['CloseBody']
 type SalesQuery = NonNullable<operations['listExternalSales']['parameters']['query']>
 export type SaleFilters = {
   q: string
