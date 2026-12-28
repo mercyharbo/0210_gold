@@ -17,7 +17,7 @@ import { SalesToolbar } from './sales-toolbar'
 import { SalesLoading, SalesTotals } from './sales-totals'
 
 function SalesResults({ data, busy, showNames }: { data: HistoryPage; busy: boolean; showNames: boolean }) {
-  const { filters, reset } = useSaleFilters()
+  const { filters } = useSaleFilters()
   const { setPage } = useSalePage()
   const filtered = Object.values(filters).some(Boolean)
 
@@ -30,7 +30,6 @@ function SalesResults({ data, busy, showNames }: { data: HistoryPage; busy: bool
           {pastEnd ? 'This page is empty.' : filtered ? 'No sales match your filters.' : 'No external sales recorded yet.'}
         </p>
         {pastEnd && <Button variant='outline' onClick={() => setPage(1)}>Go to first page</Button>}
-        {!pastEnd && filtered && <Button variant='outline' onClick={reset}>Clear filters</Button>}
       </div>
     )
   }

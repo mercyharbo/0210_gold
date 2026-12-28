@@ -18,7 +18,7 @@ import { InventoryTable } from './inventory-table'
 import { InventoryToolbar } from './inventory-toolbar'
 
 function InventoryResults({ data, busy }: { data: InventoryPage; busy: boolean }) {
-  const { filters, setPage, reset } = useStoreAdminInventory()
+  const { filters, setPage } = useStoreAdminInventory()
   const filtered = Object.values(filters).some((value) => value.trim())
 
   if (!data.items.length) {
@@ -30,7 +30,6 @@ function InventoryResults({ data, busy }: { data: InventoryPage; busy: boolean }
           {pastEnd ? 'This page is now empty.' : filtered ? 'No products match these filters.' : 'No products yet.'}
         </p>
         {pastEnd && <Button variant='outline' onClick={() => setPage(1)}>Go to first page</Button>}
-        {!pastEnd && filtered && <Button variant='outline' onClick={reset}>Clear filters</Button>}
       </div>
     )
   }

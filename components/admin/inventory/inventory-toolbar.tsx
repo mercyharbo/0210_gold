@@ -1,6 +1,4 @@
-import { Search } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { AdminFilterSheet } from '@/components/admin/admin-filter-sheet'
 import { Filter, type FilterProps } from '@/components/admin/inventory-filter'
 import { inventoryStates } from '@/lib/admin/inventory'
 import { useStoreAdminInventory } from '@/stores/hooks/use-admin-inventory'
@@ -14,7 +12,7 @@ const sources = [
 const statuses = Object.keys(inventoryStates) as InventoryItem['availability'][]
 
 export function InventoryToolbar({ categories }: { categories: InventoryPage['categories'] }) {
-  const { filters, setFilters, reset } = useStoreAdminInventory()
+  const { filters, setFilters } = useStoreAdminInventory()
   const choices = statuses
     .filter((key) => !filters.availability_mode || inventoryStates[key].source === filters.availability_mode)
     .map((key) => {
@@ -22,52 +20,39 @@ export function InventoryToolbar({ categories }: { categories: InventoryPage['ca
       return { key, label: source === 'supplier' ? `Supplier · ${label}` : label }
     })
 
+  const activeCount = [filters.category, filters.availability_mode, filters.availability].filter(Boolean).length
+
   return (
-    <div className='flex flex-col gap-3 @5xl:flex-row'>
-      <div className='relative min-w-0 flex-1'>
-        <Search aria-hidden='true' className='absolute top-3 left-3 size-4 text-muted-foreground' />
-        <Input
-          type='search'
-          aria-label='Search inventory by product name, SKU or variant SKU'
-          placeholder='Search by name or SKU'
-          className='h-10 pl-10'
-          maxLength={100}
-          value={filters.q}
-          onChange={(event) => setFilters({ q: event.target.value })}
-        />
-      </div>
-      <div className='grid min-w-0 gap-3 @2xl:grid-cols-3 @5xl:w-3/5'>
-        <Filter
-          label='Filter by category'
-          all='All categories'
-          value={filters.category}
-          choices={categories.map(({ name, slug }) => ({ key: slug, label: name }))}
-          onChange={(category) => setFilters({ category })}
-        />
-        <Filter
-          label='Filter by source'
-          all='All sources'
-          value={filters.availability_mode}
-          choices={sources}
-          onChange={(availability_mode) => setFilters({ availability_mode })}
-        />
-        <Filter
-          label='Filter by availability'
-          all='All statuses'
-          value={filters.availability}
-          choices={choices}
-          onChange={(availability) => setFilters({ availability })}
-        />
-      </div>
-      <Button
-        type='button'
-        variant='outline'
-        className='h-10'
-        disabled={!Object.values(filters).some(Boolean)}
-        onClick={reset}
-      >
-        Clear filters
-      </Button>
-    </div>
+    <AdminFilterSheet
+      title='Filter inventory'
+      search={filters.q}
+      searchLabel='Search inventory by product name, SKU or variant SKU'
+      placeholder='Search by name or SKU'
+      onSearch={q => setFilters({ q })}
+      activeCount={activeCount}
+      onReset={() => setFilters({ category: '', availability_mode: '', availability: '' })}
+    >
+      <Filter
+        label='Category'
+        all='All categories'
+        value={filters.category}
+        choices={categories.map(({ name, slug }) => ({ key: slug, label: name }))}
+        onChange={(category) => setFilters({ category })}
+      />
+      <Filter
+        label='Source'
+        all='All sources'
+        value={filters.availability_mode}
+        choices={sources}
+        onChange={(availability_mode) => setFilters({ availability_mode })}
+      />
+      <Filter
+        label='Availability'
+        all='All statuses'
+        value={filters.availability}
+        choices={choices}
+        onChange={(availability) => setFilters({ availability })}
+      />
+    </AdminFilterSheet>
   )
 }

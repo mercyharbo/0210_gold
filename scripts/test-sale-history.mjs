@@ -78,7 +78,8 @@ test('history shows multi-product totals and only exposes permitted customer and
   const { render, access, load } = historyUi()
   const html = render()
   for (const value of ['EXT-ABC', 'Chain', '+ 1 more', '3 pieces', 'WhatsApp', '₦9.99', '21 Dec 2026', 'Deposit received',
-    'View details', 'All channels', 'Outstanding balances only', 'Amount collected']) assert.ok(html.includes(value), value)
+    'View details', 'Filters', 'Search by sale reference', 'Amount collected']) assert.ok(html.includes(value), value)
+  assert.doesNotMatch(html, /All channels|All statuses|Outstanding balances only|type="date"|Reset filters/)
   assert.doesNotMatch(html, /Example buyer|Record sale|2341234567890/)
   access.permissions.push('inventory.record_sales')
   assert.match(render(), /Example buyer/)
@@ -107,10 +108,10 @@ test('permission loss hides cached sales and transient failures label them as st
   assert.equal(calls.at(-1), null)
 })
 
-test('invalid dates pause reads and empty results offer a reset', () => {
+test('invalid dates pause reads and empty pages allow returning to the first page', () => {
   const { render, read, store, calls } = historyUi()
   store.getState().setFilters({ date_from: '2026-12-22', date_to: '2026-12-20' })
-  assert.match(render(), /Choose an end date/)
+  assert.match(render(), /Filters \(2\)/)
   assert.equal(calls.at(-1), null)
   assert.doesNotMatch(render(), /EXT-ABC/)
   store.getState().setFilters({ date_to: '2026-12-22' })
