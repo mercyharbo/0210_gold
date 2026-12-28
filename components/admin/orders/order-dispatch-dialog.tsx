@@ -9,12 +9,12 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field
 import { Input } from '@/components/ui/input'
 import { useApiRequest } from '@/hooks/use-api-request'
 import { ApiError } from '@/lib/api/client'
-import { adminOrderKey, nextOrderStep, relatedAdminOrderRead } from '@/lib/commerce/admin-order-detail'
+import { adminOrderKey, nextOrderStep } from '@/lib/commerce/admin-order-detail'
 import { adminDispatchSchema, type AdminDispatchValues } from '@/lib/validations/admin-dispatch'
 import { useStoreAdminOrderDetail } from '@/stores/hooks/use-admin-order-detail'
 import { useToast } from '@/stores/hooks/use-toast'
 import type { AdminOrder } from '@/types/admin-orders'
-import { adminOrderSchema } from '@/lib/validations/admin-orders'
+import { refreshAdminOrder } from '@/lib/commerce/refresh-admin-order'
 
 export function OrderDispatchDialog({ order }: { order: AdminOrder }) {
   const { dialog, closeDialog } = useStoreAdminOrderDetail()
@@ -51,11 +51,7 @@ export function OrderDispatchDialog({ order }: { order: AdminOrder }) {
     closeDialog()
     toast(result.message || 'Delivery details saved.', 'success')
     try {
-      await mutate(adminOrderKey(order.id), { ...result, data: adminOrderSchema.parse(result.data) }, false)
-      await mutate(relatedAdminOrderRead)
-      for (const key of cache.keys()) {
-        if (relatedAdminOrderRead(key) && cache.get(key)?.error) throw new Error('Refresh failed')
-      }
+      await refreshAdminOrder({ mutate, cache }, order.id, result)
     } catch {
       toast('Delivery details were saved, but refreshing failed. Refresh the order views.', 'warning')
       void mutate(adminOrderKey(order.id)).catch(() => undefined)

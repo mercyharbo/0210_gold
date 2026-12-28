@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-28 - F21 admin order details
+
+- Checked the existing acceptance, payment reconciliation and fulfilment APIs before integrating. No API, schema migration or provider changes. Staff can decide an entire paid pending order with a private note, review saved prices and see procurement and refund status. Dispatch waits for packaging on supplier orders. F22 procurement actions and F23 repayment management remain separate.
+- Reviewed permission checks, shared CSRF handling, server messages, conflict refresh, private print exclusions, labelled fields and focus on validation errors. The existing private admin layout and storefront analytics exclusions still apply.
+- Automated checks passed for 101 frontend tests including scripts/test-order-decision.mjs, changed-file ESLint and the Next.js production build. Backend order, procurement, refund and payment checks passed 22 tests. Eleven commerce checks skipped because isolated PostgreSQL testing was disabled.
+- No browser, live staff workflow, real Bachs payment, refund, notification delivery or PostgreSQL concurrency verification. Mobile and keyboard review remain with the owner.
+
 ## 2026-12-28 - F20 admin orders listing
 
 - Verified all five filters on the existing orders API. Added a backend regression test that executes the count and page queries against isolated SQLite data. No API or migration changes were needed.

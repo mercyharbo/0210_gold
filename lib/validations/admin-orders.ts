@@ -6,13 +6,42 @@ import type { AdminOrderPage } from '@/types/admin-orders'
 const nullableText = z.string().nullable()
 const money = z.string().regex(/^\d+(\.\d{1,2})?$/)
 
+export const decisionNoteSchema = z.object({
+  note: z.string().trim().min(1, 'Enter a private note.').max(1000, 'Use up to 1,000 characters.'),
+})
+
+const savedBreakdown = z.object({
+  currency: z.literal('NGN'),
+  karat: z.string(),
+  weight_grams: z.string(),
+  selling_rate_per_gram: money,
+  rate_revision: nullableText.optional(),
+  rate_observed_at: nullableText.optional(),
+  gold_amount: money,
+  making_charge: money,
+  retail_fixed: money,
+  retail_per_gram_amount: money,
+  retail_percentage_amount: money,
+  rounding_adjustment: z.string().regex(/^-?\d+(\.\d{1,2})?$/),
+  total: z.number(),
+})
+
 export const adminOrderSchema = accountOrderSchema.extend({
   created_at: z.iso.datetime({ offset: true }),
   expires_at: z.iso.datetime({ offset: true }),
   procurement_status: z.enum(Object.keys(procurementLabels) as (keyof typeof procurementLabels)[]).nullish(),
+  acceptance: z.object({
+    id: z.string(),
+    actor_id: z.string(),
+    created_at: z.iso.datetime({ offset: true }),
+    decision: z.enum(['accepted', 'declined']),
+    note: z.string(),
+  }).nullish(),
   customer_id: nullableText,
   customer_email: z.string(),
   items: z.array(accountOrderSchema.shape.items.element.extend({
+    sku: nullableText.optional(),
+    price_breakdown: savedBreakdown.nullish(),
     image_url: z.url().nullable().optional().default(null),
     image_alt: nullableText.optional().default(null),
   })),

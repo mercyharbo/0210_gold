@@ -9,6 +9,7 @@ import { ApiFeedback } from '@/components/ui/api-feedback'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { useAdminOrder } from '@/hooks/use-admin-endpoint'
 import { accountOrderStatus, fulfilmentLabels } from '@/lib/commerce/account-orders'
+import { workflowSummary } from '@/lib/commerce/order-workflow'
 import { adminOrderDate } from '@/lib/commerce/admin-order-detail'
 import { useToast } from '@/stores/hooks/use-toast'
 import { OrderDetailLoading } from './order-detail-loading'
@@ -24,7 +25,7 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
   const { data, error, isLoading, mutate } = useAdminOrder(valid ? orderId : null)
   const { toast } = useToast()
   const unavailable = error && [401, 403, 404].includes(error.status)
-  const order = unavailable ? undefined : data?.data
+  const order = valid && !unavailable && data?.data?.id === orderId ? data.data : undefined
   const status = order ? accountOrderStatus(order) : null
 
   function refresh() {
@@ -59,7 +60,7 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
                 <h1 className='text-2xl font-semibold wrap-anywhere'>Order {order.id}</h1>
                 <div className='flex flex-wrap gap-2'>
                   <StatusBadge status={order.status} label={status.label} tone={status.tone} />
-                  {order.status === 'paid' && <StatusBadge status={order.fulfilment_status} label={fulfilmentLabels[order.fulfilment_status]} tone='neutral' />}
+                  {workflowSummary(order).canFulfil && <StatusBadge status={order.fulfilment_status} label={fulfilmentLabels[order.fulfilment_status]} tone='neutral' />}
                 </div>
               </div>
               <div className='flex flex-wrap gap-2'>
@@ -72,7 +73,7 @@ export function AdminOrderDetail({ orderId }: { orderId: string }) {
           <div className='grid min-w-0 items-start gap-8 lg:grid-cols-3'>
             <div className='flex min-w-0 flex-col gap-6 lg:col-span-2'>
               <OrderDetailProgress order={order} />
-              <OrderDetailActions key={order.id} order={order} />
+              {!error && <OrderDetailActions key={order.id} order={order} />}
               <div className='flex min-w-0 flex-col'>
                 <OrderDetailItems order={order} />
                 <OrderDetailPayment order={order} />

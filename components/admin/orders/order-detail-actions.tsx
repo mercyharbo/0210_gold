@@ -6,20 +6,24 @@ import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/admin/confirm-dialog'
 import { useApiRequest } from '@/hooks/use-api-request'
 import { ApiError } from '@/lib/api/client'
-import { adminOrderKey, checkablePayment, nextOrderStep, relatedAdminOrderRead } from '@/lib/commerce/admin-order-detail'
+import { adminOrderKey, canDecide, checkablePayment, nextOrderStep, orderPermissions, paymentRelatedRead } from '@/lib/commerce/admin-order-detail'
 import { useStoreAdminOrderDetail } from '@/stores/hooks/use-admin-order-detail'
 import { useToast } from '@/stores/hooks/use-toast'
 import type { AdminOrder } from '@/types/admin-orders'
 import { OrderDispatchDialog } from './order-dispatch-dialog'
-import { adminOrderSchema } from '@/lib/validations/admin-orders'
+import { refreshAdminOrder } from '@/lib/commerce/refresh-admin-order'
+import { useAdminAccess } from '@/hooks/use-admin-endpoint'
+import { OrderDecision } from './order-decision'
 
 export function OrderDetailActions({ order }: { order: AdminOrder }) {
+  const access = useAdminAccess()
+  const permissions = orderPermissions(access.error ? undefined : access.data?.data)
   const { execute, loading } = useApiRequest<AdminOrder>()
   const { mutate, cache } = useSWRConfig()
   const { dialog, openDialog, closeDialog } = useStoreAdminOrderDetail()
   const { toast } = useToast()
-  const next = nextOrderStep(order)
-  const payment = checkablePayment(order)
+  const next = permissions.delivery ? nextOrderStep(order) : null
+  const payment = permissions.payment ? checkablePayment(order) : null
   const confirmationOpen = next && dialog?.orderId === order.id && dialog.action === next.status && next.status !== 'shipped'
 
   useEffect(() => () => closeDialog(), [order.id, closeDialog])
@@ -41,22 +45,21 @@ export function OrderDetailActions({ order }: { order: AdminOrder }) {
     closeDialog()
     toast(result.message || 'Order updated.', 'success')
     try {
-      await mutate(adminOrderKey(order.id), { ...result, data: adminOrderSchema.parse(result.data) }, false)
-      await mutate(relatedAdminOrderRead)
-      for (const key of cache.keys()) {
-        if (relatedAdminOrderRead(key) && cache.get(key)?.error) throw new Error('Refresh failed')
-      }
+      await refreshAdminOrder({ mutate, cache }, order.id, result, action === 'payment' ? paymentRelatedRead : undefined)
     } catch {
       toast('The action succeeded, but refreshing the order views failed. Refresh to see the latest information.', 'warning')
       void mutate(adminOrderKey(order.id)).catch(() => undefined)
     }
   }
 
+  if (canDecide(order) && permissions.delivery) return <OrderDecision order={order} />
+  if (!next && !payment) return null
+
   return (
-    <div className='flex flex-wrap items-center justify-between gap-3'>
-      {next ? (
+    <div className='flex flex-wrap items-center justify-between gap-3 print:hidden'>
+      {next && (
         <Button disabled={loading} className='h-10 rounded-md' onClick={() => openDialog(order.id, next.status)}>{next.label}</Button>
-      ) : <p className='text-sm'>{order.status === 'paid' ? 'Delivery is complete.' : 'Delivery actions require confirmed payment.'}</p>}
+      )}
       {payment && <Button variant='outline' disabled={loading} className='h-10 rounded-md' onClick={() => { void submit('payment') }}>{loading ? 'Checking payment…' : 'Check payment'}</Button>}
       <ConfirmDialog
         isOpen={Boolean(confirmationOpen)}
@@ -68,7 +71,7 @@ export function OrderDetailActions({ order }: { order: AdminOrder }) {
         isPending={loading}
         onConfirm={() => { void submit('fulfilment') }}
       />
-      <OrderDispatchDialog key={order.id} order={order} />
+      {next?.status === 'shipped' && <OrderDispatchDialog key={order.id} order={order} />}
     </div>
   )
 }

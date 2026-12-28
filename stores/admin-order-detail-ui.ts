@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-type OrderDialog = { orderId: string; action: 'processing' | 'shipped' | 'delivered' }
+type OrderDialog = { orderId: string; action: 'accepted' | 'declined' | 'processing' | 'shipped' | 'delivered' }
 
 export const useAdminOrderDetailUi = create<{
   dialog: OrderDialog | null
