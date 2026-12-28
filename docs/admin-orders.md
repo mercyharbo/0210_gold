@@ -1,5 +1,17 @@
 # Admin orders
 
+## F22 supplier procurement
+
+Open **Orders**, select an order with supplier progress, then choose **Supplier procurement**. The private page at `/admin/orders/[id]/procurement` requires both `orders.view` and `orders.manage_procurement` or super admin access. The existing procurement API requires the procurement grant. The order page also reads the order to check eligibility. Owned stock has no supplier steps.
+
+1. Record the supplier order reference after acceptance.
+2. Record the payment reference, exact amount and three-letter currency of the payment already made to the supplier. This records evidence only. It cannot initiate a transfer or change customer payment status.
+3. Record the inbound shipment reference and then the receipt reference in Nigeria.
+4. Compare each received piece with its saved selection. Add one observation per actual piece, including extras. Leave missing pieces out. For gold, enter the measured grams and purity (for example, 18k). Review counts and record inspection notes. Any discrepancy puts dispatch on hold. Resolve it and repeat the full inspection. Gold without a saved comparison weight remains on hold.
+5. After inspection passes, record the package reference. Packaging can notify the customer. Return to the order for dispatch once preparation has started. Carrier and outbound tracking stay in the delivery workflow.
+
+The existing GET and POST at `/api/admin/procurement/{orderId}` use private staff history and the original positions of supplier lines. Every write requires review and uses shared CSRF protection and a fresh Idempotency-Key. After an uncertain response, retry the exact entry with the same key in the current form. After leaving the page, check history before attempting another entry. Conflicts refresh the order and supplier records. Successful updates refresh the order list and overview. Staff can still read history after dispatch.
+
 F20 updates the Orders listing on 28 December 2026. Access requires `orders.view`. The existing single-order detail route remains separate.
 
 ## Reference and interface

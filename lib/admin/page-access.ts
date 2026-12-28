@@ -39,6 +39,9 @@ export function canOpenAdminPage(access: AdminAccess | undefined, path: string) 
     case 'customers':
       return has('customers.view')
     case 'orders':
+      if (mode === 'procurement') {
+        return has('orders.view') && has('orders.manage_procurement') && z.uuid().safeParse(id).success
+      }
       return has('orders.view')
     case 'reviews':
       return has('reviews.view')

@@ -1,5 +1,7 @@
 'use client'
 
+import Link from 'next/link'
+import { canOpenAdminPage } from '@/lib/admin/page-access'
 import { useEffect } from 'react'
 import { useSWRConfig } from 'swr'
 import { Button } from '@/components/ui/button'
@@ -24,6 +26,8 @@ export function OrderDetailActions({ order }: { order: AdminOrder }) {
   const { toast } = useToast()
   const next = permissions.delivery ? nextOrderStep(order) : null
   const payment = permissions.payment ? checkablePayment(order) : null
+  const procurementPath = `/admin/orders/${order.id}/procurement`
+  const showProcurement = order.procurement_status && !access.error && canOpenAdminPage(access.data?.data, procurementPath)
   const confirmationOpen = next && dialog?.orderId === order.id && dialog.action === next.status && next.status !== 'shipped'
 
   useEffect(() => () => closeDialog(), [order.id, closeDialog])
@@ -53,10 +57,15 @@ export function OrderDetailActions({ order }: { order: AdminOrder }) {
   }
 
   if (canDecide(order) && permissions.delivery) return <OrderDecision order={order} />
-  if (!next && !payment) return null
+  if (!next && !payment && !showProcurement) return null
 
   return (
     <div className='flex flex-wrap items-center justify-between gap-3 print:hidden'>
+      {showProcurement && (
+        <Button asChild variant='outline' className='h-10 rounded-md'>
+          <Link href={procurementPath}>Supplier procurement</Link>
+        </Button>
+      )}
       {next && (
         <Button disabled={loading} className='h-10 rounded-md' onClick={() => openDialog(order.id, next.status)}>{next.label}</Button>
       )}

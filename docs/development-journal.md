@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-28 - F22 supplier procurement
+
+- Verified the existing private procurement API before adding the per-order page. No migration, provider integration or API change. Staff record order references, external payment evidence, transit, receipt, each piece inspected, reinspection and packaging. The server determines inspection holds and dispatch eligibility.
+- Added order and procurement permission checks, private metadata, print exclusion, labelled controls, inline feedback, review and same-key retries. Validated response shapes and original supplier positions. The page stays outside storefront analytics.
+- Automated checks passed for 22 backend tests (procurement, acceptance and order actions), 114 frontend tests including six F22 checks, changed-file ESLint and a Next.js production build. The route coverage test now checks all 29 admin pages.
+- Browser layout, keyboard and live staff testing remain unverified. No live supplier operations, payment transfers, customer notifications or production database changes were performed during testing.
+
 ## 2026-12-28 - F21 admin order details
 
 - Checked the existing acceptance, payment reconciliation and fulfilment APIs before integrating. No API, schema migration or provider changes. Staff can decide an entire paid pending order with a private note, review saved prices and see procurement and refund status. Dispatch waits for packaging on supplier orders. F22 procurement actions and F23 repayment management remain separate.

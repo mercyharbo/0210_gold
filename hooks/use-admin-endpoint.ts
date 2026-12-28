@@ -1,5 +1,6 @@
 'use client'
 
+import { procurementSchema, type Procurement } from '@/lib/validations/procurement'
 import { movementKey, reportKey, type MovementFilters, type Period } from '@/lib/admin/inventory-history'
 import { movementSchema, reportSchema } from '@/lib/validations/inventory-history'
 import type { ZodType } from 'zod'
@@ -103,19 +104,18 @@ export function useAdminOrder(id: string | null) {
 }
 
 export function useAdminOrders(query: string | null, { keepPreviousData = true } = {}) {
-  return useApiRead<AdminOrderPage>(query === null ? null : `/api/admin/orders?${query}`, {
-    schema: adminOrderPageSchema,
-    keepPreviousData,
-    shouldRetryOnError: false,
-  })
+  const key = query === null ? null : `/api/admin/orders?${query}`
+  return useApiRead<AdminOrderPage>(key, { ...readOptions(adminOrderPageSchema), keepPreviousData })
 }
 
 export function useAdminOverview(period: OverviewPeriod) {
-  return useApiRead<AdminOverview>(`/api/admin/overview?period=${period}`, {
-    schema: adminOverviewSchema,
-    keepPreviousData: true,
-    shouldRetryOnError: false,
-  })
+  const key = `/api/admin/overview?period=${period}`
+  return useApiRead<AdminOverview>(key, { ...readOptions(adminOverviewSchema), keepPreviousData: true })
+}
+
+export function useAdminProcurement(id: string | null) {
+  const key = id ? `/api/admin/procurement/${encodeURIComponent(id)}` : null
+  return useApiRead<Procurement>(key, readOptions(procurementSchema))
 }
 
 export function useAdminCheck(enabled: boolean) {
