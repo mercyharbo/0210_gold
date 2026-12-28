@@ -87,7 +87,7 @@ test('every active admin page has a skeleton loading entrypoint without plain lo
     })
   }
   const routes = pages('app/(admin)/admin')
-  assert.equal(routes.length, 23)
+  assert.equal(routes.length, 24)
   for (const page of routes) {
     const filename = path.join(path.dirname(page), 'loading.tsx')
     assert.equal(fs.existsSync(filename), true, page)
@@ -105,6 +105,7 @@ test('skeletons announce loading and hide decorative shapes with reduced motion 
   const load = sourceLoader(stubs)
   for (const [filename, name] of [
     ['products/products-loading', 'ProductsLoading'], ['products/product-editor-loading', 'ProductEditorLoading'],
+    ['inventory/inventory-loading', 'InventoryLoading'],
     ['categories/categories-loading', 'CategoriesLoading'], ['categories/category-editor-loading', 'CategoryEditorLoading'],
     ['loading/admin-unavailable-loading', 'AdminUnavailableLoading'],
   ]) {

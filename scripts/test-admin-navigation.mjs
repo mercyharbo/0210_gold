@@ -8,6 +8,7 @@ test('sidebar selects only the actual route family, preserving collapsed link na
   const h = adminUi()
   const { AdminSidebar } = h.load('components/admin/admin-sidebar.tsx')
   for (const [path, expected] of [['/admin', 'Dashboard'], ['/admin/products', 'Products'],
+    ['/admin/inventory', 'Inventory'], ['/admin/inventory-other', undefined],
     ['/admin/gold-pricing', 'Gold pricing'],
     ['/admin/user-roles', 'User roles'], ['/admin/settings', 'Settings'],
     ['/admin/products/example/edit', 'Products'], ['/admin/products-other', undefined]]) {
@@ -98,6 +99,31 @@ test('existing button logout still works and cache refresh failure does not undo
   await tree.props.onSubmit()
   assert.deepEqual(h.calls.at(-2), ['replace', '/login'])
   assert.deepEqual(h.calls.at(-1), ['router-refresh'])
+})
+
+test('inventory access is independent of product, adjustment, sales and reporting grants', () => {
+  const h = adminUi()
+  const { canOpenAdminPage } = h.load('lib/admin/page-access.ts')
+  const { AdminSidebar } = h.load('components/admin/admin-sidebar.tsx')
+  const path = '/admin/inventory'
+  const viewer = { role: 'admin', permissions: ['inventory.view'] }
+  const otherGrants = ['products.view', 'inventory.adjust', 'inventory.record_sales', 'inventory.reports']
+
+  for (const [access, allowed] of [
+    [viewer, true],
+    [{ role: 'super_admin', permissions: [] }, true],
+    [{ role: 'admin', permissions: otherGrants }, false],
+    [{ ...viewer, role: 'customer' }, false],
+    [undefined, false],
+  ]) {
+    h.access.data.data = access
+    const links = findAll(AdminSidebar(), (node) => node.type === 'Link' && node.props.href === path)
+    assert.equal(links.length, allowed ? 1 : 0)
+    assert.equal(canOpenAdminPage(access, path), allowed)
+  }
+
+  assert.equal(canOpenAdminPage(viewer, '/admin/products'), false)
+  assert.equal(canOpenAdminPage(viewer, '/admin/inventory/sales'), false)
 })
 
 test('navigation and direct routes follow the current grants across account changes', () => {

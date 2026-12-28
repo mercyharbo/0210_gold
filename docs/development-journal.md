@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-28 - F14 admin inventory
+
+- Added the read-only [inventory overview](../backend/docs/inventory.md#view-current-inventory) and `GET /v1/admin/inventory/stock` for `inventory.view`. A single SQL statement reads filtered totals, page rows, active options and unexpired owned holds. A separate read supplies category choices. Updated the OpenAPI examples and regenerated the website types. No new migration or stock writes.
+- Added the sidebar link and private `/admin/inventory` page. Search supports names, product SKUs and active variant SKUs. Filters and totals include unpublished products. Low stock covers one to five available pieces and zero has a separate count. Supplier availability is independent of owned stock. Product links require product access. Sales, corrections and history remain in F15–F19.
+- 52 focused backend checks passed with isolated fixtures, including a website hold alongside a deposit and its balance payment. 79 frontend checks passed, including permission, navigation, rendering, refresh failures, sign-out reset, SEO and analytics checks. Scoped ESLint and the Next.js production build passed with TypeScript. The built page has private robots metadata and an access check without embedded inventory data.
+- Reviewed responsive markup, labels and keyboard controls in source. No user browser, live PostgreSQL, deployment, production load or real payment testing. Verify the deployed backend before using the new page.
+
 ## 2026-12-27 - Admin guide controls and product view
 
 - Switched the Active field to horizontal orientation so the default full-width child rule no longer stretches the switch. Aligned the guide title, type, tabs and actions to 40px while keeping a multiline editor. Admin select triggers use medium sizing and native admin selects use h-10.

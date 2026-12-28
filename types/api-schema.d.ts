@@ -142,6 +142,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/inventory/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * View owned stock, reservations and supplier availability
+         * @description Read-only snapshot for verified administrators using a session cookie or bearer token. Example: GET /v1/admin/inventory/stock?category=bracelets&page_size=20. Combines all filters before pagination, sorts by case-insensitive name then ID, and includes drafts and archived products. SKU matches return the complete product with its active selections. Physical counts include active web holds but already exclude owned pieces committed to recorded sales, including deposits. Shared gram ranges count once. Supplier availability is merchant-maintained, independent of physical stock and checkout eligibility. No price or customer information is returned.
+         *
+         *     Required permission: inventory.view (super_admin always passes).
+         */
+        get: operations["listInventoryStock"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/procurement/{identifier}": {
         parameters: {
             query?: never;
@@ -3601,6 +3623,20 @@ export interface components {
             /** Message */
             message?: string | null;
         };
+        /** ApiSuccess[InventoryPage] */
+        ApiSuccess_InventoryPage_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["InventoryPage"];
+            /** Message */
+            message?: string | null;
+        };
         /** ApiSuccess[LogoutData] */
         ApiSuccess_LogoutData_: {
             /**
@@ -5381,6 +5417,163 @@ export interface components {
              * @description One observation per received piece. Empty records a missing line.
              */
             pieces: components["schemas"]["Piece-Output"][];
+        };
+        /** InventoryCategory */
+        InventoryCategory: {
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+        };
+        /** InventoryItem */
+        InventoryItem: {
+            /**
+             * Physical
+             * @description Recorded owned pieces, including holds. Null for suppliers.
+             */
+            physical: number | null;
+            /**
+             * Reserved
+             * @description Unexpired owned checkout holds. Null for suppliers.
+             */
+            reserved: number | null;
+            /**
+             * Available
+             * @description Remaining owned pieces after holds. Null for suppliers.
+             */
+            available: number | null;
+            /**
+             * Id
+             * @description Product UUID.
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Sku */
+            sku: string | null;
+            /**
+             * Status
+             * @description Publication status, independent of inventory.
+             * @enum {string}
+             */
+            status: "draft" | "active" | "archived";
+            category: components["schemas"]["InventoryCategory"];
+            /**
+             * Availability Mode
+             * @enum {string}
+             */
+            availability_mode: "owned_stock" | "supplier";
+            /**
+             * Availability
+             * @enum {string}
+             */
+            availability: "in_stock" | "low_stock" | "out_of_stock" | "supplier_available" | "supplier_unavailable";
+            /**
+             * Options
+             * @description Active gold options or variants already included in the product total. Empty for shared product stock.
+             */
+            options: components["schemas"]["InventoryOption"][];
+        };
+        /** InventoryOption */
+        InventoryOption: {
+            /**
+             * Physical
+             * @description Recorded owned pieces, including holds. Null for suppliers.
+             */
+            physical: number | null;
+            /**
+             * Reserved
+             * @description Unexpired owned checkout holds. Null for suppliers.
+             */
+            reserved: number | null;
+            /**
+             * Available
+             * @description Remaining owned pieces after holds. Null for suppliers.
+             */
+            available: number | null;
+            /**
+             * Id
+             * @description Gold option or variant UUID.
+             */
+            id: string;
+            /**
+             * Sku
+             * @description Variant SKU, null for gold options.
+             */
+            sku: string | null;
+            /** Size */
+            size: string | null;
+            /** Color */
+            color: string | null;
+            /** Karat */
+            karat: string | null;
+            /**
+             * Weight Grams
+             * @description Exact or minimum grams. Null for variants.
+             */
+            weight_grams: string | null;
+            /**
+             * Max Weight Grams
+             * @description Inclusive maximum for a shared range, otherwise null.
+             */
+            max_weight_grams: number | null;
+        };
+        /** InventoryPage */
+        InventoryPage: {
+            /** Items */
+            items: components["schemas"]["InventoryItem"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /**
+             * As Of
+             * Format: date-time
+             * @description UTC cutoff for every reservation in the snapshot.
+             */
+            as_of: string;
+            /** @description Filtered totals across all pages, including unpublished products. */
+            summary: components["schemas"]["InventorySummary"];
+            /**
+             * Categories
+             * @description Category filter choices, independent of current filters.
+             */
+            categories: components["schemas"]["InventoryCategory"][];
+        };
+        /** InventorySummary */
+        InventorySummary: {
+            /**
+             * Physical
+             * @description Recorded owned pieces across all matches.
+             */
+            physical: number;
+            /**
+             * Reserved
+             * @description Owned pieces held for payment across all matches.
+             */
+            reserved: number;
+            /**
+             * Available
+             * @description Available owned pieces across all matches.
+             */
+            available: number;
+            /**
+             * Supplier Products
+             * @description Supplier products, available or unavailable.
+             */
+            supplier_products: number;
+            /**
+             * Low Stock Products
+             * @description Owned products with 1–5 available pieces.
+             */
+            low_stock_products: number;
+            /**
+             * Out Of Stock Products
+             * @description Owned products with no available pieces.
+             */
+            out_of_stock_products: number;
         };
         /** LineData */
         LineData: {
@@ -9251,6 +9444,253 @@ export interface operations {
                      *       "error": {
                      *         "code": "DEPENDENCY_UNAVAILABLE",
                      *         "message": "Database or payment provider is unavailable or not configured."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    listInventoryStock: {
+        parameters: {
+            query?: {
+                /** @description Literal case-insensitive substring of the name, product SKU or active variant SKU. Outer spaces ignored. */
+                q?: string;
+                /** @description Exact category slug. */
+                category?: string | null;
+                /** @description Restrict to the current sourcing method. */
+                availability_mode?: ("owned_stock" | "supplier") | null;
+                /** @description Owned pieces after holds: in_stock above 5, low_stock 1–5, out_of_stock 0. Supplier states reflect the merchant's availability switch. */
+                availability?: ("in_stock" | "low_stock" | "out_of_stock" | "supplier_available" | "supplier_unavailable") | null;
+                /** @description One-based page after filtering. */
+                page?: number;
+                /** @description Maximum parent products per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Inventory loaded.",
+                     *       "data": {
+                     *         "page": 1,
+                     *         "page_size": 20,
+                     *         "total": 2,
+                     *         "as_of": "2026-12-27T12:00:00Z",
+                     *         "categories": [
+                     *           {
+                     *             "name": "Bracelets",
+                     *             "slug": "bracelets"
+                     *           }
+                     *         ],
+                     *         "summary": {
+                     *           "physical": 8,
+                     *           "reserved": 2,
+                     *           "available": 6,
+                     *           "supplier_products": 1,
+                     *           "low_stock_products": 0,
+                     *           "out_of_stock_products": 0
+                     *         },
+                     *         "items": [
+                     *           {
+                     *             "id": "00000000-0000-4000-8000-000000000001",
+                     *             "name": "Beaded bracelet",
+                     *             "sku": "0210-BR-0001",
+                     *             "category": {
+                     *               "name": "Bracelets",
+                     *               "slug": "bracelets"
+                     *             },
+                     *             "status": "active",
+                     *             "availability_mode": "owned_stock",
+                     *             "availability": "in_stock",
+                     *             "physical": 8,
+                     *             "reserved": 2,
+                     *             "available": 6,
+                     *             "options": [
+                     *               {
+                     *                 "id": "00000000-0000-4000-8000-000000000002",
+                     *                 "sku": null,
+                     *                 "size": null,
+                     *                 "color": null,
+                     *                 "karat": "18k",
+                     *                 "weight_grams": "1.000",
+                     *                 "max_weight_grams": 10,
+                     *                 "physical": 8,
+                     *                 "reserved": 2,
+                     *                 "available": 6
+                     *               }
+                     *             ]
+                     *           },
+                     *           {
+                     *             "id": "00000000-0000-4000-8000-000000000003",
+                     *             "name": "Chain bracelet",
+                     *             "sku": "0210-BR-0002",
+                     *             "category": {
+                     *               "name": "Bracelets",
+                     *               "slug": "bracelets"
+                     *             },
+                     *             "status": "active",
+                     *             "availability_mode": "supplier",
+                     *             "availability": "supplier_available",
+                     *             "physical": null,
+                     *             "reserved": null,
+                     *             "available": null,
+                     *             "options": []
+                     *           }
+                     *         ]
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_InventoryPage_"];
+                };
+            };
+            /** @description Sign in to continue. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Sign in to continue."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "You do not have permission to do this."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Initialize your profile to continue. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "PROFILE_NOT_INITIALIZED",
+                     *         "message": "Initialize your profile to continue."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "The request contains invalid fields.",
+                     *         "fieldErrors": {
+                     *           "query.page": [
+                     *             "Input should be greater than or equal to 1"
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request could not be completed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description This service is temporarily unavailable. Please try again. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DATABASE_UNAVAILABLE",
+                     *         "message": "This service is temporarily unavailable. Please try again."
                      *       }
                      *     }
                      */

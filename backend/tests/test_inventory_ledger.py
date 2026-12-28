@@ -10,7 +10,9 @@ from app.modules.catalog.schemas.catalog import ProductBody
 from app.modules.catalog.services.catalog import remove, save
 from app.modules.inventory.models.ledger import ExternalSale, Movement
 from app.modules.inventory.schemas.ledger import Adjustment, CloseBody, Collection, SaleBody
+from app.modules.inventory.schemas.stock import InventoryFilters
 from app.modules.inventory.services import inventory, ledger, reads
+from app.modules.inventory.services.stock import inventory_stock
 from app.modules.notifications.services import notifications
 from app.modules.orders.services.admin_order_filters import LAGOS
 from gold_harness import FIRST, NOW, PRODUCT, SECOND, fixture, unpaid_order
@@ -30,6 +32,25 @@ def sale(**overrides):
                   unit_price="200", reference="ig-1", receipt="rc-1", amount="100",
                   channel="instagram", availability_mode="owned_stock")
     return SaleBody(**(fields | overrides))
+
+
+async def test_inventory_excludes_deposits_once_alongside_website_holds(store):
+    db, session, product = store
+    await inventory.reserve(session, unpaid_order(), {(PRODUCT, FIRST): 1}, {PRODUCT: product})
+    db.flush()
+    deposit = await ledger.write(session, sale(), "deposit-1", "staff")
+
+    async def counts():
+        page = await inventory_stock(session, InventoryFilters())
+        row, = page.items
+        option = next(item for item in row.options if item.id == FIRST)
+        assert (option.physical, option.reserved, option.available) == (1, 1, 0)
+        return row.physical, row.reserved, row.available
+
+    assert await counts() == (2, 1, 1)
+    balance = Collection(receipt="rc-2", amount="300")
+    await ledger.write(session, balance, "balance-1", "staff", str(deposit.id))
+    assert await counts() == (2, 1, 1)
 
 
 async def test_deposit_partial_completion_return_and_gross(store):
