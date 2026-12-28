@@ -24,7 +24,8 @@ async def test_batch_sales_require_valid_contact_payment_and_distinct_selections
     saved = SaleData.model_validate(docs.BATCH_RESULT)
     save = AsyncMock(return_value=saved)
     monkeypatch.setattr(ledger, "write", save)
-    monkeypatch.setattr(ledger, "history", AsyncMock(return_value={
+    monkeypatch.setattr(ledger, "sale_history", AsyncMock(return_value={
+        "summary": docs.SALES_PAGE["summary"],
         "items": [saved.model_copy(deep=True)], "page": 1, "page_size": 20, "total": 1,
     }))
     headers = {"Idempotency-Key": "batch-001"}

@@ -3,9 +3,9 @@ import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { amounts } from '@/lib/admin/sale-draft'
+import { channels } from '@/lib/admin/sale-history'
 import type { SaleForm } from '@/types/admin-sales'
 
-export const channels = { offline: 'Offline', instagram: 'Instagram', whatsapp: 'WhatsApp' }
 const payments = { full: 'Full payment', deposit: 'Deposit' }
 
 function Choice({ name, label }: { name: 'channel' | 'payment'; label: string }) {

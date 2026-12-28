@@ -87,7 +87,7 @@ test('every active admin page has a skeleton loading entrypoint without plain lo
     })
   }
   const routes = pages('app/(admin)/admin')
-  assert.equal(routes.length, 25)
+  assert.equal(routes.length, 26)
   for (const page of routes) {
     const filename = path.join(path.dirname(page), 'loading.tsx')
     assert.equal(fs.existsSync(filename), true, page)

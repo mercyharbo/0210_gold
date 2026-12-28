@@ -10,6 +10,7 @@ test('sidebar selects only the actual route family, preserving collapsed link na
   for (const [path, expected] of [['/admin', 'Dashboard'], ['/admin/products', 'Products'],
     ['/admin/inventory', 'Inventory'], ['/admin/inventory-other', undefined],
     ['/admin/inventory/record-sale', 'Record sale'],
+    ['/admin/inventory/sales', 'External sales'],
     ['/admin/gold-pricing', 'Gold pricing'],
     ['/admin/user-roles', 'User roles'], ['/admin/settings', 'Settings'],
     ['/admin/products/example/edit', 'Products'], ['/admin/products-other', undefined]]) {
@@ -124,7 +125,8 @@ test('inventory access is independent of product, adjustment, sales and reportin
   }
 
   assert.equal(canOpenAdminPage(viewer, '/admin/products'), false)
-  assert.equal(canOpenAdminPage(viewer, '/admin/inventory/sales'), false)
+  assert.equal(canOpenAdminPage(viewer, '/admin/inventory/sales'), true)
+  assert.equal(canOpenAdminPage(viewer, '/admin/inventory/sales/unknown'), false)
 })
 
 test('navigation and direct routes follow the current grants across account changes', () => {

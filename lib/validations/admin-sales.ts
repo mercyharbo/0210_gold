@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { DraftLine, RecordedSale } from '@/types/admin-sales'
+import type { DraftLine, RecordedSale, SaleTotals } from '@/types/admin-sales'
 import { kobo } from '@/lib/admin/sale-draft'
 
 const money = z.string().regex(/^\d{1,16}(\.\d{1,2})?$/)
@@ -59,3 +59,25 @@ export const receiptSchema = z.object({
 }) satisfies z.ZodType<Pick<RecordedSale, 'id' | 'reference' | 'channel' | 'status' | 'created_at' | 'total' | 'collected' | 'balance_due' | 'lines'>>
 
 export type SaleReceipt = z.infer<typeof receiptSchema>
+
+const aggregate = z.string().regex(/^\d+(\.\d{1,2})?$/)
+const totals = z.object({
+  total: aggregate,
+  collected: aggregate,
+  balance_due: aggregate,
+  open_deposits: z.number().int().nonnegative(),
+}) satisfies z.ZodType<SaleTotals>
+
+// Keep only the permitted display name in the history cache.
+export const saleHistorySchema = z.object({
+  items: z.array(receiptSchema.extend({
+    customer: z.object({ name: z.string().nullish() }).nullish(),
+  })),
+  summary: totals,
+  total: z.number().int().nonnegative(),
+  page: z.number().int().positive(),
+  page_size: z.number().int().positive().max(100),
+})
+
+export type HistoryPage = z.infer<typeof saleHistorySchema>
+export type HistorySale = HistoryPage['items'][number]

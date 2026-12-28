@@ -4,7 +4,6 @@ from app.core.errors import AppError
 from app.modules.customers.services.account import page_rows
 from app.modules.inventory.models.ledger import ExternalSale, Movement
 from app.modules.inventory.schemas.ledger import ChannelData, MovementData
-from app.modules.inventory.services.external_sales import sale_data
 from app.modules.orders.services.admin_order_filters import date_bound
 from app.modules.reporting.services.overview_queries import metrics_query, paid_orders
 
@@ -12,8 +11,6 @@ from app.modules.reporting.services.overview_queries import metrics_query, paid_
 async def history(session, model, page, page_size, **filters):
     query = select(model).filter_by(**{key: str(value) for key, value in filters.items() if value is not None})
     rows, meta = await page_rows(session, query.order_by(model.created_at.desc(), model.id), page, page_size)
-    if model is ExternalSale:
-        return dict(items=[sale_data(row) for row in rows], **meta)
     return dict(items=[MovementData.model_validate(row, from_attributes=True) for row in rows], **meta)
 
 

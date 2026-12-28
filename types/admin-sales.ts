@@ -4,6 +4,16 @@ import type { CartLine } from './commerce'
 type Schemas = components['schemas']
 export type SaleBatch = Schemas['SaleBatch']
 export type RecordedSale = Schemas['SaleData']
+type SalesQuery = NonNullable<operations['listExternalSales']['parameters']['query']>
+export type SaleFilters = {
+  q: string
+  date_from: string
+  date_to: string
+  channel: NonNullable<SalesQuery['channel']> | ''
+  status: NonNullable<SalesQuery['status']> | ''
+  outstanding_only: boolean
+}
+export type SaleTotals = Schemas['SaleSummary']
 export type SaleSearch = Pick<NonNullable<operations['listSaleProducts']['parameters']['query']>, 'q' | 'page' | 'product_id'>
 
 export type DraftLine = {

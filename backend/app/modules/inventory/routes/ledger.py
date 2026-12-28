@@ -10,10 +10,12 @@ from app.modules.customers.schemas.account import Page
 from app.modules.identity.models.profile import Profile
 from app.modules.identity.services.identity import admin_permissions, require_permission
 from app.modules.inventory.docs import ledger as docs
-from app.modules.inventory.models.ledger import ExternalSale, Movement
+from app.modules.inventory.models.ledger import Movement
 from app.modules.inventory.schemas.ledger import (
-    Adjustment, Channel, ChannelData, CloseBody, Collection, MovementData, Reference, SaleBatch, SaleBody, SaleData, Status,
+    Adjustment, ChannelData, CloseBody, Collection, MovementData, SaleBatch, SaleBody, SaleData,
 )
+from app.modules.inventory.schemas.sale_history import SaleFilters, SaleHistory
+from app.modules.inventory.services.sale_history import sale_history
 from app.modules.inventory.services.ledger import write
 from app.modules.inventory.services.reads import channels, history
 from app.schemas.envelope import ApiSuccess
@@ -31,15 +33,13 @@ SALES = docs.ACCESS + docs.WRITE + "Requires inventory.record_sales. "
 PAGE = dict(page=1, page_size=20, total=1)
 
 
-@router.get("/sales", operation_id="listExternalSales", response_model=ApiSuccess[Page[SaleData]],
-            description=docs.ACCESS + docs.READ + " Reference ignores case. Deposit means balance outstanding. "
-            "Each sale contains all lines. Contact details also require inventory.record_sales.",
-            responses=docs.responses("External sales loaded.", dict(**PAGE, items=[docs.SALE])))
+@router.get("/sales", operation_id="listExternalSales", response_model=ApiSuccess[SaleHistory],
+            summary="Review external sales and current balances", description=docs.SALES_READ,
+            responses=docs.responses("External sales loaded.", docs.SALES_PAGE))
 async def sales(session: Session, admin: Viewer, response: Response,
-                permissions: Annotated[frozenset[str], Depends(admin_permissions)], page: Number = 1, page_size: Size = 20,
-                channel: Channel | None = None, status: Status | None = None, reference: Reference | None = None):
-    data = await history(session, ExternalSale, page, page_size, channel=channel, status=status,
-                         reference=reference.upper() if reference else None)
+                permissions: Annotated[frozenset[str], Depends(admin_permissions)],
+                filters: Annotated[SaleFilters, Query()]):
+    data = await sale_history(session, filters)
     response.headers["Cache-Control"] = "private, no-store"
     if "inventory.record_sales" not in permissions:
         for sale in data["items"]:

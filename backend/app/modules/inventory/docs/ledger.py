@@ -33,6 +33,17 @@ BATCH_RESULT = dict(
         name="Chain bracelet", sku="0210-BR-0002", availability_mode="supplier", unit_price="20000.00",
     ))],
 )
+SALES_READ = ACCESS + (
+    "Requires inventory.view. Contact details also require inventory.record_sales. Read-only, newest first. "
+    "Combine filters, for example GET /v1/admin/inventory/sales?q=BR-0002&outstanding_only=true&page=1. "
+    "Matching any line returns the whole sale once. Dates filter sale creation in Africa/Lagos. "
+    "Summary covers all matching deposits and completed sales, with current collections including later payments. "
+    "Cancelled and returned sales appear in history and the row count only. An inverted date range returns "
+    "422 INVALID_DATE_RANGE with a query.date_to field error."
+)
+SALES_PAGE = dict(page=1, page_size=20, total=1, items=[BATCH_RESULT], summary=dict(
+    total="190000.00", collected="75000.00", balance_due="115000.00", open_deposits=1,
+))
 ENTRY = dict(id=ID, product_id=PRODUCT, actor_id="staff_example", stock_before=3, stock_after=6,
              kind="receipt", amount="0.00", reason=ADJUST["reason"], created_at=SALE["created_at"])
 CHANNELS = [dict(channel=name, basis="bachs_verified" if name == "website" else "staff_recorded",

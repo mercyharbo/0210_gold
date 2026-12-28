@@ -12,8 +12,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Sales
-         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. Requires inventory.view. Newest first, one-based pages, exact filters combined. No changes. Reference ignores case. Deposit means balance outstanding. Each sale contains all lines. Contact details also require inventory.record_sales.
+         * Review external sales and current balances
+         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. Requires inventory.view. Contact details also require inventory.record_sales. Read-only, newest first. Combine filters, for example GET /v1/admin/inventory/sales?q=BR-0002&outstanding_only=true&page=1. Matching any line returns the whole sale once. Dates filter sale creation in Africa/Lagos. Summary covers all matching deposits and completed sales, with current collections including later payments. Cancelled and returned sales appear in history and the row count only. An inverted date range returns 422 INVALID_DATE_RANGE with a query.date_to field error.
          *
          *     Required permission: inventory.view (super_admin always passes).
          */
@@ -3827,20 +3827,6 @@ export interface components {
             /** Message */
             message?: string | null;
         };
-        /** ApiSuccess[Page[SaleData]] */
-        ApiSuccess_Page_SaleData__: {
-            /**
-             * Success
-             * @default true
-             * @constant
-             */
-            success: true;
-            /** Status */
-            status: number;
-            data: components["schemas"]["Page_SaleData_"];
-            /** Message */
-            message?: string | null;
-        };
         /** ApiSuccess[Page[WishlistData]] */
         ApiSuccess_Page_WishlistData__: {
             /**
@@ -4062,6 +4048,20 @@ export interface components {
             /** Status */
             status: number;
             data: components["schemas"]["SaleData"];
+            /** Message */
+            message?: string | null;
+        };
+        /** ApiSuccess[SaleHistory] */
+        ApiSuccess_SaleHistory_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["SaleHistory"];
             /** Message */
             message?: string | null;
         };
@@ -6311,17 +6311,6 @@ export interface components {
             /** Page Size */
             page_size: number;
         };
-        /** Page[SaleData] */
-        Page_SaleData_: {
-            /** Items */
-            items: components["schemas"]["SaleData"][];
-            /** Total */
-            total: number;
-            /** Page */
-            page: number;
-            /** Page Size */
-            page_size: number;
-        };
         /** Page[WishlistData] */
         Page_WishlistData_: {
             /** Items */
@@ -7493,6 +7482,19 @@ export interface components {
              */
             balance_due: string;
         };
+        /** SaleHistory */
+        SaleHistory: {
+            /** Items */
+            items: components["schemas"]["SaleData"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** @description Across all filtered sales before pagination. Closed reversals excluded. */
+            summary: components["schemas"]["SaleSummary"];
+        };
         /** SaleItem */
         SaleItem: {
             item: components["schemas"]["CartLine"];
@@ -7731,6 +7733,29 @@ export interface components {
             page: number;
             /** Page Size */
             page_size: number;
+        };
+        /** SaleSummary */
+        SaleSummary: {
+            /**
+             * Total
+             * @description Agreed NGN on deposits and completed sales.
+             */
+            total: string;
+            /**
+             * Collected
+             * @description NGN received to date on those sales.
+             */
+            collected: string;
+            /**
+             * Balance Due
+             * @description Unpaid NGN on open deposits.
+             */
+            balance_due: string;
+            /**
+             * Open Deposits
+             * @description Number of open deposits with a positive balance.
+             */
+            open_deposits: number;
         };
         /** Selection */
         Selection: {
@@ -8339,11 +8364,24 @@ export interface operations {
     listExternalSales: {
         parameters: {
             query?: {
+                /** @description One-based page, newest sales first. */
                 page?: number;
+                /** @description Maximum number of sales per page. */
                 page_size?: number;
+                /** @description Exact external sales channel. */
                 channel?: ("instagram" | "whatsapp" | "offline") | null;
+                /** @description Current sale status. Completed means fully paid. */
                 status?: ("deposit" | "completed" | "returned" | "cancelled") | null;
+                /** @description Exact sale reference, ignoring case. */
                 reference?: string | null;
+                /** @description Literal substring of a sale reference, saved product name, SKU or variant SKU. Case-insensitive, with outer spaces ignored. */
+                q?: string;
+                /** @description First sale creation date in Lagos, inclusive. */
+                date_from?: string | null;
+                /** @description Last sale creation date in Lagos, inclusive. */
+                date_to?: string | null;
+                /** @description Restrict to open deposits with money still due. */
+                outstanding_only?: boolean;
             };
             header?: never;
             path?: never;
@@ -8369,7 +8407,7 @@ export interface operations {
                      *         "items": [
                      *           {
                      *             "id": "00000000-0000-4000-8000-000000000002",
-                     *             "reference": "IG-021",
+                     *             "reference": "IG-022",
                      *             "channel": "instagram",
                      *             "product_id": "00000000-0000-4000-8000-000000000001",
                      *             "quantity": 1,
@@ -8380,9 +8418,9 @@ export interface operations {
                      *               "unit_price": "150000.00"
                      *             },
                      *             "status": "deposit",
-                     *             "total": "150000.00",
+                     *             "total": "190000.00",
                      *             "collected": "75000.00",
-                     *             "balance_due": "75000.00",
+                     *             "balance_due": "115000.00",
                      *             "created_at": "2026-12-20T12:00:00Z",
                      *             "lines": [
                      *               {
@@ -8395,14 +8433,35 @@ export interface operations {
                      *                 },
                      *                 "quantity": 1,
                      *                 "line_total": "150000.00"
+                     *               },
+                     *               {
+                     *                 "product_id": "00000000-0000-4000-8000-000000000003",
+                     *                 "quantity": 2,
+                     *                 "line_total": "40000.00",
+                     *                 "snapshot": {
+                     *                   "name": "Chain bracelet",
+                     *                   "sku": "0210-BR-0002",
+                     *                   "availability_mode": "supplier",
+                     *                   "unit_price": "20000.00"
+                     *                 }
                      *               }
-                     *             ]
+                     *             ],
+                     *             "customer": {
+                     *               "name": "Example buyer",
+                     *               "email": "buyer@example.test"
+                     *             }
                      *           }
-                     *         ]
+                     *         ],
+                     *         "summary": {
+                     *           "total": "190000.00",
+                     *           "collected": "75000.00",
+                     *           "balance_due": "115000.00",
+                     *           "open_deposits": 1
+                     *         }
                      *       }
                      *     }
                      */
-                    "application/json": components["schemas"]["ApiSuccess_Page_SaleData__"];
+                    "application/json": components["schemas"]["ApiSuccess_SaleHistory_"];
                 };
             };
             /** @description Sign in to continue. */

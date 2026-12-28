@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-28 - F16 external sales history
+
+- Extended [the sales read](../backend/docs/inventory.md#review-external-sales) with historical product and SKU search, inclusive Lagos creation dates, outstanding-only filtering and totals across all matching pages. Each sale contributes once. Cancelled and returned sales remain visible with their original amounts and are excluded from all four summary figures. Updated OpenAPI and regenerated website types.
+- Added the read-only `/admin/inventory/sales` route, responsive table and cards, receipt breakdown and filters. Inventory viewers can read sales. Recording access additionally enables customer names and the F15 shortcut. The website discards contact phone and email from the history cache. F17 retains balance collection, cancellations and returns.
+- 39 isolated backend and 98 frontend checks passed. Five local service results passed the frontend validator. Scoped ESLint, TypeScript and the production build passed. Verified private robots metadata in built HTML, analytics exclusion, accessible labels and access failure handling. Reviewed responsive markup in source.
+- No browser checks, live PostgreSQL queries or production transactions. F16 adds no migration. Deploy the API before the page and verify F15 migration 0026 is in place.
+
 ## 2026-12-28 - F15 record external sales
 
 - Added seller-only product lookup and atomic multi-product sales with one payment, optional customer details and one outstanding balance. Legacy single-item sales remain readable and writable. Updated OpenAPI and generated types. Apply [migration 0026 and upgrade all workers](../backend/docs/inventory.md) before recording multi-product sales.

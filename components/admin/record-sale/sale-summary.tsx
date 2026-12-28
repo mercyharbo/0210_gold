@@ -5,7 +5,7 @@ import { canOpenAdminPage } from '@/lib/admin/page-access'
 import { formatServerMoney } from '@/lib/commerce/money'
 import { wat } from '@/lib/pricing/gold-pricing'
 import type { SaleReceipt } from '@/lib/validations/admin-sales'
-import { channels } from './sale-fields'
+import { channels, statuses } from '@/lib/admin/sale-history'
 
 type Summary = { total: string; collected: string; balance_due: string | null }
 
@@ -31,7 +31,6 @@ export function SaleSummary({ values }: { values: Summary }) {
 export function SavedSale({ sale, again }: { sale: SaleReceipt; again: () => void }) {
   const access = useAdminAccess()
   const inventory = canOpenAdminPage(access.error ? undefined : access.data?.data, '/admin/inventory')
-  const statuses = { deposit: 'Deposit received', completed: 'Paid in full', cancelled: 'Cancelled', returned: 'Returned' }
 
   return (
     <section className='flex max-w-2xl flex-col gap-5 rounded-xl border p-5 text-sm'>
@@ -39,6 +38,22 @@ export function SavedSale({ sale, again }: { sale: SaleReceipt; again: () => voi
         <h2 className='text-base font-semibold'>{statuses[sale.status]} · {sale.reference}</h2>
         <p className='text-muted-foreground'>{channels[sale.channel]} · {wat(sale.created_at)}</p>
       </div>
+      <SaleBreakdown sale={sale} />
+      <div className='flex flex-wrap gap-2'>
+        <Button onClick={again}>Record another sale</Button>
+        {inventory && (
+          <Button asChild variant='outline'>
+            <Link href='/admin/inventory'>Return to inventory</Link>
+          </Button>
+        )}
+      </div>
+    </section>
+  )
+}
+
+export function SaleBreakdown({ sale }: { sale: SaleReceipt }) {
+  return (
+    <>
       <ul className='divide-y border-y'>
         {sale.lines.map(({ snapshot, quantity, line_total }, index) => (
           <li key={index} className='flex flex-wrap justify-between gap-2 py-3 wrap-anywhere'>
@@ -56,14 +71,6 @@ export function SavedSale({ sale, again }: { sale: SaleReceipt; again: () => voi
         ))}
       </ul>
       <SaleSummary values={sale} />
-      <div className='flex flex-wrap gap-2'>
-        <Button onClick={again}>Record another sale</Button>
-        {inventory && (
-          <Button asChild variant='outline'>
-            <Link href='/admin/inventory'>Return to inventory</Link>
-          </Button>
-        )}
-      </div>
-    </section>
+    </>
   )
 }
