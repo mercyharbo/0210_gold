@@ -18,6 +18,7 @@ import { ProductVariants } from './product-variants'
 type PricingMode = 'fixed' | 'gold' | 'variants'
 
 export function ProductPricingFields({ product }: { product?: CatalogProduct }) {
+  const hasStock = Boolean(product?.stock)
   const savedVariants = Boolean(product?.variant_revision || product?.variants?.length)
   const lockedGoldOptions = product?.uses_gold_options && product.status !== 'draft'
   const lockedVariants = product && !savedVariants && !canConvertToVariants(product)
@@ -105,19 +106,19 @@ export function ProductPricingFields({ product }: { product?: CatalogProduct }) 
                 value: 'fixed' as const,
                 title: 'Fixed price',
                 description: 'Set one selling price for this product.',
-                disabled: lockedGoldOptions || savedVariants,
+                disabled: lockedGoldOptions || savedVariants || (hasStock && currentMode !== 'fixed'),
               },
               {
                 value: 'gold' as const,
                 title: 'Gold pricing',
                 description: 'Configure enabled karats and weights using approved gold rates.',
-                disabled: savedVariants,
+                disabled: savedVariants || (hasStock && !usesGoldOptions),
               },
               {
                 value: 'variants' as const,
                 title: 'Product variants',
                 description: 'Configure individual prices and inventory for sizes or colours.',
-                disabled: lockedVariants,
+                disabled: lockedVariants || (hasStock && !savedVariants),
               },
             ]).map((option) => (
               <label key={option.value} className={`flex items-start gap-2.5 rounded-md border border-border p-3 text-sm ${option.disabled ? 'opacity-60' : 'cursor-pointer'}`}>
@@ -138,6 +139,9 @@ export function ProductPricingFields({ product }: { product?: CatalogProduct }) 
             <FieldError>{errors.pricing_type?.message || errors.uses_gold_options?.message || errors.uses_variants?.message}</FieldError>
           </fieldset>
 
+          {hasStock && (
+            <p className='text-xs text-gray-600'>Changing the stock setup requires zero recorded pieces.</p>
+          )}
           {lockedVariants && (
             <p className='text-xs text-gray-600'>To add variants, first save the product as a fixed-price draft.</p>
           )}
@@ -148,7 +152,7 @@ export function ProductPricingFields({ product }: { product?: CatalogProduct }) 
             isOpen={pending !== null}
             title='Change pricing method?'
             description={product
-              ? 'This replaces your pricing and stock entries. Returning to the saved method restores its original values. Variants replace shared sizes and colours.'
+              ? 'This replaces your pricing setup. Returning to the saved method restores its original values. Variants replace shared sizes and colours.'
               : 'This clears the current price, weight options and stock. Switching to variants also clears shared sizes and colours.'}
             confirmText='Change method'
             onOpenChange={(open) => { if (!open) setPending(null) }}

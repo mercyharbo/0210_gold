@@ -23,7 +23,7 @@ COLLECT = dict(receipt="RC-002", amount="75000.00", expected_collected="75000.00
 CLOSE = dict(action="cancelled", restock=True, reason="Piece released after cancellation.", expected_collected="75000.00")
 REVISION = ("Send expected_collected from the reviewed sale. A concurrent payment causes 409 SALE_CHANGED. "
             "A confirmed retry with the original key and payload returns the current sale without repeating the action. ")
-ADJUST = dict(product_id=PRODUCT, kind="receipt", change=3, reason="Incoming stock checked.")
+ADJUST = dict(product_id=PRODUCT, kind="receipt", change=3, expected_stock=3, reason_code="received", reason="Incoming stock checked.")
 SALE = dict(id=ID, reference="IG-021", channel="instagram", product_id=PRODUCT, quantity=1,
             snapshot=dict(name="Stud earrings", sku="0210-ER-0001", availability_mode="owned_stock",
                           unit_price="150000.00"), status="deposit", total="150000.00", collected="75000.00",
@@ -59,7 +59,7 @@ SALES_PAGE = dict(page=1, page_size=20, total=1, items=[BATCH_RESULT], summary=d
     total="190000.00", collected="75000.00", balance_due="115000.00", open_deposits=1,
 ))
 ENTRY = dict(id=ID, product_id=PRODUCT, actor_id="staff_example", stock_before=3, stock_after=6,
-             kind="receipt", amount="0.00", reason=ADJUST["reason"], created_at=SALE["created_at"])
+             kind="receipt", amount="0.00", reason=ADJUST["reason"], reason_code="received", created_at=SALE["created_at"])
 CHANNELS = [dict(channel=name, basis="bachs_verified" if name == "website" else "staff_recorded",
                  gross_collected="75000.00" if name == "instagram" else "0.00", receipts=int(name == "instagram"))
             for name in ("website", "instagram", "whatsapp", "offline")]
@@ -82,6 +82,8 @@ def responses(message, data, *, write=False, sale=False, field="query.page"):
         errors.append((409, "IDEMPOTENCY_CONFLICT", "This inventory key was already used for a different request."))
         errors.append((404, "SALE_NOT_FOUND", "External sale was not found.") if sale else
                       (404, "PRODUCT_NOT_FOUND", "Product was not found."))
+    if write and field == "change":
+        errors.append((409, "STOCK_CHANGED", "Stock changed. Refresh inventory and review the new counts before saving."))
     for status, code, text in errors:
         error = {"code": code, "message": text}
         if status == 422:

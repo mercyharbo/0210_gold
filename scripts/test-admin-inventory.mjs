@@ -146,11 +146,20 @@ test('loading, empty, out-of-range pages and pagination are distinguishable', ()
   assert.match(render(), /Page 1 of 2/)
 })
 
+test('adjustments require a separate grant and only appear for owned inventory', () => {
+  const { render, access } = inventoryUi()
+  assert.doesNotMatch(render(), /Adjust stock/)
+  access.permissions.push('inventory.adjust')
+  assert.match(render(), /Adjust stock for Beaded bracelet/)
+  assert.doesNotMatch(render(), /Adjust stock for Chain bracelet/)
+})
+
 test('option rows toggle by keyboard-accessible button and preserve exact weights, ranges and variant SKUs', () => {
   let expanded = false
   const load = sourceLoader({
     react: { useId: () => 'options', useState: () => [expanded, (value) => { expanded = value }] },
     '@/hooks/use-admin-endpoint': { useAdminAccess: () => ({}) },
+    '@/stores/hooks/use-admin-inventory': { useStoreAdminInventory: () => ({}) },
     '@/components/ui/button': { Button: 'button' },
     '@/components/ui/table': { Table: 'table', TableBody: 'tbody', TableRow: 'tr', TableCell: 'td',
       TableHeader: 'thead', TableHead: 'th' },

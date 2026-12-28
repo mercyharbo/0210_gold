@@ -62,7 +62,7 @@ def test_variant_selection_price_and_paid_snapshots(commerce, selections):
     commerce.activate(commerce.admin)
     edit = edit_body(body, saved)
     edit["variants"][0]["stock"] = 0
-    assert commerce.call("PUT", "admin/products/" + data["id"], edit, status=409)["error"]["code"] == "STOCK_RESERVED"
+    assert commerce.call("PUT", "admin/products/" + data["id"], edit, status=409)["error"]["code"] == "STOCK_CHANGED"
     commerce.activate()
     _, attempt = start(commerce, order)
     payment = event(attempt, order["total"])
@@ -100,7 +100,8 @@ def test_offline_stock_and_retirement(commerce, selections):
     commerce.call("POST", f"admin/inventory/sales/{result['id']}/close",
                   dict(action="cancelled", reason="Released", restock=True), key=str(uuid4()))
     assert commerce.value(Variant, first["id"], "stock") == 1
-    adjust = dict(product_id=data["id"], kind="correction", reason="Count", change=-1)
+    adjust = dict(product_id=data["id"], kind="correction", reason="Count", change=-1,
+                  reason_code="count_error", expected_stock=3, expected_option_stock=1)
     commerce.call("POST", "admin/inventory/adjustments", adjust, key=str(uuid4()), status=422)
     commerce.call("POST", "admin/inventory/adjustments", dict(adjust, variant_id=first["id"]), key=str(uuid4()))
     path = "admin/products/" + data["id"]
@@ -109,7 +110,7 @@ def test_offline_stock_and_retirement(commerce, selections):
     updated = commerce.call("PUT", path, edit)["data"]
     assert updated["variants"][0]["sku"] == second["sku"]
     edit = edit_body(body, updated)
-    edit["variants"].append(body["variants"][0])
+    edit["variants"].append(dict(body["variants"][0], stock=0))
     restored = commerce.call("PUT", path, edit)["data"]
     assert restored["variants"][0]["sku"] == first["sku"]
     assert restored["variants"][0]["id"] == first["id"]
@@ -126,6 +127,10 @@ def test_draft_conversion_and_supplier_order(commerce, selections):
     commerce.edit(Product, product, status="draft")
     invalid = dict(conversion, expected_stock=4)
     assert commerce.call("PUT", path, invalid, status=409)["error"]["code"] == "STOCK_CHANGED"
+    assert commerce.call("PUT", path, conversion, status=409)["error"]["code"] == "STOCK_CHANGED"
+    commerce.call("POST", "admin/inventory/adjustments", dict(product_id=product, change=-3, kind="correction",
+                  reason_code="count_error", expected_stock=3), key=str(uuid4()))
+    conversion.update(expected_stock=0, variants=[dict(row, stock=0) for row in body["variants"]])
     data = commerce.call("PUT", path, conversion)["data"]
     assert data["variant_revision"] == 1
     assert commerce.call("DELETE", path, status=409)["error"]["code"] == "ARCHIVE_REQUIRED"
@@ -134,8 +139,8 @@ def test_draft_conversion_and_supplier_order(commerce, selections):
     order = commerce.call("POST", "orders", {"quote_id": draft["id"]}, key=str(uuid4()), status=201)["data"]
     _, attempt = start(commerce, order)
     assert deliver(commerce, event(attempt, order["total"]))["data"]["outcome"] == "applied"
-    assert commerce.value(Product, product, "stock") == 3
-    assert [commerce.value(Variant, v["id"], "stock") for v in data["variants"]] == [1, 2]
+    assert commerce.value(Product, product, "stock") == 0
+    assert [commerce.value(Variant, v["id"], "stock") for v in data["variants"]] == [0, 0]
     commerce.activate(commerce.admin)
     edit = dict(edit_body(conversion, data), supplier_available=False)
     unavailable = commerce.call("PUT", path, edit)["data"]

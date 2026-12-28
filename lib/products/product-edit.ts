@@ -23,8 +23,7 @@ export function editProblem(product: CatalogProduct, values: ProductFormValues) 
   }
   if (values.uses_variants && !savedVariants) {
     if (!canConvertToVariants(product)) return 'Save a configured-price draft before adding variants.'
-    const total = values.variants.reduce((count, row) => count + row.stock, 0)
-    if (total !== product.stock) return `Distribute all ${product.stock} recorded pieces across the variants before saving.`
+    if (product.stock) return 'Use Inventory to reach zero stock before converting to variants.'
   }
   if (values.uses_variants && values.status === 'active' && product.status !== 'active') {
     return 'Leave unpublished variants in draft until storefront purchasing is available.'
@@ -32,7 +31,7 @@ export function editProblem(product: CatalogProduct, values: ProductFormValues) 
   if (values.variant_revision !== (product.variant_revision ?? 0)) return 'Reload the latest variant revision.'
   for (const row of variants) {
     const retained = values.variants.find((item) => item.id === row.id)
-    if (!retained && row.stock) return 'Save zero stock before removing a variant.'
+    if (!retained && row.stock) return 'Use Inventory to reach zero stock before removing a variant.'
     if (retained && ((retained.size || null) !== (row.size || null) || (retained.color || null) !== (row.color || null))) {
       return 'Keep saved sizes and colours unchanged. Add a new combination instead.'
     }
@@ -45,7 +44,7 @@ export function editProblem(product: CatalogProduct, values: ProductFormValues) 
       return 'Saved weight ranges cannot be converted back to exact weights.'
     }
     if (gold.some((row) => row.stock && !values.gold_options.some((item) => item.id === row.id))) {
-      return 'Save zero stock before removing a gold option.'
+      return 'Use Inventory to reach zero stock before removing a gold option.'
     }
     for (const row of values.gold_options) {
       const saved = gold.find((item) => item.id === row.id)
@@ -53,6 +52,14 @@ export function editProblem(product: CatalogProduct, values: ProductFormValues) 
         return 'Keep saved karats and weights unchanged. Add a new option instead.'
       }
     }
+  }
+  const changed = values.uses_variants
+    ? values.variants.some(row => row.stock !== (variants.find(item => item.id === row.id)?.stock ?? 0))
+    : values.uses_gold_options
+      ? values.gold_options.some(row => row.stock !== (gold.find(item => item.id === row.id)?.stock ?? 0))
+      : values.stock !== product.stock
+  if (changed || (product.stock && Boolean(product.uses_gold_options) !== values.uses_gold_options)) {
+    return 'Use Inventory to adjust stock before editing this product.'
   }
   return null
 }

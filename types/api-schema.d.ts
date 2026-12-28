@@ -109,7 +109,7 @@ export interface paths {
         put?: never;
         /**
          * Adjust
-         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. JSON and a unique Idempotency-Key per operation. Cookie writes require trusted Origin and X-CSRF-Token. Same staff, key and payload return current sale or original adjustment. Changed retries conflict. No online payment confirmation, refund or transfer. Requires inventory.adjust. Receive or correct owned pieces. Include variant_id for variant stock or gold_option_id for gold stock. Cannot remove held pieces or exceed capacity.
+         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. JSON and a unique Idempotency-Key per operation. Cookie writes require trusted Origin and X-CSRF-Token. Same staff, key and payload return current sale or original adjustment. Changed retries conflict. No online payment confirmation, refund or transfer. Requires inventory.adjust. Receive or correct owned pieces. Supply expected_stock (physical product total) and reason_code. A stale count returns 409 STOCK_CHANGED. For options include expected_option_stock and either variant_id or gold_option_id. Cannot remove held pieces or exceed capacity.
          *
          *     Required permission: inventory.adjust (super_admin always passes).
          */
@@ -1110,7 +1110,7 @@ export interface paths {
         get: operations["getAdminProduct"];
         /**
          * Replace a product
-         * @description Requires administrator and cookie CSRF for browser writes. Full replacement including images and gold_options. Preserve returned option IDs and expected_stock; stale stock returns 409 STOCK_CHANGED. Exact options may convert to one range per carat (weight_grams=1, max_weight_grams 1..999999999 and explicit shared piece stock). Saved gold drafts may switch to configured price: is_gold_karat_priced=false, uses_gold_options=false, positive NGN price, explicit stock and empty gold_options. Unexpired holds block the switch (409 STOCK_RESERVED). Active/archived gold records must first be saved as drafts (409 GOLD_MODE_LOCKED); submitting draft status and a mode change together does not bypass this. Old options are retired, not deleted; historical snapshots/order amounts and reservation references remain unchanged. Range-to-exact gold conversion remains blocked (409 GOLD_RANGE_LOCKED). Active holds block bound changes/retirement or stock below holds. Publication validates every price/rate; failed writes preserve data/images. Product content: product_type (jewellery|clothing|footwear|bag|accessory|other), audiences (women|men|unisex|children), short_description plain text, extended_description_markdown, ordered key_highlights, material, positive length_mm/width_mm/height_mm, owner-verified authenticity_information, care_guide_id, size_guide_id and authenticity_guide_id. Shared authenticity guidance supplements product-specific facts. Guide references must exist and match care/sizing/authenticity (422 INVALID_PRODUCT_CONTENT). related_product_ids is an ordered unique list of up to 12 existing UUIDs; self-reference is rejected. Omitted new content fields retain existing values on replacement; send null/empty explicitly to clear. Legacy description/details remain separate. SKU is server-generated as 0210-CODE-0001, never accepted in writes. New products require a category SKU code (422 CATEGORY_SKU_REQUIRED); existing SKUs never change on recategorisation.  Fixed-price products may instead supply 1–100 variants with a positive whole NGN price, stock and size and/or color. All rows use the same dimensions. image_ids is an ordered selection from images. Variant SKU suffixes are server-assigned. Parent stock, price, pricing_type, sizes and colors are derived. On PUT send variant_revision and every retained ID. Stale edits return 409 VARIANTS_CHANGED. A missing list returns 409 VARIANTS_REQUIRED. Omitted combinations retire only with zero stock and no holds (409 VARIANT_IN_USE). Invalid combinations return 422 INVALID_VARIANT. Only configured-price drafts without holds can convert by distributing the exact expected_stock (409 VARIANT_MODE_LOCKED or STOCK_CHANGED). The storefront display price is the lowest currently purchasable amount, or unavailable if sold out. Gold prices use weight times the all-inclusive selling rate. Supplier costs cannot price a purchase. Product gold retail additions and making_charge must be zero (422 VALIDATION_ERROR). Explicitly clear retained additions on old drafts (422 GOLD_CHARGES_INCLUDED). Show_gold_breakdown is opt-in and requires approved selling-basis rates for all published selections (422 SELLING_RATE_REQUIRED). New pricing fields omitted from PUT retain their prior values; send explicit zero/false to clear. No existing prices are automatically marked up. Switching a saved gold product to fixed price with retained additions returns 422 GOLD_ADDITIONS_REQUIRE_GOLD with is_gold_karat_priced field feedback; explicitly clear the additions/toggle first. Final positive NGN totals are rounded half-up to whole naira, consistently in filters, previews and checkout. Breakdown component amounts use cents; rounding_adjustment reconciles them exactly with total. Existing paid/created order snapshots are never repriced; changed pending quotes require renewed review. Changing a fixed product count requires the previous top-level expected_stock. Stale changes return 409 STOCK_CHANGED. Aggregate stock changes enter inventory history. Availability: availability_mode=owned_stock (default) or supplier, with supplier_available=false by default. Supplier purchases require explicit true and active selections, never reduce physical stock and await merchant acceptance after verified payment. No supplier inventory guarantee or delivery promise. Omitted sourcing fields retain saved values on replacement. Changing mode with live payment holds returns 409 STOCK_RESERVED. stock/available_stock always describe physical pieces, not supplier capacity; supplier_available describes sourcing availability. Price availability is separate from purchase availability.
+         * @description Requires administrator and cookie CSRF for browser writes. Full replacement including images and gold_options. Preserve all physical counts by option. New options start at zero. Use inventory adjustments for changes (409 STOCK_CHANGED). Preserve returned option IDs and expected_stock; stale stock returns 409 STOCK_CHANGED. Exact options may convert to one range per carat (weight_grams=1, max_weight_grams 1..999999999 and zero stock before conversion). Saved gold drafts may switch to configured price: is_gold_karat_priced=false, uses_gold_options=false, positive NGN price, zero stock and empty gold_options. Unexpired holds block the switch (409 STOCK_RESERVED). Active/archived gold records must first be saved as drafts (409 GOLD_MODE_LOCKED); submitting draft status and a mode change together does not bypass this. Old options are retired, not deleted; historical snapshots/order amounts and reservation references remain unchanged. Range-to-exact gold conversion remains blocked (409 GOLD_RANGE_LOCKED). Active holds block bound changes/retirement or stock below holds. Publication validates every price/rate; failed writes preserve data/images. Product content: product_type (jewellery|clothing|footwear|bag|accessory|other), audiences (women|men|unisex|children), short_description plain text, extended_description_markdown, ordered key_highlights, material, positive length_mm/width_mm/height_mm, owner-verified authenticity_information, care_guide_id, size_guide_id and authenticity_guide_id. Shared authenticity guidance supplements product-specific facts. Guide references must exist and match care/sizing/authenticity (422 INVALID_PRODUCT_CONTENT). related_product_ids is an ordered unique list of up to 12 existing UUIDs; self-reference is rejected. Omitted new content fields retain existing values on replacement; send null/empty explicitly to clear. Legacy description/details remain separate. SKU is server-generated as 0210-CODE-0001, never accepted in writes. New products require a category SKU code (422 CATEGORY_SKU_REQUIRED); existing SKUs never change on recategorisation.  Fixed-price products may instead supply 1–100 variants with a positive whole NGN price, stock and size and/or color. All rows use the same dimensions. image_ids is an ordered selection from images. Variant SKU suffixes are server-assigned. Parent stock, price, pricing_type, sizes and colors are derived. On PUT send variant_revision and every retained ID. Stale edits return 409 VARIANTS_CHANGED. A missing list returns 409 VARIANTS_REQUIRED. Omitted combinations retire only with zero stock and no holds (409 VARIANT_IN_USE). Invalid combinations return 422 INVALID_VARIANT. Only configured-price drafts without holds can convert by distributing the exact expected_stock (409 VARIANT_MODE_LOCKED or STOCK_CHANGED). The storefront display price is the lowest currently purchasable amount, or unavailable if sold out. Gold prices use weight times the all-inclusive selling rate. Supplier costs cannot price a purchase. Product gold retail additions and making_charge must be zero (422 VALIDATION_ERROR). Explicitly clear retained additions on old drafts (422 GOLD_CHARGES_INCLUDED). Show_gold_breakdown is opt-in and requires approved selling-basis rates for all published selections (422 SELLING_RATE_REQUIRED). New pricing fields omitted from PUT retain their prior values; send explicit zero/false to clear. No existing prices are automatically marked up. Switching a saved gold product to fixed price with retained additions returns 422 GOLD_ADDITIONS_REQUIRE_GOLD with is_gold_karat_priced field feedback; explicitly clear the additions/toggle first. Final positive NGN totals are rounded half-up to whole naira, consistently in filters, previews and checkout. Breakdown component amounts use cents; rounding_adjustment reconciles them exactly with total. Existing paid/created order snapshots are never repriced; changed pending quotes require renewed review. Changing a fixed product count requires the previous top-level expected_stock. Stale changes return 409 STOCK_CHANGED. Aggregate stock changes enter inventory history. Availability: availability_mode=owned_stock (default) or supplier, with supplier_available=false by default. Supplier purchases require explicit true and active selections, never reduce physical stock and await merchant acceptance after verified payment. No supplier inventory guarantee or delivery promise. Omitted sourcing fields retain saved values on replacement. Changing mode with live payment holds returns 409 STOCK_RESERVED. stock/available_stock always describe physical pieces, not supplier capacity; supplier_available describes sourcing availability. Price availability is separate from purchase availability.
          *
          *     Required permission: products.edit (super_admin always passes).
          */
@@ -2597,17 +2597,30 @@ export interface components {
         /** Adjustment */
         Adjustment: {
             /**
-             * Variant Id
-             * @description Required for a product with independent size or colour stock.
-             */
-            variant_id?: string | null;
-            /**
              * Product Id
              * Format: uuid
              */
             product_id: string;
-            /** Gold Option Id */
+            /**
+             * Variant Id
+             * @description Required only for size or colour variant stock.
+             */
+            variant_id?: string | null;
+            /**
+             * Gold Option Id
+             * @description Required only for exact or shared gold option stock.
+             */
             gold_option_id?: string | null;
+            /**
+             * Expected Stock
+             * @description Last seen physical product total, including held pieces.
+             */
+            expected_stock: number;
+            /**
+             * Expected Option Stock
+             * @description Physical option count, required only for options.
+             */
+            expected_option_stock?: number | null;
             /**
              * Kind
              * @enum {string}
@@ -2615,10 +2628,20 @@ export interface components {
             kind: "receipt" | "correction";
             /**
              * Change
-             * @description Signed piece count. Receipts must be positive.
+             * @description Signed whole pieces, positive for receipts.
              */
             change: number;
-            /** Reason */
+            /**
+             * Reason Code
+             * @description Receipt: received/purchased. Corrections: count_error, recovered (+), damaged/missing/stolen (-). Other requires a note for either kind.
+             * @enum {string}
+             */
+            reason_code: "received" | "purchased" | "count_error" | "recovered" | "damaged" | "missing" | "stolen" | "other";
+            /**
+             * Reason
+             * @description Optional staff note. Required for other. Never include personal data.
+             * @default
+             */
             reason: string;
         };
         /** AdminAccess */
@@ -2973,6 +2996,7 @@ export interface components {
             supplier_available: boolean;
             /**
              * Stock
+             * @description Initial physical pieces. Preserve the saved count on edits.
              * @default 0
              */
             stock: number;
@@ -6049,6 +6073,11 @@ export interface components {
             amount: string;
             /** Receipt */
             receipt?: string | null;
+            /**
+             * Reason Code
+             * @description Null for historical or non-adjustment entries.
+             */
+            reason_code?: ("received" | "purchased" | "count_error" | "recovered" | "damaged" | "missing" | "stolen" | "other") | null;
             /** Reason */
             reason: string;
             /**
@@ -6612,6 +6641,7 @@ export interface components {
             supplier_available: boolean;
             /**
              * Stock
+             * @description Initial physical pieces. Preserve the saved count on edits.
              * @default 0
              */
             stock: number;
@@ -6674,7 +6704,7 @@ export interface components {
             variant_revision: number;
             /**
              * Expected Stock
-             * @description Last-read piece count required to change existing shared stock. Gold options retain per-option checks.
+             * @description Last-read physical count. Product edits must preserve stock. Adjust pieces in Inventory.
              */
             expected_stock?: number | null;
         };
@@ -6782,6 +6812,7 @@ export interface components {
             supplier_available: boolean;
             /**
              * Stock
+             * @description Initial physical pieces. Preserve the saved count on edits.
              * @default 0
              */
             stock: number;
@@ -7778,6 +7809,7 @@ export interface components {
             supplier_available: boolean;
             /**
              * Stock
+             * @description Initial physical pieces. Preserve the saved count on edits.
              * @default 0
              */
             stock: number;
@@ -9789,6 +9821,7 @@ export interface operations {
                      *         "kind": "receipt",
                      *         "amount": "0.00",
                      *         "reason": "Incoming stock checked.",
+                     *         "reason_code": "received",
                      *         "created_at": "2026-12-20T12:00:00Z"
                      *       }
                      *     }
@@ -9853,7 +9886,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description This inventory key was already used for a different request. */
+            /** @description Stock changed. Refresh inventory and review the new counts before saving. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -9864,8 +9897,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 409,
                      *       "error": {
-                     *         "code": "IDEMPOTENCY_CONFLICT",
-                     *         "message": "This inventory key was already used for a different request."
+                     *         "code": "STOCK_CHANGED",
+                     *         "message": "Stock changed. Refresh inventory and review the new counts before saving."
                      *       }
                      *     }
                      */
@@ -10015,6 +10048,7 @@ export interface operations {
                      *             "kind": "receipt",
                      *             "amount": "0.00",
                      *             "reason": "Incoming stock checked.",
+                     *             "reason_code": "received",
                      *             "created_at": "2026-12-20T12:00:00Z"
                      *           }
                      *         ]

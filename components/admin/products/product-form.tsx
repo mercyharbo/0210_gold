@@ -183,7 +183,7 @@ export function ProductForm({
 
             <div className='flex min-w-0 flex-col gap-6'>
               <ProductClassification />
-              <ProductInventorySource />
+              <ProductInventorySource editing={Boolean(product)} />
             </div>
           </fieldset>
 

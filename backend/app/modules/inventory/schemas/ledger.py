@@ -7,6 +7,7 @@ from pydantic import Field, field_validator, model_validator
 
 from app.modules.checkout.schemas.checkout import CartLine, CartQuoteBody, Naira, StrictBody
 from app.modules.pricing.schemas.gold import Karat
+from app.modules.inventory.schemas.adjustment import Adjustment as Adjustment, ReasonCode
 
 Channel = Literal["instagram", "whatsapp", "offline"]
 Status = Literal["deposit", "completed", "returned", "cancelled"]
@@ -99,21 +100,6 @@ class CloseBody(SaleRevision):
     reason: Reason
 
 
-class Adjustment(StrictBody):
-    variant_id: UUID | None = Field(None, description="Required for a product with independent size or colour stock.")
-    product_id: UUID
-    gold_option_id: UUID | None = None
-    kind: Literal["receipt", "correction"]
-    change: int = Field(strict=True, ge=-2147483647, le=2147483647, description="Signed piece count. Receipts must be positive.")
-    reason: Reason
-
-    @model_validator(mode="after")
-    def check_change(self):
-        if not self.change or (self.kind == "receipt" and self.change < 0):
-            raise ValueError("Record a positive receipt or a nonzero correction.")
-        return self
-
-
 class Selection(StrictBody):
     variant_sku: str | None = None
     name: str
@@ -168,6 +154,7 @@ class MovementData(StrictBody):
     stock_after: int = Field(description="Product physical pieces after this entry.")
     amount: Naira = Field(description="External collection in NGN. Zero for non-collection entries.")
     receipt: str | None = None
+    reason_code: ReasonCode | None = Field(None, description="Null for historical or non-adjustment entries.")
     reason: str
     created_at: datetime
 

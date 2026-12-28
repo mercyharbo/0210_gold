@@ -100,12 +100,26 @@ async def test_explicit_conversion_keeps_old_records_and_does_not_copy_stock(mon
     body = ProductBody(name=product.name, slug=product.slug, category_id=CATEGORY, description="Saved",
         status="draft", is_gold_karat_priced=True, uses_gold_options=True,
         gold_options=[{"karat": "18k", "weight_grams": "1", "max_weight_grams": 20, "stock": 2}])
+    with pytest.raises(AppError, match="Use Inventory"):
+        await catalog.save(session, "products", body, PRODUCT)
+    product.stock = db.get(GoldOption, FIRST).stock = db.get(GoldOption, SECOND).stock = 0
+    db.commit()
+    body = ProductBody.model_validate(body.model_dump() | {"gold_options": [
+        {"karat": "18k", "weight_grams": "1", "max_weight_grams": 20, "stock": 0}]})
     saved = await catalog.save(session, "products", body, PRODUCT)
-    assert saved.stock == 2 and len(saved.gold_options) == 1
+    assert saved.stock == 0 and len(saved.gold_options) == 1
     assert saved.gold_options[0].max_weight_grams == 20 and saved.pricing_type == "starting_from"
-    assert not db.get(GoldOption, FIRST).is_active and db.get(GoldOption, FIRST).stock == 3
+    assert not db.get(GoldOption, FIRST).is_active and db.get(GoldOption, FIRST).stock == 0
     assert not db.get(GoldOption, SECOND).is_active
-    assert saved.display_price.amount == 140000
+    assert saved.display_price.reason == "GOLD_OPTION_UNAVAILABLE"
+    from app.modules.inventory.services import ledger
+    from app.modules.inventory.schemas.adjustment import Adjustment
+    monkeypatch.setattr(ledger, "advisory", AsyncMock())
+    receipt = Adjustment(product_id=PRODUCT, gold_option_id=saved.gold_options[0].id, expected_stock=0,
+                         expected_option_stock=0, kind="receipt", change=2, reason_code="received")
+    await ledger.write(session, receipt, "receive-01", "staff")
+    refreshed = await catalog.output(session, "products", product, public=False)
+    assert refreshed.display_price.amount == 140000
     db.close()
     engine.dispose()
 

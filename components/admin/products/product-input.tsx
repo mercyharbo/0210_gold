@@ -10,8 +10,8 @@ import type { ProductFormValues } from '@/lib/validations/admin-product'
 type TextField = 'name' | 'slug' | 'description' | 'price' | 'gold_weight_grams' | 'making_charge' | 'stock' | 'details' | 'note' | 'material' | 'length_mm' | 'width_mm' | 'height_mm' | 'retail_addition_fixed' | 'retail_addition_per_gram' | 'retail_addition_percent'
 type SelectField = 'category_id' | 'status' | 'label' | 'pricing_type' | 'product_type'
 
-export function ProductInput({ name, label, multiline = false, placeholder }: {
-  name: TextField; label: string; multiline?: boolean; placeholder?: string
+export function ProductInput({ name, label, multiline = false, readOnly, placeholder }: {
+  name: TextField; label: string; multiline?: boolean; readOnly?: boolean; placeholder?: string
 }) {
   const { register, formState: { errors } } = useFormContext<ProductFormValues>()
   return (
@@ -19,7 +19,7 @@ export function ProductInput({ name, label, multiline = false, placeholder }: {
       <FieldLabel htmlFor={name}>{label}</FieldLabel>
       {multiline
         ? <Textarea id={name} {...register(name)} placeholder={placeholder} className='min-h-28 rounded-md' aria-invalid={!!errors[name]} />
-        : <Input id={name} type={name === 'stock' ? 'number' : 'text'} min={name === 'stock' ? 0 : undefined}
+        : <Input id={name} readOnly={readOnly} type={name === 'stock' ? 'number' : 'text'} min={name === 'stock' ? 0 : undefined}
           inputMode={['price', 'gold_weight_grams', 'making_charge'].includes(name) ? 'decimal' : undefined}
           {...register(name, { valueAsNumber: name === 'stock' })} placeholder={placeholder}
           className='h-11 rounded-md' aria-invalid={!!errors[name]} />}

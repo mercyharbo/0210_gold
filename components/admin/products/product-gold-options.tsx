@@ -157,6 +157,7 @@ export function ProductGoldOptions({ product }: { product?: CatalogProduct }) {
               <FieldLabel htmlFor={`gold-stock-${index}`}>Pieces in stock</FieldLabel>
               <Input
                 id={`gold-stock-${index}`}
+                readOnly={Boolean(product)}
                 type='number'
                 min={0}
                 step={1}

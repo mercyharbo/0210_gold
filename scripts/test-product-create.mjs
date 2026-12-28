@@ -122,9 +122,11 @@ test('edits carry the original stock count and protect saved variants from mode 
   const product = { ...copyProduct, ...productPayload(formValues), stock: 7 }
   const { h, submit } = editor({ product })
   await submit({ ...formValues, stock: 4 })
+  assert.equal(h.calls.length, 0)
+  await submit({ ...formValues, stock: 7 })
   assert.equal(h.calls[0][0], 'put')
   assert.equal(h.calls[0][2].expected_stock, 7)
-  assert.equal(h.calls[0][2].stock, 4)
+  assert.equal(h.calls[0][2].stock, 7)
   const existing = editor({ product: { ...product, variant_revision: 1 } })
   await existing.submit(formValues)
   assert.equal(existing.h.calls.length, 0)

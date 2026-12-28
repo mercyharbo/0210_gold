@@ -102,7 +102,7 @@ export function RemoveSelection({ label, savedStock, onRemove }: {
 
   return (
     <div className='flex flex-wrap items-center justify-end gap-2'>
-      {stocked && <span className='text-xs text-gray-600'>Save zero stock before removal.</span>}
+      {stocked && <span className='text-xs text-gray-600'>Use Inventory to clear stock before removal.</span>}
       <Button
         type='button'
         variant='ghost'

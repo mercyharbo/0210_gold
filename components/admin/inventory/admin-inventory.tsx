@@ -12,6 +12,9 @@ import { canOpenAdminPage } from '@/lib/admin/page-access'
 import { wat } from '@/lib/pricing/gold-pricing'
 import { useStoreAdminInventory } from '@/stores/hooks/use-admin-inventory'
 import type { InventoryPage } from '@/types/admin-inventory'
+import { inventoryKey } from '@/lib/admin/inventory'
+import { canAdjust } from '@/lib/admin/stock-adjustment'
+import { AdjustmentSheet } from './adjustment-sheet'
 import { InventoryLoading } from './inventory-loading'
 import { InventorySummary } from './inventory-summary'
 import { InventoryTable } from './inventory-table'
@@ -61,7 +64,7 @@ function InventoryResults({ data, busy }: { data: InventoryPage; busy: boolean }
 
 export function AdminInventory() {
   const access = useAdminAccess()
-  const { filters, page } = useStoreAdminInventory()
+  const { filters, page, adjustmentId } = useStoreAdminInventory()
   const search = useDebouncedValue(filters.q.trim())
   const query = filters.q.trim() ? search : ''
   const pending = query !== filters.q.trim()
@@ -109,6 +112,14 @@ export function AdminInventory() {
       )}
       {!denied && !snapshot && busy && <InventoryLoading contentOnly />}
       {snapshot && <InventoryResults data={snapshot} busy={busy} />}
+      {adjustmentId && !denied && canAdjust(access.data?.data) && (
+        <AdjustmentSheet
+          key={adjustmentId}
+          product={snapshot?.items.find(item => item.id === adjustmentId)}
+          activeKey={inventoryKey({ ...filters, q: query }, page)}
+          refresh={() => mutate()}
+        />
+      )}
     </div>
   )
 }

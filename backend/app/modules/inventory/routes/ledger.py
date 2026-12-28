@@ -106,7 +106,8 @@ async def close(identifier: UUID, session: Session, admin: Seller, key: Key, res
 
 @router.post("/adjustments", operation_id="adjustOwnedStock", response_model=ApiSuccess[MovementData],
              description=docs.ACCESS + docs.WRITE + "Requires inventory.adjust. Receive or correct owned pieces. "
-             "Include variant_id for variant stock or gold_option_id for gold stock. Cannot remove held pieces or exceed capacity.",
+             "Supply expected_stock (physical product total) and reason_code. A stale count returns 409 STOCK_CHANGED. "
+             "For options include expected_option_stock and either variant_id or gold_option_id. Cannot remove held pieces or exceed capacity.",
              responses=docs.responses("Stock adjustment recorded.", docs.ENTRY, write=True, field="change"))
 async def adjust(session: Session, admin: Adjuster, key: Key, body: Annotated[Adjustment, Body(examples=[docs.ADJUST])]):
     data = await write(session, body, key, admin.id)

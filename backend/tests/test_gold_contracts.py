@@ -16,7 +16,7 @@ from app.modules.catalog.services import catalog_publication
 from app.modules.catalog.services import catalog
 from app.modules.catalog.schemas.catalog import ProductBody, ProductData
 from app.core.errors import AppError
-from gold_harness import fixture, PRODUCT, CATEGORY, FIRST
+from gold_harness import fixture, PRODUCT, CATEGORY, FIRST, SECOND
 
 
 def test_rates_are_private_and_old_public_path_is_retired():
@@ -57,12 +57,17 @@ async def test_saving_options_preserves_ids_and_derives_aggregate_stock(monkeypa
     original = product.id
     body = ProductBody(name=product.name, slug=product.slug, category_id=CATEGORY, description="Saved",
         is_gold_karat_priced=True, uses_gold_options=True, status="draft", gold_options=[
-            {"id": FIRST, "karat": "18k", "weight_grams": "2", "stock": 2, "expected_stock": 3},
-            {"karat": "18k", "weight_grams": "4.125", "stock": 1}])
+            {"id": FIRST, "karat": "18k", "weight_grams": "2", "stock": 3, "expected_stock": 3},
+            {"id": SECOND, "karat": "22k", "weight_grams": "3.5", "stock": 1, "expected_stock": 1},
+            {"karat": "18k", "weight_grams": "4.125", "stock": 0}])
+    swapped = body.model_copy(deep=True)
+    swapped.gold_options[0].stock, swapped.gold_options[1].stock = 2, 2
+    with pytest.raises(AppError, match="Keep stocked options"):
+        await catalog.save(session, "products", swapped, PRODUCT)
     result = await catalog.save(session, "products", body, PRODUCT)
-    assert result.id == original and result.stock == 3
+    assert result.id == original and result.stock == 4
     assert result.gold_options[0].id == FIRST
-    assert len(result.gold_options) == 2 and result.gold_options[1].id != FIRST
+    assert len(result.gold_options) == 3 and result.gold_options[1].id != FIRST
     assert result.display_price.amount == 280000
     assert result.making_charge == 0
     # Body accepts historical products, but creating new legacy gold is explicitly rejected.

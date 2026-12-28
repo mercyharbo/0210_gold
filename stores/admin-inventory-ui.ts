@@ -3,6 +3,8 @@ import { inventoryStates } from '@/lib/admin/inventory'
 import type { InventoryFilters } from '@/types/admin-inventory'
 
 type InventoryUi = {
+  adjustmentId: string | null
+  selectAdjustment: (id: string | null) => void
   filters: InventoryFilters
   page: number
   setFilters: (changes: Partial<InventoryFilters>) => void
@@ -13,6 +15,8 @@ type InventoryUi = {
 const defaults: InventoryFilters = { q: '', category: '', availability_mode: '', availability: '' }
 
 export const useAdminInventoryUi = create<InventoryUi>((set) => ({
+  adjustmentId: null,
+  selectAdjustment: (adjustmentId) => set({ adjustmentId }),
   filters: defaults,
   page: 1,
   setFilters: (changes) => set((state) => {
@@ -26,5 +30,5 @@ export const useAdminInventoryUi = create<InventoryUi>((set) => ({
     return { filters, page: 1 }
   }),
   setPage: (page) => set({ page }),
-  reset: () => set({ filters: defaults, page: 1 }),
+  reset: () => set({ adjustmentId: null, filters: defaults, page: 1 }),
 }))

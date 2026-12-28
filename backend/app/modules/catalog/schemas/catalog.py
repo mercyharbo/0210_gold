@@ -51,7 +51,7 @@ class ProductFields(CatalogBody, ProductContent, GoldAdjustments):
     price: Money | None = None
     availability_mode: Literal["owned_stock", "supplier"] = Field("owned_stock", description="Owned pieces use stock and reservations. Supplier selections are purchasable without deducting owned stock and require order acceptance after verified payment. Omission preserves the mode on replacement.")
     supplier_available: bool = Field(False, description="Explicit merchant availability for supplier mode; not proof of supplier stock. False prevents new supplier purchases. Omission preserves the saved flag on replacement.")
-    stock: int = Field(default=0, ge=0)
+    stock: int = Field(default=0, ge=0, description="Initial physical pieces. Preserve the saved count on edits.")
     status: ProductStatus = "draft"
     description: str = Field(min_length=1, max_length=20000)
     label: ProductLabel | None = None
@@ -115,7 +115,7 @@ class ProductBody(ProductFields):
         description="Full fixed-price selection list. Derives aggregate stock, price, sizes and colours.")
     variant_revision: int = Field(0, ge=0, strict=True, description="Return the last saved revision on variant edits.")
     expected_stock: int | None = Field(None, ge=0, le=2147483647, strict=True,
-        description="Last-read piece count required to change existing shared stock. Gold options retain per-option checks.")
+        description="Last-read physical count. Product edits must preserve stock. Adjust pieces in Inventory.")
     pricing_type: ProductPricing = "fixed"
 
     @model_validator(mode="after")

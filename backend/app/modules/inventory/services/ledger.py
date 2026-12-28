@@ -2,6 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app.core.errors import AppError
+from app.modules.inventory.schemas.adjustment import REASONS
 from app.modules.inventory.services.external_sales import create, sale_data, update
 from app.modules.inventory.models.ledger import ExternalSale, Movement
 from app.modules.inventory.schemas.ledger import Adjustment, BalancePayment, CloseBody, MovementData, SaleBatch, SaleBody
@@ -20,9 +21,12 @@ async def product_for(session, identifier):
 async def adjust(session, body, fields):
     product = await product_for(session, body.product_id)
     option = await option_for(session, product, body.gold_option_id, body.variant_id)
+    if product.stock != body.expected_stock or (option and option.stock != body.expected_option_stock):
+        reject("STOCK_CHANGED", "Stock changed. Refresh inventory and review the new counts before saving.", 409)
     before = product.stock
     await change_stock(session, product, option, body.change)
-    return await log(session, product, before, body.kind, body.reason,
+    return await log(session, product, before, body.kind, body.reason or REASONS[body.reason_code],
+                     reason_code=body.reason_code,
                      gold_option_id=option.id if body.gold_option_id else None,
                      variant_id=option.id if body.variant_id else None, **fields)
 

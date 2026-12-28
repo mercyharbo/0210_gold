@@ -6,7 +6,7 @@ import { Field, FieldError, FieldGroup } from '@/components/ui/field'
 import type { ProductFormValues } from '@/lib/validations/admin-product'
 import { ProductInput } from './product-input'
 
-export function ProductInventorySource() {
+export function ProductInventorySource({ editing }: { editing: boolean }) {
   const { control, setValue, formState: { errors } } = useFormContext<ProductFormValues>()
   const availabilityMode = useWatch({ control, name: 'availability_mode' })
   const usesGoldOptions = useWatch({ control, name: 'uses_gold_options' })
@@ -83,13 +83,18 @@ export function ProductInventorySource() {
             />
           )}
 
+          {editing && (
+            <p className='text-sm text-gray-600'>
+              Stock is read-only here. Use Adjust stock in Inventory for owned pieces. New options start at zero.
+            </p>
+          )}
           {showSharedStock ? (
-            <ProductInput name='stock' label='Recorded stock (pieces)' />
+            <ProductInput readOnly={editing} name='stock' label='Recorded stock (pieces)' />
           ) : (
             <p className='text-xs text-gray-600'>
               {usesVariants
-                ? 'Stock is managed per variant in Pricing and inventory.'
-                : 'Stock is managed per gold option in Pricing and inventory.'}
+                ? 'Stock is shown per variant in Pricing and inventory.'
+                : 'Stock is shown per gold option in Pricing and inventory.'}
             </p>
           )}
         </FieldGroup>

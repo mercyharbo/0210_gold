@@ -101,7 +101,8 @@ async def test_owned_reservation_blocks_correction_and_sale(store):
     order = unpaid_order()
     await inventory.reserve(session, order, {(PRODUCT, FIRST): 2}, {PRODUCT: product})
     db.flush()
-    correction = Adjustment(product_id=PRODUCT, gold_option_id=FIRST, kind="correction", change=-2, reason="Count")
+    correction = Adjustment(product_id=PRODUCT, gold_option_id=FIRST, kind="correction", change=-2, reason_code="count_error",
+                            expected_stock=4, expected_option_stock=3, reason="Count")
     for request in (sale(), correction):
         with pytest.raises(AppError):
             await ledger.write(session, request, "blocked-1", "staff")
@@ -136,6 +137,8 @@ async def test_adjustment_thresholds_and_replay(store, monkeypatch):
     monkeypatch.setattr(notifications, "admins", notify)
     for index, (option, change) in enumerate(((FIRST, 2), (FIRST, -1), (FIRST, -4), (SECOND, -1))):
         body = Adjustment(product_id=PRODUCT, gold_option_id=option, change=change, reason="Verified count",
+                          expected_stock=product.stock, expected_option_stock=db.get(GoldOption, option).stock,
+                          reason_code="received" if change > 0 else "count_error",
                           kind="receipt" if change > 0 else "correction")
         for _ in range(2):
             result = await ledger.write(session, body, f"adjust-0{index}", "staff")

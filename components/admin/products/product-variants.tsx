@@ -17,7 +17,6 @@ export function ProductVariants({ product }: { product?: CatalogProduct }) {
   const { fields, append, remove } = useFieldArray({ control, name: 'variants', keyName: 'formKey' })
   const structure = useWatch({ control, name: 'variant_structure' })
 
-  const rows = useWatch({ control, name: 'variants' })
   const saved = useWatch({ control, name: 'variant_revision' }) > 0
   const showSize = structure === 'size' || structure === 'both'
   const showColor = structure === 'color' || structure === 'both'
@@ -29,11 +28,6 @@ export function ProductVariants({ product }: { product?: CatalogProduct }) {
         {' '}Prices and stock come from the rows below.
       </p>
 
-      {product && !saved && (
-        <p role='status' className='text-sm text-foreground'>
-          Allocated {rows.reduce((count, row) => count + (Number(row.stock) || 0), 0)} of {product.stock} recorded pieces.
-        </p>
-      )}
 
       <Controller
         name='variant_structure'
@@ -150,6 +144,7 @@ export function ProductVariants({ product }: { product?: CatalogProduct }) {
                 <FieldLabel htmlFor={`variant-stock-${index}`}>Stock (pieces)</FieldLabel>
                 <Input
                   id={`variant-stock-${index}`}
+                  readOnly={Boolean(product)}
                   type='number'
                   min={0}
                   step={1}

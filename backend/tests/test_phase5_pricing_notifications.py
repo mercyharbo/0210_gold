@@ -104,7 +104,10 @@ def test_admin_stock_zero_crossing_notifies_once(commerce):
     commerce.activate(commerce.admin)
     body = {'name': 'QA pendant', 'slug': f'qa-{uuid4()}', 'description': 'QA product',
         'category_id': commerce.category.id, 'status': 'draft', 'stock': 0, 'expected_stock': 4, 'price': '1000', 'images': []}
-    commerce.call('PUT', f'admin/products/{product}', body)
-    commerce.call('PUT', f'admin/products/{product}', body)
+    commerce.call('PUT', f'admin/products/{product}', body, status=409)
+    correction = dict(product_id=product, expected_stock=4, kind='correction', change=-4, reason_code='damaged')
+    key = str(uuid4())
+    for _ in range(2):
+        commerce.call('POST', 'admin/inventory/adjustments', correction, key=key)
     messages = commerce.call('GET', 'admin/notifications')['data']['items']
     assert len([item for item in messages if item['kind'] == 'low_stock' and item['resource_id'] == product]) == 1

@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useAdminAccess } from '@/hooks/use-admin-endpoint'
+import { useStoreAdminInventory } from '@/stores/hooks/use-admin-inventory'
+import { canAdjust } from '@/lib/admin/stock-adjustment'
 import { inventoryStates } from '@/lib/admin/inventory'
 import { canOpenAdminPage } from '@/lib/admin/page-access'
 import type { InventoryItem } from '@/types/admin-inventory'
@@ -14,9 +16,10 @@ type RowProps = {
   product: InventoryItem
   linkProducts: boolean
   canRecord: boolean
+  adjust?: (id: string) => void
 }
 
-function InventoryRow({ product, linkProducts, canRecord }: RowProps) {
+function InventoryRow({ product, linkProducts, canRecord, adjust }: RowProps) {
   const [expanded, setExpanded] = useState(false)
   const detailsId = useId()
   const count = product.options.length
@@ -25,6 +28,7 @@ function InventoryRow({ product, linkProducts, canRecord }: RowProps) {
   const available = product.availability_mode === 'supplier'
     ? product.availability === 'supplier_available'
     : (product.available ?? 0) > 0
+  const showAdjust = adjust && product.availability_mode === 'owned_stock'
   const showSale = canRecord && product.status === 'active' && available
   const badge = <StatusBadge status={product.availability} label={state.label} tone={state.tone} />
   const Icon = expanded ? ChevronUp : ChevronDown
@@ -55,7 +59,7 @@ function InventoryRow({ product, linkProducts, canRecord }: RowProps) {
               </div>
               <PieceCounts counts={product} />
             </div>
-            {(count > 0 || showSale) && (
+            {(count > 0 || showSale || showAdjust) && (
               <div className='flex flex-wrap gap-2'>
                 {count > 0 && (
                   <Button
@@ -69,6 +73,17 @@ function InventoryRow({ product, linkProducts, canRecord }: RowProps) {
                   >
                     <Icon aria-hidden='true' />
                     {count} {count === 1 ? 'option' : 'options'}
+                  </Button>
+                )}
+                {showAdjust && (
+                  <Button
+                    type='button'
+                    variant='outline'
+                    className='h-9'
+                    aria-label={`Adjust stock for ${product.name}`}
+                    onClick={() => adjust(product.id)}
+                  >
+                    Adjust stock
                   </Button>
                 )}
                 {showSale && (
@@ -110,6 +125,8 @@ function InventoryRow({ product, linkProducts, canRecord }: RowProps) {
 
 export function InventoryTable({ items }: { items: InventoryItem[] }) {
   const access = useAdminAccess()
+  const { selectAdjustment } = useStoreAdminInventory()
+  const grants = access.error ? undefined : access.data?.data
   const linkProducts = !access.error && canOpenAdminPage(access.data?.data, '/admin/products')
   const canRecord = !access.error && canOpenAdminPage(access.data?.data, '/admin/inventory/record-sale')
 
@@ -133,6 +150,7 @@ export function InventoryTable({ items }: { items: InventoryItem[] }) {
               product={product}
               linkProducts={linkProducts}
               canRecord={canRecord}
+              adjust={canAdjust(grants) ? selectAdjustment : undefined}
             />
           ))}
         </TableBody>

@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-28 - F18 stock adjustments
+
+- Inventory now offers a review sheet for owned stock to staff with view and adjustment permissions. Receipts and corrections require a reason code. Other requires a note. The API checks the current product and option counts under lock, protects reservations and records staff on the movement. Retrying an uncertain response reuses the original request.
+- Creation accepts opening quantities. Product edits preserve each count, including when the submitted total is unchanged. New options on existing products start at zero. Switching stock structures requires zero stock. Supplier items remain outside physical adjustments.
+- Apply Alembic head `0027_adjustment_reasons` before running the new API. Updated inventory and variant guidance, OpenAPI examples and generated frontend types. F19 remains responsible for movement history and reconciliation reports.
+- Local checks passed across 120 backend and 136 frontend cases after focused reruns, including SQLite migration and API checks, review, retries and catalogue edits. TypeScript, ESLint and production build passed. Ten PostgreSQL integration tests skipped without an isolated test database. No live inventory changes, deployment checks or browser review during implementation. The existing private admin route and analytics exclusions are unchanged.
+
 ## 2026-12-28 - F17 external sale details
 
 - Added a private admin sale page with item snapshots, paginated payment history, staff attribution and closure details. Contact details and actions require permission to record sales.

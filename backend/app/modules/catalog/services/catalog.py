@@ -4,6 +4,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError
+from app.modules.catalog.services.stock_edits import preserve_stock
 from app.modules.catalog.models.catalog import Banner, Category, Product, ProductOption
 from app.modules.media.models.media import Media, MediaLink
 from app.modules.catalog.schemas.catalog import BannerData, CategoryData, ProductData
@@ -85,9 +86,8 @@ async def save(session: AsyncSession, kind: str, body, identifier: str | None = 
         await preserve_availability(session, body, item)
         validate_mode(body, item, held)
     previous_stock = item.stock if kind == "products" and item else 0
-    if (kind == "products" and item and not item.uses_gold_options and not body.uses_gold_options
-            and not body.variants and item.stock != body.stock and body.expected_stock != item.stock):
-        fail("STOCK_CHANGED", "Reload the current stock before changing the piece count.", 409, "expected_stock")
+    if kind == "products" and item:
+        await preserve_stock(session, item, body, held)
     if kind == "products":
         from app.modules.catalog.services.catalog_publication import publication
         await publication(session, effective_pricing(body, item))

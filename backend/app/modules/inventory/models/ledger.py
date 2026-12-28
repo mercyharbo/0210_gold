@@ -76,6 +76,7 @@ class Movement(Base):
     stock_before: Mapped[int]
     stock_after: Mapped[int]
     amount: Mapped[Decimal] = mapped_column(Numeric(18, 2), default=0)
+    reason_code: Mapped[str | None] = mapped_column(String(24))
     reason: Mapped[str] = mapped_column(String(500))
     receipt: Mapped[str | None] = mapped_column(String(100), unique=True)
     request_key: Mapped[str | None] = mapped_column(String(128), unique=True)

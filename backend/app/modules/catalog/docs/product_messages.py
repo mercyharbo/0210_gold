@@ -29,6 +29,7 @@ def product_success(message: str, status=200, *, deleted=False, data=PRODUCT_RES
 
 def product_update_responses():
     conflicts = {
+        "inventoryOnly": ("STOCK_CHANGED", "stock", "Use Inventory to adjust stock, then reload this product."),
         "savedDraftRequired": ("GOLD_MODE_LOCKED", "uses_gold_options",
                                "Save this gold product as a draft before switching to configured pricing."),
         "pendingHolds": ("STOCK_RESERVED", "uses_gold_options",

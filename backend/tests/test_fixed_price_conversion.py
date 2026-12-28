@@ -41,11 +41,15 @@ async def test_saved_draft_can_become_fixed_without_rewriting_history(product_da
                         unit_price=Decimal(700000), snapshot=snapshot, position=0)
     db.add(history)
     db.commit()
+    with pytest.raises(AppError, match="Use Inventory"):
+        await catalog.save(session, "products", configured(product), PRODUCT)
+    product.stock = db.get(GoldOption, FIRST).stock = db.get(GoldOption, SECOND).stock = 0
+    db.commit()
     saved = await catalog.save(session, "products", configured(product), PRODUCT)
     assert saved.id == PRODUCT and not saved.uses_gold_options and not saved.is_gold_karat_priced
     assert saved.display_price.amount == 250000 and saved.stock == 0 and saved.gold_options == []
     assert not db.get(GoldOption, FIRST).is_active and not db.get(GoldOption, SECOND).is_active
-    assert db.get(GoldOption, FIRST).stock == 3
+    assert db.get(GoldOption, FIRST).stock == 0
     assert history.snapshot == snapshot and history.unit_price == Decimal(700000)
 
 
@@ -98,5 +102,5 @@ def test_pricing_conflict_examples_match_error_contract():
     examples = product_update_responses()[409]["content"]["application/json"]["examples"]
     for name, example in examples.items():
         parsed = ApiFailure.model_validate(example["value"])
-        field = "variant_revision" if name == "variantRevision" else "uses_gold_options"
+        field = {"variantRevision": "variant_revision", "inventoryOnly": "stock"}.get(name, "uses_gold_options")
         assert parsed.status == 409 and field in parsed.error.field_errors

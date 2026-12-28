@@ -30,16 +30,16 @@ function editor(latest = product) {
   return { h, submit, props }
 }
 
-test('an edit updates stock once and preserves IDs, image order, related products and legacy content', async () => {
+test('an edit preserves stock and preserves IDs, image order, related products and legacy content', async () => {
   const { h, submit } = editor()
   const values = productFormSchema.parse(productFormValues(product))
-  values.gold_options[0].stock = 5
+  values.name = "Updated product"
   await Promise.all([submit(values), submit(values)])
   const writes = h.calls.filter(([action]) => action === 'put')
   assert.equal(writes.length, 1)
   const [, path, body] = writes[0]
   assert.equal(path, '/admin/products/' + product.id)
-  assert.deepEqual(body.gold_options, [{ id: product.id, karat: '18k', weight_grams: '1', max_weight_grams: 20, stock: 5, expected_stock: 7 }])
+  assert.deepEqual(body.gold_options, [{ id: product.id, karat: '18k', weight_grams: '1', max_weight_grams: 20, stock: 7, expected_stock: 7 }])
   assert.deepEqual(body.related_product_ids, product.related_product_ids)
   assert.equal(body.images[0].media_id, product.images[0].media_id)
   assert.deepEqual(body.details, product.details)
@@ -83,9 +83,9 @@ test('preserve variant identity, gallery and revision and guard initial stock al
   values.variants = []
   assert.match(editProblem(saved, values), /zero stock/)
   const conversion = { ...productFormValues(fixed), uses_variants: true, variants: [{ ...variant, id: undefined }] }
-  assert.equal(editProblem(fixed, conversion), null)
-  conversion.variants[0].stock = 3
-  assert.match(editProblem(fixed, conversion), /7 recorded/)
+  assert.match(editProblem(fixed, conversion), /zero stock/)
+  conversion.variants[0].stock = 0
+  assert.equal(editProblem({ ...fixed, stock: 0 }, conversion), null)
   assert.match(editProblem({ ...fixed, status: 'active' }, conversion), /draft/)
 })
 
@@ -94,6 +94,9 @@ test('stocked gold selections, saved ranges and active gold pricing are guarded'
   assert.match(editProblem(product, { ...values, uses_gold_options: false }), /draft/)
   assert.match(editProblem(product, { ...values, gold_options: [] }), /zero stock/)
   assert.match(editProblem(product, { ...values, weight_setup: 'exact' }), /ranges/)
+  values.gold_options[0].stock = 5
+  assert.match(editProblem(product, values), /Inventory/)
+  assert.match(editProblem(fixed, { ...productFormValues(fixed), stock: 6 }), /Inventory/)
   values.gold_options[0].karat = '22k'
   assert.match(editProblem(product, values), /karats/)
 })
