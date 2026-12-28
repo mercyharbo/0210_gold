@@ -141,6 +141,9 @@ class SaleData(StrictBody):
     balance_due: Naira = Field(description="Uncollected NGN on open deposits, zero on closed sales.")
 
 
+MovementKind = Literal["sale", "balance", "returned", "cancelled", "receipt", "correction", "website", "catalog"]
+
+
 class MovementData(StrictBody):
     variant_id: UUID | None = None
     id: UUID
@@ -149,7 +152,7 @@ class MovementData(StrictBody):
     sale_id: UUID | None = None
     order_id: UUID | None = None
     actor_id: str | None = None
-    kind: Literal["sale", "balance", "returned", "cancelled", "receipt", "correction", "website", "catalog"]
+    kind: MovementKind
     stock_before: int = Field(description="Product physical pieces before this entry.")
     stock_after: int = Field(description="Product physical pieces after this entry.")
     amount: Naira = Field(description="External collection in NGN. Zero for non-collection entries.")

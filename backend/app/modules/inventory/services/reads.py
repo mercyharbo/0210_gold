@@ -1,17 +1,10 @@
 from sqlalchemy import func, select
 
 from app.core.errors import AppError
-from app.modules.customers.services.account import page_rows
 from app.modules.inventory.models.ledger import ExternalSale, Movement
-from app.modules.inventory.schemas.ledger import ChannelData, MovementData
+from app.modules.inventory.schemas.ledger import ChannelData
 from app.modules.orders.services.admin_order_filters import date_bound
 from app.modules.reporting.services.overview_queries import metrics_query, paid_orders
-
-
-async def history(session, model, page, page_size, **filters):
-    query = select(model).filter_by(**{key: str(value) for key, value in filters.items() if value is not None})
-    rows, meta = await page_rows(session, query.order_by(model.created_at.desc(), model.id), page, page_size)
-    return dict(items=[MovementData.model_validate(row, from_attributes=True) for row in rows], **meta)
 
 
 async def channels(session, date_from, date_to):

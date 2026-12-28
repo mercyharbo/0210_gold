@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-28 - F19 inventory history and channel reconciliation
+
+- Added a private Inventory history page with a searchable, paginated movement list, reasons, staff and sale references, product count changes and totals across filtered results. The filter sheet holds movement type and inclusive Lagos dates. Current names and option labels can differ from historical values.
+- Movement reads require inventory.view. Channel collections require inventory.reports and default to the current Lagos month through today. These figures show gross receipts by channel before refunds. Access errors hide cached results and logout clears filters.
+- Updated OpenAPI, generated types and inventory guidance. No migration after 0027. Local checks passed across 57 backend and 115 frontend cases, ESLint and the Next.js production build with TypeScript. The local API and website validator agreed on a two-piece sale with three receipts and a full return. The balance payments left the piece count unchanged.
+- Confirmed private metadata, analytics exclusion, navigation, labels and access states through automated checks and source review. Browser layout, keyboard use, live staff data and production database performance were not tested.
+
 ## 2026-12-28 - F18 stock adjustments
 
 - Inventory now offers a review sheet for owned stock to staff with view and adjustment permissions. Receipts and corrections require a reason code. Other requires a note. The API checks the current product and option counts under lock, protects reservations and records staff on the movement. Retrying an uncertain response reuses the original request.

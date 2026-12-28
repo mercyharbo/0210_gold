@@ -11,6 +11,8 @@ from app.modules.catalog.services.catalog import remove, save
 from app.modules.inventory.models.ledger import ExternalSale, Movement
 from app.modules.inventory.schemas.ledger import Adjustment, CloseBody, Collection, SaleBody
 from app.modules.inventory.schemas.stock import InventoryFilters
+from app.modules.inventory.schemas.history import MovementFilters
+from app.modules.inventory.services.history import history
 from app.modules.inventory.services import inventory, ledger, reads
 from app.modules.inventory.services.stock import inventory_stock
 from app.modules.notifications.services import notifications
@@ -74,7 +76,8 @@ async def test_deposit_partial_completion_return_and_gross(store):
     with pytest.raises(AppError):
         await ledger.write(session, close, "return-02", "staff", identifier)
     assert product.stock == 4 and db.get(GoldOption, FIRST).stock == 3
-    rows = await reads.history(session, Movement, 1, 2, sale_id=data.id)
+    rows = await history(session, MovementFilters(page_size=2, sale_id=data.id))
+    assert rows["pieces_in"] == rows["pieces_out"] == 2
     assert rows["total"] == 4 and len(rows["items"]) == 2
     day = NOW.astimezone(LAGOS).date()
     web, ig, wa, offline = await reads.channels(session, day, day)

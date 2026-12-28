@@ -128,8 +128,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Movements
-         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. Requires inventory.view. Newest first, one-based pages, exact filters combined. No changes. Filter by product or external sale UUID.
+         * Reconcile stock movements
+         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. Requires inventory.view. Newest first, one-based pages, exact filters combined. No changes. Inclusive Lagos dates. Search is case-insensitive. Counts span all matches, including opening stock. Zero-change entries such as balance receipts do not affect piece totals. Labels reflect current records.
          *
          *     Required permission: inventory.view (super_admin always passes).
          */
@@ -3775,6 +3775,20 @@ export interface components {
             /** Message */
             message?: string | null;
         };
+        /** ApiSuccess[MovementHistory] */
+        ApiSuccess_MovementHistory_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["MovementHistory"];
+            /** Message */
+            message?: string | null;
+        };
         /** ApiSuccess[OrderData] */
         ApiSuccess_OrderData_: {
             /**
@@ -3814,20 +3828,6 @@ export interface components {
             /** Status */
             status: number;
             data: components["schemas"]["Page_CustomerData_"];
-            /** Message */
-            message?: string | null;
-        };
-        /** ApiSuccess[Page[MovementData]] */
-        ApiSuccess_Page_MovementData__: {
-            /**
-             * Success
-             * @default true
-             * @constant
-             */
-            success: true;
-            /** Status */
-            status: number;
-            data: components["schemas"]["Page_MovementData_"];
             /** Message */
             message?: string | null;
         };
@@ -5414,6 +5414,103 @@ export interface components {
             /** Name */
             name: string | null;
         };
+        /** HistoryEntry */
+        HistoryEntry: {
+            /** Variant Id */
+            variant_id?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Product Id
+             * Format: uuid
+             */
+            product_id: string;
+            /** Gold Option Id */
+            gold_option_id?: string | null;
+            /** Sale Id */
+            sale_id?: string | null;
+            /** Order Id */
+            order_id?: string | null;
+            /** Actor Id */
+            actor_id?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "sale" | "balance" | "returned" | "cancelled" | "receipt" | "correction" | "website" | "catalog";
+            /**
+             * Stock Before
+             * @description Product physical pieces before this entry.
+             */
+            stock_before: number;
+            /**
+             * Stock After
+             * @description Product physical pieces after this entry.
+             */
+            stock_after: number;
+            /**
+             * Amount
+             * @description External collection in NGN. Zero for non-collection entries.
+             */
+            amount: string;
+            /** Receipt */
+            receipt?: string | null;
+            /**
+             * Reason Code
+             * @description Null for historical or non-adjustment entries.
+             */
+            reason_code?: ("received" | "purchased" | "count_error" | "recovered" | "damaged" | "missing" | "stolen" | "other") | null;
+            /** Reason */
+            reason: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Product Name
+             * @description Current name, null for a removed product.
+             */
+            product_name?: string | null;
+            /**
+             * Sku
+             * @description Current product SKU if assigned.
+             */
+            sku?: string | null;
+            /**
+             * Variant Sku
+             * @description Variant SKU if available.
+             */
+            variant_sku?: string | null;
+            /**
+             * Karat
+             * @description Gold option purity, when retained.
+             */
+            karat?: string | null;
+            /**
+             * Weight Grams
+             * @description Exact or minimum option weight in grams.
+             */
+            weight_grams?: string | null;
+            /**
+             * Max Weight Grams
+             * @description Current upper bound for a shared range.
+             */
+            max_weight_grams?: number | null;
+            /**
+             * Actor Name
+             * @description Current staff name when available.
+             */
+            actor_name?: string | null;
+            /**
+             * Sale Reference
+             * @description External sale reference, including balance and closure entries.
+             */
+            sale_reference?: string | null;
+        };
         /** HistorySummary */
         HistorySummary: {
             /** Selling */
@@ -6086,6 +6183,27 @@ export interface components {
              */
             created_at: string;
         };
+        /** MovementHistory */
+        MovementHistory: {
+            /** Items */
+            items: components["schemas"]["HistoryEntry"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /**
+             * Pieces In
+             * @description Recorded increases over all matching entries.
+             */
+            pieces_in: number;
+            /**
+             * Pieces Out
+             * @description Absolute recorded decreases over all matching entries.
+             */
+            pieces_out: number;
+        };
         /** NotificationData */
         NotificationData: {
             /** Id */
@@ -6338,17 +6456,6 @@ export interface components {
         Page_CustomerData_: {
             /** Items */
             items: components["schemas"]["CustomerData"][];
-            /** Total */
-            total: number;
-            /** Page */
-            page: number;
-            /** Page Size */
-            page_size: number;
-        };
-        /** Page[MovementData] */
-        Page_MovementData_: {
-            /** Items */
-            items: components["schemas"]["MovementData"][];
             /** Total */
             total: number;
             /** Page */
@@ -10012,10 +10119,22 @@ export interface operations {
     listInventoryMovements: {
         parameters: {
             query?: {
+                /** @description One-based history page. */
                 page?: number;
+                /** @description Maximum entries on this page. */
                 page_size?: number;
+                /** @description Exact product UUID, including removed products. */
                 product_id?: string | null;
+                /** @description Exact external sale UUID. */
                 sale_id?: string | null;
+                /** @description Restrict to a single movement type. */
+                kind?: ("sale" | "balance" | "returned" | "cancelled" | "receipt" | "correction" | "website" | "catalog") | null;
+                /** @description First Lagos calendar date, inclusive. */
+                date_from?: string | null;
+                /** @description Last Lagos calendar date, inclusive. */
+                date_to?: string | null;
+                /** @description Literal search by current product name, SKU, variant SKU, sale reference, receipt or UUID. */
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -10038,6 +10157,8 @@ export interface operations {
                      *         "page": 1,
                      *         "page_size": 20,
                      *         "total": 1,
+                     *         "pieces_in": 3,
+                     *         "pieces_out": 0,
                      *         "items": [
                      *           {
                      *             "id": "00000000-0000-4000-8000-000000000002",
@@ -10049,13 +10170,16 @@ export interface operations {
                      *             "amount": "0.00",
                      *             "reason": "Incoming stock checked.",
                      *             "reason_code": "received",
-                     *             "created_at": "2026-12-20T12:00:00Z"
+                     *             "created_at": "2026-12-20T12:00:00Z",
+                     *             "product_name": "Beaded bracelet",
+                     *             "sku": "0210-BR-0001",
+                     *             "actor_name": "Example staff"
                      *           }
                      *         ]
                      *       }
                      *     }
                      */
-                    "application/json": components["schemas"]["ApiSuccess_Page_MovementData__"];
+                    "application/json": components["schemas"]["ApiSuccess_MovementHistory_"];
                 };
             };
             /** @description Sign in to continue. */
@@ -10203,7 +10327,9 @@ export interface operations {
     getChannelCollections: {
         parameters: {
             query: {
+                /** @description Inclusive Lagos start date. */
                 date_from: string;
+                /** @description Inclusive Lagos end date. */
                 date_to: string;
             };
             header?: never;

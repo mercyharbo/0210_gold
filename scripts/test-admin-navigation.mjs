@@ -11,6 +11,7 @@ test('sidebar selects only the actual route family, preserving collapsed link na
     ['/admin/inventory', 'Inventory'], ['/admin/inventory-other', undefined],
     ['/admin/inventory/record-sale', 'Record sale'],
     ['/admin/inventory/sales', 'External sales'],
+    ['/admin/inventory/history', 'Inventory history'],
     ['/admin/gold-pricing', 'Gold pricing'],
     ['/admin/user-roles', 'User roles'], ['/admin/settings', 'Settings'],
     ['/admin/products/example/edit', 'Products'], ['/admin/products-other', undefined]]) {

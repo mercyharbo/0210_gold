@@ -6,11 +6,10 @@ from fastapi import APIRouter, Body, Depends, Header, Path, Query, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db_session
-from app.modules.customers.schemas.account import Page
 from app.modules.identity.models.profile import Profile
 from app.modules.identity.services.identity import admin_permissions, require_permission
 from app.modules.inventory.docs import ledger as docs
-from app.modules.inventory.models.ledger import Movement
+from app.modules.inventory.schemas.history import MovementFilters, MovementHistory
 from app.modules.inventory.schemas.ledger import (
     Adjustment, BalancePayment, ChannelData, CloseBody, MovementData, SaleBatch, SaleBody, SaleData,
 )
@@ -19,7 +18,8 @@ from app.modules.inventory.services.sale_detail import sale_detail
 from app.modules.inventory.schemas.sale_history import SaleFilters, SaleHistory
 from app.modules.inventory.services.sale_history import sale_history
 from app.modules.inventory.services.ledger import write
-from app.modules.inventory.services.reads import channels, history
+from app.modules.inventory.services.reads import channels
+from app.modules.inventory.services.history import history
 from app.schemas.envelope import ApiSuccess
 
 router = APIRouter(prefix="/admin/inventory", tags=["inventory"])
@@ -32,7 +32,6 @@ Key = Annotated[str, Header(alias="Idempotency-Key", min_length=8, max_length=12
 Number = Annotated[int, Query(ge=1, le=10000000)]
 Size = Annotated[int, Query(ge=1, le=100)]
 SALES = docs.ACCESS + docs.WRITE + "Requires inventory.record_sales. "
-PAGE = dict(page=1, page_size=20, total=1)
 
 
 @router.get("/sales", operation_id="listExternalSales", response_model=ApiSuccess[SaleHistory],
@@ -114,12 +113,14 @@ async def adjust(session: Session, admin: Adjuster, key: Key, body: Annotated[Ad
     return ApiSuccess(status=200, message="Stock adjustment recorded.", data=data)
 
 
-@router.get("/movements", operation_id="listInventoryMovements", response_model=ApiSuccess[Page[MovementData]],
-            description=docs.ACCESS + docs.READ + " Filter by product or external sale UUID.",
-            responses=docs.responses("Inventory history loaded.", dict(**PAGE, items=[docs.ENTRY])))
-async def movements(session: Session, admin: Viewer, page: Number = 1, page_size: Size = 20,
-                    product_id: UUID | None = None, sale_id: UUID | None = None):
-    data = await history(session, Movement, page, page_size, product_id=product_id, sale_id=sale_id)
+@router.get("/movements", operation_id="listInventoryMovements", response_model=ApiSuccess[MovementHistory],
+            summary="Reconcile stock movements", description=docs.ACCESS + docs.READ +
+            " Inclusive Lagos dates. Search is case-insensitive. Counts span all matches, including opening stock. "
+            "Zero-change entries such as balance receipts do not affect piece totals. Labels reflect current records.",
+            responses=docs.responses("Inventory history loaded.", docs.HISTORY))
+async def movements(session: Session, admin: Viewer, response: Response, filters: Annotated[MovementFilters, Query()]):
+    response.headers["Cache-Control"] = "private, no-store"
+    data = await history(session, filters)
     return ApiSuccess(status=200, message="Inventory history loaded.", data=data)
 
 
@@ -128,6 +129,9 @@ async def movements(session: Session, admin: Viewer, page: Number = 1, page_size
             "collections by receipt date including closed sales. First verified receipt per paid website order. "
             "Separate staff receipts including deposits and balances. No deduction for refunds or returns.",
             responses=docs.responses("Channel collections loaded.", docs.CHANNELS, field="query.date_from"))
-async def report(session: Session, admin: Reporter, date_from: date, date_to: date):
+async def report(session: Session, admin: Reporter, response: Response,
+                 date_from: Annotated[date, Query(description="Inclusive Lagos start date.")],
+                 date_to: Annotated[date, Query(description="Inclusive Lagos end date.")]):
+    response.headers["Cache-Control"] = "private, no-store"
     data = await channels(session, date_from, date_to)
     return ApiSuccess(status=200, message="Channel collections loaded.", data=data)

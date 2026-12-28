@@ -1,3 +1,4 @@
+import { historyAccess } from './inventory-history'
 import { z } from 'zod'
 import type { AdminAccess, Permission } from '@/types/admin-user-roles'
 
@@ -20,6 +21,10 @@ export function canOpenAdminPage(access: AdminAccess | undefined, path: string) 
       if (id === 'new') return has('products.create')
       return mode === 'edit' ? has('products.edit') : has('products.view')
     case 'inventory':
+      if (path === '/admin/inventory/history') {
+        const { movements, reports } = historyAccess(access)
+        return movements || reports
+      }
       if (path === '/admin/inventory/record-sale') return has('inventory.record_sales')
       if (id === 'sales' && mode && path === `/admin/inventory/sales/${mode}`) {
         return has('inventory.view') && z.uuid().safeParse(mode).success

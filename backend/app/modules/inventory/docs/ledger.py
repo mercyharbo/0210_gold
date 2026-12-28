@@ -60,6 +60,9 @@ SALES_PAGE = dict(page=1, page_size=20, total=1, items=[BATCH_RESULT], summary=d
 ))
 ENTRY = dict(id=ID, product_id=PRODUCT, actor_id="staff_example", stock_before=3, stock_after=6,
              kind="receipt", amount="0.00", reason=ADJUST["reason"], reason_code="received", created_at=SALE["created_at"])
+HISTORY = dict(page=1, page_size=20, total=1, pieces_in=3, pieces_out=0, items=[
+    dict(**ENTRY, product_name="Beaded bracelet", sku="0210-BR-0001", variant_sku=None, karat=None,
+         weight_grams=None, max_weight_grams=None, actor_name="Example staff", sale_reference=None)])
 CHANNELS = [dict(channel=name, basis="bachs_verified" if name == "website" else "staff_recorded",
                  gross_collected="75000.00" if name == "instagram" else "0.00", receipts=int(name == "instagram"))
             for name in ("website", "instagram", "whatsapp", "offline")]

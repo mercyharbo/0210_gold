@@ -10,10 +10,10 @@ import {
 
 type Props = {
   title: string
-  search: string
-  searchLabel: string
-  placeholder: string
-  onSearch: (value: string) => void
+  search?: string
+  searchLabel?: string
+  placeholder?: string
+  onSearch?: (value: string) => void
   activeCount: number
   onReset: () => void
   onDismiss?: () => void
@@ -26,18 +26,20 @@ export function AdminFilterSheet({
 }: Props) {
   return (
     <div className='flex min-w-0 items-center justify-between gap-2 sm:gap-3'>
-      <div className='relative min-w-0 flex-1 sm:max-w-sm'>
-        <Search aria-hidden='true' className='pointer-events-none absolute top-3 left-3 size-4 text-muted-foreground' />
-        <Input
-          type='search'
-          className='h-10 bg-background pl-9'
-          aria-label={searchLabel}
-          placeholder={placeholder}
-          maxLength={100}
-          value={search}
-          onChange={event => onSearch(event.target.value)}
-        />
-      </div>
+      {onSearch && (
+        <div className='relative min-w-0 flex-1 sm:max-w-sm'>
+          <Search aria-hidden='true' className='pointer-events-none absolute top-3 left-3 size-4 text-muted-foreground' />
+          <Input
+            type='search'
+            className='h-10 bg-background pl-9'
+            aria-label={searchLabel}
+            placeholder={placeholder}
+            maxLength={100}
+            value={search}
+            onChange={event => onSearch(event.target.value)}
+          />
+        </div>
+      )}
       <Sheet onOpenChange={open => { if (!open) onDismiss?.() }}>
         <SheetTrigger asChild>
           <Button type='button' variant='outline' className='h-10 shrink-0'>

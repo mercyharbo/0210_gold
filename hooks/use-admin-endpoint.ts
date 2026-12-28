@@ -1,5 +1,7 @@
 'use client'
 
+import { movementKey, reportKey, type MovementFilters, type Period } from '@/lib/admin/inventory-history'
+import { movementSchema, reportSchema } from '@/lib/validations/inventory-history'
 import type { ZodType } from 'zod'
 import { useApiRead } from './use-api-read'
 import { saleHistoryKey } from '@/lib/admin/sale-history'
@@ -43,11 +45,8 @@ function readOptions<T>(schema: ZodType<T>) {
 }
 
 export function useAdminSaleDetail(id: string | null, page: number) {
-  return useApiRead<SaleDetail>(id ? saleDetailKey(id, page) : null, {
-    schema: saleDetailSchema,
-    refreshWhenHidden: false,
-    shouldRetryOnError: false,
-  })
+  const key = id ? saleDetailKey(id, page) : null
+  return useApiRead<SaleDetail>(key, { ...readOptions(saleDetailSchema), refreshWhenHidden: false })
 }
 
 export function useAdminSaleHistory(filters: SaleFilters | null, page: number) {
@@ -56,11 +55,15 @@ export function useAdminSaleHistory(filters: SaleFilters | null, page: number) {
 }
 
 export function useAdminInventory(filters: InventoryFilters, page: number) {
-  return useApiRead<InventoryPage>(inventoryKey(filters, page), {
-    schema: inventorySchema,
-    refreshWhenHidden: false,
-    shouldRetryOnError: false,
-  })
+  return useApiRead<InventoryPage>(inventoryKey(filters, page), { ...readOptions(inventorySchema), refreshWhenHidden: false })
+}
+
+export function useAdminMovements(filters: MovementFilters | null, page: number) {
+  return useApiRead(filters ? movementKey(filters, page) : null, readOptions(movementSchema))
+}
+
+export function useAdminCollections(period: Period | null) {
+  return useApiRead(period ? reportKey(period) : null, readOptions(reportSchema))
 }
 
 export function useAdminSaleProducts(params: SaleSearch | null) {

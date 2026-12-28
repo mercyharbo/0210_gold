@@ -1,5 +1,6 @@
 import {
   Boxes,
+  History,
   FolderTree,
   Images,
   LayoutDashboard,
@@ -30,6 +31,11 @@ export const navItems = [
     title: 'Inventory',
     href: '/admin/inventory',
     icon: Boxes,
+  },
+  {
+    title: 'Inventory history',
+    href: '/admin/inventory/history',
+    icon: History,
   },
   {
     title: 'External sales',

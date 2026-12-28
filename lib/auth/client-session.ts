@@ -10,6 +10,7 @@ import { useCatalogBrowseUi } from '@/stores/catalog-browse-ui'
 import { useAdminBannersUi } from '@/stores/admin-banners-ui'
 import { useAdminCustomersUi } from '@/stores/admin-customers-ui'
 import { useAdminInventoryUi } from '@/stores/admin-inventory-ui'
+import { useInventoryHistoryUi } from '@/stores/inventory-history-ui'
 import { useSaleHistoryUi } from '@/stores/sale-history-ui'
 import { useAdminReviewsUi } from '@/stores/admin-reviews-ui'
 import { useAdminUserRolesUi } from '@/stores/admin-user-roles-ui'
@@ -32,6 +33,7 @@ export function resetSessionUi() {
   useAdminCustomersUi.getState().reset()
   useAdminInventoryUi.getState().reset()
   useSaleHistoryUi.getState().reset()
+  useInventoryHistoryUi.getState().reset()
   useAdminReviewsUi.getState().reset()
   useAdminUserRolesUi.getState().reset()
 }
