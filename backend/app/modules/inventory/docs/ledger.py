@@ -10,6 +10,15 @@ PRODUCT = "00000000-0000-4000-8000-000000000001"
 ID = "00000000-0000-4000-8000-000000000002"
 CREATE = dict(item=dict(product_id=PRODUCT, quantity=1), reference="IG-021", channel="instagram",
               availability_mode="owned_stock", unit_price="150000.00", amount="75000.00", receipt="RC-001")
+SECOND = "00000000-0000-4000-8000-000000000003"
+BATCH = dict(
+    reference="IG-022", channel="instagram", receipt="RC-003", amount="75000.00",
+    customer=dict(name="Example buyer", email="buyer@example.test"),
+    items=[
+        dict(item=CREATE["item"], availability_mode="owned_stock", unit_price="150000.00"),
+        dict(item=dict(product_id=SECOND, quantity=2), availability_mode="supplier", unit_price="20000.00"),
+    ],
+)
 COLLECT = dict(receipt="RC-002", amount="75000.00")
 CLOSE = dict(action="cancelled", restock=True, reason="Piece released after cancellation.")
 ADJUST = dict(product_id=PRODUCT, kind="receipt", change=3, reason="Incoming stock checked.")
@@ -17,6 +26,13 @@ SALE = dict(id=ID, reference="IG-021", channel="instagram", product_id=PRODUCT, 
             snapshot=dict(name="Stud earrings", sku="0210-ER-0001", availability_mode="owned_stock",
                           unit_price="150000.00"), status="deposit", total="150000.00", collected="75000.00",
             balance_due="75000.00", created_at="2026-12-20T12:00:00Z")
+SALE["lines"] = [dict(product_id=PRODUCT, snapshot=SALE["snapshot"], quantity=1, line_total=SALE["total"])]
+BATCH_RESULT = dict(
+    SALE, reference=BATCH["reference"], total="190000.00", balance_due="115000.00", customer=BATCH["customer"],
+    lines=[*SALE["lines"], dict(product_id=SECOND, quantity=2, line_total="40000.00", snapshot=dict(
+        name="Chain bracelet", sku="0210-BR-0002", availability_mode="supplier", unit_price="20000.00",
+    ))],
+)
 ENTRY = dict(id=ID, product_id=PRODUCT, actor_id="staff_example", stock_before=3, stock_after=6,
              kind="receipt", amount="0.00", reason=ADJUST["reason"], created_at=SALE["created_at"])
 CHANNELS = [dict(channel=name, basis="bachs_verified" if name == "website" else "staff_recorded",
@@ -25,10 +41,16 @@ CHANNELS = [dict(channel=name, basis="bachs_verified" if name == "website" else 
 
 
 def responses(message, data, *, write=False, sale=False, field="query.page"):
-    docs = {code: RESPONSES[code] for code in (401, 403, 500, 503)}
+    docs = {500: RESPONSES[500]}
     docs[200] = {"content": {"application/json": {"example": {
         "success": True, "status": 200, "message": message, "data": data}}}}
-    errors = [(422, "VALIDATION_ERROR", "The request contains invalid fields.")]
+    errors = [
+        (401, "UNAUTHENTICATED", "Sign in to continue."),
+        (403, "FORBIDDEN", "You do not have permission to do this."),
+        (409, "PROFILE_NOT_INITIALIZED", "Initialize your profile to continue."),
+        (422, "VALIDATION_ERROR", "The request contains invalid fields."),
+        (503, "DATABASE_UNAVAILABLE", "This service is temporarily unavailable. Please try again."),
+    ]
     if write:
         errors.append((409, "IDEMPOTENCY_CONFLICT", "This inventory key was already used for a different request."))
         errors.append((404, "SALE_NOT_FOUND", "External sale was not found.") if sale else
@@ -36,8 +58,8 @@ def responses(message, data, *, write=False, sale=False, field="query.page"):
     for status, code, text in errors:
         error = {"code": code, "message": text}
         if status == 422:
-            error["fieldErrors"] = {field: ["Field required." if write or field == "query.date_from"
-                                           else "Input should be greater than or equal to 1."]}
+            error["fieldErrors"] = {field: ["Field required" if write or field == "query.date_from"
+                                           else "Input should be greater than or equal to 1"]}
         docs[status] = {**RESPONSES[status], "description": text, "content": {"application/json": {
             "example": {"success": False, "status": status, "error": error}}}}
     return docs

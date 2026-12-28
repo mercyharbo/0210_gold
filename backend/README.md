@@ -1,5 +1,7 @@
 # 0210 Gold API
 
+For F15, run `alembic upgrade head` through `0026_external_sale_lines` after `0025_settings_edits`. Upgrade every API worker before enabling the [record sale page](docs/inventory.md#record-a-sale). Old workers cannot handle secondary products during cancellations and returns. The migration adds optional contact data and ordered product lines without rewriting historical sales. No new service or configuration is needed.
+
 For F13, apply `0025_settings_edits` after `0024_rate_history` before starting the new backend. The migration adds one nullable JSON column on `catalog_settings` without changing current contacts, charges or thresholds. Upgrade all API workers before enabling edits in the new website. Earlier workers cannot interpret the new public fields after the first F13 save. The downgrade guard protects saved edits. See the [settings contracts and rollout](../docs/admin-settings-user-roles.md).
 
 Apply migration `0024_rate_history` after F09 and before starting this API. See [F11 pricing history and access](docs/pricing-history.md). The [F12 pricing calculator](docs/pricing-calculator.md) requires a super admin and no additional migration or configuration.

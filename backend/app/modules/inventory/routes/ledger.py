@@ -2,17 +2,17 @@ from datetime import date
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Depends, Header, Query
+from fastapi import APIRouter, Body, Depends, Header, Query, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db_session
 from app.modules.customers.schemas.account import Page
 from app.modules.identity.models.profile import Profile
-from app.modules.identity.services.identity import require_permission
+from app.modules.identity.services.identity import admin_permissions, require_permission
 from app.modules.inventory.docs import ledger as docs
 from app.modules.inventory.models.ledger import ExternalSale, Movement
 from app.modules.inventory.schemas.ledger import (
-    Adjustment, Channel, ChannelData, CloseBody, Collection, MovementData, Reference, SaleBody, SaleData, Status,
+    Adjustment, Channel, ChannelData, CloseBody, Collection, MovementData, Reference, SaleBatch, SaleBody, SaleData, Status,
 )
 from app.modules.inventory.services.ledger import write
 from app.modules.inventory.services.reads import channels, history
@@ -32,43 +32,59 @@ PAGE = dict(page=1, page_size=20, total=1)
 
 
 @router.get("/sales", operation_id="listExternalSales", response_model=ApiSuccess[Page[SaleData]],
-            description=docs.ACCESS + docs.READ + " Reference ignores case. Deposit means balance outstanding.",
+            description=docs.ACCESS + docs.READ + " Reference ignores case. Deposit means balance outstanding. "
+            "Each sale contains all lines. Contact details also require inventory.record_sales.",
             responses=docs.responses("External sales loaded.", dict(**PAGE, items=[docs.SALE])))
-async def sales(session: Session, admin: Viewer, page: Number = 1, page_size: Size = 20,
+async def sales(session: Session, admin: Viewer, response: Response,
+                permissions: Annotated[frozenset[str], Depends(admin_permissions)], page: Number = 1, page_size: Size = 20,
                 channel: Channel | None = None, status: Status | None = None, reference: Reference | None = None):
     data = await history(session, ExternalSale, page, page_size, channel=channel, status=status,
                          reference=reference.upper() if reference else None)
+    response.headers["Cache-Control"] = "private, no-store"
+    if "inventory.record_sales" not in permissions:
+        for sale in data["items"]:
+            sale.customer = None
     return ApiSuccess(status=200, message="External sales loaded.", data=data)
 
 
 @router.post("/sales", operation_id="recordExternalSale", response_model=ApiSuccess[SaleData],
-             description=SALES + "One published selection per reference. Supply item.variant_id on variant products. Supply unique sale and receipt references. "
-             "Total is quantity times agreed unit price. Full or partial collection removes owned pieces once, "
-             "respecting web reservations. Supplier sales leave counts unchanged. Stale sourcing or stock conflicts.",
-             responses=docs.responses("External sale recorded.", docs.SALE, write=True, field="amount"))
-async def record(session: Session, admin: Seller, key: Key, body: Annotated[SaleBody, Body(examples=[docs.CREATE])]):
+             summary="Record one external payment for one or more products",
+             description=SALES + "Send items (1–100 distinct published selections) or the legacy single item shape. "
+             "Each line needs current sourcing and agreed NGN per piece. Supply variant_id for variants, "
+             "gold_option_id for gold options and weight_grams per piece only for ranges. "
+             "Optional contact fields create no website account. Unique sale and receipt references ignore case. "
+             "The agreed line totals share one deposit or full payment. Owned pieces are deducted once, respecting "
+             "website holds. Supplier items leave counts unchanged. Any invalid line rejects the whole sale. "
+             "Conflicts include changed stock, duplicate references and changed retries. Use lines for all selections.",
+             responses=docs.responses("External sale recorded.", docs.BATCH_RESULT, write=True, field="header.Idempotency-Key"))
+async def record(session: Session, admin: Seller, key: Key, response: Response,
+                 body: Annotated[SaleBatch | SaleBody, Body(examples=[docs.BATCH, docs.CREATE])]):
+    response.headers["Cache-Control"] = "private, no-store"
     data = await write(session, body, key, admin.id)
     return ApiSuccess(status=200, message="External sale recorded.", data=data)
 
 
 @router.post("/sales/{identifier}/collections", operation_id="collectExternalBalance", response_model=ApiSuccess[SaleData],
              description=SALES + "Sale UUID. Unique receipt. Open deposits only. Overpayment conflicts. "
-             "Exact payoff completes sale. No further stock deduction.",
+             "One balance across all lines. Exact payoff completes sale. No further stock deduction.",
              responses=docs.responses("Balance payment recorded.", dict(docs.SALE, collected="150000.00",
                  balance_due="0.00", status="completed"), write=True, sale=True, field="amount"))
-async def collect(identifier: UUID, session: Session, admin: Seller, key: Key,
+async def collect(identifier: UUID, session: Session, admin: Seller, key: Key, response: Response,
                   body: Annotated[Collection, Body(examples=[docs.COLLECT])]):
+    response.headers["Cache-Control"] = "private, no-store"
     data = await write(session, body, key, admin.id, str(identifier))
     return ApiSuccess(status=200, message="Balance payment recorded.", data=data)
 
 
 @router.post("/sales/{identifier}/close", operation_id="closeExternalSale", response_model=ApiSuccess[SaleData],
              description=SALES + "Sale UUID. Cancel a deposit or return a completed sale in full once. "
-             "Explicit restock restores owned pieces only. Prior collections remain in gross totals.",
+             "Explicit restock restores all eligible owned lines atomically. Supplier lines are skipped in mixed "
+             "sales and supplier-only restocking conflicts. Prior collections remain in gross totals.",
              responses=docs.responses("External sale closed.", dict(docs.SALE, status="cancelled", balance_due="0.00"),
                                       write=True, sale=True, field="reason"))
-async def close(identifier: UUID, session: Session, admin: Seller, key: Key,
+async def close(identifier: UUID, session: Session, admin: Seller, key: Key, response: Response,
                 body: Annotated[CloseBody, Body(examples=[docs.CLOSE])]):
+    response.headers["Cache-Control"] = "private, no-store"
     data = await write(session, body, key, admin.id, str(identifier))
     return ApiSuccess(status=200, message="External sale closed.", data=data)
 

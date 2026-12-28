@@ -1,13 +1,15 @@
 'use client'
 
 import { useApiRead } from './use-api-read'
-import { inventoryKey } from '@/lib/admin/inventory'
+import { inventoryKey, saleProductsKey } from '@/lib/admin/inventory'
+import { saleProductsSchema, type SaleProducts } from '@/lib/validations/sale-products'
+import type { SaleSearch } from '@/types/admin-sales'
 import { inventorySchema } from '@/lib/validations/admin-inventory'
 import type { InventoryFilters, InventoryPage } from '@/types/admin-inventory'
 import { adminSettingsSchema } from '@/lib/validations/admin-settings'
 import type { AdminSettings } from '@/types/admin-settings'
 import { accountProfileSchema } from '@/lib/validations/account-profile'
-import type { CatalogBanner, CatalogCategory, CatalogGuide, CatalogGuidePage, CatalogPage, AdminProductDetail } from '@/types/catalog'
+import type { CatalogBanner, CatalogCategory, CatalogGuide, CatalogGuidePage, CatalogPage, AdminProductDetail, CatalogRate, CatalogPurity } from '@/types/catalog'
 import type { IdentityProfile } from '@/types/identity'
 import type { AdminOverview, OverviewPeriod } from '@/types/admin-overview'
 import { adminOverviewSchema } from '@/lib/validations/admin-overview'
@@ -16,11 +18,10 @@ import type { AdminOrder, AdminOrderPage } from '@/types/admin-orders'
 import { adminOrderKey } from '@/lib/commerce/admin-order-detail'
 import type { RateHistoryPage } from '@/types/pricing-history'
 import { historySchema } from '@/lib/validations/pricing-history'
-import type { HistoryFilters } from '@/lib/pricing/history'
+import { pricingHistoryKey, type HistoryFilters } from '@/lib/pricing/history'
 import { marketSchema } from '@/lib/validations/gold-market'
 import type { MarketReview } from '@/types/gold-market'
 import { goldRatesSchema, adminPuritiesSchema } from '@/lib/validations/gold-rates'
-import type { CatalogRate, CatalogPurity } from '@/types/catalog'
 import { bannerListSchema, bannerSchema } from '@/lib/validations/admin-banner'
 import { adminCustomerKey, adminReviewsKey } from '@/lib/admin/customer-review-query'
 import { adminCustomerPageSchema, adminCustomerSchema, adminReviewPageSchema, customerMetricsSchema } from '@/lib/validations/admin-customer-review'
@@ -40,6 +41,13 @@ export function useAdminInventory(filters: InventoryFilters, page: number) {
   })
 }
 
+export function useAdminSaleProducts(params: SaleSearch | null) {
+  return useApiRead<SaleProducts>(params ? saleProductsKey(params) : null, {
+    schema: saleProductsSchema,
+    shouldRetryOnError: false,
+  })
+}
+
 export function useAdminSettings() {
   return useApiRead<AdminSettings>(adminSettingsKey, {
     schema: adminSettingsSchema,
@@ -50,12 +58,7 @@ export function useAdminSettings() {
 export const adminCheckKey = '/api/admin/auth-check'
 
 export function useAdminPricingHistory(filters: HistoryFilters, page: number, enabled: boolean) {
-  const params = new URLSearchParams({ page: String(page), page_size: '24' })
-  for (const [key, value] of Object.entries(filters)) {
-    if (value) params.set(key, value)
-  }
-
-  return useApiRead<RateHistoryPage>(enabled ? '/api/admin/gold-rate-history?' + params.toString() : null, {
+  return useApiRead<RateHistoryPage>(enabled ? pricingHistoryKey(filters, page) : null, {
     schema: historySchema,
     shouldRetryOnError: false,
   })

@@ -24,6 +24,15 @@ export const emptyFilters = {
 
 export type HistoryFilters = typeof emptyFilters
 
+export function pricingHistoryKey(filters: HistoryFilters, page: number) {
+  const params = new URLSearchParams({ page: String(page), page_size: '24' })
+  for (const [key, value] of Object.entries(filters)) {
+    if (value) params.set(key, value)
+  }
+
+  return '/api/admin/gold-rate-history?' + params.toString()
+}
+
 export const presets = ['Today', 'Yesterday', 'Last 7 days', 'Last 30 days', 'This month'] as const
 
 export function dateRange(preset: typeof presets[number], now: number) {

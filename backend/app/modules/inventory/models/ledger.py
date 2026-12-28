@@ -1,8 +1,8 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, JSON, Numeric, String, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, JSON, Numeric, String, UniqueConstraint, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 from app.modules.orders.models.commerce import new_id
@@ -20,6 +20,8 @@ class ExternalSale(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     reference: Mapped[str] = mapped_column(String(100), unique=True)
     channel: Mapped[str] = mapped_column(String(16))
+    customer: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
+    # Keep the original selection on the header so older records need no rewrite.
     product_id: Mapped[str] = mapped_column(ForeignKey("catalog_products.id", ondelete="RESTRICT"), index=True)
     gold_option_id: Mapped[str | None] = mapped_column(ForeignKey("catalog_gold_options.id", ondelete="RESTRICT"))
     variant_id: Mapped[str | None] = mapped_column(ForeignKey("catalog_variants.id", ondelete="RESTRICT"))
@@ -29,11 +31,30 @@ class ExternalSale(Base):
     collected: Mapped[Decimal] = mapped_column(Numeric(18, 2))
     status: Mapped[str] = mapped_column(String(16))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-
+    lines: Mapped[list["ExternalSaleLine"]] = relationship(
+        lazy="selectin", order_by="ExternalSaleLine.position", passive_deletes="all",
+    )
 
     @property
     def balance_due(self) -> Decimal:
         return self.total - self.collected if self.status == "deposit" else Decimal("0.00")
+
+
+class ExternalSaleLine(Base):
+    __tablename__ = "inventory_external_sale_lines"
+    __table_args__ = (
+        UniqueConstraint("sale_id", "position", name="external_line_position"),
+        CheckConstraint("position >= 0 AND quantity > 0", name="external_line_bounds"),
+        CheckConstraint("variant_id IS NULL OR gold_option_id IS NULL", name="external_line_selection"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    sale_id: Mapped[str] = mapped_column(ForeignKey("inventory_external_sales.id", ondelete="RESTRICT"))
+    position: Mapped[int]
+    product_id: Mapped[str] = mapped_column(ForeignKey("catalog_products.id", ondelete="RESTRICT"), index=True)
+    gold_option_id: Mapped[str | None] = mapped_column(ForeignKey("catalog_gold_options.id", ondelete="RESTRICT"))
+    variant_id: Mapped[str | None] = mapped_column(ForeignKey("catalog_variants.id", ondelete="RESTRICT"))
+    quantity: Mapped[int]
+    snapshot: Mapped[dict] = mapped_column(JSON)
 
 
 class Movement(Base):

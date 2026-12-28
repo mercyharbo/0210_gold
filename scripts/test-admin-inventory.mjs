@@ -69,7 +69,7 @@ function inventoryUi() {
   const read = { data: { data: page }, mutate: async () => {} }
   const access = { role: 'admin', permissions: ['inventory.view'] }
   const load = sourceLoader({
-    'next/link': { default: 'a' },
+    'next/link': { default: (props) => createElement('a', { ...props, prefetch: undefined }) },
     '@/hooks/use-admin-endpoint': {
       useAdminInventory: () => read,
       useAdminAccess: () => ({ data: { data: access } }),
@@ -107,6 +107,28 @@ test('access failures hide all cached stock while transient failures label stale
   assert.match(render(), /Service unavailable\./)
   assert.match(render(), /Try again/)
   assert.match(render(), /Beaded bracelet/)
+})
+
+test('record-sale actions respect grants and preselect only available active inventory', () => {
+  const { read, render, access } = inventoryUi()
+  read.data = { data: { ...page, items: [
+    bracelet, supplier,
+    { ...bracelet, id: 'active', status: 'active' },
+    { ...bracelet, id: 'archived', status: 'archived' },
+    { ...bracelet, id: 'sold', status: 'active', availability: 'out_of_stock', available: 0 },
+    { ...supplier, id: 'offsite', availability: 'supplier_available' },
+  ] } }
+  assert.doesNotMatch(render(), /record-sale/)
+  access.permissions.push('inventory.record_sales')
+  const html = render()
+  assert.match(html, /href="\/admin\/inventory\/record-sale"/)
+  assert.equal(html.match(/record-sale\?product_id=/g).length, 2)
+  assert.match(html, /record-sale\?product_id=active"/)
+  assert.match(html, /record-sale\?product_id=offsite"/)
+  assert.match(html, /aria-label="Record sale for Beaded bracelet"/)
+  assert.doesNotMatch(html, /href="\/admin\/products/)
+  read.error = { status: 403, message: 'Access denied.' }
+  assert.doesNotMatch(render(), /record-sale/)
 })
 
 test('loading, empty, out-of-range pages and pagination are distinguishable', () => {

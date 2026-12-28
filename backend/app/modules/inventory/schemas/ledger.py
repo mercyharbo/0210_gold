@@ -3,9 +3,9 @@ from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
-from app.modules.checkout.schemas.checkout import CartLine, Naira, StrictBody
+from app.modules.checkout.schemas.checkout import CartLine, CartQuoteBody, Naira, StrictBody
 from app.modules.pricing.schemas.gold import Karat
 
 Channel = Literal["instagram", "whatsapp", "offline"]
@@ -21,6 +21,7 @@ class Collection(StrictBody):
 
 
 class SaleBody(Collection):
+    """Legacy single-selection payload. Its serialization must remain stable for retries."""
     channel: Channel
     reference: Reference
     item: CartLine
@@ -30,6 +31,52 @@ class SaleBody(Collection):
     @model_validator(mode="after")
     def check_total(self):
         total = self.unit_price * self.item.quantity
+        if total > Decimal("9999999999999999.99") or self.amount > total:
+            raise ValueError("Use a supported sale total and collect no more than the agreed total.")
+        return self
+
+
+class SaleCustomer(StrictBody):
+    """Optional external sale contact, independent of website accounts."""
+    name: str | None = Field(None, min_length=1, max_length=200, pattern=r"^[^\x00-\x1f\x7f]+$")
+    phone: str | None = Field(None, max_length=30, pattern=r"^\+?[0-9 ()-]+$", description="7–15 digits.")
+    email: str | None = Field(None, max_length=320, pattern=r"^[^\s@\x00-\x1f]+@[^\s@\x00-\x1f]+\.[^\s@\x00-\x1f]+$")
+
+    @field_validator("phone")
+    @classmethod
+    def phone_digits(cls, value):
+        if value is not None and not 7 <= sum(char.isdigit() for char in value) <= 15:
+            raise ValueError("Enter a telephone number with 7 to 15 digits.")
+        return value
+
+    @model_validator(mode="after")
+    def has_contact(self):
+        if not (self.name or self.phone or self.email):
+            raise ValueError("Provide at least one contact field or omit the customer.")
+        return self
+
+
+class SaleItem(StrictBody):
+    item: CartLine
+    availability_mode: Literal["owned_stock", "supplier"] = Field(description="Current source for this selection.")
+    unit_price: Money = Field(description="Agreed NGN per piece. Applies only to this sale.")
+
+
+class SaleBatch(Collection):
+    channel: Channel
+    reference: Reference
+    items: list[SaleItem] = Field(min_length=1, max_length=100, description="One row per distinct selection.")
+    customer: SaleCustomer | None = None
+
+    @model_validator(mode="after")
+    def validate_items(self):
+        # A gold option already identifies its purity. An optional matching karat
+        # must not make the same selection look like a distinct line.
+        CartQuoteBody(items=[
+            line.item.model_copy(update={"karat": None}) if line.item.gold_option_id else line.item
+            for line in self.items
+        ])
+        total = sum(line.unit_price * line.item.quantity for line in self.items)
         if total > Decimal("9999999999999999.99") or self.amount > total:
             raise ValueError("Use a supported sale total and collect no more than the agreed total.")
         return self
@@ -68,7 +115,19 @@ class Selection(StrictBody):
     color: str | None = None
 
 
+class SaleLineData(StrictBody):
+    product_id: UUID
+    gold_option_id: UUID | None = None
+    variant_id: UUID | None = None
+    snapshot: Selection
+    quantity: int = Field(ge=1, le=10000)
+    line_total: Naira = Field(description="Agreed NGN per piece multiplied by this line's quantity.")
+
+
 class SaleData(StrictBody):
+    """Top-level selection and quantity describe the first line for older clients."""
+    lines: list[SaleLineData] = Field(min_length=1, description="All selections in submission order, including the first.")
+    customer: SaleCustomer | None = Field(None, description="Null when omitted or when the reader cannot record sales.")
     variant_id: UUID | None = None
     id: UUID
     channel: Channel

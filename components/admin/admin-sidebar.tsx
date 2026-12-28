@@ -10,6 +10,7 @@ import {
   MessageSquare,
   Package,
   Coins,
+  ReceiptText,
   Settings,
   ShieldCheck,
   ShoppingCart,
@@ -49,6 +50,11 @@ const navItems = [
     title: 'Inventory',
     href: '/admin/inventory',
     icon: Boxes,
+  },
+  {
+    title: 'Record sale',
+    href: '/admin/inventory/record-sale',
+    icon: ReceiptText,
   },
   {
     title: 'Categories',
@@ -127,8 +133,8 @@ export function AdminSidebar() {
             <SidebarMenu className='gap-1.5 px-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:items-center'>
               {links.map((item) => {
                 const isActive =
-                  item.href === '/admin'
-                    ? pathname === '/admin'
+                  item.href === '/admin' || item.href === '/admin/inventory'
+                    ? pathname === item.href
                     : pathname === item.href || pathname.startsWith(`${item.href}/`)
 
                 return (

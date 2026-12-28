@@ -1,4 +1,12 @@
 import type { InventoryFilters, InventoryItem, InventoryOption } from '@/types/admin-inventory'
+import type { SaleSearch } from '@/types/admin-sales'
+
+export function saleProductsKey({ q, page, product_id }: SaleSearch) {
+  const params = new URLSearchParams({ page: String(page ?? 1), page_size: '10' })
+  if (q?.trim()) params.set('q', q.trim())
+  if (product_id) params.set('product_id', product_id)
+  return `/api/admin/inventory/sale-products?${params.toString()}`
+}
 
 export function inventoryKey(filters: InventoryFilters, page: number) {
   const params = new URLSearchParams({ page: String(page), page_size: '20' })

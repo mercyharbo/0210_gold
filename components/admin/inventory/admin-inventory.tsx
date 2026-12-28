@@ -1,12 +1,14 @@
 'use client'
 
-import { RefreshCw } from 'lucide-react'
+import { Plus, RefreshCw } from 'lucide-react'
+import Link from 'next/link'
 import { AdminPageHeader } from '@/components/admin/admin-page-header'
 import { AdminRecordPagination } from '@/components/admin/customer-review-shared'
 import { ApiFeedback } from '@/components/ui/api-feedback'
 import { Button } from '@/components/ui/button'
-import { useAdminInventory } from '@/hooks/use-admin-endpoint'
+import { useAdminAccess, useAdminInventory } from '@/hooks/use-admin-endpoint'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
+import { canOpenAdminPage } from '@/lib/admin/page-access'
 import { wat } from '@/lib/pricing/gold-pricing'
 import { useStoreAdminInventory } from '@/stores/hooks/use-admin-inventory'
 import type { InventoryPage } from '@/types/admin-inventory'
@@ -59,12 +61,14 @@ function InventoryResults({ data, busy }: { data: InventoryPage; busy: boolean }
 }
 
 export function AdminInventory() {
+  const access = useAdminAccess()
   const { filters, page } = useStoreAdminInventory()
   const search = useDebouncedValue(filters.q.trim())
   const query = filters.q.trim() ? search : ''
   const pending = query !== filters.q.trim()
   const { data, isValidating, error, mutate } = useAdminInventory({ ...filters, q: query }, page)
   const denied = error?.status === 401 || error?.status === 403
+  const canRecord = !denied && !access.error && canOpenAdminPage(access.data?.data, '/admin/inventory/record-sale')
   const snapshot = denied || pending ? undefined : data?.data
   const busy = isValidating || pending
 
@@ -79,10 +83,20 @@ export function AdminInventory() {
           title='Inventory'
           description='Track owned pieces and checkout reservations separately from supplier availability.'
         />
-        <Button variant='outline' className='h-10' disabled={busy} onClick={refresh}>
-          <RefreshCw aria-hidden='true' />
-          {busy ? 'Refreshing…' : 'Refresh'}
-        </Button>
+        <div className='flex flex-wrap gap-2'>
+          <Button variant='outline' className='h-10' disabled={busy} onClick={refresh}>
+            <RefreshCw aria-hidden='true' />
+            {busy ? 'Refreshing…' : 'Refresh'}
+          </Button>
+          {canRecord && (
+            <Button asChild className='h-10'>
+              <Link href='/admin/inventory/record-sale'>
+                <Plus aria-hidden='true' />
+                Record sale
+              </Link>
+            </Button>
+          )}
+        </div>
       </div>
       {!denied && (
         <>
