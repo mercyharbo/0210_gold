@@ -9,6 +9,7 @@ import {
   Package,
   Coins,
   ReceiptText,
+  Undo2,
   ScrollText,
   Settings,
   ShieldCheck,
@@ -66,6 +67,11 @@ export const navItems = [
     title: 'Orders',
     href: '/admin/orders',
     icon: ShoppingCart,
+  },
+  {
+    title: 'Refunds',
+    href: '/admin/refunds',
+    icon: Undo2,
   },
   {
     title: 'Customers',

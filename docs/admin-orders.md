@@ -1,5 +1,13 @@
 # Admin orders
 
+## F23 refund management
+
+Open **Admin → Refunds** at `/admin/refunds`. Staff need both `orders.view` and `orders.manage_refunds` to open this queue. Super admins have access. Existing order viewers still see the summary status on their orders.
+
+The queue reads declined orders through `GET /api/admin/orders?acceptance_status=declined`. It uses server pagination, 24 cases per page. Search by order reference, customer name or email. Open **Filters** to select a refund status and sort by original order date. The displayed request date comes from the decline decision when available. Otherwise the row labels the original order date explicitly.
+
+Each row shows the full saved NGN total including delivery, the current refund status and guidance. Open the order reference for the existing order record. A manual case stays open pending independent verification. Refresh reads saved data only. No provider submission, reconciliation, retry or manual completion is available in this queue. Individual case controls belong to F24.
+
 ## F22 supplier procurement
 
 Open **Orders**, select an order with supplier progress, then choose **Supplier procurement**. The private page at `/admin/orders/[id]/procurement` requires both `orders.view` and `orders.manage_procurement` or super admin access. The existing procurement API requires the procurement grant. The order page also reads the order to check eligibility. Owned stock has no supplier steps.

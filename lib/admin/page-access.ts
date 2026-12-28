@@ -38,6 +38,8 @@ export function canOpenAdminPage(access: AdminAccess | undefined, path: string) 
       return has(id === 'new' ? 'hero_banners.create' : id ? 'hero_banners.edit' : 'hero_banners.view')
     case 'customers':
       return has('customers.view')
+    case 'refunds':
+      return path === '/admin/refunds' && has('orders.view') && has('orders.manage_refunds')
     case 'orders':
       if (mode === 'procurement') {
         return has('orders.view') && has('orders.manage_procurement') && z.uuid().safeParse(id).success

@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-28 - F23 refund management
+
+- Added the private Refunds queue using the existing declined-order filter and seven refund statuses. The status and date sort controls live in a sheet. Search, pagination, case guidance, errors and order links are available. No new backend endpoints or migrations.
+- Reviewed admin permissions, private metadata, analytics exclusion, keyboard controls, readable case labels and stale-data suppression on authorization failures. F24 case actions are excluded from this release.
+- Automated checks passed for 31 backend tests with isolated provider evidence and 118 frontend tests including four refund queue tests. Changed-file ESLint and Next.js production build passed. All 30 admin routes have loading entries.
+- No live Bachs calls, transfers, customer-data updates or operational refund tests. Browser layout and keyboard testing remain with the owner.
+
 ## 2026-12-28 - F22 supplier procurement
 
 - Verified the existing private procurement API before adding the per-order page. No migration, provider integration or API change. Staff record order references, external payment evidence, transit, receipt, each piece inspected, reinspection and packaging. The server determines inspection holds and dispatch eligibility.
