@@ -157,8 +157,11 @@ async def remove(session: AsyncSession, kind: str, identifier: str):
             fail("ARCHIVE_REQUIRED", "Archive this product to preserve variant history.", 409)
         if await held_quantity(session, identifier):
             fail("STOCK_RESERVED", "This product has active order reservations and cannot be deleted.", 409)
-        from app.modules.inventory.models.ledger import ExternalSale
-        if await session.scalar(select(ExternalSale.id).where(ExternalSale.product_id == identifier).limit(1)):
+        from app.modules.inventory.models.ledger import ExternalSale, ExternalSaleLine
+        sales = select(ExternalSale.id).where(ExternalSale.product_id == identifier).union_all(
+            select(ExternalSaleLine.sale_id).where(ExternalSaleLine.product_id == identifier)
+        )
+        if await session.scalar(sales.limit(1)):
             fail("ARCHIVE_REQUIRED", "This product has external sales. Archive it instead of deleting it.", 409)
         from app.modules.orders.models.commerce import Reservation
         if await session.scalar(select(Reservation.id).where(Reservation.product_id == identifier,

@@ -9,6 +9,7 @@ test('sidebar selects only the actual route family, preserving collapsed link na
   const { AdminSidebar } = h.load('components/admin/admin-sidebar.tsx')
   for (const [path, expected] of [['/admin', 'Dashboard'], ['/admin/products', 'Products'],
     ['/admin/inventory', 'Inventory'], ['/admin/inventory-other', undefined],
+    ['/admin/inventory/record-sale', 'Record sale'],
     ['/admin/gold-pricing', 'Gold pricing'],
     ['/admin/user-roles', 'User roles'], ['/admin/settings', 'Settings'],
     ['/admin/products/example/edit', 'Products'], ['/admin/products-other', undefined]]) {
@@ -154,4 +155,39 @@ test('navigation and direct routes follow the current grants across account chan
   h.access.error = { status: 403 }
   assert.equal(items().includes('Products'), false)
   assert.equal(canOpenAdminPage({ ...admin, role: 'customer' }, '/admin/products'), false)
+})
+
+test('record sale grants access to the form only, independently of the inventory page', () => {
+  const h = adminUi()
+  const { canOpenAdminPage } = h.load('lib/admin/page-access.ts')
+  const { AdminSidebar } = h.load('components/admin/admin-sidebar.tsx')
+  const path = '/admin/inventory/record-sale'
+  const seller = { role: 'admin', permissions: ['inventory.record_sales'] }
+  const viewer = { role: 'admin', permissions: ['inventory.view', 'inventory.adjust', 'products.view'] }
+
+  for (const [access, allowed] of [
+    [seller, true],
+    [viewer, false],
+    [{ role: 'super_admin', permissions: [] }, true],
+    [{ ...seller, role: 'customer' }, false],
+    [undefined, false],
+  ]) {
+    h.access.data.data = access
+    const links = findAll(AdminSidebar(), (node) => node.type === 'Link' && node.props.href === path)
+    assert.equal(links.length, allowed ? 1 : 0)
+    assert.equal(canOpenAdminPage(access, path), allowed)
+  }
+
+  assert.equal(canOpenAdminPage(seller, '/admin/inventory'), false)
+  assert.equal(canOpenAdminPage(seller, path + '/other'), false)
+  assert.equal(canOpenAdminPage(seller, '/admin/inventory/sales'), false)
+
+  const { AdminHeader } = h.load('components/admin/admin-header.tsx')
+  h.navigate(path)
+  h.access.data.data = seller
+  const inventoryLinks = () => findAll(AdminHeader(), (node) => node.type === 'Link' && node.props.href === '/admin/inventory')
+  assert.equal(inventoryLinks().length, 0)
+  assert.equal(findAll(AdminHeader(), (node) => node.props?.['aria-current'] === 'page').length, 1)
+  h.access.data.data = { ...seller, permissions: [...seller.permissions, 'inventory.view'] }
+  assert.equal(inventoryLinks().length, 1)
 })

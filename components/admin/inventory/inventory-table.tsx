@@ -10,12 +10,22 @@ import { canOpenAdminPage } from '@/lib/admin/page-access'
 import type { InventoryItem } from '@/types/admin-inventory'
 import { InventoryOptions, PieceCounts, quantityColumns } from './inventory-options'
 
-function InventoryRow({ product, linkProducts }: { product: InventoryItem; linkProducts: boolean }) {
+type RowProps = {
+  product: InventoryItem
+  linkProducts: boolean
+  canRecord: boolean
+}
+
+function InventoryRow({ product, linkProducts, canRecord }: RowProps) {
   const [expanded, setExpanded] = useState(false)
   const detailsId = useId()
   const count = product.options.length
   const source = product.availability_mode === 'supplier' ? 'Supplier-backed' : 'Owned stock'
   const state = inventoryStates[product.availability]
+  const available = product.availability_mode === 'supplier'
+    ? product.availability === 'supplier_available'
+    : (product.available ?? 0) > 0
+  const showSale = canRecord && product.status === 'active' && available
   const badge = <StatusBadge status={product.availability} label={state.label} tone={state.tone} />
   const Icon = expanded ? ChevronUp : ChevronDown
 
@@ -45,19 +55,34 @@ function InventoryRow({ product, linkProducts }: { product: InventoryItem; linkP
               </div>
               <PieceCounts counts={product} />
             </div>
-            {count > 0 && (
-              <Button
-                type='button'
-                variant='outline'
-                className='h-9'
-                aria-expanded={expanded}
-                aria-controls={expanded ? detailsId : undefined}
-                aria-label={`${expanded ? 'Hide' : 'Show'} options for ${product.name}`}
-                onClick={() => setExpanded(!expanded)}
-              >
-                <Icon aria-hidden='true' />
-                {count} {count === 1 ? 'option' : 'options'}
-              </Button>
+            {(count > 0 || showSale) && (
+              <div className='flex flex-wrap gap-2'>
+                {count > 0 && (
+                  <Button
+                    type='button'
+                    variant='outline'
+                    className='h-9'
+                    aria-expanded={expanded}
+                    aria-controls={expanded ? detailsId : undefined}
+                    aria-label={`${expanded ? 'Hide' : 'Show'} options for ${product.name}`}
+                    onClick={() => setExpanded(!expanded)}
+                  >
+                    <Icon aria-hidden='true' />
+                    {count} {count === 1 ? 'option' : 'options'}
+                  </Button>
+                )}
+                {showSale && (
+                  <Button asChild variant='outline' className='h-9'>
+                    <Link
+                      href={`/admin/inventory/record-sale?product_id=${encodeURIComponent(product.id)}`}
+                      aria-label={`Record sale for ${product.name}`}
+                      prefetch={false}
+                    >
+                      Record sale
+                    </Link>
+                  </Button>
+                )}
+              </div>
             )}
           </div>
         </TableCell>
@@ -86,6 +111,7 @@ function InventoryRow({ product, linkProducts }: { product: InventoryItem; linkP
 export function InventoryTable({ items }: { items: InventoryItem[] }) {
   const access = useAdminAccess()
   const linkProducts = !access.error && canOpenAdminPage(access.data?.data, '/admin/products')
+  const canRecord = !access.error && canOpenAdminPage(access.data?.data, '/admin/inventory/record-sale')
 
   return (
     <div className='overflow-hidden rounded-xl border bg-card'>
@@ -102,7 +128,12 @@ export function InventoryTable({ items }: { items: InventoryItem[] }) {
         </TableHeader>
         <TableBody>
           {items.map((product) => (
-            <InventoryRow key={product.id} product={product} linkProducts={linkProducts} />
+            <InventoryRow
+              key={product.id}
+              product={product}
+              linkProducts={linkProducts}
+              canRecord={canRecord}
+            />
           ))}
         </TableBody>
       </Table>

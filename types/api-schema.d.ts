@@ -13,15 +13,15 @@ export interface paths {
         };
         /**
          * Sales
-         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. Requires inventory.view. Newest first, one-based pages, exact filters combined. No changes. Reference ignores case. Deposit means balance outstanding.
+         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. Requires inventory.view. Newest first, one-based pages, exact filters combined. No changes. Reference ignores case. Deposit means balance outstanding. Each sale contains all lines. Contact details also require inventory.record_sales.
          *
          *     Required permission: inventory.view (super_admin always passes).
          */
         get: operations["listExternalSales"];
         put?: never;
         /**
-         * Record
-         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. JSON and a unique Idempotency-Key per operation. Cookie writes require trusted Origin and X-CSRF-Token. Same staff, key and payload return current sale or original adjustment. Changed retries conflict. No online payment confirmation, refund or transfer. Requires inventory.record_sales. One published selection per reference. Supply item.variant_id on variant products. Supply unique sale and receipt references. Total is quantity times agreed unit price. Full or partial collection removes owned pieces once, respecting web reservations. Supplier sales leave counts unchanged. Stale sourcing or stock conflicts.
+         * Record one external payment for one or more products
+         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. JSON and a unique Idempotency-Key per operation. Cookie writes require trusted Origin and X-CSRF-Token. Same staff, key and payload return current sale or original adjustment. Changed retries conflict. No online payment confirmation, refund or transfer. Requires inventory.record_sales. Send items (1–100 distinct published selections) or the legacy single item shape. Each line needs current sourcing and agreed NGN per piece. Supply variant_id for variants, gold_option_id for gold options and weight_grams per piece only for ranges. Optional contact fields create no website account. Unique sale and receipt references ignore case. The agreed line totals share one deposit or full payment. Owned pieces are deducted once, respecting website holds. Supplier items leave counts unchanged. Any invalid line rejects the whole sale. Conflicts include changed stock, duplicate references and changed retries. Use lines for all selections.
          *
          *     Required permission: inventory.record_sales (super_admin always passes).
          */
@@ -43,7 +43,7 @@ export interface paths {
         put?: never;
         /**
          * Collect
-         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. JSON and a unique Idempotency-Key per operation. Cookie writes require trusted Origin and X-CSRF-Token. Same staff, key and payload return current sale or original adjustment. Changed retries conflict. No online payment confirmation, refund or transfer. Requires inventory.record_sales. Sale UUID. Unique receipt. Open deposits only. Overpayment conflicts. Exact payoff completes sale. No further stock deduction.
+         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. JSON and a unique Idempotency-Key per operation. Cookie writes require trusted Origin and X-CSRF-Token. Same staff, key and payload return current sale or original adjustment. Changed retries conflict. No online payment confirmation, refund or transfer. Requires inventory.record_sales. Sale UUID. Unique receipt. Open deposits only. Overpayment conflicts. One balance across all lines. Exact payoff completes sale. No further stock deduction.
          *
          *     Required permission: inventory.record_sales (super_admin always passes).
          */
@@ -65,7 +65,7 @@ export interface paths {
         put?: never;
         /**
          * Close
-         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. JSON and a unique Idempotency-Key per operation. Cookie writes require trusted Origin and X-CSRF-Token. Same staff, key and payload return current sale or original adjustment. Changed retries conflict. No online payment confirmation, refund or transfer. Requires inventory.record_sales. Sale UUID. Cancel a deposit or return a completed sale in full once. Explicit restock restores owned pieces only. Prior collections remain in gross totals.
+         * @description Verified admin or super_admin using bearer or cookie. NGN amounts, UTC timestamps. Use only non-sensitive business references and notes. JSON and a unique Idempotency-Key per operation. Cookie writes require trusted Origin and X-CSRF-Token. Same staff, key and payload return current sale or original adjustment. Changed retries conflict. No online payment confirmation, refund or transfer. Requires inventory.record_sales. Sale UUID. Cancel a deposit or return a completed sale in full once. Explicit restock restores all eligible owned lines atomically. Supplier lines are skipped in mixed sales and supplier-only restocking conflicts. Prior collections remain in gross totals.
          *
          *     Required permission: inventory.record_sales (super_admin always passes).
          */
@@ -156,6 +156,28 @@ export interface paths {
          *     Required permission: inventory.view (super_admin always passes).
          */
         get: operations["listInventoryStock"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/inventory/sale-products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find published selections for an external sale
+         * @description Read-only lookup for verified administrators using a session cookie or bearer token. Example: GET /v1/admin/inventory/sale-products?q=0210-PD&page=1&page_size=20. Only active products in active categories. All filters apply together before paging by product name (case-insensitive), then ID. A variant SKU match returns the whole product, including its active choices. An unpublished or unknown product_id returns an empty page. Unavailable choices remain visible for context. Use supplier_available for supplier products, whose numeric stock fields are zero and top-level available_stock is null. Owned selections use remaining pieces after live holds. Prices are website prices in NGN. Check the selection through POST /v1/cart/quote before entering the agreed external unit price. This lookup neither reserves pieces nor records a sale.
+         *
+         *     Required permission: inventory.record_sales (super_admin always passes).
+         */
+        get: operations["listSaleProducts"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4043,6 +4065,20 @@ export interface components {
             /** Message */
             message?: string | null;
         };
+        /** ApiSuccess[SaleProductPage] */
+        ApiSuccess_SaleProductPage_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["SaleProductPage"];
+            /** Message */
+            message?: string | null;
+        };
         /** ApiSuccess[SessionData] */
         ApiSuccess_SessionData_: {
             /**
@@ -7313,7 +7349,39 @@ export interface components {
             /** Image Alt */
             image_alt: string | null;
         };
-        /** SaleBody */
+        /** SaleBatch */
+        SaleBatch: {
+            /**
+             * Receipt
+             * @description Unique business identifier. Case insensitive.
+             */
+            receipt: string;
+            /**
+             * Amount
+             * @description Amount actually collected outside the website in NGN.
+             */
+            amount: number | string;
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "instagram" | "whatsapp" | "offline";
+            /**
+             * Reference
+             * @description Unique business identifier. Case insensitive.
+             */
+            reference: string;
+            /**
+             * Items
+             * @description One row per distinct selection.
+             */
+            items: components["schemas"]["SaleItem"][];
+            customer?: components["schemas"]["SaleCustomer"] | null;
+        };
+        /**
+         * SaleBody
+         * @description Legacy single-selection payload. Its serialization must remain stable for retries.
+         */
         SaleBody: {
             /**
              * Receipt
@@ -7348,8 +7416,33 @@ export interface components {
              */
             unit_price: number | string;
         };
-        /** SaleData */
+        /**
+         * SaleCustomer
+         * @description Optional external sale contact, independent of website accounts.
+         */
+        SaleCustomer: {
+            /** Name */
+            name?: string | null;
+            /**
+             * Phone
+             * @description 7–15 digits.
+             */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+        };
+        /**
+         * SaleData
+         * @description Top-level selection and quantity describe the first line for older clients.
+         */
         SaleData: {
+            /**
+             * Lines
+             * @description All selections in submission order, including the first.
+             */
+            lines: components["schemas"]["SaleLineData"][];
+            /** @description Null when omitted or when the reader cannot record sales. */
+            customer?: components["schemas"]["SaleCustomer"] | null;
             /** Variant Id */
             variant_id?: string | null;
             /**
@@ -7399,6 +7492,245 @@ export interface components {
              * @description Uncollected NGN on open deposits, zero on closed sales.
              */
             balance_due: string;
+        };
+        /** SaleItem */
+        SaleItem: {
+            item: components["schemas"]["CartLine"];
+            /**
+             * Availability Mode
+             * @description Current source for this selection.
+             * @enum {string}
+             */
+            availability_mode: "owned_stock" | "supplier";
+            /**
+             * Unit Price
+             * @description Agreed NGN per piece. Applies only to this sale.
+             */
+            unit_price: number | string;
+        };
+        /** SaleLineData */
+        SaleLineData: {
+            /**
+             * Product Id
+             * Format: uuid
+             */
+            product_id: string;
+            /** Gold Option Id */
+            gold_option_id?: string | null;
+            /** Variant Id */
+            variant_id?: string | null;
+            snapshot: components["schemas"]["Selection"];
+            /** Quantity */
+            quantity: number;
+            /**
+             * Line Total
+             * @description Agreed NGN per piece multiplied by this line's quantity.
+             */
+            line_total: string;
+        };
+        /** SaleProduct */
+        SaleProduct: {
+            /**
+             * Retail Addition Fixed
+             * @default 0
+             */
+            retail_addition_fixed: string;
+            /**
+             * Retail Addition Per Gram
+             * @default 0
+             */
+            retail_addition_per_gram: string;
+            /**
+             * Retail Addition Percent
+             * @default 0
+             */
+            retail_addition_percent: string;
+            /**
+             * Show Gold Breakdown
+             * @description Opt-in; public breakdown requires all selected rates to have explicitly approved selling basis.
+             * @default false
+             */
+            show_gold_breakdown: boolean;
+            /**
+             * Product Type
+             * @default other
+             * @enum {string}
+             */
+            product_type: "jewellery" | "clothing" | "footwear" | "bag" | "accessory" | "other";
+            /** Audiences */
+            audiences?: ("women" | "men" | "unisex" | "children")[];
+            /**
+             * Short Description
+             * @description Plain-text introduction; empty for unmigrated records.
+             * @default
+             */
+            short_description: string;
+            /**
+             * Extended Description Markdown
+             * @description Markdown source, never trusted HTML. Legacy description remains separate.
+             * @default
+             */
+            extended_description_markdown: string;
+            /** Key Highlights */
+            key_highlights?: string[];
+            /** Material */
+            material?: string | null;
+            /** Length Mm */
+            length_mm?: string | null;
+            /** Width Mm */
+            width_mm?: string | null;
+            /** Height Mm */
+            height_mm?: string | null;
+            /**
+             * Authenticity Information
+             * @description Owner-verified product facts only; no generated certifications or guarantees.
+             */
+            authenticity_information?: string | null;
+            /** Care Guide Id */
+            care_guide_id?: string | null;
+            /** Size Guide Id */
+            size_guide_id?: string | null;
+            /**
+             * Authenticity Guide Id
+             * @description Shared authenticity guide UUID. Omit to retain on edit or send null to unlink. Independent of product facts.
+             */
+            authenticity_guide_id?: string | null;
+            /**
+             * Related Product Ids
+             * @description Ordered curated suggestions, not bundles or inventory dependencies.
+             */
+            related_product_ids?: string[];
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /**
+             * Category Id
+             * Format: uuid
+             */
+            category_id: string;
+            /**
+             * Pricing Type
+             * @default fixed
+             * @enum {string}
+             */
+            pricing_type: "fixed" | "starting_from" | "price_on_request";
+            /** Price */
+            price?: string | null;
+            /**
+             * Availability Mode
+             * @description Owned pieces use stock and reservations. Supplier selections are purchasable without deducting owned stock and require order acceptance after verified payment. Omission preserves the mode on replacement.
+             * @default owned_stock
+             * @enum {string}
+             */
+            availability_mode: "owned_stock" | "supplier";
+            /**
+             * Supplier Available
+             * @description Explicit merchant availability for supplier mode; not proof of supplier stock. False prevents new supplier purchases. Omission preserves the saved flag on replacement.
+             * @default false
+             */
+            supplier_available: boolean;
+            /**
+             * Stock
+             * @default 0
+             */
+            stock: number;
+            /**
+             * Status
+             * @default draft
+             * @enum {string}
+             */
+            status: "draft" | "active" | "archived";
+            /** Description */
+            description: string;
+            /** Label */
+            label?: ("best seller" | "new in" | "featured") | null;
+            /** Details */
+            details?: string[];
+            /** Sizes */
+            sizes?: (("one size" | "xs" | "s" | "m" | "l" | "xl" | "xxl") | string)[];
+            /** Colors */
+            colors?: ("gold" | "black" | "cream" | "ivory" | "white" | "brown" | "neutral" | "sage" | "blush" | "rose" | "taupe" | "lavender" | "slate")[];
+            /** Gold Karats */
+            gold_karats?: string[];
+            /** Gold Weight Grams */
+            gold_weight_grams?: string | null;
+            /**
+             * Making Charge
+             * @description NGN amount, not kobo.
+             * @default 0
+             */
+            making_charge: string;
+            /** Note */
+            note?: string | null;
+            /**
+             * Is Gold Karat Priced
+             * @default false
+             */
+            is_gold_karat_priced: boolean;
+            /**
+             * Uses Gold Options
+             * @description Explicit opt-in to gold option/range stock. Legacy products retain their mode until conversion. A previously saved draft can switch to configured pricing with a positive price, explicit shared piece stock and no unexpired holds; old options are retired, not deleted. Active gold records must first be saved as drafts.
+             * @default false
+             */
+            uses_gold_options: boolean;
+            /** Gold Options */
+            gold_options?: components["schemas"]["GoldOptionData"][];
+            /** Images */
+            images: components["schemas"]["ImageData"][];
+            /** Variants */
+            variants?: components["schemas"]["VariantData"][];
+            /**
+             * Variant Revision
+             * @description Zero for products without independent variants.
+             * @default 0
+             */
+            variant_revision: number;
+            /**
+             * Sku
+             * @description Server-assigned stable code; null on legacy products awaiting category setup. Never submit in writes.
+             */
+            sku?: string | null;
+            care_guide?: components["schemas"]["GuideData"] | null;
+            size_guide?: components["schemas"]["GuideData"] | null;
+            /** @description Linked authenticity guidance. Public products include only active guidance. */
+            authenticity_guide?: components["schemas"]["GuideData"] | null;
+            /** Id */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Category */
+            category: {
+                [key: string]: string;
+            };
+            display_price: components["schemas"]["PriceData"];
+            /**
+             * Available Stock
+             * @description Owned pieces remaining after live holds. Gold options or variants share this total. Null for supplier products, whose availability is given by supplier_available.
+             */
+            available_stock: number | null;
+        };
+        /** SaleProductPage */
+        SaleProductPage: {
+            /**
+             * Items
+             * @description Published products with active selections and public pricing.
+             */
+            items: components["schemas"]["SaleProduct"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
         };
         /** Selection */
         Selection: {
@@ -8051,7 +8383,20 @@ export interface operations {
                      *             "total": "150000.00",
                      *             "collected": "75000.00",
                      *             "balance_due": "75000.00",
-                     *             "created_at": "2026-12-20T12:00:00Z"
+                     *             "created_at": "2026-12-20T12:00:00Z",
+                     *             "lines": [
+                     *               {
+                     *                 "product_id": "00000000-0000-4000-8000-000000000001",
+                     *                 "snapshot": {
+                     *                   "name": "Stud earrings",
+                     *                   "sku": "0210-ER-0001",
+                     *                   "availability_mode": "owned_stock",
+                     *                   "unit_price": "150000.00"
+                     *                 },
+                     *                 "quantity": 1,
+                     *                 "line_total": "150000.00"
+                     *               }
+                     *             ]
                      *           }
                      *         ]
                      *       }
@@ -8060,7 +8405,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiSuccess_Page_SaleData__"];
                 };
             };
-            /** @description Valid customer authentication or same-browser guest access is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -8072,14 +8417,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Email verification or administrator access is required. */
+            /** @description You do not have permission to do this. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -8091,7 +8436,26 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "FORBIDDEN",
-                     *         "message": "Email verification or administrator access is required."
+                     *         "message": "You do not have permission to do this."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Initialize your profile to continue. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "PROFILE_NOT_INITIALIZED",
+                     *         "message": "Initialize your profile to continue."
                      *       }
                      *     }
                      */
@@ -8113,7 +8477,7 @@ export interface operations {
                      *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
                      *           "query.page": [
-                     *             "Input should be greater than or equal to 1."
+                     *             "Input should be greater than or equal to 1"
                      *           ]
                      *         }
                      *       }
@@ -8162,7 +8526,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Database or payment provider is unavailable or not configured. */
+            /** @description This service is temporarily unavailable. Please try again. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -8173,8 +8537,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *         "code": "DATABASE_UNAVAILABLE",
+                     *         "message": "This service is temporarily unavailable. Please try again."
                      *       }
                      *     }
                      */
@@ -8196,7 +8560,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SaleBody"];
+                "application/json": components["schemas"]["SaleBatch"] | components["schemas"]["SaleBody"];
             };
         };
         responses: {
@@ -8213,7 +8577,7 @@ export interface operations {
                      *       "message": "External sale recorded.",
                      *       "data": {
                      *         "id": "00000000-0000-4000-8000-000000000002",
-                     *         "reference": "IG-021",
+                     *         "reference": "IG-022",
                      *         "channel": "instagram",
                      *         "product_id": "00000000-0000-4000-8000-000000000001",
                      *         "quantity": 1,
@@ -8224,17 +8588,45 @@ export interface operations {
                      *           "unit_price": "150000.00"
                      *         },
                      *         "status": "deposit",
-                     *         "total": "150000.00",
+                     *         "total": "190000.00",
                      *         "collected": "75000.00",
-                     *         "balance_due": "75000.00",
-                     *         "created_at": "2026-12-20T12:00:00Z"
+                     *         "balance_due": "115000.00",
+                     *         "created_at": "2026-12-20T12:00:00Z",
+                     *         "lines": [
+                     *           {
+                     *             "product_id": "00000000-0000-4000-8000-000000000001",
+                     *             "snapshot": {
+                     *               "name": "Stud earrings",
+                     *               "sku": "0210-ER-0001",
+                     *               "availability_mode": "owned_stock",
+                     *               "unit_price": "150000.00"
+                     *             },
+                     *             "quantity": 1,
+                     *             "line_total": "150000.00"
+                     *           },
+                     *           {
+                     *             "product_id": "00000000-0000-4000-8000-000000000003",
+                     *             "quantity": 2,
+                     *             "line_total": "40000.00",
+                     *             "snapshot": {
+                     *               "name": "Chain bracelet",
+                     *               "sku": "0210-BR-0002",
+                     *               "availability_mode": "supplier",
+                     *               "unit_price": "20000.00"
+                     *             }
+                     *           }
+                     *         ],
+                     *         "customer": {
+                     *           "name": "Example buyer",
+                     *           "email": "buyer@example.test"
+                     *         }
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_SaleData_"];
                 };
             };
-            /** @description Valid customer authentication or same-browser guest access is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -8246,14 +8638,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Email verification or administrator access is required. */
+            /** @description You do not have permission to do this. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -8265,7 +8657,7 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "FORBIDDEN",
-                     *         "message": "Email verification or administrator access is required."
+                     *         "message": "You do not have permission to do this."
                      *       }
                      *     }
                      */
@@ -8343,8 +8735,8 @@ export interface operations {
                      *         "code": "VALIDATION_ERROR",
                      *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "amount": [
-                     *             "Field required."
+                     *           "header.Idempotency-Key": [
+                     *             "Field required"
                      *           ]
                      *         }
                      *       }
@@ -8393,7 +8785,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Database or payment provider is unavailable or not configured. */
+            /** @description This service is temporarily unavailable. Please try again. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -8404,8 +8796,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *         "code": "DATABASE_UNAVAILABLE",
+                     *         "message": "This service is temporarily unavailable. Please try again."
                      *       }
                      *     }
                      */
@@ -8460,14 +8852,27 @@ export interface operations {
                      *         "total": "150000.00",
                      *         "collected": "150000.00",
                      *         "balance_due": "0.00",
-                     *         "created_at": "2026-12-20T12:00:00Z"
+                     *         "created_at": "2026-12-20T12:00:00Z",
+                     *         "lines": [
+                     *           {
+                     *             "product_id": "00000000-0000-4000-8000-000000000001",
+                     *             "snapshot": {
+                     *               "name": "Stud earrings",
+                     *               "sku": "0210-ER-0001",
+                     *               "availability_mode": "owned_stock",
+                     *               "unit_price": "150000.00"
+                     *             },
+                     *             "quantity": 1,
+                     *             "line_total": "150000.00"
+                     *           }
+                     *         ]
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_SaleData_"];
                 };
             };
-            /** @description Valid customer authentication or same-browser guest access is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -8479,14 +8884,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Email verification or administrator access is required. */
+            /** @description You do not have permission to do this. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -8498,7 +8903,7 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "FORBIDDEN",
-                     *         "message": "Email verification or administrator access is required."
+                     *         "message": "You do not have permission to do this."
                      *       }
                      *     }
                      */
@@ -8577,7 +8982,7 @@ export interface operations {
                      *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
                      *           "amount": [
-                     *             "Field required."
+                     *             "Field required"
                      *           ]
                      *         }
                      *       }
@@ -8626,7 +9031,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Database or payment provider is unavailable or not configured. */
+            /** @description This service is temporarily unavailable. Please try again. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -8637,8 +9042,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *         "code": "DATABASE_UNAVAILABLE",
+                     *         "message": "This service is temporarily unavailable. Please try again."
                      *       }
                      *     }
                      */
@@ -8693,14 +9098,27 @@ export interface operations {
                      *         "total": "150000.00",
                      *         "collected": "75000.00",
                      *         "balance_due": "0.00",
-                     *         "created_at": "2026-12-20T12:00:00Z"
+                     *         "created_at": "2026-12-20T12:00:00Z",
+                     *         "lines": [
+                     *           {
+                     *             "product_id": "00000000-0000-4000-8000-000000000001",
+                     *             "snapshot": {
+                     *               "name": "Stud earrings",
+                     *               "sku": "0210-ER-0001",
+                     *               "availability_mode": "owned_stock",
+                     *               "unit_price": "150000.00"
+                     *             },
+                     *             "quantity": 1,
+                     *             "line_total": "150000.00"
+                     *           }
+                     *         ]
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_SaleData_"];
                 };
             };
-            /** @description Valid customer authentication or same-browser guest access is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -8712,14 +9130,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Email verification or administrator access is required. */
+            /** @description You do not have permission to do this. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -8731,7 +9149,7 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "FORBIDDEN",
-                     *         "message": "Email verification or administrator access is required."
+                     *         "message": "You do not have permission to do this."
                      *       }
                      *     }
                      */
@@ -8810,7 +9228,7 @@ export interface operations {
                      *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
                      *           "reason": [
-                     *             "Field required."
+                     *             "Field required"
                      *           ]
                      *         }
                      *       }
@@ -8859,7 +9277,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Database or payment provider is unavailable or not configured. */
+            /** @description This service is temporarily unavailable. Please try again. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -8870,8 +9288,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *         "code": "DATABASE_UNAVAILABLE",
+                     *         "message": "This service is temporarily unavailable. Please try again."
                      *       }
                      *     }
                      */
@@ -8924,7 +9342,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiSuccess_MovementData_"];
                 };
             };
-            /** @description Valid customer authentication or same-browser guest access is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -8936,14 +9354,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Email verification or administrator access is required. */
+            /** @description You do not have permission to do this. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -8955,7 +9373,7 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "FORBIDDEN",
-                     *         "message": "Email verification or administrator access is required."
+                     *         "message": "You do not have permission to do this."
                      *       }
                      *     }
                      */
@@ -9034,7 +9452,7 @@ export interface operations {
                      *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
                      *           "change": [
-                     *             "Field required."
+                     *             "Field required"
                      *           ]
                      *         }
                      *       }
@@ -9083,7 +9501,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Database or payment provider is unavailable or not configured. */
+            /** @description This service is temporarily unavailable. Please try again. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -9094,8 +9512,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *         "code": "DATABASE_UNAVAILABLE",
+                     *         "message": "This service is temporarily unavailable. Please try again."
                      *       }
                      *     }
                      */
@@ -9152,7 +9570,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiSuccess_Page_MovementData__"];
                 };
             };
-            /** @description Valid customer authentication or same-browser guest access is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -9164,14 +9582,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Email verification or administrator access is required. */
+            /** @description You do not have permission to do this. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -9183,7 +9601,26 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "FORBIDDEN",
-                     *         "message": "Email verification or administrator access is required."
+                     *         "message": "You do not have permission to do this."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Initialize your profile to continue. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "PROFILE_NOT_INITIALIZED",
+                     *         "message": "Initialize your profile to continue."
                      *       }
                      *     }
                      */
@@ -9205,7 +9642,7 @@ export interface operations {
                      *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
                      *           "query.page": [
-                     *             "Input should be greater than or equal to 1."
+                     *             "Input should be greater than or equal to 1"
                      *           ]
                      *         }
                      *       }
@@ -9254,7 +9691,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Database or payment provider is unavailable or not configured. */
+            /** @description This service is temporarily unavailable. Please try again. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -9265,8 +9702,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *         "code": "DATABASE_UNAVAILABLE",
+                     *         "message": "This service is temporarily unavailable. Please try again."
                      *       }
                      *     }
                      */
@@ -9329,7 +9766,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiSuccess_list_ChannelData__"];
                 };
             };
-            /** @description Valid customer authentication or same-browser guest access is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -9341,14 +9778,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Email verification or administrator access is required. */
+            /** @description You do not have permission to do this. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -9360,7 +9797,26 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "FORBIDDEN",
-                     *         "message": "Email verification or administrator access is required."
+                     *         "message": "You do not have permission to do this."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Initialize your profile to continue. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "PROFILE_NOT_INITIALIZED",
+                     *         "message": "Initialize your profile to continue."
                      *       }
                      *     }
                      */
@@ -9382,7 +9838,7 @@ export interface operations {
                      *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
                      *           "query.date_from": [
-                     *             "Field required."
+                     *             "Field required"
                      *           ]
                      *         }
                      *       }
@@ -9431,7 +9887,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Database or payment provider is unavailable or not configured. */
+            /** @description This service is temporarily unavailable. Please try again. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -9442,8 +9898,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *         "code": "DATABASE_UNAVAILABLE",
+                     *         "message": "This service is temporarily unavailable. Please try again."
                      *       }
                      *     }
                      */
@@ -9555,6 +10011,246 @@ export interface operations {
                      *     }
                      */
                     "application/json": components["schemas"]["ApiSuccess_InventoryPage_"];
+                };
+            };
+            /** @description Sign in to continue. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 401,
+                     *       "error": {
+                     *         "code": "UNAUTHENTICATED",
+                     *         "message": "Sign in to continue."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description You do not have permission to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 403,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "You do not have permission to do this."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Initialize your profile to continue. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 409,
+                     *       "error": {
+                     *         "code": "PROFILE_NOT_INITIALIZED",
+                     *         "message": "Initialize your profile to continue."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 422,
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "The request contains invalid fields.",
+                     *         "fieldErrors": {
+                     *           "query.page": [
+                     *             "Input should be greater than or equal to 1"
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description Shared read budget of 1200 requests per peer per worker per minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait for local limits. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 429,
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Too many requests. Please wait before trying again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description The request could not be completed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 500,
+                     *       "error": {
+                     *         "code": "INTERNAL_SERVER_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+            /** @description This service is temporarily unavailable. Please try again. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "status": 503,
+                     *       "error": {
+                     *         "code": "DATABASE_UNAVAILABLE",
+                     *         "message": "This service is temporarily unavailable. Please try again."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiFailure"];
+                };
+            };
+        };
+    };
+    listSaleProducts: {
+        parameters: {
+            query?: {
+                /** @description Literal case-insensitive substring of the product name, SKU or active variant SKU. Outer spaces ignored. */
+                q?: string;
+                /** @description Exact product UUID to preselect from inventory. */
+                product_id?: string | null;
+                /** @description One-based page after filtering. */
+                page?: number;
+                /** @description Maximum parent products returned per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sale products loaded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "status": 200,
+                     *       "message": "Sale products loaded.",
+                     *       "data": {
+                     *         "items": [
+                     *           {
+                     *             "name": "Gold pendant",
+                     *             "slug": "gold-pendant",
+                     *             "category_id": "00000000-0000-4000-8000-000000000001",
+                     *             "description": "A polished gold pendant.",
+                     *             "pricing_type": "fixed",
+                     *             "price": "120000.00",
+                     *             "stock": 3,
+                     *             "status": "active",
+                     *             "images": [
+                     *               {
+                     *                 "media_id": "00000000-0000-4000-8000-000000000001",
+                     *                 "alt": "Gold pendant on a neutral background",
+                     *                 "url": "https://storage.example.com/catalog-images/product/image.png",
+                     *                 "position": 0
+                     *               }
+                     *             ],
+                     *             "sizes": [
+                     *               "one size"
+                     *             ],
+                     *             "colors": [
+                     *               "gold"
+                     *             ],
+                     *             "gold_karats": [
+                     *               "18k"
+                     *             ],
+                     *             "is_gold_karat_priced": false,
+                     *             "product_type": "jewellery",
+                     *             "audiences": [
+                     *               "unisex"
+                     *             ],
+                     *             "short_description": "A polished gold pendant.",
+                     *             "extended_description_markdown": "## Product information\nSee the verified specifications for this piece.",
+                     *             "key_highlights": [
+                     *               "Pendant design"
+                     *             ],
+                     *             "material": "Gold",
+                     *             "related_product_ids": [],
+                     *             "id": "00000000-0000-4000-8000-000000000001",
+                     *             "sku": "0210-PD-0001",
+                     *             "created_at": "2026-11-24T12:00:00Z",
+                     *             "updated_at": "2026-11-24T12:00:00Z",
+                     *             "category": {
+                     *               "name": "Gold jewellery",
+                     *               "slug": "gold-jewellery"
+                     *             },
+                     *             "display_price": {
+                     *               "amount": 120000,
+                     *               "currency": "NGN",
+                     *               "available": true
+                     *             },
+                     *             "availability_mode": "owned_stock",
+                     *             "available_stock": 2,
+                     *             "supplier_available": false,
+                     *             "variants": [],
+                     *             "gold_options": []
+                     *           }
+                     *         ],
+                     *         "total": 1,
+                     *         "page": 1,
+                     *         "page_size": 20
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiSuccess_SaleProductPage_"];
                 };
             };
             /** @description Sign in to continue. */

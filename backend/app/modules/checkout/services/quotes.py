@@ -77,7 +77,9 @@ async def price_cart(session, body: QuoteBody, products=None):
             continue
         available = next(row.available_stock for row in gold if row.id == identifier[1]) if isinstance(identifier, tuple) else products[product_id].stock - await held_quantity(session, product_id)
         if quantity > available:
-            index = next(index for index, line in enumerate(body.items) if str(line.product_id) == product_id)
+            index = next(index for index, line in enumerate(body.items)
+                         if str(line.product_id) == product_id and (
+                             not isinstance(identifier, tuple) or str(line.gold_option_id) == identifier[1]))
             reject("INSUFFICIENT_STOCK", "Some items no longer have enough stock.", 409, f"items.{index}.quantity")
     subtotal = sum((Decimal(line["line_total"]) for line in lines), Decimal(0))
     if subtotal > Decimal("9999999999999999.99"):

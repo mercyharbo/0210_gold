@@ -5,10 +5,15 @@ import { usePathname } from 'next/navigation'
 import { ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SidebarTrigger } from '@/components/ui/sidebar'
+import { useAdminAccess } from '@/hooks/use-admin-endpoint'
+import { canOpenAdminPage } from '@/lib/admin/page-access'
 import { AdminAccountMenu } from './admin-account-menu'
 
 export function AdminHeader() {
   const segments = usePathname().split('/').filter(Boolean)
+  const access = useAdminAccess()
+  const canViewInventory = !access.error && canOpenAdminPage(access.data?.data, '/admin/inventory')
+
   return (
     <header className='sticky top-0 z-40 flex min-h-16 items-center justify-between gap-3 border-b border-primary/30 bg-card px-4 py-3 sm:px-6'>
       <div className='flex min-w-0 items-center gap-3'>
@@ -17,12 +22,19 @@ export function AdminHeader() {
           {segments.map((segment, index) => {
             const href = `/${segments.slice(0, index + 1).join('/')}`
             const title = segment === 'admin' ? 'Dashboard' : segment.replaceAll('-', ' ')
+            const current = index === segments.length - 1
+            const link = !current && (href !== '/admin/inventory' || canViewInventory)
+
             return (
               <span key={href} className='flex min-w-0 items-center gap-2 wrap-anywhere'>
                 {index > 0 && <span aria-hidden='true'>/</span>}
-                {index === segments.length - 1
-                  ? <span aria-current='page' className='capitalize font-semibold'>{title}</span>
-                  : <Link href={href} className='capitalize hover:text-primary'>{title}</Link>}
+                {link ? (
+                  <Link href={href} className='capitalize hover:text-primary'>{title}</Link>
+                ) : (
+                  <span aria-current={current ? 'page' : undefined} className='capitalize aria-[current=page]:font-semibold'>
+                    {title}
+                  </span>
+                )}
               </span>
             )
           })}

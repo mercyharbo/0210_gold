@@ -87,7 +87,7 @@ test('every active admin page has a skeleton loading entrypoint without plain lo
     })
   }
   const routes = pages('app/(admin)/admin')
-  assert.equal(routes.length, 24)
+  assert.equal(routes.length, 25)
   for (const page of routes) {
     const filename = path.join(path.dirname(page), 'loading.tsx')
     assert.equal(fs.existsSync(filename), true, page)
@@ -95,6 +95,26 @@ test('every active admin page has a skeleton loading entrypoint without plain lo
     assert.match(source, /components\/admin\//)
     assert.doesNotMatch(source, /Loading\.\.\./)
   }
+})
+
+test('record sale stays private and accepts only a single product UUID for preselection', async () => {
+  const load = sourceLoader({
+    '@/components/admin/record-sale/record-sale': { RecordSale: 'RecordSale' },
+    '@/components/ui/skeleton': { Skeleton: 'Skeleton' },
+  })
+  const route = 'app/(admin)/admin/inventory/record-sale/'
+  const { default: Page, metadata } = load(route + 'page.tsx')
+  const id = '00000000-0000-4000-8000-000000000001'
+  for (const [product_id, expected] of [[id, id], [undefined, undefined], ['bad', undefined], [[id, id], undefined]]) {
+    const page = await Page({ searchParams: Promise.resolve({ product_id }) })
+    assert.equal(page.type, 'RecordSale')
+    assert.equal(page.props.initialProductId, expected)
+  }
+  assert.equal(metadata.robots.index, false)
+  assert.equal(metadata.robots.follow, false)
+  assert.equal(load('lib/analytics/config.ts').analyticsPage('/admin/inventory/record-sale'), null)
+  const loading = load(route + 'loading.tsx').default()
+  assert.equal(loading.type(loading.props).props['aria-label'], 'Loading record sale')
 })
 
 test('skeletons announce loading and hide decorative shapes with reduced motion support', () => {

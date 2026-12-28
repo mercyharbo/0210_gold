@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-28 - F15 record external sales
+
+- Added seller-only product lookup and atomic multi-product sales with one payment, optional customer details and one outstanding balance. Legacy single-item sales remain readable and writable. Updated OpenAPI and generated types. Apply [migration 0026 and upgrade all workers](../backend/docs/inventory.md) before recording multi-product sales.
+- Added the private, non-indexable `/admin/inventory/record-sale` page for offline, Instagram and WhatsApp payments. Staff can compare current website prices with agreed prices, record a full payment or deposit and retry an uncertain submission with the same key. No checkout, account creation, payment processing or analytics events were added. Sales history and later collections remain separate UI phases.
+- 89 isolated backend and 93 frontend checks passed. Passed a local product page, cart quote and saved sale from the Python services through the frontend validators. Fixed missing UTC offsets in SQLite receipts. Reviewed labels, keyboard controls, access boundaries and responsive layouts in source.
+- Scoped ESLint, TypeScript and the production build passed. No browser review, live database migration, concurrent PostgreSQL test, production sale or payment. Local tests simulate a lost response and a subsequent failed refresh.
+
 ## 2026-12-28 - F14 admin inventory
 
 - Added the read-only [inventory overview](../backend/docs/inventory.md#view-current-inventory) and `GET /v1/admin/inventory/stock` for `inventory.view`. A single SQL statement reads filtered totals, page rows, active options and unexpired owned holds. A separate read supplies category choices. Updated the OpenAPI examples and regenerated the website types. No new migration or stock writes.
