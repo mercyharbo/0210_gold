@@ -29,14 +29,14 @@ async def read_overview(session: AsyncSession, period: OverviewPeriod):
     start_date, end_date, start, end = reporting_window(period, instant)
     paid = queries.paid_orders(start, end)
     # Sequential queries share the request's session; never run concurrent operations on it.
-    totals = (await session.execute(queries.metrics_query(paid))).mappings().one()
+    totals = (await session.execute(queries.sales_query(paid))).mappings().one()
     placed = await session.scalar(select(func.count()).select_from(Order).where(
         Order.created_at >= start, Order.created_at < end))
     days = (await session.execute(queries.trend_query(paid))).mappings().all()
     products = (await session.execute(queries.products_query(paid))).mappings().all()
     orders = (await session.execute(queries.recent_query(start, end, instant))).mappings().all()
     attention = (await session.execute(queries.attention_query())).mappings().one()
-    low_stock = await session.scalar(queries.stock_query(instant))
+    stock = (await session.execute(queries.stock_query(instant))).mappings().one()
     indexed_days = {str(row["day"]): row for row in days}
     trend = []
     for offset in range(int(period[:-1])):
@@ -49,14 +49,17 @@ async def read_overview(session: AsyncSession, period: OverviewPeriod):
         period=period, start_date=start_date, end_date=end_date, generated_at=instant,
         metrics={"payment_received": money(totals["amount"]), "paid_orders": count,
                  "average_order_value": money(totals["amount"] / count) if count else Decimal("0.00"),
+                 "accepted_sales": money(totals["sales"]), "accepted_orders": totals["accepted"],
                  "orders_placed": placed},
         trend=trend,
         top_products=[{"product_id": row["product_id"], "name": row["name"] or "Deleted product",
                        "quantity": row["quantity"], "amount": money(row["amount"])} for row in products],
-        recent_orders=[{"id": row["id"], "recipient_name": row["shipping"].get("recipient_name", "Customer"),
+        recent_orders=[{"id": row["id"], "recipient_name": (
+                            row["shipping"].get("name") or row["shipping"].get("recipient_name") or "Customer"
+                        ),
+                        "acceptance_status": row["acceptance_status"],
                         "checkout_type": "signed_in" if row["customer_id"] else "guest",
                         "created_at": row["created_at"], "total": money(row["total"]),
                         "status": row["status"], "fulfilment_status": row["fulfilment_status"]} for row in orders],
-        attention={"awaiting_preparation": attention["preparation"], "payment_reviews": attention["reviews"],
-                   "low_stock_products": low_stock},
+        attention={**attention, **stock},
     )

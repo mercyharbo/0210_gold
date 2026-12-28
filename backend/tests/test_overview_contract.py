@@ -62,6 +62,9 @@ def test_swagger_contract_security_example_and_failures(api):
     example = operation["responses"]["200"]["content"]["application/json"]["example"]
     assert example["message"] == admin_overview.MESSAGE
     assert len(AdminOverview.model_validate(example["data"]).trend) == 7
+    assert client.get("/v1/admin/overview?period=7d").json() == example
+    client.app.dependency_overrides[admin_permissions] = lambda: frozenset({"orders.view"})
+    assert client.get("/v1/admin/overview").status_code == 403
 
 
 @pytest.mark.asyncio
@@ -74,15 +77,23 @@ async def test_service_decimal_average_zero_fill_and_no_writes(amount, count, av
         return SimpleNamespace(mappings=lambda: SimpleNamespace(one=lambda: value, all=lambda: value))
 
     session = SimpleNamespace(execute=AsyncMock(side_effect=[
-        result({"amount": Decimal(amount), "count": count}), result([]), result([]), result([]),
-        result({"preparation": 0, "reviews": 0}),
-    ]), scalar=AsyncMock(side_effect=[3, 0]))
+        result({"amount": Decimal(amount), "count": count, "sales": Decimal(amount), "accepted": count}),
+        result([]), result([]), result([{
+            "id": "example", "shipping": {"name": "Current name", "recipient_name": "Legacy name"},
+            "customer_id": None, "created_at": "2026-12-03T08:30:00Z", "total": 100,
+            "acceptance_status": "pending", "status": "paid", "fulfilment_status": "unfulfilled",
+        }]),
+        result(admin_overview.EXAMPLE["data"]["attention"]), result({}),
+    ]), scalar=AsyncMock(side_effect=[3]))
     data = await read_overview(session, "30d")
+    assert data.recent_orders[0].recipient_name == "Current name"
+    assert data.recent_orders[0].acceptance_status == "pending"
+    assert data.metrics.accepted_sales == Decimal(amount) and data.metrics.accepted_orders == count
     assert data.metrics.average_order_value == Decimal(average)
     assert data.metrics.payment_received == Decimal(amount) and data.metrics.orders_placed == 3
     assert len(data.trend) == 30 and all(day.payment_received == 0 for day in data.trend)
     assert data.payment_environment == "sandbox"
-    assert session.execute.await_count == 5 and session.scalar.await_count == 2
+    assert session.execute.await_count == 6 and session.scalar.await_count == 1
 
 
 def test_example_has_no_customer_records():

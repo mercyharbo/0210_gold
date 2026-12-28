@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from pydantic import Field
 
 from app.modules.checkout.schemas.checkout import Naira, StrictBody
+from app.modules.orders.schemas.acceptance import AcceptanceStatus
 from app.modules.orders.schemas.orders import OrderStatus
 from app.modules.fulfilment.schemas.operations import FulfilmentStatus
 
@@ -14,6 +15,8 @@ OverviewMoney = Annotated[Decimal, Field(ge=0, decimal_places=2)]
 
 
 class OverviewMetrics(StrictBody):
+    accepted_sales: OverviewMoney = Field(description="NGN receipts including delivery for accepted and legacy paid orders only.")
+    accepted_orders: int = Field(ge=0, description="Paid orders in accepted_sales by original receipt date.")
     payment_received: OverviewMoney = Field(description="Verified NGN receipts, including delivery; each currently paid order counted once.")
     paid_orders: int = Field(ge=0)
     average_order_value: OverviewMoney = Field(description="Verified receipts divided by paid orders, rounded to two decimals; zero when empty.")
@@ -40,13 +43,20 @@ class OverviewOrder(StrictBody):
     created_at: datetime
     total: Naira
     status: OrderStatus
+    acceptance_status: AcceptanceStatus
     fulfilment_status: FulfilmentStatus
 
 
 class OverviewAttention(StrictBody):
-    awaiting_preparation: int = Field(ge=0, description="Currently paid, unfulfilled orders, independent of period.")
+    pending_decisions: int = Field(ge=0, description="Paid unfulfilled orders awaiting acceptance.")
+    awaiting_preparation: int = Field(ge=0, description="Accepted or legacy paid orders still unfulfilled.")
+    ready_to_dispatch: int = Field(ge=0, description="Paid processing orders eligible for dispatch, including packaged supplier orders.")
+    inspection_holds: int = Field(ge=0, description="Paid supplier orders held for inspection.")
+    refund_follow_up: int = Field(ge=0, description="Requested, failed, manual and review refund cases.")
+    available_units: int = Field(ge=0, description="Sellable owned units across active products and categories after live holds.")
+    out_of_stock_products: int = Field(ge=0, description="Active owned products in active categories with no available units.")
     payment_reviews: int = Field(ge=0, description="Current payment_review orders, independent of period.")
-    low_stock_products: int = Field(ge=0, description="Active owned-stock products in active categories with available stock <=5 after live holds.")
+    low_stock_products: int = Field(ge=0, description="Active owned-stock products in active categories with one to five units available after live holds.")
 
 
 class AdminOverview(StrictBody):

@@ -121,9 +121,11 @@ def test_stock_subtracts_only_unexpired_holds_and_active_catalog(database):
         database.execute(Reservation.__table__.insert().values(
             id=identifier, order_id=identifier, product_id=product, quantity=2, status=status, expires_at=expires,
         ))
-    assert database.scalar(queries.stock_query(NOW)) == 2
+    database.execute(Product.__table__.update().where(Product.id == "expired").values(availability_mode="supplier", stock=0))
+    stock = database.execute(queries.stock_query(NOW)).mappings().one()
+    assert dict(stock) == {"low_stock_products": 1, "out_of_stock_products": 1, "available_units": 4}
     database.execute(Category.__table__.update().values(is_active=False))
-    assert database.scalar(queries.stock_query(NOW)) == 0
+    assert all(value == 0 for value in database.execute(queries.stock_query(NOW)).one())
 
 
 def test_recent_orders_are_bounded_ordered_and_effectively_expired(database):
@@ -141,4 +143,33 @@ def test_attention_ignores_period_and_never_counts_unpaid_as_ready(database):
     order(database, "review", "payment_review")
     order(database, "unpaid", "awaiting_payment")
     result = database.execute(queries.attention_query()).mappings().one()
-    assert dict(result) == {"preparation": 1, "reviews": 1}
+    assert result["awaiting_preparation"] == result["payment_reviews"] == 1
+    assert result["pending_decisions"] == 0
+
+
+def test_decisions_and_procurement_separate_gross_sales_and_current_work(database):
+    for identifier, decision, stage, fulfilment, refund in [
+        ("decision", "pending", None, "unfulfilled", None),
+        ("accepted", "accepted", "pending", "unfulfilled", None),
+        ("hold", "accepted", "on_hold", "processing", None),
+        ("ready", "accepted", "packaged", "processing", None),
+        ("local", "not_required", None, "processing", None),
+        ("declined", "declined", None, "unfulfilled", "manual"),
+        ("sent", "declined", None, "unfulfilled", "confirmed"),
+    ]:
+        order(database, identifier)
+        receipt(database, identifier, identifier, amount="110.00")
+        database.execute(Order.__table__.update().where(Order.id == identifier).values(
+            acceptance_status=decision, procurement_status=stage, fulfilment_status=fulfilment, refund_status=refund,
+        ))
+        database.execute(OrderItem.__table__.insert().values(
+            id=identifier, order_id=identifier, product_id=None, snapshot={"name": "Ring"},
+            quantity=1, unit_price=100, position=0,
+        ))
+    sales = database.execute(queries.sales_query(cohort())).mappings().one()
+    assert dict(sales) == {"amount": 770, "count": 7, "sales": 440, "accepted": 4}
+    assert database.execute(queries.products_query(cohort())).mappings().one()["quantity"] == 4
+    assert dict(database.execute(queries.attention_query()).mappings().one()) == {
+        "pending_decisions": 1, "awaiting_preparation": 1, "payment_reviews": 0,
+        "ready_to_dispatch": 2, "inspection_holds": 1, "refund_follow_up": 1,
+    }
