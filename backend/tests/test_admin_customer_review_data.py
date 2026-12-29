@@ -119,9 +119,11 @@ async def test_moderation_identical_retry_is_safe_and_enriched(records, monkeypa
 async def test_summary_uses_exact_backend_paid_totals_only():
     profile = SimpleNamespace(id='opaque', role='customer', name='Example', first_name=None, last_name=None,
         phone=None, email='customer@example.com', created_at=NOW, updated_at=NOW)
-    session = SimpleNamespace(get=AsyncMock(return_value=profile), scalar=AsyncMock(return_value=3),
-        execute=AsyncMock(return_value=SimpleNamespace(one=lambda: (2, Decimal('123456.78')))))
+    totals = (3, 2, Decimal('123456.78'), 1, Decimal('123.45'))
+    session = SimpleNamespace(get=AsyncMock(return_value=profile),
+        execute=AsyncMock(return_value=SimpleNamespace(one=lambda: totals)))
     result = await customer_summary(session, 'opaque')
     assert result.order_count == 3 and result.paid_order_count == 2 and result.paid_total == '123456.78'
+    assert result.purchase_count == 1 and result.purchase_total == '123.45'
     params = session.execute.await_args.args[0].compile().params.values()
     assert 'opaque' in params and 'paid' in params

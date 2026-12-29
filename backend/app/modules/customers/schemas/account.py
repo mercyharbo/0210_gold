@@ -104,6 +104,8 @@ class WishlistData(StrictBody):
 
 class CustomerData(StrictBody):
     profile: ProfileData
-    order_count: int
-    paid_order_count: int
+    order_count: int = Field(ge=0, description="All orders linked to the account, regardless of status.")
+    purchase_count: int = Field(ge=0, description="Paid orders accepted by the store or exempt from acceptance.")
+    purchase_total: str = Field(pattern=r"^\d+\.\d{2}$", description="NGN total of those purchases including delivery.")
+    paid_order_count: int = Field(ge=0, description="Gross paid order count, including pending and declined decisions.")
     paid_total: str = Field(description="Sum of currently paid orders in NGN, two decimal places.")

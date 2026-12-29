@@ -19,7 +19,8 @@ ADMIN_REVIEW = {**REVIEW, "customer_id": "identity_example", "moderation_note": 
     "product": {"id": ID, "name": "Gold pendant", "slug": "gold-pendant", "image_url": None, "image_alt": None}}
 NOTIFICATION = {"id": ID, "kind": "payment", "message": "Payment confirmed for your order.", "resource_id": ID,
     "is_read": False, "created_at": "2026-11-18T12:00:00Z"}
-CUSTOMER = {"profile": PROFILE, "order_count": 1, "paid_order_count": 1, "paid_total": "125000.00"}
+CUSTOMER = {"profile": PROFILE, "order_count": 1, "paid_order_count": 1, "paid_total": "125000.00",
+            "purchase_count": 1, "purchase_total": "125000.00"}
 
 
 def page(item):

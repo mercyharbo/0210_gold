@@ -71,6 +71,8 @@ def test_moderation_and_customer_messages_and_cookie_csrf(api):
     assert client.get('/v1/admin/customers/opaque').json()['message'] == ACCOUNT_MESSAGES['getAdminCustomer']
     response = client.get('/v1/admin/customers?q=100%25_')
     assert response.json()['message'] == ACCOUNT_MESSAGES['listAdminCustomers']
+    assert response.json()['data']['items'][0]['purchase_total'] == CUSTOMER['purchase_total']
+    assert response.json()['data']['items'][0]['purchase_count'] == CUSTOMER['purchase_count']
     assert response.json()['data']['total'] == 1
     assert account_operations.customer_page.await_args.args[1:] == (1, 24, '100%_', 'all', 'joined', 'desc')
     for query in ['buyer=unknown', 'sort=unknown', 'direction=unknown']:

@@ -3,7 +3,7 @@ from app.modules.catalog.models.catalog import Category, CategoryPreference
 from app.modules.identity.models.profile import Profile
 from app.modules.orders.models.commerce import Order
 from app.modules.identity.schemas.auth import ProfileData
-from app.modules.customers.schemas.account import CustomerData
+from app.modules.customers.services.customer_directory import order_totals, summary
 from app.modules.orders.services.commerce_common import reject
 
 
@@ -51,8 +51,5 @@ async def customer_summary(session, identifier):
     profile = await session.get(Profile, identifier)
     if not profile or profile.role != "customer":
         reject("CUSTOMER_NOT_FOUND", "Customer was not found.", 404)
-    count = await session.scalar(select(func.count()).select_from(Order).where(Order.customer_id == identifier))
-    paid_count, total = (await session.execute(select(func.count(), func.coalesce(func.sum(Order.total), 0))
-        .where(Order.customer_id == identifier, Order.status == "paid"))).one()
-    return CustomerData(profile=ProfileData.model_validate(profile), order_count=count,
-        paid_order_count=paid_count, paid_total=format(total, '.2f'))
+    totals = (await session.execute(select(*order_totals()).where(Order.customer_id == identifier))).one()
+    return summary(profile, *totals)

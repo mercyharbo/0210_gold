@@ -36,12 +36,17 @@ async def orders(session: Session, customer: Customer, page: PageNumber = 1, pag
         message=ACCOUNT_MESSAGES["listOwnedOrderHistory"])
 
 
+DIRECTORY = (ADMIN + "Requires customers.view or super admin. Session cookie or bearer authentication. "
+             "Read only. Purchases are paid account orders accepted by the store or exempt from acceptance. "
+             "Pending decisions, declined orders and guest checkouts do not count as purchases. ")
+
+
 @router.get("/admin/customer-metrics", response_model=ApiSuccess[CustomerMetrics],
             operation_id="getAdminCustomerMetrics", responses=DIRECTORY_ERRORS,
             summary="Read customer directory metrics",
-            description=ADMIN + "Read-only counts across all customer profiles regardless of search or pagination. "
-            "New means joined within 30 rolling days (UTC). Paying and repeat counts overlap and use currently "
-            "paid account orders only. Guest orders are excluded. Empty counts are zero.")
+            description=DIRECTORY + "Read-only counts across all customer profiles regardless of search or pagination. "
+            "New means joined within 30 rolling days (UTC). Paying customers have at least one purchase, "
+            "repeat buyers have at least two. Empty counts are zero.")
 async def metrics(session: Session, admin: Allowed("customers.view")):
     return ApiSuccess(status=200, data=await customer_metrics(session),
                       message=ACCOUNT_MESSAGES["getAdminCustomerMetrics"])
@@ -50,14 +55,15 @@ async def metrics(session: Session, admin: Allowed("customers.view")):
 @router.get("/admin/customers", response_model=ApiSuccess[Page[CustomerData]], operation_id="listAdminCustomers",
             responses={**DIRECTORY_ERRORS, 422: DIRECTORY_VALIDATION},
             summary="Search customer profiles and order summaries",
-            description=ADMIN + "Read-only customer profiles. Filters combine before pagination. Total is the "
+            description=DIRECTORY + "Customer profiles. Filters combine before pagination. Total is the "
             "matching count. Order count includes all account orders. Paid counts and totals include only "
-            "currently paid account orders including delivery, in two-decimal NGN strings. Guests excluded. "
-            "Example query ?buyer=repeat&sort=paid_total&direction=desc&page=1&page_size=24.")
+            "currently paid account orders, including pending and declined decisions. Both monetary totals "
+            "include delivery and use two-decimal NGN strings. Guests excluded. "
+            "Example query ?buyer=repeat&sort=purchase_total&direction=desc&page=1&page_size=24.")
 async def customers(
     session: Session, admin: Allowed("customers.view"), page: PageNumber = 1, page_size: PageSize = 24,
     q: str | None = Query(None, max_length=200, description="Literal case-insensitive name, email or phone match."),
-    buyer: Buyer = Query("all", description="Paid orders: unpaid 0, paying 1+, once 1, repeat 2+."),
+    buyer: Buyer = Query("all", description="Purchases: unpaid 0, paying 1+, once 1, repeat 2+."),
     sort: CustomerSort = Query("joined", description="Sort by join date, case-insensitive name, or order summary."),
     direction: Direction = Query("desc", description="Primary sort direction. Ties use ascending profile ID."),
 ):
@@ -67,7 +73,7 @@ async def customers(
 
 @router.get("/admin/customers/{identifier}", response_model=ApiSuccess[CustomerData], operation_id="getAdminCustomer",
     responses={**ERRORS, 404: CUSTOMER_NOT_FOUND},
-    summary="Read a customer profile and order summary", description=ADMIN + "Identity ID is an opaque string, not necessarily UUID. Missing and non-customer profiles return 404 CUSTOMER_NOT_FOUND. No body. Paid total is a two-decimal NGN string including delivery; guest orders are excluded. Read paginated account-owned orders using GET /v1/admin/orders?customer_id={identifier}.")
+    summary="Read a customer profile and order summary", description=DIRECTORY + "Identity ID is an opaque string, not necessarily UUID. Missing and non-customer profiles return 404 CUSTOMER_NOT_FOUND. No body. Gross paid and accepted purchase totals include delivery in two-decimal NGN strings. Read paginated account-owned orders using GET /v1/admin/orders?customer_id={identifier}.")
 async def customer_detail(identifier: str, session: Session, admin: Allowed("customers.view")):
     return ApiSuccess(status=200, data=await customer_summary(session, identifier), message="Customer loaded.")
 

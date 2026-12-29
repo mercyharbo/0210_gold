@@ -36,7 +36,7 @@ async def test_metrics_and_filtered_pages(monkeypatch):
             return await directory.customer_page(session, page, size, q, buyer, sort, direction)
 
         data = await listing()
-        assert len(queries) == 2
+        assert len(queries) == 1
         assert [item.paid_total for item in data["items"]] == ["200.00", "100.00", "0.00"]
         assert data["items"][2].order_count == 1
         assert (await listing("repeat", "100%_"))["total"] == 1
@@ -46,7 +46,22 @@ async def test_metrics_and_filtered_pages(monkeypatch):
         assert (await listing(sort="name", direction="asc"))["items"][0].profile.id == "a"
         assert (await listing(sort="joined"))["items"][0].profile.id == "c"
         assert (await listing(sort="orders"))["items"][0].profile.id == "a"
-        assert (await listing(sort="paid_orders", page=2))["items"] == []
+        assert await listing(sort="paid_orders", page=2) == {"items": [], "page": 2, "page_size": 24, "total": 3}
+        db.query(Order).filter(Order.quote_id == "0").update({"acceptance_status": "accepted"})
+        db.query(Order).filter(Order.quote_id == "1").update({"acceptance_status": "declined", "refund_status": "confirmed"})
+        db.query(Order).filter(Order.quote_id == "2").update({"acceptance_status": "pending"})
+        db.commit()
+        metrics = await directory.customer_metrics(session)
+        assert metrics["paying_customers"] == 1 and metrics["repeat_buyers"] == 0
+        assert (await listing("repeat"))["total"] == 0
+        assert (await listing("unpaid"))["total"] == 2
+        assert (await listing("paying", sort="purchases"))["total"] == 1
+        buyer = (await listing("once", sort="purchase_total"))["items"][0]
+        assert buyer.profile.id == "a" and buyer.purchase_count == 1 and buyer.purchase_total == "100.00"
+        assert buyer.paid_order_count == 2 and buyer.paid_total == "200.00"
+        from app.modules.customers.services.account import customer_summary
+        assert await customer_summary(session, "a") == buyer
+        assert (await customer_summary(session, "b")).purchase_total == "0.00"
     finally:
         db.close()
         engine.dispose()
