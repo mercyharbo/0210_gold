@@ -181,8 +181,8 @@ export function useAdminCustomer(id: string | null) {
   return useApiRead<AdminCustomer>(id ? adminCustomerKey(id) : null, readOptions(adminCustomerSchema))
 }
 
-export function useAdminReviews(query: string) {
-  return useApiRead<AdminReviewPage>(adminReviewsKey(query), readOptions(adminReviewPageSchema))
+export function useAdminReviews(query: string | null) {
+  return useApiRead<AdminReviewPage>(query === null ? null : adminReviewsKey(query), readOptions(adminReviewPageSchema))
 }
 
 export function useAdminAccess() {

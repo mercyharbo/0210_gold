@@ -5,6 +5,8 @@ import type { AdminReviewPage, ReviewFilter } from '@/types/admin-reviews'
 import { formatOrderDate } from '@/lib/commerce/account-orders'
 import { OrderItemImage } from '../orders/order-item-image'
 import { CustomerInitials, AdminRecordPagination } from '../customer-review-shared'
+import { useReviewPermissions } from '@/hooks/use-review-permissions'
+import { ReviewCheckbox, ReviewSelection } from './review-selection'
 import { ReviewActions } from './review-actions'
 import { ReviewRating } from './review-rating'
 import { ReviewsLoading } from './reviews-loading'
@@ -13,6 +15,8 @@ export function ReviewsTable({ data, isLoading, busy = false, error, status = 'a
   data?: AdminReviewPage; isLoading?: boolean; busy?: boolean; error?: string
   status?: ReviewFilter; hasFilters?: boolean; onRetry?: () => void; onPageChange: (page: number) => void
 }) {
+  const { canModerate } = useReviewPermissions()
+
   if (!data && isLoading) {
     return <ReviewsLoading contentOnly />
   }
@@ -28,34 +32,64 @@ export function ReviewsTable({ data, isLoading, busy = false, error, status = 'a
           <ApiFeedback error message={error} onRetry={onRetry} isRetrying={busy} />
         </div>
       )}
-      {data && (data.items.length ? <div className='overflow-x-auto rounded-xl border border-border'>
-        <Table>
-          <TableHeader><TableRow>
-            <TableHead>Product</TableHead><TableHead>Customer</TableHead><TableHead>Review</TableHead>
-            <TableHead>Submitted</TableHead><TableHead>Status</TableHead><TableHead><span className='sr-only'>Actions</span></TableHead>
-          </TableRow></TableHeader>
-          <TableBody>{data.items.map((review) => (
-            <TableRow key={review.id}>
-              <TableCell><div className='flex w-60 items-center gap-3 whitespace-normal'>
-                <OrderItemImage url={review.product?.image_url} alt={review.product?.image_alt} name={review.product?.name || 'Product unavailable'} />
-                <span className='min-w-0 text-sm font-medium wrap-anywhere'>{review.product?.name || 'Product unavailable'}</span>
-              </div></TableCell>
-              <TableCell><div className='flex w-52 items-center gap-3 whitespace-normal'>
-                <CustomerInitials name={review.customer?.name || ''} />
-                <div className='flex min-w-0 flex-col gap-1'><p className='font-medium wrap-anywhere'>{review.customer?.name || 'Name unavailable'}</p>
-                  <p className='text-xs wrap-anywhere'>{review.customer?.email || review.customer_id}</p></div>
-              </div></TableCell>
-              <TableCell><div className='flex w-64 flex-col gap-2 whitespace-normal'>
-                <ReviewRating rating={review.rating} /><p className='line-clamp-2 text-sm wrap-anywhere'>{review.comment}</p>
-                <span className='text-xs text-muted-foreground'>Verified purchase</span>
-              </div></TableCell>
-              <TableCell>{formatOrderDate(review.created_at)}</TableCell>
-              <TableCell><StatusBadge status={review.status} /></TableCell>
-              <TableCell><ReviewActions reviewId={review.id} productName={review.product?.name} /></TableCell>
-            </TableRow>
-          ))}</TableBody>
-        </Table>
-      </div> : <p className='rounded-xl border border-dashed border-border p-8 text-center text-sm'>{emptyMessage}</p>)}
+      {data && (data.items.length ? (
+        <>
+          {canModerate && <ReviewSelection items={data.items} />}
+          <Table className='table-fixed'>
+            <TableHeader className='hidden @4xl:table-header-group'>
+              <TableRow>
+                <TableHead scope='col'>Review</TableHead>
+                <TableHead scope='col' className='hidden w-52 @4xl:table-cell'>Customer</TableHead>
+                <TableHead scope='col' className='hidden w-36 @4xl:table-cell'>Submitted</TableHead>
+                <TableHead scope='col' className='w-14'><span className='sr-only'>Actions</span></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.items.map(review => (
+                <TableRow key={review.id}>
+                  <TableCell className='px-1 py-4 whitespace-normal'>
+                    <div className='flex min-w-0 items-start gap-3'>
+                      {canModerate && <ReviewCheckbox review={review} />}
+                      <div className='flex min-w-0 flex-1 flex-col gap-2'>
+                        <div className='flex flex-wrap items-center gap-2'>
+                          <OrderItemImage
+                            url={review.product?.image_url}
+                            alt={review.product?.image_alt}
+                            name={review.product?.name || 'Product unavailable'}
+                          />
+                          <span className='font-medium wrap-anywhere'>{review.product?.name || 'Product unavailable'}</span>
+                        </div>
+                        <div className='flex flex-wrap items-center gap-2'>
+                          <ReviewRating rating={review.rating} />
+                          <StatusBadge status={review.status} />
+                          <span className='text-xs text-muted-foreground'>Verified purchase</span>
+                        </div>
+                        <p className='line-clamp-2 wrap-anywhere'>{review.comment}</p>
+                        <p className='text-xs text-muted-foreground wrap-anywhere @4xl:hidden'>
+                          {review.customer?.name || review.customer?.email || 'Customer'} · {formatOrderDate(review.created_at)}
+                        </p>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className='hidden whitespace-normal @4xl:table-cell'>
+                    <div className='flex min-w-0 items-center gap-2'>
+                      <CustomerInitials name={review.customer?.name || ''} />
+                      <div className='min-w-0 wrap-anywhere'>
+                        <p className='font-medium'>{review.customer?.name || 'Name unavailable'}</p>
+                        <p className='text-xs'>{review.customer?.email || review.customer_id}</p>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className='hidden @4xl:table-cell'>{formatOrderDate(review.created_at)}</TableCell>
+                  <TableCell className='w-14'>
+                    <ReviewActions reviewId={review.id} productName={review.product?.name} />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </>
+      ) : <p className='rounded-xl border border-dashed border-border p-8 text-center text-sm'>{emptyMessage}</p>)}
       {data && (
         <AdminRecordPagination
           label='Review pages'

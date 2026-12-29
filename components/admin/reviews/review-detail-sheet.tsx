@@ -5,11 +5,20 @@ import { StatusBadge } from '@/components/ui/status-badge'
 import { Button } from '@/components/ui/button'
 import type { AdminReview } from '@/types/admin-reviews'
 import { formatOrderDate } from '@/lib/commerce/account-orders'
+import { useReviewPermissions } from '@/hooks/use-review-permissions'
 import { useStoreAdminReviews } from '@/stores/hooks/use-admin-reviews'
 import { ReviewRating } from './review-rating'
 
 export function ReviewDetailSheet({ review }: { review?: AdminReview }) {
+  const { approve, reject } = useReviewPermissions()
   const { selectedId, setSelectedId, setModeration } = useStoreAdminReviews()
+
+  function decide(status: 'approved' | 'rejected') {
+    if (review) {
+      setSelectedId(null)
+      setModeration({ id: review.id, status })
+    }
+  }
 
   return (
     <Sheet open={Boolean(selectedId)} onOpenChange={(open) => { if (!open) setSelectedId(null) }}>
@@ -31,8 +40,8 @@ export function ReviewDetailSheet({ review }: { review?: AdminReview }) {
             </div>)}
           </dl>
           <div className='flex flex-wrap gap-3'>
-            <Button onClick={() => { setSelectedId(null); setModeration({ id: review.id, status: 'approved' }) }}>Approve</Button>
-            <Button variant='outline' onClick={() => { setSelectedId(null); setModeration({ id: review.id, status: 'rejected' }) }}>Reject</Button>
+            {approve && <Button onClick={() => decide('approved')}>Approve</Button>}
+            {reject && <Button variant='outline' onClick={() => decide('rejected')}>Reject</Button>}
           </div>
         </div> : <p className='px-4 text-sm'>This review is no longer on the current page. Close this panel and refresh the list.</p>}
       </SheetContent>

@@ -30,7 +30,7 @@ export function readUi(debounce = value => value) {
   const reads = { access: { data: { data: { role: 'super_admin', permissions: [] } } }, metrics: {}, customers: {}, customer: {}, orders: {}, reviews: {} }
   const store = {
     customers: { buyer: 'all', sort: 'joined', direction: 'desc', search: '', page: 1, orderPage: 1, setSearch() {}, setPage() {}, setOrderPage() {} },
-    reviews: { search: '', status: 'pending', rating: 'all', page: 1, selectedId: null, moderation: null,
+    reviews: { checkedIds: [], search: '', status: 'pending', rating: 'all', page: 1, selectedId: null, moderation: null,
       setSearch() {}, setStatus() {}, setPage() {} },
   }
   const load = sourceLoader({
@@ -68,7 +68,7 @@ export function readUi(debounce = value => value) {
 }
 
 // The real moderation dialog with mocked form, request transport, toast and SWR cache.
-export function moderationUi(record = review, { loading = false } = {}) {
+export function moderationUi(record = review, { loading = false, batch, status = 'approved' } = {}) {
   const calls = [], toasts = [], closed = [], errors = [], resets = [], refreshes = []
   let defaults, failure, refreshFails = false
 
@@ -90,7 +90,7 @@ export function moderationUi(record = review, { loading = false } = {}) {
     reset: (value) => resets.push(value),
   }
   const load = sourceLoader({
-    swr: { useSWRConfig: () => ({ mutate: async (matcher, data, options) => {
+    swr: { useSWRConfig: () => ({ cache: new Map(), mutate: async (matcher, data, options) => {
       refreshes.push({ matcher, data, options })
       if (refreshFails && !options) throw new Error('Refresh failed')
     } }) },
@@ -100,7 +100,7 @@ export function moderationUi(record = review, { loading = false } = {}) {
     '@/lib/api/client': { ApiError },
     '@/stores/hooks/use-toast': { useToast: () => ({ toast: (...args) => toasts.push(args) }) },
     '@/stores/hooks/use-admin-reviews': { useStoreAdminReviews: () => ({
-      moderation: { id: record.id, status: 'approved' }, setModeration: (value) => closed.push(value),
+      moderation: { id: batch ? null : record.id, status }, setCheckedIds: () => {}, setModeration: (value) => closed.push(value),
     }) },
     ...ui({
       dialog: ['Dialog', 'DialogContent', 'DialogHeader', 'DialogTitle', 'DialogDescription', 'DialogFooter'],
@@ -108,7 +108,7 @@ export function moderationUi(record = review, { loading = false } = {}) {
     }),
   })
   const { ModerationDialog } = load('components/admin/reviews/moderation-dialog.tsx')
-  const render = () => ModerationDialog({ review: record })
+  const render = () => ModerationDialog(batch ? { batch } : { review: record })
   const findForm = (tree) => findAll(tree, (node) => node.type === 'form')[0]
 
   render()

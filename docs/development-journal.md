@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-29 - F28 review moderation
+
+- Verified existing review list, individual decision and atomic bulk APIs. Integrated current-page selection, permission-specific actions, responsive review rows and shared status/rating filters. Reset preserves search and restores the pending queue. Navigation clears selection.
+- Bulk confirmation lists selected reviews and requires acknowledgement before replacing or clearing known private notes. Failed writes retain drafts. Successful decisions refresh review queues and cached account and storefront review reads.
+- Passed 33 backend tests, 130 distinct frontend tests across two runs (103 and 34 with seven repeated), changed-file ESLint and production build. Reviewed inherited private indexing, analytics exclusions, checkbox labels and focusable controls.
+- No live reviews were moderated. Browser layout, keyboard behaviour, authenticated data and customer notification delivery remain unverified.
+
 ## 2026-12-29 - F27 customer details
 
 - Reused the account summary and paginated customer order APIs. Profile-only staff skip history requests. Staff with customer history access can read activity, and only staff with full order access get order links. Unexpected authorization failures hide cached data. Reject mismatched profiles, pages, guest orders and other customers' records.

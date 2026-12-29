@@ -20,7 +20,7 @@
 | Customer detail controller | `components/admin/customers/customer-detail-preview.tsx` |
 | Contact and purchase-summary presentation, loading/error | `components/admin/customers/customer-detail-view.tsx` |
 | Customer order history | `components/admin/customers/customer-orders.tsx`, `customer-order-table.tsx` |
-| Review controller, search and status tabs | `components/admin/reviews/reviews-preview.tsx` |
+| Review controller, search and filter sheet | `components/admin/reviews/admin-reviews.tsx` and `review-filters.tsx` |
 | Review table and row menu | `components/admin/reviews/reviews-table.tsx`, `review-actions.tsx` |
 | Rating filter sheet | `components/admin/reviews/review-filters.tsx` |
 | Full review and private moderation information | `components/admin/reviews/review-detail-sheet.tsx` |
@@ -44,7 +44,9 @@ Browser requests always use the same-origin proxy. These paths map automatically
 | `GET /api/admin/orders?customer_id={customer_id}&page=1&page_size=24` | That account's saved order history |
 | `GET /api/admin/reviews?status=pending&q=pendant&rating=5&page=1&page_size=24` | Review moderation queue |
 | `PATCH /api/admin/reviews/{review_id}` | Approve/reject using the **review UUID**, not product/customer ID |
-| `POST /api/admin/reviews/bulk-moderate` | Existing atomic batch API; no bulk UI is included in this task |
+| `POST /api/admin/reviews/bulk-moderate` | F28 sends one atomic decision for selected review IDs on the current page |
+
+F28 defaults to pending reviews. Status and rating are in the shared Filters sheet. Reset keeps search. Changing page or filters clears selection. Approve and reject require their respective permissions. A bulk note applies to every selected review and blank means clear. Confirm replacement when any selected review already has a private note. Use individual moderation to retain different notes.
 
 All require a verified identity and database-owned `admin`/`super_admin` role. Cookie writes also require trusted Origin and CSRF; `useApiRequest` handles CSRF automatically. Never add bearer tokens, backend origins or secrets to components.
 

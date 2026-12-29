@@ -13,19 +13,22 @@ import { isModeratedReviewKey } from '@/lib/admin/customer-review-query'
 import { moderationNoteSchema, type ModerationNoteValues } from '@/lib/validations/admin-customer-review'
 import { useStoreAdminReviews } from '@/stores/hooks/use-admin-reviews'
 import { useToast } from '@/stores/hooks/use-toast'
-import type { AdminModeration, AdminReview } from '@/types/admin-reviews'
+import type { AdminModeration, AdminReview, BulkModeration } from '@/types/admin-reviews'
 
-export function ModerationDialog({ review }: { review: AdminReview }) {
-  const { moderation, setModeration } = useStoreAdminReviews()
+type Props = { review: AdminReview; batch?: never } | { batch: AdminReview[]; review?: never }
+
+export function ModerationDialog({ review, batch }: Props) {
+  const { moderation, setModeration, setCheckedIds } = useStoreAdminReviews()
   const { toast } = useToast()
-  const { mutate } = useSWRConfig()
-  const { execute, loading } = useApiRequest<AdminReview, AdminModeration>()
+  const { mutate, cache } = useSWRConfig()
+  const { execute, loading } = useApiRequest<AdminReview | AdminReview[], AdminModeration | BulkModeration>()
+  const existingNotes = batch?.filter(item => item.moderation_note).length ?? 0
   const form = useForm<ModerationNoteValues>({
     resolver: zodResolver(moderationNoteSchema),
     mode: 'onBlur',
     shouldFocusError: true,
     // The PATCH replaces the note, so the existing note starts as the draft.
-    defaultValues: { moderation_note: review.moderation_note ?? '' },
+    defaultValues: { moderation_note: review?.moderation_note ?? '' },
   })
   const { errors } = form.formState
   const approving = moderation?.status === 'approved'
@@ -38,10 +41,16 @@ export function ModerationDialog({ review }: { review: AdminReview }) {
     if (loading || !moderation) return
 
     try {
-      const response = await execute('patch', `/admin/reviews/${encodeURIComponent(review.id)}`, {
+      const decision = {
         status: moderation.status,
         moderation_note: values.moderation_note.trim() || null,
-      })
+      }
+      const response = batch
+        ? await execute('post', '/admin/reviews/bulk-moderate', {
+            ...decision,
+            review_ids: batch.map(item => item.id),
+          })
+        : await execute('patch', `/admin/reviews/${encodeURIComponent(review.id)}`, decision)
 
       toast(response.message || 'Review moderation saved.', 'success')
     } catch (failure: unknown) {
@@ -53,11 +62,17 @@ export function ModerationDialog({ review }: { review: AdminReview }) {
     }
 
     form.reset()
+    setCheckedIds([])
     setModeration(null)
 
     // A refresh failure never reports the confirmed write as failed.
     try {
       await mutate(isModeratedReviewKey)
+      for (const key of cache.keys()) {
+        if (isModeratedReviewKey(key) && cache.get(key)?.error) {
+          throw new Error('Review refresh failed')
+        }
+      }
     } catch {
       toast('The moderation was saved, but refreshing reviews failed. Use Refresh to update the list.', 'warning')
     }
@@ -65,17 +80,30 @@ export function ModerationDialog({ review }: { review: AdminReview }) {
 
   return (
     <Dialog open={Boolean(moderation)} onOpenChange={(open) => { if (!open) close() }}>
-      <DialogContent>
+      <DialogContent className='max-h-dvh overflow-y-auto'>
         <DialogHeader>
-          <DialogTitle>{approving ? 'Approve review' : 'Reject review'}</DialogTitle>
+          <DialogTitle>
+            {approving ? 'Approve' : 'Reject'} {batch ? `${batch.length} selected ${batch.length === 1 ? 'review' : 'reviews'}` : 'review'}
+          </DialogTitle>
           <DialogDescription>
             {approving ? 'Approved reviews become visible on the product page.' : 'Rejected reviews stay hidden from the product page.'} The customer is notified when the status changes.
           </DialogDescription>
         </DialogHeader>
-        <form className='flex flex-col gap-5' noValidate onSubmit={form.handleSubmit(onSubmit)}>
-          <p className='text-sm wrap-anywhere'>{review.customer?.name || 'Customer'} · {review.product?.name || review.product_id}</p>
+        <form className='flex flex-col gap-5' onSubmit={form.handleSubmit(onSubmit)}>
+          {batch ? (
+            <ul aria-label='Selected reviews' className='flex max-h-40 flex-col gap-3 overflow-y-auto text-sm'>
+              {batch.map(item => (
+                <li key={item.id} className='wrap-anywhere'>
+                  <p className='font-medium'>{item.customer?.name || 'Customer'} · {item.product?.name || item.product_id}</p>
+                  <p>{item.rating}/5 · {item.comment}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className='text-sm wrap-anywhere'>{review.customer?.name || 'Customer'} · {review.product?.name || review.product_id}</p>
+          )}
           <fieldset disabled={loading} className='flex flex-col gap-2'>
-            <Label htmlFor='private-moderation-note'>Private note (optional)</Label>
+            <Label htmlFor='private-moderation-note'>{batch ? 'Shared private note (optional)' : 'Private note (optional)'} </Label>
             <Textarea
               id='private-moderation-note'
               rows={4}
@@ -90,6 +118,19 @@ export function ModerationDialog({ review }: { review: AdminReview }) {
               {errors.moderation_note?.message}
             </p>
           </fieldset>
+          {existingNotes > 0 && (
+            <label className='flex items-start gap-2 text-sm'>
+              <input
+                key={batch?.map(item => item.updated_at).join(',')}
+                type='checkbox'
+                required
+                disabled={loading}
+                className='size-5 shrink-0 accent-primary'
+              />
+              I understand that this replaces {existingNotes} existing private {existingNotes === 1 ? 'note' : 'notes'}.
+              Leaving the shared note blank clears them.
+            </label>
+          )}
           <DialogFooter>
             <Button type='button' variant='outline' disabled={loading} onClick={close}>Cancel</Button>
             <Button type='submit' disabled={loading}>

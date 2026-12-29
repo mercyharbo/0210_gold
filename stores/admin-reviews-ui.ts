@@ -6,30 +6,33 @@ type ReviewUi = {
   status: ReviewFilter
   rating: string
   page: number
-  filtersOpen: boolean
+  checkedIds: string[]
+  setCheckedIds: (ids: string[]) => void
+  resetFilters: () => void
   selectedId: string | null
-  moderation: { id: string; status: 'approved' | 'rejected' } | null
+  moderation: { id: string | null; status: 'approved' | 'rejected' } | null
   setSearch: (search: string) => void
   setStatus: (status: ReviewFilter) => void
   setRating: (rating: string) => void
   setPage: (page: number) => void
-  setFiltersOpen: (filtersOpen: boolean) => void
   setSelectedId: (selectedId: string | null) => void
   setModeration: (moderation: ReviewUi['moderation']) => void
   reset: () => void
 }
+const cleared = { checkedIds: [] as string[], selectedId: null, moderation: null }
 const defaults = {
   search: '', status: 'pending' as ReviewFilter, rating: 'all', page: 1,
-  filtersOpen: false, selectedId: null, moderation: null,
+  ...cleared,
 }
 
 export const useAdminReviewsUi = create<ReviewUi>((set) => ({
   ...defaults,
-  setSearch: (search) => set({ search, page: 1 }),
-  setStatus: (status) => set({ status, page: 1 }),
-  setRating: (rating) => set({ rating, page: 1 }),
-  setPage: (page) => set({ page }),
-  setFiltersOpen: (filtersOpen) => set({ filtersOpen }),
+  setSearch: (search) => set({ ...cleared, search, page: 1 }),
+  setStatus: (status) => set({ ...cleared, status, page: 1 }),
+  setRating: (rating) => set({ ...cleared, rating, page: 1 }),
+  setPage: (page) => set({ ...cleared, page }),
+  setCheckedIds: (checkedIds) => set({ checkedIds }),
+  resetFilters: () => set({ ...cleared, status: defaults.status, rating: defaults.rating, page: 1 }),
   setSelectedId: (selectedId) => set({ selectedId }),
   setModeration: (moderation) => set({ moderation }),
   reset: () => set(defaults),
