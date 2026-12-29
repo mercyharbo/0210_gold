@@ -11,9 +11,14 @@ export function relatedAdminOrderRead(key: unknown) {
   return typeof key === 'string' && /^\/api\/admin\/(orders|overview)(\?|$)/.test(key)
 }
 
+export function customerOrderRelatedRead(key: unknown) {
+  return relatedAdminOrderRead(key) ||
+    (typeof key === 'string' && /^\/api\/admin\/(customers|customer-metrics)([/?]|$)/.test(key))
+}
+
 export function paymentRelatedRead(key: unknown) {
-  return relatedAdminOrderRead(key) || affectedCatalogKey(key, 'products') ||
-    (typeof key === 'string' && /^\/api\/admin\/(inventory\/(movements|channels)|customers)([/?]|$)/.test(key))
+  return customerOrderRelatedRead(key) || affectedCatalogKey(key, 'products') ||
+    (typeof key === 'string' && /^\/api\/admin\/inventory\/(movements|channels)([/?]|$)/.test(key))
 }
 
 export function orderPermissions(access?: AdminAccess) {

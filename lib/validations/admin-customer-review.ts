@@ -15,7 +15,8 @@ export const customerMetricsSchema: z.ZodType<CustomerMetrics> = z.object({
   new_customers: z.number().int().nonnegative(),
   paying_customers: z.number().int().nonnegative(),
   repeat_buyers: z.number().int().nonnegative(),
-})
+}).refine(row => row.repeat_buyers <= row.paying_customers &&
+  row.paying_customers <= row.total_customers && row.new_customers <= row.total_customers)
 
 export const adminCustomerSchema: z.ZodType<AdminCustomer> = z.object({
   profile: z.object({
@@ -24,8 +25,11 @@ export const adminCustomerSchema: z.ZodType<AdminCustomer> = z.object({
     role: z.literal('customer'), created_at: date, updated_at: date,
   }),
   order_count: z.number().int().nonnegative(),
-  paid_order_count: z.number().int().nonnegative(), paid_total: money,
-})
+  paid_order_count: z.number().int().nonnegative(),
+  paid_total: money,
+  purchase_count: z.number().int().nonnegative(),
+  purchase_total: money,
+}).refine(row => row.purchase_count <= row.paid_order_count && row.paid_order_count <= row.order_count)
 
 export const adminCustomerPageSchema: z.ZodType<AdminCustomerPage> = z.object({
   ...pagination, items: z.array(adminCustomerSchema),

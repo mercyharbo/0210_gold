@@ -9,7 +9,7 @@ import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Textarea } from '@/components/ui/textarea'
 import { useApiRequest } from '@/hooks/use-api-request'
 import { ApiError } from '@/lib/api/client'
-import { adminOrderKey, canDecide } from '@/lib/commerce/admin-order-detail'
+import { adminOrderKey, canDecide, customerOrderRelatedRead } from '@/lib/commerce/admin-order-detail'
 import { formatServerMoney } from '@/lib/commerce/money'
 import { refreshAdminOrder } from '@/lib/commerce/refresh-admin-order'
 import { decisionNoteSchema } from '@/lib/validations/admin-orders'
@@ -72,7 +72,12 @@ export function OrderDecisionDialog({ order, decision }: { order: AdminOrder; de
     closeDialog()
     toast(result.message || 'Order decision recorded.', 'success')
     try {
-      await refreshAdminOrder(swr, order.id, result.data?.acceptance_status === decision ? result : { ...result, data: undefined })
+      await refreshAdminOrder(
+        swr,
+        order.id,
+        result.data?.acceptance_status === decision ? result : { ...result, data: undefined },
+        customerOrderRelatedRead,
+      )
     } catch {
       toast('Decision saved. Refresh to see the latest order information.', 'warning')
     }

@@ -10,6 +10,7 @@ export const customer = {
     phone: null, role: 'customer', created_at: date, updated_at: date,
   },
   order_count: 3, paid_order_count: 2, paid_total: '240000.00',
+  purchase_count: 1, purchase_total: '120000.00',
 }
 
 export const review = {
@@ -24,7 +25,7 @@ const ui = (entries) => Object.fromEntries(Object.entries(entries).map(([file, n
   [`@/components/ui/${file}`, Object.fromEntries(names.map((name) => [name, name]))]))
 
 // Controllers with mocked SWR reads and store state; child components are stubbed by name.
-export function readUi() {
+export function readUi(debounce = value => value) {
   const keys = [], orderOptions = []
   const reads = { metrics: {}, customers: {}, customer: {}, orders: {}, reviews: {} }
   const store = {
@@ -35,7 +36,7 @@ export function readUi() {
   const load = sourceLoader({
     react: { useEffect() {} },
     'next/link': { default: 'Link' },
-    '@/hooks/use-debounced-value': { useDebouncedValue: (value) => value },
+    '@/hooks/use-debounced-value': { useDebouncedValue: debounce },
     '@/hooks/use-admin-endpoint': {
       useAdminCustomerMetrics: () => reads.metrics,
       useAdminCustomers: (query) => { keys.push(`customers:${query}`); return reads.customers },

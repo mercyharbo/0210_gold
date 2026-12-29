@@ -62,6 +62,8 @@ Hide cached private records/actions after 401/403; show the existing safe API fe
 
 ## 4. Render the supplied data
 
+F26 directory update (2026-12-29). Display `purchase_count` and `purchase_total` from the server. These include paid account orders that were accepted or required no acceptance. Use `purchases` and `purchase_total` for sorting. The buyer filters use the same rule, including `unpaid` for zero purchases. The separate customer metrics read covers all customer accounts regardless of search and filters. Reset filters inside the shared sheet and preserve search.
+
 Customer `profile` contains ID, name, email, first/last name, optional phone, role and timestamps. `order_count` includes all account-owned orders; `paid_order_count` counts currently paid account-owned orders; `paid_total` sums their totals **including delivery**, as an exact two-decimal NGN string. Format only; never compute totals, average values or payment outcomes in the frontend.
 
 Guest purchases are not attached to accounts by matching email. Use the existing order payment labels and show delivery progress only for paid orders. Saved order amounts/names/options come from the order API. `CustomerOrders` accepts `demo=false` to enable real `/admin/orders/{id}` links after integration; demo references intentionally have no live links.

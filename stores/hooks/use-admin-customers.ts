@@ -6,6 +6,7 @@ export function useStoreAdminCustomers() {
     buyer: state.buyer,
     sort: state.sort,
     direction: state.direction,
+    resetFilters: state.resetFilters,
     setBuyer: state.setBuyer,
     setSort: state.setSort,
     search: state.search, page: state.page, orderPage: state.orderPage,

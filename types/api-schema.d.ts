@@ -2179,7 +2179,7 @@ export interface paths {
         };
         /**
          * Read customer directory metrics
-         * @description Requires a verified Neon identity and database-owned admin or super_admin role. Read-only counts across all customer profiles regardless of search or pagination. New means joined within 30 rolling days (UTC). Paying and repeat counts overlap and use currently paid account orders only. Guest orders are excluded. Empty counts are zero.
+         * @description Requires a verified Neon identity and database-owned admin or super_admin role. Requires customers.view or super admin. Session cookie or bearer authentication. Read only. Purchases are paid account orders accepted by the store or exempt from acceptance. Pending decisions, declined orders and guest checkouts do not count as purchases. Read-only counts across all customer profiles regardless of search or pagination. New means joined within 30 rolling days (UTC). Paying customers have at least one purchase, repeat buyers have at least two. Empty counts are zero.
          *
          *     Required permission: customers.view (super_admin always passes).
          */
@@ -2201,7 +2201,7 @@ export interface paths {
         };
         /**
          * Search customer profiles and order summaries
-         * @description Requires a verified Neon identity and database-owned admin or super_admin role. Read-only customer profiles. Filters combine before pagination. Total is the matching count. Order count includes all account orders. Paid counts and totals include only currently paid account orders including delivery, in two-decimal NGN strings. Guests excluded. Example query ?buyer=repeat&sort=paid_total&direction=desc&page=1&page_size=24.
+         * @description Requires a verified Neon identity and database-owned admin or super_admin role. Requires customers.view or super admin. Session cookie or bearer authentication. Read only. Purchases are paid account orders accepted by the store or exempt from acceptance. Pending decisions, declined orders and guest checkouts do not count as purchases. Customer profiles. Filters combine before pagination. Total is the matching count. Order count includes all account orders. Paid counts and totals include only currently paid account orders, including pending and declined decisions. Both monetary totals include delivery and use two-decimal NGN strings. Guests excluded. Example query ?buyer=repeat&sort=purchase_total&direction=desc&page=1&page_size=24.
          *
          *     Required permission: customers.view (super_admin always passes).
          */
@@ -2223,7 +2223,7 @@ export interface paths {
         };
         /**
          * Read a customer profile and order summary
-         * @description Requires a verified Neon identity and database-owned admin or super_admin role. Identity ID is an opaque string, not necessarily UUID. Missing and non-customer profiles return 404 CUSTOMER_NOT_FOUND. No body. Paid total is a two-decimal NGN string including delivery; guest orders are excluded. Read paginated account-owned orders using GET /v1/admin/orders?customer_id={identifier}.
+         * @description Requires a verified Neon identity and database-owned admin or super_admin role. Requires customers.view or super admin. Session cookie or bearer authentication. Read only. Purchases are paid account orders accepted by the store or exempt from acceptance. Pending decisions, declined orders and guest checkouts do not count as purchases. Identity ID is an opaque string, not necessarily UUID. Missing and non-customer profiles return 404 CUSTOMER_NOT_FOUND. No body. Gross paid and accepted purchase totals include delivery in two-decimal NGN strings. Read paginated account-owned orders using GET /v1/admin/orders?customer_id={identifier}.
          *
          *     Required permission: customers.view (super_admin always passes).
          */
@@ -4978,9 +4978,25 @@ export interface components {
         /** CustomerData */
         CustomerData: {
             profile: components["schemas"]["ProfileData"];
-            /** Order Count */
+            /**
+             * Order Count
+             * @description All orders linked to the account, regardless of status.
+             */
             order_count: number;
-            /** Paid Order Count */
+            /**
+             * Purchase Count
+             * @description Paid orders accepted by the store or exempt from acceptance.
+             */
+            purchase_count: number;
+            /**
+             * Purchase Total
+             * @description NGN total of those purchases including delivery.
+             */
+            purchase_total: string;
+            /**
+             * Paid Order Count
+             * @description Gross paid order count, including pending and declined decisions.
+             */
             paid_order_count: number;
             /**
              * Paid Total
@@ -5002,12 +5018,12 @@ export interface components {
             new_customers: number;
             /**
              * Paying Customers
-             * @description At least one currently paid account order, all time.
+             * @description At least one paid, accepted or acceptance-exempt account order, all time.
              */
             paying_customers: number;
             /**
              * Repeat Buyers
-             * @description At least two currently paid account orders, all time.
+             * @description At least two paid, accepted or acceptance-exempt account orders, all time.
              */
             repeat_buyers: number;
         };
@@ -32810,10 +32826,10 @@ export interface operations {
                 page_size?: number;
                 /** @description Literal case-insensitive name, email or phone match. */
                 q?: string | null;
-                /** @description Paid orders: unpaid 0, paying 1+, once 1, repeat 2+. */
+                /** @description Purchases: unpaid 0, paying 1+, once 1, repeat 2+. */
                 buyer?: "all" | "unpaid" | "paying" | "once" | "repeat";
                 /** @description Sort by join date, case-insensitive name, or order summary. */
-                sort?: "joined" | "name" | "orders" | "paid_orders" | "paid_total";
+                sort?: "joined" | "name" | "orders" | "paid_orders" | "paid_total" | "purchases" | "purchase_total";
                 /** @description Primary sort direction. Ties use ascending profile ID. */
                 direction?: "asc" | "desc";
             };
@@ -32850,7 +32866,9 @@ export interface operations {
                      *             },
                      *             "order_count": 1,
                      *             "paid_order_count": 1,
-                     *             "paid_total": "125000.00"
+                     *             "paid_total": "125000.00",
+                     *             "purchase_count": 1,
+                     *             "purchase_total": "125000.00"
                      *           }
                      *         ],
                      *         "total": 1,
@@ -33021,7 +33039,9 @@ export interface operations {
                      *         },
                      *         "order_count": 1,
                      *         "paid_order_count": 1,
-                     *         "paid_total": "125000.00"
+                     *         "paid_total": "125000.00",
+                     *         "purchase_count": 1,
+                     *         "purchase_total": "125000.00"
                      *       }
                      *     }
                      */

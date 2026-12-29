@@ -1,6 +1,5 @@
 import { ApiFeedback } from '@/components/ui/api-feedback'
 import { Button } from '@/components/ui/button'
-import { useStoreAdminCustomers } from '@/stores/hooks/use-admin-customers'
 import type { AdminCustomerPage } from '@/types/admin-customers'
 import { AdminRecordPagination } from '../customer-review-shared'
 import { CustomerTable } from './customer-table'
@@ -17,15 +16,8 @@ type Props = {
 }
 
 export function CustomersView({ data, isLoading, busy, error, hasSearch, onRetry, onPageChange }: Props) {
-  const { setSearch, setBuyer } = useStoreAdminCustomers()
-
   if (!data && isLoading) {
     return <CustomersLoading contentOnly />
-  }
-
-  function clearFilters() {
-    setSearch('')
-    setBuyer('all')
   }
 
   return (
@@ -38,7 +30,7 @@ export function CustomersView({ data, isLoading, busy, error, hasSearch, onRetry
             <p role='status' className='font-medium'>
               {data.total.toLocaleString('en-NG')} {data.total === 1 ? 'customer' : 'customers'}
             </p>
-            <p className='text-xs text-foreground/75'>Paid totals include delivery and exclude guest orders.</p>
+            <p className='text-xs text-foreground/75'>Purchase totals include delivery and exclude guest, pending and declined orders.</p>
           </div>
           <CustomerTable customers={data.items} />
           {data.total > data.page_size && (
@@ -62,7 +54,7 @@ export function CustomersView({ data, isLoading, busy, error, hasSearch, onRetry
           ) : hasSearch ? (
             <>
               <p>No customers match your search and filters.</p>
-              <Button variant='outline' onClick={clearFilters}>Clear search and filters</Button>
+              <p>Try another search or reset the filters in Filters.</p>
             </>
           ) : (
             <p>No customers yet. New customer accounts will appear here.</p>

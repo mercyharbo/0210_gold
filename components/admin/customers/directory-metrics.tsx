@@ -20,6 +20,9 @@ type Props = {
 export function DirectoryMetrics({ metrics, error, busy, onRetry }: Props) {
   return (
     <section aria-label='All customer accounts' aria-busy={busy} className='flex flex-col gap-3'>
+      <p className='text-sm text-muted-foreground'>
+        Across all customer accounts. Repeat buyers have at least two purchases.
+      </p>
       {error && metrics && <p className='text-sm'>These counts may be out of date.</p>}
       <ApiFeedback error message={error} onRetry={onRetry} isRetrying={busy} />
       {(metrics || !error) && (

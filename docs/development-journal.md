@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-29 - F26 customer directory
+
+- Buyer counts, filters and purchase totals now use paid account orders with accepted or legacy no-acceptance status. Two purchases qualify a repeat buyer. Gross payment fields remain available separately. Guest orders stay separate. The directory returns page rows and total in one statement, including empty pages.
+- Updated the admin table, mobile summary, search loading state and shared filter sheet. Reset preserves search. Order decisions and payment refreshes include customer reads. Customer history UI remains in F27.
+- Verified 31 backend checks, 137 frontend tests plus one additional filter test in the six-test directory rerun, changed-file ESLint and the production build. The public Render schema exposed both new fields after backend commit 9783ea9. No migration required.
+- Reviewed inherited private indexing, analytics exclusion, control labels and sort semantics. Browser layout, keyboard interaction, authenticated live data and production query performance remain unverified.
+
 ## 2026-12-29 - F25 dashboard
 
 - Extended the existing read-only overview and OpenAPI example. Separated accepted website sales from gross sandbox payments and corrected recent recipient names. Top products use accepted and legacy receipts. Current alerts distinguish decisions, preparation, eligible dispatch, inspection holds, review and refund follow-up. Stock excludes supplier products and separates empty from low stock.

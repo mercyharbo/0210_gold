@@ -173,8 +173,8 @@ export function useAdminCustomerMetrics() {
   return useApiRead<CustomerMetrics>('/api/admin/customer-metrics', readOptions(customerMetricsSchema))
 }
 
-export function useAdminCustomers(query: string) {
-  return useApiRead<AdminCustomerPage>(`/api/admin/customers?${query}`, readOptions(adminCustomerPageSchema))
+export function useAdminCustomers(query: string | null) {
+  return useApiRead<AdminCustomerPage>(query === null ? null : `/api/admin/customers?${query}`, readOptions(adminCustomerPageSchema))
 }
 
 export function useAdminCustomer(id: string | null) {

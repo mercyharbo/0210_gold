@@ -1,80 +1,86 @@
-import { ArrowDown, ArrowUp, Search, X } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { AdminFilterSheet } from '@/components/admin/admin-filter-sheet'
+import { Field, FieldLabel } from '@/components/ui/field'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useStoreAdminCustomers } from '@/stores/hooks/use-admin-customers'
 import { columns } from './customer-table'
 
 const buyers = [
   ['all', 'All customers'],
-  ['unpaid', 'No paid orders'],
+  ['unpaid', 'No purchases'],
   ['paying', 'Paying customers'],
-  ['once', 'One paid order'],
+  ['once', 'One purchase'],
   ['repeat', 'Repeat buyers'],
 ] as const
 
-export function CustomerToolbar() {
-  const { buyer, setBuyer, search, setSearch, sort, direction, setSort } = useStoreAdminCustomers()
-  const ascending = direction === 'asc'
+type FilterProps<T extends string> = {
+  id: string
+  label: string
+  value: T
+  options: readonly (readonly [T, string])[]
+  onSelect: (value: T) => void
+}
+
+function CustomerFilter<T extends string>({ id, label, value, options, onSelect }: FilterProps<T>) {
+  function choose(key: string) {
+    const selected = options.find(([option]) => option === key)
+    if (selected) {
+      onSelect(selected[0])
+    }
+  }
 
   return (
-    <div className='flex flex-wrap gap-3'>
-      <div className='relative w-full @xl:w-auto @xl:flex-1'>
-        <Search aria-hidden='true' className='absolute top-3.5 left-3 size-4' />
-        <Input
-          aria-label='Search customers by name, email or phone'
-          placeholder='Search name, email or phone'
-          className='h-11 px-10 placeholder:text-foreground/65'
-          maxLength={200}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-        {search && (
-          <Button
-            aria-label='Clear search'
-            variant='ghost'
-            className='absolute top-0 right-0 size-11'
-            onClick={() => setSearch('')}
-          >
-            <X aria-hidden='true' />
-          </Button>
-        )}
-      </div>
-      <select
-        aria-label='Filter customers by paid orders'
-        className='h-10 w-full rounded-lg border border-input bg-background px-3 text-sm @xl:w-auto'
+    <Field>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Select value={value} onValueChange={choose}>
+        <SelectTrigger id={id} size='md' className='h-10 w-full'>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map(([key, title]) => (
+            <SelectItem key={key} value={key}>{title}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </Field>
+  )
+}
+
+export function CustomerToolbar() {
+  const { buyer, setBuyer, search, setSearch, sort, direction, setSort, resetFilters } = useStoreAdminCustomers()
+  const activeCount = Number(buyer !== 'all') + Number(sort !== 'joined' || direction !== 'desc')
+
+  return (
+    <AdminFilterSheet
+      title='Filter customers'
+      search={search}
+      searchLabel='Search customers by name, email or phone'
+      searchMaxLength={200}
+      placeholder='Search name, email or phone'
+      onSearch={setSearch}
+      activeCount={activeCount}
+      onReset={resetFilters}
+    >
+      <CustomerFilter
+        id='customer-buyer'
+        label='Purchase history'
         value={buyer}
-        onChange={(event) => {
-          const selected = buyers.find(([key]) => key === event.target.value)
-          if (selected) {
-            setBuyer(selected[0])
-          }
-        }}
-      >
-        {buyers.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-      </select>
-      <div className='flex w-full gap-2 @4xl:hidden'>
-        <select
-          aria-label='Sort customers by'
-          className='h-10 min-w-0 flex-1 rounded-lg border border-input bg-background px-3 text-sm'
-          value={sort}
-          onChange={(event) => {
-            const column = columns.find(([key]) => key === event.target.value)
-            if (column) {
-              setSort(column[0], column[0] === 'name' ? 'asc' : 'desc')
-            }
-          }}
-        >
-          {columns.map(([key, label]) => <option key={key} value={key}>Sort by {label.toLowerCase()}</option>)}
-        </select>
-        <Button
-          variant='outline'
-          aria-label={ascending ? 'Ascending, switch to descending' : 'Descending, switch to ascending'}
-          className='size-11'
-          onClick={() => setSort(sort, ascending ? 'desc' : 'asc')}
-        >
-          {ascending ? <ArrowUp /> : <ArrowDown />}
-        </Button>
-      </div>
-    </div>
+        options={buyers}
+        onSelect={setBuyer}
+      />
+      <CustomerFilter
+        id='customer-sort'
+        label='Sort by'
+        value={sort}
+        options={columns}
+        onSelect={field => setSort(field, field === 'name' ? 'asc' : 'desc')}
+      />
+      <CustomerFilter
+        id='customer-direction'
+        label='Direction'
+        value={direction}
+        options={[['asc', 'Ascending'], ['desc', 'Descending']] as const}
+        onSelect={value => setSort(sort, value)}
+      />
+    </AdminFilterSheet>
   )
 }

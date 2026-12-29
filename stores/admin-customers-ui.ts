@@ -11,6 +11,7 @@ type CustomerUi = CustomerControls & {
   setSearch: (search: string) => void
   setPage: (page: number) => void
   setOrderPage: (orderPage: number) => void
+  resetFilters: () => void
   reset: () => void
 }
 
@@ -30,5 +31,6 @@ export const useAdminCustomersUi = create<CustomerUi>((set) => ({
   setSearch: (search) => set({ search, page: 1 }),
   setPage: (page) => set({ page }),
   setOrderPage: (orderPage) => set({ orderPage }),
+  resetFilters: () => set({ buyer: defaults.buyer, sort: defaults.sort, direction: defaults.direction, page: 1 }),
   reset: () => set(defaults),
 }))
