@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 0210 Gold
 
-## Getting Started
+A jewellery storefront and operations dashboard. Customers can browse products, check out as guests or account holders, and track orders. Staff can update gold prices, record offline sales and review stock movements.
 
-First, run the development server:
+[Project case study](https://www.codewithmercy.codes/work/0210-gold) · [API setup](backend/README.md) · [Inventory guide](backend/docs/inventory.md)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## How checkout handles a missing profile
+
+A shopper may be signed out, or the account service may be unavailable. Both can leave the checkout without a profile. The distinction matters because an account holder should have a chance to recover their session.
+
+1. The [identity helper](lib/commerce/checkout-state.ts) permits guest checkout when there is no profile and the API returns `401` with `UNAUTHENTICATED`. Other errors leave checkout unready.
+2. The [checkout form](app/%28index%29/checkout/checkout-form.tsx) waits for the cart and account lookup. For signed-in shoppers, it fills in profile details while preserving edits to the recipient name and phone number.
+3. React Hook Form runs the [Zod schema](lib/validations/checkout-details.ts) on blur. The [Next.js API route](app/api/%5B%5B...path%5D%5D/route.ts) forwards requests to FastAPI.
+
+## Run locally
+
+Use Node.js 22, pnpm and Python 3.12. From the repository root, install the frontend dependencies with `pnpm install`.
+
+Copy [the environment template](.env.example) to `.env.local`. Set `BACKEND_URL=http://127.0.0.1:8000` and follow the [backend setup](backend/README.md#local-setup) for the virtual environment, development database, migrations and authentication. Use test credentials for payment integrations.
+
+Start the API in one terminal from `backend/` with its virtual environment active.
+
+```sh
+python -m app
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+In a second terminal, run `pnpm dev` from the repository root. Open the [storefront](http://localhost:4000), then check [API health through Next.js](http://localhost:4000/api/health) and the [local API reference](http://127.0.0.1:8000/docs).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Verify changes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Run `pnpm lint`, `pnpm typecheck` and `pnpm build` from the root.
+- After an API contract change, start the local API and run `pnpm api:types`. Review the diff in `types/api-schema.d.ts`.
+- For checkout changes, compare a signed-out visit with a failed account lookup. Only the signed-out visit should proceed as a guest.
