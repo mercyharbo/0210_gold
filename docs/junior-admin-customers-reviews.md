@@ -66,7 +66,7 @@ F26 directory update (2026-12-29). Display `purchase_count` and `purchase_total`
 
 Customer `profile` contains ID, name, email, first/last name, optional phone, role and timestamps. `order_count` includes all account-owned orders; `paid_order_count` counts currently paid account-owned orders; `paid_total` sums their totals **including delivery**, as an exact two-decimal NGN string. Format only; never compute totals, average values or payment outcomes in the frontend.
 
-Guest purchases are not attached to accounts by matching email. Use the existing order payment labels and show delivery progress only for paid orders. Saved order amounts/names/options come from the order API. `CustomerOrders` accepts `demo=false` to enable real `/admin/orders/{id}` links after integration; demo references intentionally have no live links.
+F27 uses the same purchase fields for individual profiles. Only request history with `orders.view` or `customers.view_order_history`. Only enable order links with `orders.view`. Super admins have both permissions. Never match guest purchases by email. Check the signed-in customer ID and requested page before showing orders. Show delivery progress only when a paid order can be fulfilled. Expand Order activity to review recorded events in Lagos time.
 
 Admin reviews supply rating, comment, status, customer/product IDs, verified purchase, created/updated timestamps, private `moderation_note`, opaque `moderated_by`, plus nullable `customer` and `product` summaries. Names, emails and images are current metadata, not purchase-time snapshots. Null summaries are supported; retain IDs and clear unavailable labels. Reuse thumbnail loading fallback. Do not issue per-row product/customer requests.
 

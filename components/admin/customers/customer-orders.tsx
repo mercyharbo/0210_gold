@@ -7,6 +7,7 @@ import { AdminRecordPagination } from '../customer-review-shared'
 import { CustomerOrderTable } from './customer-order-table'
 
 type Props = {
+  canOpenOrder: boolean
   data?: AdminOrderPage
   isLoading?: boolean
   busy?: boolean
@@ -15,7 +16,7 @@ type Props = {
   onPageChange: (page: number) => void
 }
 
-export function CustomerOrders({ data, isLoading, busy, error, onRetry, onPageChange }: Props) {
+export function CustomerOrders({ canOpenOrder, data, isLoading, busy, error, onRetry, onPageChange }: Props) {
   return (
     <section aria-labelledby='customer-orders-title' aria-busy={busy} className='flex min-w-0 flex-col gap-4'>
       <h2 id='customer-orders-title' className='text-lg font-semibold'>Order history</h2>
@@ -29,7 +30,7 @@ export function CustomerOrders({ data, isLoading, busy, error, onRetry, onPageCh
       )}
       {data && data.items.length > 0 && (
         <>
-          <CustomerOrderTable orders={data.items} />
+          <CustomerOrderTable orders={data.items} canOpenOrder={canOpenOrder} />
           {data.total > data.page_size && (
             <AdminRecordPagination
               label='Customer order pages'

@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-29 - F27 customer details
+
+- Reused the account summary and paginated customer order APIs. Profile-only staff skip history requests. Staff with customer history access can read activity, and only staff with full order access get order links. Unexpected authorization failures hide cached data. Reject mismatched profiles, pages, guest orders and other customers' records.
+- Aligned purchases with F26 and show gross payments separately when counts differ. Each order includes a keyboard-operable disclosure with recorded milestones in Lagos time. Keep staff notes, payment references and raw audit text out of the timeline. Pending and declined orders do not imply delivery has started.
+- Passed 24 backend tests, 94 frontend tests, changed-file ESLint and the production build. Reviewed inherited private indexing, analytics exclusion, responsive markup and accessible labels. No API changes, migration or payment operations.
+- Browser layout, keyboard interaction and authenticated live data remain unverified.
+
 ## 2026-12-29 - F26 customer directory
 
 - Buyer counts, filters and purchase totals now use paid account orders with accepted or legacy no-acceptance status. Two purchases qualify a repeat buyer. Gross payment fields remain available separately. Guest orders stay separate. The directory returns page rows and total in one statement, including empty pages.

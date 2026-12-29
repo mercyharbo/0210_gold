@@ -79,7 +79,7 @@ test('customer detail loads order history only for a visible customer and gives 
   assert.equal(h.keys.at(-1), 'orders:null')
   h.reads.customer = { data: { data: customer }, isLoading: false }
   h.store.customers.orderPage = 2
-  tree = h.detail('identity_1')
+  tree = h.detail(customer.profile.id)
   assert.equal(h.keys.at(-1), `orders:customer_id=${customer.profile.id}&page=2&page_size=24`)
   assert.ok(find(tree, 'Orders'))
   assert.equal(h.orderOptions.at(-1).keepPreviousData, false)

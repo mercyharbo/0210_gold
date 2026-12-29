@@ -27,7 +27,7 @@ const ui = (entries) => Object.fromEntries(Object.entries(entries).map(([file, n
 // Controllers with mocked SWR reads and store state; child components are stubbed by name.
 export function readUi(debounce = value => value) {
   const keys = [], orderOptions = []
-  const reads = { metrics: {}, customers: {}, customer: {}, orders: {}, reviews: {} }
+  const reads = { access: { data: { data: { role: 'super_admin', permissions: [] } } }, metrics: {}, customers: {}, customer: {}, orders: {}, reviews: {} }
   const store = {
     customers: { buyer: 'all', sort: 'joined', direction: 'desc', search: '', page: 1, orderPage: 1, setSearch() {}, setPage() {}, setOrderPage() {} },
     reviews: { search: '', status: 'pending', rating: 'all', page: 1, selectedId: null, moderation: null,
@@ -38,6 +38,7 @@ export function readUi(debounce = value => value) {
     'next/link': { default: 'Link' },
     '@/hooks/use-debounced-value': { useDebouncedValue: debounce },
     '@/hooks/use-admin-endpoint': {
+      useAdminAccess: () => reads.access,
       useAdminCustomerMetrics: () => reads.metrics,
       useAdminCustomers: (query) => { keys.push(`customers:${query}`); return reads.customers },
       useAdminCustomer: () => reads.customer,

@@ -2,20 +2,22 @@ import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { accountOrderStatus, formatOrderDate, fulfilmentLabels } from '@/lib/commerce/account-orders'
+import { adminOrderDate } from '@/lib/commerce/admin-order-detail'
+import { workflowSummary } from '@/lib/commerce/order-workflow'
+import { accountOrderStatus, fulfilmentLabels } from '@/lib/commerce/account-orders'
 import { formatServerMoney } from '@/lib/commerce/money'
-import type { CustomerOrderRow } from '@/types/admin-customers'
+import type { AdminOrder } from '@/types/admin-orders'
+import { CustomerOrderActivity } from './customer-order-activity'
 import { OrderItemImage } from '../orders/order-item-image'
 
-function OrderLink({ order }: { order: CustomerOrderRow }) {
+type OrderProps = { order: AdminOrder; canOpenOrder: boolean }
+
+function OrderLink({ order, canOpenOrder }: OrderProps) {
   const [first] = order.items
   const quantity = order.items.reduce((sum, item) => sum + item.quantity, 0)
 
-  return (
-    <Link
-      href={`/admin/orders/${encodeURIComponent(order.id)}`}
-      className='group flex min-h-11 min-w-0 items-center gap-3 rounded-md focus-visible:outline-2'
-    >
+  const content = (
+    <span className='flex min-h-11 min-w-0 items-center gap-3'>
       {first && (
         <span aria-hidden='true' className='shrink-0 [&>*]:size-12'>
           <OrderItemImage url={first.image_url} alt={first.image_alt} name={first.name} />
@@ -23,8 +25,8 @@ function OrderLink({ order }: { order: CustomerOrderRow }) {
       )}
       <span className='flex min-w-0 flex-col gap-1'>
         <span className='font-medium wrap-anywhere underline-offset-4 group-hover:underline'>
-          {first?.name || 'View order'}
-          <ArrowUpRight aria-hidden='true' className='inline size-4 align-text-bottom' />
+          {first?.name || (canOpenOrder ? 'View order' : 'Order')}
+          {canOpenOrder && <ArrowUpRight aria-hidden='true' className='inline size-4 align-text-bottom' />}
         </span>
         <span className='flex flex-wrap gap-x-2 text-xs text-foreground/75'>
           {quantity > 0 && <span>{quantity} {quantity === 1 ? 'item' : 'items'}</span>}
@@ -34,32 +36,54 @@ function OrderLink({ order }: { order: CustomerOrderRow }) {
           </span>
         </span>
       </span>
+    </span>
+  )
+
+  if (!canOpenOrder) {
+    return content
+  }
+
+  return (
+    <Link
+      href={`/admin/orders/${encodeURIComponent(order.id)}`}
+      className='group block rounded-md focus-visible:outline-2'
+    >
+      {content}
     </Link>
   )
 }
 
-function Payment({ order }: { order: CustomerOrderRow }) {
+function Payment({ order }: { order: AdminOrder }) {
   const payment = accountOrderStatus(order)
 
-  return <StatusBadge status={order.status} label={payment.label} tone={payment.tone} />
+  const { decision, refund } = workflowSummary(order)
+
+  return (
+    <div className='flex flex-col items-end gap-1 text-xs @4xl:items-start'>
+      <StatusBadge status={order.status} label={payment.label} tone={payment.tone} />
+      {order.status === 'paid' && order.acceptance_status !== 'not_required' && <span>{decision}</span>}
+      {refund && <span>Refund · {refund}</span>}
+    </div>
+  )
 }
 
-function Delivery({ order }: { order: CustomerOrderRow }) {
-  if (order.status !== 'paid') {
+function Delivery({ order }: { order: AdminOrder }) {
+  if (!workflowSummary(order).canFulfil) {
     return <span className='text-foreground/75'>Not started</span>
   }
 
   return fulfilmentLabels[order.fulfilment_status]
 }
 
-function OrderRow({ order }: { order: CustomerOrderRow }) {
-  const date = <time dateTime={order.created_at}>{formatOrderDate(order.created_at)}</time>
+function OrderRow({ order, canOpenOrder }: OrderProps) {
+  const date = <time dateTime={order.created_at}>{adminOrderDate(order.created_at)} WAT</time>
   const amount = formatServerMoney(order.total)
 
   return (
     <TableRow className='focus-within:bg-muted/40'>
       <TableCell className='px-0 py-4 whitespace-normal @4xl:px-3'>
-        <OrderLink order={order} />
+        <OrderLink order={order} canOpenOrder={canOpenOrder} />
+        <CustomerOrderActivity order={order} />
         <dl className='grid gap-2 pt-3 text-xs @4xl:hidden'>
           <div className='flex flex-wrap items-baseline justify-between gap-2'>
             <dt>Date placed</dt>
@@ -79,7 +103,7 @@ function OrderRow({ order }: { order: CustomerOrderRow }) {
           </div>
         </dl>
       </TableCell>
-      <TableCell className='hidden px-3 @4xl:table-cell'>{date}</TableCell>
+      <TableCell className='hidden px-3 whitespace-normal @4xl:table-cell'>{date}</TableCell>
       <TableCell className='hidden px-3 whitespace-normal @4xl:table-cell'>
         <Payment order={order} />
       </TableCell>
@@ -93,7 +117,7 @@ function OrderRow({ order }: { order: CustomerOrderRow }) {
   )
 }
 
-export function CustomerOrderTable({ orders }: { orders: CustomerOrderRow[] }) {
+export function CustomerOrderTable({ orders, canOpenOrder }: { orders: AdminOrder[]; canOpenOrder: boolean }) {
   return (
     <Table aria-label='Account orders' className='table-fixed @4xl:table-auto'>
       <TableHeader className='hidden bg-muted/60 @4xl:table-header-group'>
@@ -106,7 +130,9 @@ export function CustomerOrderTable({ orders }: { orders: CustomerOrderRow[] }) {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {orders.map((order) => <OrderRow key={order.id} order={order} />)}
+        {orders.map(order => (
+          <OrderRow key={order.id} order={order} canOpenOrder={canOpenOrder} />
+        ))}
       </TableBody>
     </Table>
   )
