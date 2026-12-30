@@ -20,7 +20,7 @@ export function harness({ selected = [RINGS] } = {}) {
   }
   const request = { loading: false, execute: async (...args) => {
     calls.push(args)
-    return { message: 'Shopping preferences saved.', data: { category_ids: args[2].category_ids } }
+    return { success: true, status: 200, message: 'Shopping preferences saved.', data: { category_ids: args[2].category_ids } }
   } }
   const form = {
     control: {}, formState: { errors: {}, isDirty: true },
@@ -30,10 +30,12 @@ export function harness({ selected = [RINGS] } = {}) {
     handleSubmit: (submit) => submit,
   }
   const load = sourceLoader({
+    swr: { useSWRConfig: () => ({ cache: { get: (key) => reads[key] } }) },
     react: { useRef: () => ({ current: null }) },
     'react-hook-form': { useForm: () => form, useWatch: () => selected },
     '@hookform/resolvers/zod': { zodResolver: () => null },
     '@/hooks/use-account-endpoint': {
+      accountProfileKey: 'profile', accountPreferencesKey: 'preferences',
       useAccountProfile: () => reads.profile, useAccountPreferences: () => reads.preferences,
     },
     '@/hooks/use-catalog-endpoint': { useCatalogCategories: () => reads.categories },
@@ -41,6 +43,8 @@ export function harness({ selected = [RINGS] } = {}) {
     '@/stores/hooks/use-toast': { useToast: () => ({ toast: (...args) => toasts.push(args) }) },
     '@/components/ui/api-feedback': { ApiFeedback: 'ApiFeedback' },
     '@/components/ui/button': { Button: 'Button' },
+    './profile-form-actions': { ProfileFormActions: 'Actions' },
+    './preference-selection': { PreferenceSelection: 'Selection' },
     './profile-loading': { PreferencesLoading: 'PreferencesLoading' },
     './preference-category-option': { PreferenceCategoryOption: 'Option' },
     './profile-preferences-form': { ProfilePreferencesForm: function PreferencesForm() {} },
@@ -51,7 +55,10 @@ export function harness({ selected = [RINGS] } = {}) {
     categories, savedIds: [RINGS], onSaved: (response) => saved.push(response),
     onCategoriesOutdated: () => outdated.push(true), ...props,
   })
-  const submit = (categoryIds) => find(renderForm(), 'form').props.onSubmit({ categoryIds })
+  const submit = (categoryIds, savedIds = [RINGS]) => {
+    selected = categoryIds
+    return find(renderForm({ savedIds }), 'form').props.onSubmit({ categoryIds })
+  }
   return { load, calls, toasts, errors, resets, saved, outdated, reads, request, form,
     tab: () => ProfilePreferencesTab(), renderForm, submit }
 }

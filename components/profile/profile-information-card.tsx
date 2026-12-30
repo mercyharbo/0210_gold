@@ -1,6 +1,6 @@
 'use client'
 
-import { Button } from '@/components/ui/button'
+import { ProfileFormActions } from './profile-form-actions'
 import {
   Field,
   FieldDescription,
@@ -9,7 +9,7 @@ import {
   FieldLabel,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Spinner } from '@/components/ui/spinner'
+import type { ApiResponse } from '@/lib/api/types'
 import {
   accountProfileKey,
   useAccountProfile,
@@ -37,8 +37,10 @@ const fields = [
 
 export function ProfileInformationCard({
   profile,
+  readUnavailable,
 }: {
   profile: AccountProfile
+  readUnavailable: boolean
 }) {
   const { toast } = useToast()
   const { cache } = useSWRConfig()
@@ -59,27 +61,29 @@ export function ProfileInformationCard({
   const busy = isSubmitting || request.loading
 
   async function onSubmit(values: ProfileFormValues) {
+    if (busy || readUnavailable) {
+      return
+    }
+
     const payload = changedProfileFields(values, profile)
-    if (!Object.keys(payload).length) return
-    let saved: AccountProfile
-    let message: string
+    if (!Object.keys(payload).length) {
+      form.reset(profileFormValues(profile))
+      return
+    }
+
+    let saved: ApiResponse<AccountProfile>
     try {
-      const response = await request.execute(
-        'patch',
-        '/account/profile',
-        payload,
-      )
+      const response = await request.execute('patch', '/account/profile', payload)
       const parsed = accountProfileSchema.safeParse(response.data)
-      if (!response.success || !parsed.success) {
-        toast(
-          response.message ||
-            'The profile update could not be confirmed. Refresh your profile before trying again.',
-          'failure',
-        )
+
+      if (!response.success || !parsed.success || parsed.data.id !== profile.id) {
+        toast('The profile update could not be confirmed. Refresh your profile before trying again.', 'failure')
         return
       }
-      saved = parsed.data
-      message = response.message || 'Profile updated successfully.'
+
+      saved = { ...response, data: parsed.data }
+      form.reset(profileFormValues(parsed.data))
+      toast(response.message || 'Profile updated successfully.', 'success')
     } catch (failure: unknown) {
       if (failure instanceof ApiError && failure.fieldErrors) {
         for (const { name } of fields) {
@@ -101,10 +105,13 @@ export function ProfileInformationCard({
       return
     }
 
-    form.reset(profileFormValues(saved))
-    toast(message, 'success')
     // Refresh the shared GET; a refresh failure is separate from a failed save.
     try {
+      const current = cache.get(accountProfileKey)
+      if (current?.error || current?.data?.data?.id !== profile.id) {
+        return
+      }
+      await mutate(saved, { revalidate: false })
       await mutate()
       // SWR records GET failures in its cache instead of always rejecting mutate().
       const refreshError = cache.get(accountProfileKey)?.error
@@ -121,7 +128,7 @@ export function ProfileInformationCard({
     <section aria-labelledby='profile-information-title' className='account-profile-section'>
       <header className='space-y-2'>
         <h2 id='profile-information-title' className='account-section-title'>Personal information</h2>
-        <p className='text-sm text-muted-foreground'>Update your contact details for delivery and order support.</p>
+        <p className='text-sm text-muted-foreground'>Changes to your contact details won’t affect orders you’ve already placed.</p>
       </header>
       <form
         noValidate
@@ -160,7 +167,6 @@ export function ProfileInformationCard({
               id='profile-email'
               value={profile.email}
               readOnly
-              disabled
               aria-describedby='profile-email-help'
             />
             <FieldDescription id='profile-email-help'>
@@ -175,20 +181,13 @@ export function ProfileInformationCard({
             timeZone: 'UTC',
           }).format(new Date(profile.created_at))}
         </p>
-        <Button
-          type='submit'
-          disabled={busy || !Object.keys(dirtyFields).length}
-          aria-busy={busy}
-          className='w-full'
-        >
-          {busy ? (
-            <>
-              <Spinner /> Saving profile...
-            </>
-          ) : (
-            'Save profile'
-          )}
-        </Button>
+        <ProfileFormActions
+          label='Save profile'
+          busy={busy}
+          changed={Object.keys(dirtyFields).length > 0}
+          readUnavailable={readUnavailable}
+          onDiscard={() => form.reset(profileFormValues(profile))}
+        />
       </form>
     </section>
   )

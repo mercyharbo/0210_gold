@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-30 - F42 customer profile and shopping preferences
+
+- Kept the existing contact and category APIs. Added discard actions, selection count and local clearing before saving. Verified returned account identity and preference membership before accepting updates. Report refresh failures separately from save failures.
+- Hide profile content on denied reads, remount account forms when the customer changes and guard cache updates against late responses. Reviewed private metadata, analytics exclusion, labels and keyboard controls.
+- Passed 8 backend checks on isolated PostgreSQL, 77 frontend checks, scoped lint and the production build. Browser, assistive technology and live account changes remain unverified.
+
 ## 2026-12-30 - F41 order tracking
 
 - Reused the receipt’s acceptance and refund guidance. Only accepted or acceptance-exempt paid orders show the delivery timeline, carrier and tracking reference. Paid customers can reopen the receipt with the same checkout type.

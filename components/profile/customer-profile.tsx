@@ -1,5 +1,6 @@
 'use client'
 
+import Link from '@/components/storefront/navigation-link'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAccountProfile } from '@/hooks/use-account-endpoint'
 import { profileDisplayName } from '@/lib/validations/account-profile'
@@ -76,17 +77,29 @@ export function CustomerProfile() {
   }
 
   const profile = data?.data
-  
-  if (!profile) {
+  const denied = error && [401, 403, 404].includes(error.status)
+
+  async function retryProfile() {
+    try {
+      await mutate()
+    } catch {
+      // ApiFeedback displays the read error.
+    }
+  }
+
+  if (!profile || denied) {
     return (
       <section className='flex flex-col gap-6 px-6 py-12'>
         <h1 className='text-3xl font-semibold'>My account</h1>
         <ApiFeedback
           error
           message={error?.message || 'Your profile could not be loaded. Try again.'}
-          onRetry={() => { void mutate() }}
+          onRetry={retryProfile}
           isRetrying={isValidating}
         />
+        {error?.status === 401 && (
+          <Link href='/login' className='w-fit text-sm underline underline-offset-4'>Sign in again</Link>
+        )}
       </section>
     )
   }
@@ -96,16 +109,17 @@ export function CustomerProfile() {
       <div className='mx-auto flex max-w-7xl flex-col gap-10 lg:gap-12'>
         <header className='space-y-3'>
           <h1 className='account-title'>My account</h1>
-          <p className='text-sm text-muted-foreground'>
+          <p className='wrap-anywhere text-sm text-muted-foreground'>
             {profileDisplayName(profile)}
           </p>
         </header>
 
         {error && (
-          <ApiFeedback error message={error.message} onRetry={() => { void mutate() }} isRetrying={isValidating} />
+          <ApiFeedback error message={error.message} onRetry={retryProfile} isRetrying={isValidating} />
         )}
 
         <Tabs
+          key={profile.id}
           value={selectedTab}
           onValueChange={selectTab}
           orientation={isDesktop ? 'vertical' : 'horizontal'}
@@ -139,7 +153,7 @@ export function CustomerProfile() {
 
           <div className='min-w-0'>
             <TabsContent value='personal-info'>
-              <ProfileInformationCard profile={profile} />
+              <ProfileInformationCard profile={profile} readUnavailable={Boolean(error)} />
             </TabsContent>
 
             <TabsContent value='reviews'>

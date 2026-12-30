@@ -1,7 +1,10 @@
 'use client'
 
+import { useSWRConfig } from 'swr'
 import { ApiFeedback } from '@/components/ui/api-feedback'
 import {
+  accountProfileKey,
+  accountPreferencesKey,
   useAccountPreferences,
   useAccountProfile,
 } from '@/hooks/use-account-endpoint'
@@ -13,6 +16,7 @@ import { ProfilePreferencesForm } from './profile-preferences-form'
 import { useToast } from '@/stores/hooks/use-toast'
 
 export function ProfilePreferencesTab() {
+  const { cache } = useSWRConfig()
   const profileRead = useAccountProfile()
   const { toast } = useToast()
   const categoriesRead = useCatalogCategories()
@@ -32,11 +36,20 @@ export function ProfilePreferencesTab() {
   // Store the confirmed save, then refresh it. A failed refresh keeps the
   // saved data and surfaces through the read error below; the PUT never repeats.
   async function handleSaved(response: ApiResponse<PreferencesBody>) {
+    const current = cache.get(accountProfileKey)
+    if (!accountId || current?.error || current?.data?.data?.id !== accountId) {
+      return
+    }
+
     try {
       await preferencesRead.mutate(response, { revalidate: false })
       await preferencesRead.mutate()
+      const refreshError = cache.get(accountPreferencesKey)?.error
+      if (refreshError) {
+        throw refreshError
+      }
     } catch {
-      toast('Your preferences were saved, but could not be refreshed. Please retry loading them.', 'failure')
+      toast('Your preferences were saved, but could not be refreshed. Please retry loading them.', 'warning')
     }
   }
 
@@ -62,7 +75,7 @@ export function ProfilePreferencesTab() {
           Shopping preferences
         </h2>
         <p className='text-sm'>
-          Choose the jewellery collections you’re interested in.
+          Choose the collections you’re interested in. Save your changes to replace your previous selection.
         </p>
       </div>
 

@@ -98,6 +98,7 @@ test('profile initial loading and SWR failures recover without clearing a restor
     '@/lib/validations/account-profile': { profileDisplayName: () => 'Test customer' },
     '@/components/ui/tabs': { Tabs: 'tabs', TabsList: 'tab-list', TabsTrigger: 'tab-trigger', TabsContent: 'tab-content' },
     '@/components/ui/api-feedback': { ApiFeedback: Feedback },
+    '@/components/storefront/navigation-link': { default: 'a' },
     './profile-loading': { ProfileLoading },
   }
   for (const [file, name] of [['profile-addresses-tab', 'ProfileAddressesTab'],
@@ -119,4 +120,11 @@ test('profile initial loading and SWR failures recover without clearing a restor
   element = CustomerProfile()
   assert.notEqual(element.type, ProfileLoading)
   assert.ok(findElement(element, (node) => node.type === 'tabs'))
+  for (const status of [401, 403, 404]) {
+    state.error = { status, message: 'Access denied' }
+    element = CustomerProfile()
+    assert.ok(!findElement(element, (node) => node.type === 'tabs'))
+    assert.doesNotMatch(JSON.stringify(element), /test@example.invalid|Test customer/)
+    if (status === 401) assert.match(JSON.stringify(element), /Sign in again/)
+  }
 })

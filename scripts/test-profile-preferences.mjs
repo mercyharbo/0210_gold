@@ -77,7 +77,10 @@ test('an explicit empty selection clears all preferences', async () => {
 
 test('unavailable selections block saving and ask for review', async () => {
   const h = harness({ selected: [RINGS, RETIRED] })
-  assert.equal(JSON.stringify(h.renderForm()).includes('no longer available'), true)
+  const unavailable = findAll(h.renderForm(), (node) => node.type === 'Selection' && node.props.unavailable)[0]
+  assert.equal(unavailable.props.count, 1)
+  unavailable.props.onClear()
+  assert.deepEqual(h.calls.at(-1)[2], [RINGS])
   await h.submit([RINGS, RETIRED])
   assert.equal(h.calls.filter((call) => call[0] === 'put').length, 0)
   assert.equal(h.errors[0][0], 'categoryIds')
@@ -88,7 +91,7 @@ test('save failures preserve input, map indexed field errors and refresh outdate
   const { ApiError } = h.load('lib/api/client.ts')
   h.request.execute = async () => { throw new ApiError({ status: 422, code: 'INVALID_CATEGORY',
     message: 'One or more categories are unavailable.', fieldErrors: { 'category_ids.0': ['Inactive category.'] } }) }
-  await h.submit([RINGS])
+  await h.submit([RINGS], [])
   assert.equal(h.outdated.length, 1)
   assert.deepEqual(h.errors, [['categoryIds', { message: 'Inactive category.' }]])
   assert.deepEqual(h.toasts, [['One or more categories are unavailable.', 'failure']])
@@ -98,8 +101,42 @@ test('save failures preserve input, map indexed field errors and refresh outdate
   const session = harness()
   const SessionError = session.load('lib/api/client.ts').ApiError
   session.request.execute = async () => { throw new SessionError({ status: 401, code: 'AUTH_REQUIRED', message: 'Sign in again.' }) }
-  await session.submit([RINGS])
+  await session.submit([RINGS], [])
   assert.deepEqual(session.toasts, [['Sign in again.', 'failure']])
   assert.equal(session.errors.length, 0)
   assert.equal(session.resets.length, 0)
+})
+
+test('clearing and discarding preferences are local until saved', () => {
+  const h = harness({ selected: [RINGS, CHAINS] })
+  const tree = h.renderForm()
+  find(tree, 'Selection').props.onClear()
+  assert.deepEqual(h.calls, [['setValue', 'categoryIds', [], { shouldDirty: true }]])
+  find(tree, 'Actions').props.onDiscard()
+  assert.deepEqual(h.resets, [{ categoryIds: [RINGS] }])
+  const reordered = h.renderForm({ savedIds: [CHAINS, RINGS] })
+  assert.equal(find(reordered, 'Actions').props.changed, false)
+})
+
+test('unconfirmed preference writes preserve the draft and never update the cache', async () => {
+  for (const data of [undefined, {}, { category_ids: [CHAINS] }]) {
+    const h = harness()
+    h.request.execute = async () => ({ success: true, data })
+    await h.submit([RINGS], [])
+    assert.equal(h.toasts[0][1], 'failure')
+    assert.equal(h.saved.length, 0)
+    assert.equal(h.resets.length, 0)
+  }
+})
+
+test('late preferences cannot populate another account, and refresh failures are warnings', async () => {
+  const h = harness()
+  const form = findAll(h.tab(), (node) => typeof node.type === 'function')[0]
+  h.reads.profile.data.data.id = 'account-b'
+  await form.props.onSaved({ data: { category_ids: [] } })
+  assert.equal(h.calls.length, 0)
+  h.reads.profile.data.data.id = 'account-a'
+  h.reads.preferences.error = { message: 'Refresh failed' }
+  await form.props.onSaved({ data: { category_ids: [] } })
+  assert.equal(h.toasts[0][1], 'warning')
 })

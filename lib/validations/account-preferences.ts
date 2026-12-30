@@ -19,3 +19,8 @@ export const preferencesFormSchema = z.object({
 })
 
 export type PreferencesFormValues = z.infer<typeof preferencesFormSchema>
+
+export function samePreferences(selected: string[], saved: string[]) {
+  const membership = new Set(saved)
+  return selected.length === saved.length && selected.every((id) => membership.has(id))
+}

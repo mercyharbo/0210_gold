@@ -17,7 +17,7 @@ export function PreferenceCategoryOption({
   return (
     <label
       htmlFor={checkboxId}
-      className={`flex cursor-pointer items-start gap-3 border p-4 transition-colors ${
+      className={`flex cursor-pointer items-start gap-3 border p-4 transition-colors motion-reduce:transition-none ${
         checked
           ? 'border-foreground bg-gray-50'
           : 'border-gray-200 bg-background hover:border-gray-400'
@@ -30,7 +30,7 @@ export function PreferenceCategoryOption({
         onCheckedChange={(state) => onCheckedChange(state === true)}
         className='rounded-none border-gray-400 data-[state=checked]:border-foreground data-[state=checked]:bg-background data-[state=checked]:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
       />
-      <span className='flex flex-col gap-1'>
+      <span className='flex min-w-0 flex-col gap-1 wrap-anywhere'>
         <span className='text-sm font-medium text-foreground'>
           {category.name}
         </span>

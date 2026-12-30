@@ -4,17 +4,20 @@ import { useRef, type FormEvent } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 
-import { Button } from '@/components/ui/button'
+import { PreferenceSelection } from './preference-selection'
 import { useApiRequest } from '@/hooks/use-api-request'
 import { ApiError } from '@/lib/api/client'
 import type { ApiResponse } from '@/lib/api/types'
 import {
+  accountPreferencesSchema,
+  samePreferences,
   preferencesFormSchema,
   type PreferencesFormValues,
 } from '@/lib/validations/account-preferences'
 import { useToast } from '@/stores/hooks/use-toast'
 import type { PreferencesBody } from '@/types/account'
 import type { CatalogCategory } from '@/types/catalog'
+import { ProfileFormActions } from './profile-form-actions'
 import { PreferenceCategoryOption } from './preference-category-option'
 
 interface ProfilePreferencesFormProps {
@@ -38,15 +41,19 @@ export function ProfilePreferencesForm({
   const { toast } = useToast()
   const { execute, loading } = useApiRequest<PreferencesBody, PreferencesBody>()
 
-  // Initialized once per mount: background refreshes never overwrite edits.
+  // Sync refreshed selections while preserving changes still being edited.
   const form = useForm<PreferencesFormValues>({
     resolver: zodResolver(preferencesFormSchema),
     defaultValues: { categoryIds: savedIds },
+    values: { categoryIds: savedIds },
+    resetOptions: { keepDirtyValues: true },
     shouldFocusError: false,
   })
 
   const selectedIds = useWatch({ control: form.control, name: 'categoryIds' })
-  const { isDirty, isSubmitting, errors } = form.formState
+  const { isSubmitting, errors } = form.formState
+  const changed = !samePreferences(selectedIds, savedIds)
+  const busy = loading || isSubmitting
   const errorMessage = errors.categoryIds?.message ?? errors.categoryIds?.root?.message
 
   const activeIds = new Set(categories.map((category) => category.id))
@@ -55,14 +62,6 @@ export function ProfilePreferencesForm({
   function setSelection(categoryIds: string[]) {
     form.setValue('categoryIds', categoryIds, { shouldDirty: true })
     form.clearErrors('categoryIds')
-  }
-
-  function toggleCategory(categoryId: string, checked: boolean) {
-    setSelection(
-      checked
-        ? [...selectedIds, categoryId]
-        : selectedIds.filter((id) => id !== categoryId),
-    )
   }
 
   function showSelectionError(message: string) {
@@ -86,8 +85,14 @@ export function ProfilePreferencesForm({
         category_ids: values.categoryIds,
       })
 
+      const parsed = accountPreferencesSchema.safeParse(response.data)
+      if (!response.success || !parsed.success || !samePreferences(parsed.data.category_ids, values.categoryIds)) {
+        toast('We couldn’t confirm your selection. Refresh your preferences before trying again.', 'failure')
+        return
+      }
+
       toast(response.message || 'Shopping preferences saved.', 'success')
-      form.reset({ categoryIds: response.data?.category_ids ?? values.categoryIds })
+      form.reset({ categoryIds: parsed.data.category_ids })
     } catch (failure: unknown) {
       if (!(failure instanceof ApiError)) {
         toast('Unable to save your preferences. Try again.', 'failure')
@@ -110,11 +115,11 @@ export function ProfilePreferencesForm({
     }
 
     // Refresh feedback is handled separately from a failed PUT.
-    void onSaved(response)
+    await onSaved(response)
   }
 
   function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
-    if (loading || isSubmitting || readUnavailable) {
+    if (busy || readUnavailable || !changed) {
       event.preventDefault()
       return
     }
@@ -129,13 +134,20 @@ export function ProfilePreferencesForm({
       className='flex flex-col gap-6'
     >
       <fieldset
-        disabled={loading || isSubmitting}
+        disabled={busy}
         aria-invalid={Boolean(errorMessage)}
         aria-describedby={errorMessage ? 'preferences-error' : undefined}
         className='flex flex-col gap-3'
       >
         <legend className='sr-only'>Jewellery collections</legend>
 
+        {categories.length > 0 && (
+          <PreferenceSelection
+            count={selectedIds.length}
+            busy={busy}
+            onClear={() => setSelection([])}
+          />
+        )}
         {categories.length === 0 && (
           <p className='border border-gray-200 p-6 text-sm'>
             No collections are available to choose yet.
@@ -148,7 +160,9 @@ export function ProfilePreferencesForm({
               key={category.id}
               category={category}
               checked={selectedIds.includes(category.id)}
-              onCheckedChange={(checked) => toggleCategory(category.id, checked)}
+              onCheckedChange={(checked) => {
+                setSelection(checked ? [...selectedIds, category.id] : selectedIds.filter((id) => id !== category.id))
+              }}
             />
           ))}
         </div>
@@ -161,27 +175,21 @@ export function ProfilePreferencesForm({
       </fieldset>
 
       {unavailableIds.length > 0 && (
-        <div role='status' className='flex flex-col items-start gap-3 border border-gray-200 p-4'>
-          <p className='text-sm'>
-            {unavailableIds.length === 1
-              ? '1 selected collection is no longer available.'
-              : `${unavailableIds.length} selected collections are no longer available.`}
-          </p>
-          <Button
-            type='button'
-            variant='outline'
-            size='sm'
-            disabled={loading}
-            onClick={() => setSelection(selectedIds.filter((id) => activeIds.has(id)))}
-          >
-            Remove unavailable collections
-          </Button>
-        </div>
+        <PreferenceSelection
+          count={unavailableIds.length}
+          busy={busy}
+          unavailable
+          onClear={() => setSelection(selectedIds.filter((id) => activeIds.has(id)))}
+        />
       )}
 
-      <Button type='submit' disabled={loading || isSubmitting || readUnavailable || !isDirty} className='self-start'>
-        {loading || isSubmitting ? 'Saving...' : 'Save preferences'}
-      </Button>
+      <ProfileFormActions
+        label='Save preferences'
+        changed={changed}
+        busy={busy}
+        readUnavailable={readUnavailable}
+        onDiscard={() => form.reset({ categoryIds: savedIds })}
+      />
     </form>
   )
 }
