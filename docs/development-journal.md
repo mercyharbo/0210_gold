@@ -1,5 +1,9 @@
 # Development journal
 
+## 2026-12-30 - F33 category listing
+
+- The public category API returns published product counts, including sold-out listings. Active categories with no products remain visible. Covers and counts take two reads for a nonempty list. No database migration. Verified the OpenAPI example, cover batching, ordering, visibility and counts in 16 passing local tests including isolated PostgreSQL.
+
 ## 2026-12-30 - F32 shop
 
 - Shop filter drafts stay in React Hook Form. Applied filters use the URL, shared server reads and matching SWR keys. Prices use whole NGN and compare the product-wide display price. Added oldest and reverse-name sorting to the shared sort control. Extended filters are confined to /shop.

@@ -69,6 +69,9 @@ def add_catalog_examples(schema):
                     data["is_active"] = True
                 data.update(id=ID, created_at="2026-10-30T12:00:00Z", updated_at="2026-10-30T12:00:00Z")
                 data["images"] = [IMAGE | {"url": "https://storage.example.com/catalog-images/product/image.png", "position": 0}]
+                if path == "/v1/catalog/categories":
+                    data.update(product_count=3, description="Explore gold pendants.", is_active=True, is_featured=True,
+                                sort_order=1, featured_sort_order=2)
                 if kind == "products":
                     data["sku"] = "0210-PD-0001"
                     data.update(category={"name": "Gold jewellery", "slug": "gold-jewellery"},

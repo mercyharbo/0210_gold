@@ -9,7 +9,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.catalog.docs.catalog_docs import ERRORS
 from app.db.session import get_db_session
 from app.modules.catalog.models.catalog import Banner, Category, Product, ProductOption
-from app.modules.catalog.schemas.catalog import BannerData, CategoryData, Karat, PriceData, ProductData, ProductPage
+from app.modules.catalog.schemas.catalog import BannerData, Karat, PriceData, ProductData, ProductPage
+from app.modules.catalog.schemas.public_category import PublicCategory
+from app.modules.catalog.services.public_categories import public_categories
 from app.schemas.envelope import ApiSuccess
 from app.modules.catalog.services.catalog import fail, output, rates
 from app.modules.catalog.services.catalog_page import product_page
@@ -88,11 +90,12 @@ async def price(slug: str, variant_id: UUID | None = Query(None, description="Ac
         choices, str(gold_option_id) if gold_option_id else None, weight_grams))
 
 
-@router.get("/categories", response_model=ApiSuccess[list[CategoryData]], operation_id="listPublicCategories",
-            summary="Read active categories", description="Public. Ordered by sort order then name. Includes featured-card configuration.")
+@router.get("/categories", response_model=ApiSuccess[list[PublicCategory]], operation_id="listPublicCategories",
+            summary="Read active categories", description="Public read without authentication, parameters or pagination. "
+            "Ordered by sort order, name and ID. Includes featured-card configuration, optional cover and published "
+            "product count, including sold-out products. Empty active categories return zero. No stock guarantees.")
 async def categories(session: AsyncSession = Depends(get_db_session)):
-    rows = (await session.scalars(select(Category).where(Category.is_active.is_(True)).order_by(Category.sort_order, Category.name))).all()
-    return ApiSuccess(status=200, message="Categories retrieved successfully.", data=[await output(session, "categories", row) for row in rows])
+    return ApiSuccess(status=200, message="Categories retrieved successfully.", data=await public_categories(session))
 
 
 @router.get("/banners", response_model=ApiSuccess[list[BannerData]], operation_id="listPublicBanners",

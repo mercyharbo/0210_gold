@@ -60,6 +60,17 @@ def catalog_data(commerce):
     return harness, listing, hidden_slug, ids
 
 
+def test_public_category_counts_include_sold_out_but_exclude_drafts(catalog_data):
+    harness, _, hidden, ids = catalog_data
+    slug = harness.value(Category, harness.value(Product, ids["alpha"], "category_id"), "slug")
+    response = harness.call("GET", "catalog/categories")
+    assert response["message"] == "Categories retrieved successfully."
+    categories = {row["slug"]: row for row in response["data"]}
+    assert hidden not in categories
+    assert categories[slug]["product_count"] == 4
+    assert categories[slug]["images"] == []
+
+
 def test_combined_filters_count_before_pagination_without_option_duplicates(catalog_data):
     _, listing, _, ids = catalog_data
     result = listing(label="featured", category_type="Gold", gold_karat="18k", size="one size", color="gold", sort="name", page_size=1)
