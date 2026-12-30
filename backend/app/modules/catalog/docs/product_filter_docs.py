@@ -1,5 +1,6 @@
 """Integration guidance for the two product-list operations."""
 from app.modules.catalog.docs.catalog_docs import ERRORS
+from app.modules.catalog.docs.product_messages import PRODUCT_RESPONSE
 
 FILTER_DESCRIPTION = """
 All filters are optional, single-valued and combined with AND before counting or
@@ -20,6 +21,9 @@ last in either price sort direction. Fixed pricing never switches to gold rates.
 `in_stock` subtracts held reservations whose expiry is still in the future.
 Expired reservations are ignored without writing to the database. Availability
 can change before checkout; `stock` in the response remains recorded stock.
+Each item's `in_stock` reports product-wide availability even when filtering by
+size or colour. Supplier products use the merchant's availability flag instead
+of physical stock. Check `display_price.available` separately before showing a price.
 
 Defaults: newest, page 1, page_size 24 (maximum 100). Sorting ties use product ID.
 An unknown category/valid but unmatched filter returns an empty page, not 404.
@@ -53,7 +57,7 @@ Example: `?status=draft&category_active=false&stock_max=5&sort=updated_desc`.
 PRODUCT_LIST_RESPONSES = {
     200: {"description": "Filtered products and total matching count.", "content": {"application/json": {"example": {
         "success": True, "status": 200, "message": "Products retrieved successfully.",
-        "data": {"items": [], "total": 0, "page": 1, "page_size": 24},
+        "data": {"items": [{**PRODUCT_RESPONSE, "in_stock": True}], "total": 1, "page": 1, "page_size": 24},
     }}}},
     422: {**ERRORS[422], "content": {"application/json": {"example": {
         "success": False, "status": 422, "error": {"code": "VALIDATION_ERROR",

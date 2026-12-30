@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-30 - F31 homepage product cards
+
+- Public and admin product pages now include a product-wide `in_stock` flag per list item using the existing filter expression. Recorded stock remains unchanged. No migration or additional per-card request.
+- Shared homepage and browse cards distinguish supplier orders from physical availability, use server NGN prices and preserve wishlist behavior. Missing availability falls back to “Check availability”. Checkout remains authoritative.
+- Passed 19 local catalog checks, 17 isolated PostgreSQL checks, 31 frontend tests, scoped lint and production build. Reviewed keyboard focus, text labels, existing homepage metadata and consent-gated impressions. Browser visuals, assistive technology and live behavior unverified at commit time.
+
 ## 2026-12-30 - F30 staff notifications
 
 - Added explicit staff inbox success messages, recipient-specific error examples and API tests. Verified the public Render OpenAPI list message after backend commit 40e6f4f. No database migration or new delivery service.

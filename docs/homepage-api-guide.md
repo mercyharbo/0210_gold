@@ -10,12 +10,16 @@ browser cache. The storefront layout composes its header and footer directly.
    so they cannot be mistaken for an empty catalog.
 2. Sections receive their initial result directly and call focused read hooks
    from `hooks/use-home-endpoint.ts`.
-3. Hooks reuse `useCatalogRead` and `apiFetcher`. Browser requests use explicit
+3. Hooks reuse `useApiRead` and `apiFetcher`. Browser requests use explicit
    `/api/catalog/**` keys forwarded automatically to FastAPI `/v1/catalog/**`.
 4. SWR owns data, loading, errors and refresh. Sections retain stale content on
    refresh errors and call their own `mutate` for targeted retries.
 
-The product query is `sort=newest&page=1&page_size=8` on server and client.
+The arrivals query is `sort=newest&page=1&page_size=8` on server and client.
+Featured necklaces and other featured products use separate four-item queries.
+Cards use the server's positive NGN `display_price` and `pricing_type` for “From”.
+List `in_stock` accounts for live holds or supplier availability. Physical
+`stock` alone cannot establish availability. Checkout rechecks the selection.
 FastAPI owns prices and visibility. Server data never goes into Zustand.
 
 ## State and future writes

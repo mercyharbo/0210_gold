@@ -182,8 +182,12 @@ class BannerData(BannerBody):
     updated_at: datetime
 
 
+class ProductListItem(ProductData):
+    in_stock: bool = Field(description="Product-wide availability after active holds, or the merchant's supplier flag. Independent of price and publication.")
+
+
 class ProductPage(BaseModel):
-    items: list[ProductData]
+    items: list[ProductListItem]
     total: int
     page: int
     page_size: int

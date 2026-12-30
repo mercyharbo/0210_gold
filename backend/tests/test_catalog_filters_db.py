@@ -93,6 +93,7 @@ def test_reservations_affect_stock_filter_without_changing_recorded_stock(catalo
     order = harness.call("POST", "orders", {"quote_id": quote["id"]}, status=201, key=f"filter-order-{uuid4()}")["data"]
     assert ids["alpha"] not in {item["id"] for item in listing(in_stock="true")["items"]}
     assert ids["alpha"] in {item["id"] for item in listing(in_stock="false")["items"]}
+    assert not next(item for item in listing()["items"] if item["id"] == ids["alpha"])["in_stock"]
     async def expire():
         async with harness.factory() as session:
             reservation = await session.scalar(select(Reservation).where(Reservation.order_id == order["id"]))
@@ -100,6 +101,7 @@ def test_reservations_affect_stock_filter_without_changing_recorded_stock(catalo
             await session.commit()
             return reservation.id
     reservation_id = harness.run(expire())
+    assert next(item for item in listing()["items"] if item["id"] == ids["alpha"])["in_stock"]
     assert ids["alpha"] in {item["id"] for item in listing(in_stock="true")["items"]}
     assert harness.value(Reservation, reservation_id, "status") == "held"
     assert harness.value(Product, ids["alpha"], "stock") == 5

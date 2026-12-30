@@ -10,6 +10,7 @@ from app.db.session import get_db_session
 from app.main import app
 from app.modules.identity.models.profile import Profile
 from app.modules.catalog.schemas.catalog_filters import AdminProductFilters, ProductFilters
+from app.modules.catalog.schemas.catalog import ProductPage
 from app.modules.identity.services.identity import current_profile
 
 
@@ -95,6 +96,8 @@ def test_openapi_exposes_public_and_admin_filter_contracts():
     assert {"label", "min_price", "max_price", "gold_karat", "in_stock", "exclude_category"} <= public_names
     assert {"status", "category_active", "stock_min", "stock_max", "created_from", "created_to"} <= admin_names - public_names
     for operation in (public, admin):
+        example = operation["responses"]["200"]["content"]["application/json"]["example"]
+        assert ProductPage.model_validate(example["data"]).items[0].in_stock is True
         assert operation["responses"]["200"]["content"]["application/json"]["example"]["message"] == "Products retrieved successfully."
         assert operation["responses"]["422"]["content"]["application/json"]["example"]["error"]["fieldErrors"]
     assert admin["security"] == [{"HTTPBearer": []}, {"BackendSession": []}]

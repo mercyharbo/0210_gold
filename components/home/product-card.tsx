@@ -3,7 +3,7 @@
 import { useRef, type MouseEvent } from 'react'
 import { useSWRConfig } from 'swr'
 
-import { CatalogPriceLabel } from '@/components/catalog/price'
+import { ProductCardOffer } from './product-card-offer'
 import { Button } from '@/components/ui/button'
 import {
   accountWishlistKey,
@@ -12,7 +12,7 @@ import {
 import { useApiRequest } from '@/hooks/use-api-request'
 import { useToast } from '@/stores/hooks/use-toast'
 import type { WishlistChangeResponse, WishlistItem } from '@/types/account'
-import type { CatalogProduct } from '@/types/catalog'
+import type { CatalogPage } from '@/types/catalog'
 import { Heart } from 'lucide-react'
 import Image from 'next/image'
 import Link from '@/components/storefront/navigation-link'
@@ -25,7 +25,7 @@ export function HomeProductCard({
   imageSizes = '(max-width: 767px) 50vw, 25vw',
   analyticsList,
 }: {
-  product: CatalogProduct | WishlistItem
+  product: CatalogPage['items'][number] | WishlistItem
   imageSizes?: string
   analyticsList?: AnalyticsList
 }) {
@@ -33,7 +33,6 @@ export function HomeProductCard({
   const imageUrl = 'images' in product ? product.images[0]?.url : product.image_url
   const imageAlt = 'images' in product ? product.images[0]?.alt : product.image_alt
   const alternate = 'images' in product ? product.images[1] : undefined
-  const isUnavailable = 'stock' in product ? product.stock === 0 : !product.available
 
   const { toast } = useToast()
   const { mutate } = useSWRConfig()
@@ -119,7 +118,7 @@ export function HomeProductCard({
           href={`/products/${product.slug}`}
           onClick={handleSelectProduct}
           aria-label={`View ${product.name}`}
-          className='group absolute inset-0 overflow-hidden'
+          className='group absolute inset-0 overflow-hidden focus-visible:outline-2 focus-visible:outline-primary'
         >
           {imageUrl && (
             <Image
@@ -158,24 +157,18 @@ export function HomeProductCard({
           <Heart fill={isSaved ? 'currentColor' : 'none'} strokeWidth={1.5} />
         </Button>
       </div>
-      <div className='flex flex-col gap-1'>
-        <Link href={`/products/${product.slug}`} onClick={handleSelectProduct}>
-          <h3 className='break-words text-sm font-semibold leading-5'>
+      <div className='flex min-w-0 flex-col gap-1 wrap-anywhere'>
+        <Link
+          href={`/products/${product.slug}`}
+          onClick={handleSelectProduct}
+          className='hover:text-primary focus-visible:underline'
+        >
+          <h3 className='text-sm font-semibold leading-5'>
             {product.name}
           </h3>
         </Link>
-        <p className='text-sm font-medium'>
-          <CatalogPriceLabel
-            price={product.display_price}
-            starting={'pricing_type' in product && product.pricing_type === 'starting_from'}
-          />
-        </p>
+        <ProductCardOffer product={product} />
       </div>
-      {isUnavailable && (
-        <p className='text-xs text-red-700'>
-          {'stock' in product ? 'Out of stock' : 'Currently unavailable'}
-        </p>
-      )}
     </article>
   )
 }

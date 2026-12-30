@@ -903,6 +903,9 @@ export interface paths {
          *     `in_stock` subtracts held reservations whose expiry is still in the future.
          *     Expired reservations are ignored without writing to the database. Availability
          *     can change before checkout; `stock` in the response remains recorded stock.
+         *     Each item's `in_stock` reports product-wide availability even when filtering by
+         *     size or colour. Supplier products use the merchant's availability flag instead
+         *     of physical stock. Check `display_price.available` separately before showing a price.
          *
          *     Defaults: newest, page 1, page_size 24 (maximum 100). Sorting ties use product ID.
          *     An unknown category/valid but unmatched filter returns an empty page, not 404.
@@ -1057,6 +1060,9 @@ export interface paths {
          *     `in_stock` subtracts held reservations whose expiry is still in the future.
          *     Expired reservations are ignored without writing to the database. Availability
          *     can change before checkout; `stock` in the response remains recorded stock.
+         *     Each item's `in_stock` reports product-wide availability even when filtering by
+         *     size or colour. Supplier products use the merchant's availability flag instead
+         *     of physical stock. Check `display_price.available` separately before showing a price.
          *
          *     Defaults: newest, page 1, page_size 24 (maximum 100). Sorting ties use product ID.
          *     An unknown category/valid but unmatched filter returns an empty page, not 404.
@@ -7062,10 +7068,201 @@ export interface components {
             };
             display_price: components["schemas"]["PriceData"];
         };
+        /** ProductListItem */
+        ProductListItem: {
+            /**
+             * Retail Addition Fixed
+             * @default 0
+             */
+            retail_addition_fixed: string;
+            /**
+             * Retail Addition Per Gram
+             * @default 0
+             */
+            retail_addition_per_gram: string;
+            /**
+             * Retail Addition Percent
+             * @default 0
+             */
+            retail_addition_percent: string;
+            /**
+             * Show Gold Breakdown
+             * @description Opt-in; public breakdown requires all selected rates to have explicitly approved selling basis.
+             * @default false
+             */
+            show_gold_breakdown: boolean;
+            /**
+             * Product Type
+             * @default other
+             * @enum {string}
+             */
+            product_type: "jewellery" | "clothing" | "footwear" | "bag" | "accessory" | "other";
+            /** Audiences */
+            audiences?: ("women" | "men" | "unisex" | "children")[];
+            /**
+             * Short Description
+             * @description Plain-text introduction; empty for unmigrated records.
+             * @default
+             */
+            short_description: string;
+            /**
+             * Extended Description Markdown
+             * @description Markdown source, never trusted HTML. Legacy description remains separate.
+             * @default
+             */
+            extended_description_markdown: string;
+            /** Key Highlights */
+            key_highlights?: string[];
+            /** Material */
+            material?: string | null;
+            /** Length Mm */
+            length_mm?: string | null;
+            /** Width Mm */
+            width_mm?: string | null;
+            /** Height Mm */
+            height_mm?: string | null;
+            /**
+             * Authenticity Information
+             * @description Owner-verified product facts only; no generated certifications or guarantees.
+             */
+            authenticity_information?: string | null;
+            /** Care Guide Id */
+            care_guide_id?: string | null;
+            /** Size Guide Id */
+            size_guide_id?: string | null;
+            /**
+             * Authenticity Guide Id
+             * @description Shared authenticity guide UUID. Omit to retain on edit or send null to unlink. Independent of product facts.
+             */
+            authenticity_guide_id?: string | null;
+            /**
+             * Related Product Ids
+             * @description Ordered curated suggestions, not bundles or inventory dependencies.
+             */
+            related_product_ids?: string[];
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /**
+             * Category Id
+             * Format: uuid
+             */
+            category_id: string;
+            /**
+             * Pricing Type
+             * @default fixed
+             * @enum {string}
+             */
+            pricing_type: "fixed" | "starting_from" | "price_on_request";
+            /** Price */
+            price?: string | null;
+            /**
+             * Availability Mode
+             * @description Owned pieces use stock and reservations. Supplier selections are purchasable without deducting owned stock and require order acceptance after verified payment. Omission preserves the mode on replacement.
+             * @default owned_stock
+             * @enum {string}
+             */
+            availability_mode: "owned_stock" | "supplier";
+            /**
+             * Supplier Available
+             * @description Explicit merchant availability for supplier mode; not proof of supplier stock. False prevents new supplier purchases. Omission preserves the saved flag on replacement.
+             * @default false
+             */
+            supplier_available: boolean;
+            /**
+             * Stock
+             * @description Initial physical pieces. Preserve the saved count on edits.
+             * @default 0
+             */
+            stock: number;
+            /**
+             * Status
+             * @default draft
+             * @enum {string}
+             */
+            status: "draft" | "active" | "archived";
+            /** Description */
+            description: string;
+            /** Label */
+            label?: ("best seller" | "new in" | "featured") | null;
+            /** Details */
+            details?: string[];
+            /** Sizes */
+            sizes?: (("one size" | "xs" | "s" | "m" | "l" | "xl" | "xxl") | string)[];
+            /** Colors */
+            colors?: ("gold" | "black" | "cream" | "ivory" | "white" | "brown" | "neutral" | "sage" | "blush" | "rose" | "taupe" | "lavender" | "slate")[];
+            /** Gold Karats */
+            gold_karats?: string[];
+            /** Gold Weight Grams */
+            gold_weight_grams?: string | null;
+            /**
+             * Making Charge
+             * @description NGN amount, not kobo.
+             * @default 0
+             */
+            making_charge: string;
+            /** Note */
+            note?: string | null;
+            /**
+             * Is Gold Karat Priced
+             * @default false
+             */
+            is_gold_karat_priced: boolean;
+            /**
+             * Uses Gold Options
+             * @description Explicit opt-in to gold option/range stock. Legacy products retain their mode until conversion. A previously saved draft can switch to configured pricing with a positive price, explicit shared piece stock and no unexpired holds; old options are retired, not deleted. Active gold records must first be saved as drafts.
+             * @default false
+             */
+            uses_gold_options: boolean;
+            /** Gold Options */
+            gold_options?: components["schemas"]["GoldOptionData"][];
+            /** Images */
+            images: components["schemas"]["ImageData"][];
+            /** Variants */
+            variants?: components["schemas"]["VariantData"][];
+            /**
+             * Variant Revision
+             * @description Zero for products without independent variants.
+             * @default 0
+             */
+            variant_revision: number;
+            /**
+             * Sku
+             * @description Server-assigned stable code; null on legacy products awaiting category setup. Never submit in writes.
+             */
+            sku?: string | null;
+            care_guide?: components["schemas"]["GuideData"] | null;
+            size_guide?: components["schemas"]["GuideData"] | null;
+            /** @description Linked authenticity guidance. Public products include only active guidance. */
+            authenticity_guide?: components["schemas"]["GuideData"] | null;
+            /** Id */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Category */
+            category: {
+                [key: string]: string;
+            };
+            display_price: components["schemas"]["PriceData"];
+            /**
+             * In Stock
+             * @description Product-wide availability after active holds, or the merchant's supplier flag. Independent of price and publication.
+             */
+            in_stock: boolean;
+        };
         /** ProductPage */
         ProductPage: {
             /** Items */
-            items: components["schemas"]["ProductData"][];
+            items: components["schemas"]["ProductListItem"][];
             /** Total */
             total: number;
             /** Page */
@@ -17495,8 +17692,62 @@ export interface operations {
                      *       "status": 200,
                      *       "message": "Products retrieved successfully.",
                      *       "data": {
-                     *         "items": [],
-                     *         "total": 0,
+                     *         "items": [
+                     *           {
+                     *             "name": "Gold pendant",
+                     *             "slug": "gold-pendant",
+                     *             "category_id": "00000000-0000-4000-8000-000000000001",
+                     *             "description": "A polished gold pendant.",
+                     *             "pricing_type": "fixed",
+                     *             "price": "120000.00",
+                     *             "stock": 3,
+                     *             "status": "active",
+                     *             "images": [
+                     *               {
+                     *                 "media_id": "00000000-0000-4000-8000-000000000001",
+                     *                 "alt": "Gold pendant on a neutral background",
+                     *                 "url": "https://storage.example.com/catalog-images/product/image.png",
+                     *                 "position": 0
+                     *               }
+                     *             ],
+                     *             "sizes": [
+                     *               "one size"
+                     *             ],
+                     *             "colors": [
+                     *               "gold"
+                     *             ],
+                     *             "gold_karats": [
+                     *               "18k"
+                     *             ],
+                     *             "is_gold_karat_priced": false,
+                     *             "product_type": "jewellery",
+                     *             "audiences": [
+                     *               "unisex"
+                     *             ],
+                     *             "short_description": "A polished gold pendant.",
+                     *             "extended_description_markdown": "## Product information\nSee the verified specifications for this piece.",
+                     *             "key_highlights": [
+                     *               "Pendant design"
+                     *             ],
+                     *             "material": "Gold",
+                     *             "related_product_ids": [],
+                     *             "id": "00000000-0000-4000-8000-000000000001",
+                     *             "sku": "0210-PD-0001",
+                     *             "created_at": "2026-11-24T12:00:00Z",
+                     *             "updated_at": "2026-11-24T12:00:00Z",
+                     *             "category": {
+                     *               "name": "Gold jewellery",
+                     *               "slug": "gold-jewellery"
+                     *             },
+                     *             "display_price": {
+                     *               "amount": 120000,
+                     *               "currency": "NGN",
+                     *               "available": true
+                     *             },
+                     *             "in_stock": true
+                     *           }
+                     *         ],
+                     *         "total": 1,
                      *         "page": 1,
                      *         "page_size": 24
                      *       }
@@ -18693,8 +18944,62 @@ export interface operations {
                      *       "status": 200,
                      *       "message": "Products retrieved successfully.",
                      *       "data": {
-                     *         "items": [],
-                     *         "total": 0,
+                     *         "items": [
+                     *           {
+                     *             "name": "Gold pendant",
+                     *             "slug": "gold-pendant",
+                     *             "category_id": "00000000-0000-4000-8000-000000000001",
+                     *             "description": "A polished gold pendant.",
+                     *             "pricing_type": "fixed",
+                     *             "price": "120000.00",
+                     *             "stock": 3,
+                     *             "status": "active",
+                     *             "images": [
+                     *               {
+                     *                 "media_id": "00000000-0000-4000-8000-000000000001",
+                     *                 "alt": "Gold pendant on a neutral background",
+                     *                 "url": "https://storage.example.com/catalog-images/product/image.png",
+                     *                 "position": 0
+                     *               }
+                     *             ],
+                     *             "sizes": [
+                     *               "one size"
+                     *             ],
+                     *             "colors": [
+                     *               "gold"
+                     *             ],
+                     *             "gold_karats": [
+                     *               "18k"
+                     *             ],
+                     *             "is_gold_karat_priced": false,
+                     *             "product_type": "jewellery",
+                     *             "audiences": [
+                     *               "unisex"
+                     *             ],
+                     *             "short_description": "A polished gold pendant.",
+                     *             "extended_description_markdown": "## Product information\nSee the verified specifications for this piece.",
+                     *             "key_highlights": [
+                     *               "Pendant design"
+                     *             ],
+                     *             "material": "Gold",
+                     *             "related_product_ids": [],
+                     *             "id": "00000000-0000-4000-8000-000000000001",
+                     *             "sku": "0210-PD-0001",
+                     *             "created_at": "2026-11-24T12:00:00Z",
+                     *             "updated_at": "2026-11-24T12:00:00Z",
+                     *             "category": {
+                     *               "name": "Gold jewellery",
+                     *               "slug": "gold-jewellery"
+                     *             },
+                     *             "display_price": {
+                     *               "amount": 120000,
+                     *               "currency": "NGN",
+                     *               "available": true
+                     *             },
+                     *             "in_stock": true
+                     *           }
+                     *         ],
+                     *         "total": 1,
                      *         "page": 1,
                      *         "page_size": 24
                      *       }
