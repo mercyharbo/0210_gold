@@ -5,6 +5,22 @@ const money = z.string().regex(/^\d+(\.\d{1,2})?$/)
 const nullableText = z.string().nullable()
 const fulfilmentStatus = z.enum(['unfulfilled', 'processing', 'shipped', 'delivered'])
 
+const savedBreakdown = z.object({
+  currency: z.literal('NGN'),
+  karat: z.string(),
+  weight_grams: z.string(),
+  selling_rate_per_gram: money,
+  rate_revision: nullableText.optional(),
+  rate_observed_at: nullableText.optional(),
+  gold_amount: money,
+  making_charge: money,
+  retail_fixed: money,
+  retail_per_gram_amount: money,
+  retail_percentage_amount: money,
+  rounding_adjustment: z.string().regex(/^-?\d+(\.\d{1,2})?$/),
+  total: z.number(),
+})
+
 export const accountOrderSchema = z.object({
   id: z.string().min(1),
   checkout_type: z.enum(['guest', 'signed_in']),
@@ -17,6 +33,8 @@ export const accountOrderSchema = z.object({
     gold_option_id: z.uuid().nullable().optional(), weight_grams: z.string().regex(/^\d+(\.\d{1,3})?$/).nullable().optional(),
     availability_mode: z.enum(['owned_stock', 'supplier']).default('owned_stock'),
     variant_id: z.string().nullable().optional(),
+    sku: nullableText.optional(),
+    price_breakdown: savedBreakdown.nullish(),
     variant_sku: z.string().nullable().optional(),
     pricing_rate_revision: z.string().nullable().optional(),
   })),

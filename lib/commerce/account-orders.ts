@@ -6,6 +6,22 @@ export function formatOrderDate(value: string) {
     new Intl.DateTimeFormat('en-NG', { dateStyle: 'medium' }).format(date)
 }
 
+export function formatOrderTimestamp(value: string) {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) {
+    return 'Date unavailable'
+  }
+
+  const timestamp = new Intl.DateTimeFormat('en-NG', {
+    timeZone: 'Africa/Lagos',
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    hour12: false,
+  }).format(date)
+
+  return timestamp + ' WAT'
+}
+
 export function accountOrderStatus(order: Pick<AccountOrder, 'status'>) {
   switch (order.status) {
     case 'paid': return { label: 'Payment confirmed', tone: 'success' } as const

@@ -183,3 +183,14 @@ test('history schema rejects guest purchases and a failed second page can return
   h.render()
   assert.equal(h.historyCalls.at(-1), 1)
 })
+
+test('a failed details refresh labels saved data and offers one read-only retry', async () => {
+  const h = mount()
+  h.detail.error = { status: 503, message: 'Service unavailable.' }
+  const tree = h.sheet(order.id)
+  assert.match(JSON.stringify(tree), /last available order details/)
+  assert.equal(find(tree, 'Feedback').props.message, 'Service unavailable.')
+  assert.equal(find(tree, 'Button'), undefined)
+  await find(tree, 'Feedback').props.onRetry()
+  assert.equal(h.refreshes(), 1)
+})

@@ -40,7 +40,7 @@ export function ProfileOrderDetailsSheet({ orderId, onOpenChange }: {
             </SheetTitle>
             <SheetDescription>Your saved purchase and delivery details.</SheetDescription>
           </SheetHeader>
-          {isLoading && !order && <ProfileOrderDetailsLoading />}
+          {isLoading && !error && !order && <ProfileOrderDetailsLoading />}
           {orderId && (error || (!isLoading && !order)) && (
             <ApiFeedback
               error
@@ -51,21 +51,25 @@ export function ProfileOrderDetailsSheet({ orderId, onOpenChange }: {
           )}
           {order && (
             <>
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                className='self-start gap-2 rounded-none'
-                disabled={isValidating}
-                aria-busy={isValidating}
-                onClick={refreshOrder}
-              >
-                <RefreshCw
-                  aria-hidden='true'
-                  className='size-4'
-                />
-                Refresh order
-              </Button>
+              {error ? (
+                <p role='status' className='text-sm'>Showing the last available order details. The status may have changed.</p>
+              ) : (
+                <Button
+                  type='button'
+                  variant='outline'
+                  size='sm'
+                  className='self-start gap-2 rounded-none'
+                  disabled={isValidating}
+                  aria-busy={isValidating}
+                  onClick={refreshOrder}
+                >
+                  <RefreshCw
+                    aria-hidden='true'
+                    className='size-4'
+                  />
+                  Refresh order
+                </Button>
+              )}
               <ProfileOrderDetails order={order} />
             </>
           )}

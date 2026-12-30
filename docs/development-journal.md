@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-30 - F44 order details
+
+- Account details now retain the saved product and variant codes, per-piece specifications and optional public gold rate. Shared the existing saved breakdown validator with admin orders. Prices, totals and delivery address come from the order snapshot without live catalogue lookups or repricing.
+- Show the original total and refund guidance on declined orders. The shared delivery timeline and order placement use Lagos timestamps, with text for completed, current and upcoming stages. Flag stale details on refresh errors.
+- Passed 33 backend checks including local PostgreSQL, 107 frontend checks, scoped lint and the production build. Reviewed accessible labels, private account metadata and analytics exclusion. Browser, assistive technology and live customer or refund activity remain unverified.
+
 ## 2026-12-30 - F43 My orders
 
 - Show saved product names, quantities, totals and payment, acceptance, refund or delivery status in account history. Link to the relevant signed-in status page. The existing details panel uses the same delivery eligibility and navigation.
