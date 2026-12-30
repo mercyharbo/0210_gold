@@ -151,7 +151,7 @@ export function HomeProductCard({
               ? `Remove ${product.name} from wishlist`
               : `Save ${product.name} to wishlist`
           }
-          className='absolute left-2 top-2 size-9 rounded-full bg-background/95 p-0 text-foreground
+          className='absolute left-2 top-2 size-9 cursor-pointer rounded-full bg-background/95 p-0 text-foreground
             hover:bg-background hover:text-primary aria-pressed:text-primary disabled:opacity-75'
         >
           <Heart fill={isSaved ? 'currentColor' : 'none'} strokeWidth={1.5} />
