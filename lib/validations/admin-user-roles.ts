@@ -25,7 +25,7 @@ export const adminUserPageSchema: z.ZodType<AdminUserPage> = z.object({
   page_size: z.number().int().positive(),
 })
 
-// Same rules FastAPI applies in app/schemas/admin_access.py, checked here for instant feedback.
+// Match the permission dependencies enforced by the FastAPI access schema.
 export const accessFormSchema = z.object({
   role: z.enum(['admin', 'customer']),
   permissions: z.array(z.enum(permissionKeys as [Permission, ...Permission[]])),
@@ -33,6 +33,10 @@ export const accessFormSchema = z.object({
   if (values.role !== 'admin') return
   if (!values.permissions.length) {
     context.addIssue({ code: 'custom', path: ['permissions'], message: 'Select at least one permission for an admin.' })
+    return
+  }
+  if (new Set(values.permissions).size !== values.permissions.length) {
+    context.addIssue({ code: 'custom', path: ['permissions'], message: 'Select each permission only once.' })
     return
   }
   const missing = permissionGroups.filter((group) =>

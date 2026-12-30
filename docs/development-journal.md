@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-30 - F29 user roles
+
+- Verified existing FastAPI inventory, gold pricing, procurement and refund permissions. No endpoint changes, migrations or live role assignments. The editor selects the required View permission and keeps it selected until the last dependent action is cleared. Removing an action retains read access until explicitly removed. Procurement and refunds remain separate.
+- Added permission guidance and a shared role filter sheet. Reset keeps search. User queries no longer retain previous results across keys. Staff without dashboard access land on their first permitted menu page. Direct requests for restricted pages still show an access error.
+- Passed 34 backend checks, 111 frontend checks plus the additional role filter test in a five-test rerun, changed-file ESLint and production build. Reviewed admin indexing exclusion, analytics exclusion, field labels and keyboard controls. Browser layout, keyboard behaviour and live authenticated sessions remain unverified.
+
 ## 2026-12-29 - F28 review moderation
 
 - Verified existing review list, individual decision and atomic bulk APIs. Integrated current-page selection, permission-specific actions, responsive review rows and shared status/rating filters. Reset preserves search and restores the pending queue. Navigation clears selection.

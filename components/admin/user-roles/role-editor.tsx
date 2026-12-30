@@ -1,9 +1,10 @@
 import { useId, useMemo, useState, type ReactElement } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useSWRConfig } from 'swr'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Input } from '@/components/ui/input'
 import {
   Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter,
@@ -109,7 +110,7 @@ export function RoleEditor({ user, currentId, children }: Props) {
                 {(['name', 'email'] as const).map((key) => (
                   <Field key={key} className='gap-2'>
                     <FieldLabel htmlFor={`${id}-${key}`}>{key === 'name' ? 'Name' : 'Email address'}</FieldLabel>
-                    <Input id={`${id}-${key}`} readOnly value={target[key]} className='h-11 rounded-md bg-muted' />
+                    <Input id={`${id}-${key}`} readOnly value={target[key]} className='h-10 rounded-md bg-muted' />
                   </Field>
                 ))}
                 {locked ? (
@@ -118,17 +119,26 @@ export function RoleEditor({ user, currentId, children }: Props) {
                   <>
                     <Field className='gap-2'>
                       <FieldLabel htmlFor={`${id}-role`}>Role</FieldLabel>
-                      <select
-                        id={`${id}-role`}
-                        className='h-10 rounded-md border border-input bg-background px-3 text-sm'
-                        {...form.register('role')}
-                      >
-                        {assignableRoles.map((name) => <option key={name} value={name}>{roleLabels[name]}</option>)}
-                      </select>
+                      <Controller
+                        control={form.control}
+                        name='role'
+                        render={({ field }) => (
+                          <Select value={field.value} onValueChange={field.onChange} disabled={loading}>
+                            <SelectTrigger ref={field.ref} id={`${id}-role`} size='md' className='h-10 w-full'>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {assignableRoles.map(name => (
+                                <SelectItem key={name} value={name}>{roleLabels[name]}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      />
                     </Field>
                     <section className='flex flex-col gap-2 border-t pt-5'>
                       <h3 className='text-base font-semibold'>Permissions</h3>
-                      <PermissionFields role={role} register={form.register} describedBy={`${id}-permissions-error`} />
+                      <PermissionFields role={role} control={form.control} describedBy={`${id}-permissions-error`} />
                       <FieldError id={`${id}-permissions-error`}>
                         {errors.permissions?.message}
                       </FieldError>
@@ -141,9 +151,9 @@ export function RoleEditor({ user, currentId, children }: Props) {
         </div>
         <SheetFooter className='flex-row justify-end border-t p-4 sm:px-6'>
           <SheetClose asChild>
-            <Button type='button' className='h-11 rounded-md' variant='outline' disabled={loading}>Cancel</Button>
+            <Button type='button' className='h-10 rounded-md' variant='outline' disabled={loading}>Cancel</Button>
           </SheetClose>
-          <Button type='submit' form={`${id}-form`} className='h-11 rounded-md' disabled={!target || locked || loading}>
+          <Button type='submit' form={`${id}-form`} className='h-10 rounded-md' disabled={!target || locked || loading}>
             {loading ? 'Saving...' : 'Save access'}
           </Button>
         </SheetFooter>

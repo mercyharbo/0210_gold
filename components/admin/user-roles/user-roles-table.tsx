@@ -10,24 +10,23 @@ type Props = {
   currentId: string
   busy: boolean
   hasFilters: boolean
-  onClearFilters: () => void
   onPageChange: (page: number) => void
 }
 
-export function UserRolesTable({ data, currentId, busy, hasFilters, onClearFilters, onPageChange }: Props) {
+export function UserRolesTable({ data, currentId, busy, hasFilters, onPageChange }: Props) {
   if (!data.items.length) {
     const pastEnd = data.total > 0
 
     return (
       <div role='status' className='flex flex-col items-center gap-3 py-12 text-sm'>
         <p>{pastEnd ? 'This page has no users.' : hasFilters ? 'No users match your filters.' : 'No users yet.'}</p>
-        {(pastEnd || hasFilters) && (
+        {pastEnd && (
           <Button
             variant='outline'
-            className='h-11 rounded-md'
-            onClick={() => (pastEnd ? onPageChange(1) : onClearFilters())}
+            className='h-10 rounded-md'
+            onClick={() => onPageChange(1)}
           >
-            {pastEnd ? 'Go to first page' : 'Clear filters'}
+            Go to first page
           </Button>
         )}
       </div>
@@ -90,7 +89,7 @@ function UserRow({ user, currentId }: { user: AdminUser; currentId: string }) {
           <span className='text-xs text-foreground/75'>{protectedLabel}</span>
         ) : (
           <RoleEditor user={user} currentId={currentId}>
-            <Button variant='ghost' className='h-11 rounded-md' aria-label={`Edit ${user.name || user.email}`}>
+            <Button variant='ghost' className='h-10 rounded-md' aria-label={`Edit ${user.name || user.email}`}>
               Edit
             </Button>
           </RoleEditor>

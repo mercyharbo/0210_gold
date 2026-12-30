@@ -192,7 +192,7 @@ export function useAdminAccess() {
 export function useAdminUsers(query: string | null) {
   return useApiRead<AdminUserPage>(query === null ? null : adminUsersKey(query), {
     schema: adminUserPageSchema,
-    keepPreviousData: true,
+    keepPreviousData: false,
     shouldRetryOnError: false,
   })
 }
