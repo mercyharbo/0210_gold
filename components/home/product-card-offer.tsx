@@ -41,7 +41,7 @@ export function ProductCardOffer({ product }: { product: CardProduct }) {
       {!hasPrice && !soldOut ? (
         <p className='text-xs text-gray-700'>Price currently unavailable</p>
       ) : status && (
-        <p className='text-xs text-gray-700'>{status}</p>
+        <p className='text-xs font-medium text-gray-700'>{status}</p>
       )}
     </>
   )

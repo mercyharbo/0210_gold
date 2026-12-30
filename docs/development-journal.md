@@ -2,6 +2,8 @@
 
 ## 2026-12-30 - F31 homepage product cards
 
+- Follow-up styling added a light circular wishlist background and medium-weight availability labels. All 13 focused offer and wishlist checks and scoped lint passed. Visual review remains with the owner.
+
 - Public and admin product pages now include a product-wide `in_stock` flag per list item using the existing filter expression. Recorded stock remains unchanged. No migration or additional per-card request.
 - Shared homepage and browse cards distinguish supplier orders from physical availability, use server NGN prices and preserve wishlist behavior. Missing availability falls back to “Check availability”. Checkout remains authoritative.
 - Passed 19 local catalog checks, 17 isolated PostgreSQL checks, 31 frontend tests, scoped lint and production build. Reviewed keyboard focus, text labels, existing homepage metadata and consent-gated impressions. Browser visuals, assistive technology and live behavior unverified at commit time.
