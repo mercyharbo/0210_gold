@@ -4,7 +4,7 @@ import test from 'node:test'
 import { sourceLoader } from './helpers/load-typescript.mjs'
 
 const order = {
-  id: 'order-id', checkout_type: 'signed_in', status: 'paid', review_reason: null,
+  id: 'order-id', checkout_type: 'signed_in', acceptance_status: 'accepted', status: 'paid', review_reason: null,
   items: [{ product_id: 'product-id', name: 'Saved necklace name', slug: 'necklace', quantity: 2,
     size: null, color: 'Gold', karat: '18k', unit_price: '120000.00', line_total: '240000.00' }],
   shipping: { name: 'Example recipient', phone: '08012345678', address: '12 Example Street',
@@ -130,7 +130,9 @@ test('details retain saved values and safe payment-status links without payment/
   assert.match(text, /Saved necklace name/)
   assert.match(text, /245,000.00/)
   assert.match(text, /Example area/)
-  assert.match(text, /payment-status/)
+  const { ProfileOrderLink } = h.load('components/profile/profile-order-link.tsx')
+  const link = ProfileOrderLink({ order: { ...order, status: 'awaiting_payment' } })
+  assert.match(link.props.href, /payment-status/)
   assert.doesNotMatch(text, /payment-attempts|checkout_url|Cancel order|Pay again/)
   for (const name of ['profile-orders-tab', 'profile-order-details', 'profile-order-details-sheet']) {
     assert.doesNotMatch(fs.readFileSync(`components/profile/${name}.tsx`, 'utf8'), /trackEcommerce|VerifiedOrderEffects|execute\(/)
@@ -153,4 +155,31 @@ test('authorization failures do not reveal cached order records or details', () 
     h.detail.error = { status, message: 'Order unavailable.' }
     assert.equal(find(h.sheet(order.id), 'Details'), undefined)
   }
+})
+
+test('denied history closes selected details and mismatched reads cannot display a different order', () => {
+  const h = mount()
+  const tree = h.render()
+  assert.match(JSON.stringify(tree), /Saved necklace name/)
+  assert.match(JSON.stringify(tree), /Page 1 of 2/)
+  findAll(tree, (node) => node.props?.children === 'View details')[0].props.onClick()
+  assert.equal(find(h.render(), 'DetailsSheet').props.orderId, order.id)
+  h.read.error = { status: 403, message: 'No longer authorized.' }
+  assert.equal(find(h.render(), 'DetailsSheet').props.orderId, null)
+  assert.equal(find(h.sheet('different'), 'Details'), undefined)
+  h.detail.data.data = { ...order, checkout_type: 'guest' }
+  assert.equal(find(h.sheet(order.id), 'Details'), undefined)
+})
+
+test('history schema rejects guest purchases and a failed second page can return to the first', () => {
+  const h = mount()
+  const { accountOrderPageSchema } = h.load('lib/validations/account-order.ts')
+  const result = { ...h.read.data.data, items: [{ ...order, checkout_type: 'guest' }] }
+  assert.equal(accountOrderPageSchema.safeParse(result).success, false)
+  findAll(h.render(), (node) => node.props?.children === 'Next')[0].props.onClick()
+  h.read.data = undefined
+  h.read.error = { status: 503, message: 'Try later.' }
+  findAll(h.render(), (node) => node.props?.children === 'Previous')[0].props.onClick()
+  h.render()
+  assert.equal(h.historyCalls.at(-1), 1)
 })

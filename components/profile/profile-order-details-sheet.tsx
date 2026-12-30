@@ -6,6 +6,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { ApiFeedback } from '@/components/ui/api-feedback'
 import { Button } from '@/components/ui/button'
 import { useCheckoutOrder } from '@/hooks/use-commerce-endpoint'
+import { matchesPayment } from '@/lib/commerce/payment-status'
 import { ProfileOrderDetails } from './profile-order-details'
 import { ProfileOrderDetailsLoading } from './profile-orders-loading'
 
@@ -15,7 +16,16 @@ export function ProfileOrderDetailsSheet({ orderId, onOpenChange }: {
 }) {
   const { data, error, isLoading, isValidating, mutate } = useCheckoutOrder(orderId, 'signed_in')
   const accessDenied = error && [401, 403, 404].includes(error.status)
-  const order = accessDenied ? undefined : data?.data
+  const matches = matchesPayment(data?.data, orderId, 'signed_in')
+  const order = orderId && !accessDenied && matches ? data?.data : undefined
+
+  async function refreshOrder() {
+    try {
+      await mutate()
+    } catch {
+      // The read hook exposes failures to ApiFeedback.
+    }
+  }
 
   return (
     <Sheet open={Boolean(orderId)} onOpenChange={onOpenChange}>
@@ -31,11 +41,11 @@ export function ProfileOrderDetailsSheet({ orderId, onOpenChange }: {
             <SheetDescription>Your saved purchase and delivery details.</SheetDescription>
           </SheetHeader>
           {isLoading && !order && <ProfileOrderDetailsLoading />}
-          {error && (
+          {orderId && (error || (!isLoading && !order)) && (
             <ApiFeedback
               error
-              message={error.message}
-              onRetry={() => void mutate()}
+              message={error?.message || 'We couldn’t verify this order. Refresh to try again.'}
+              onRetry={refreshOrder}
               isRetrying={isValidating}
             />
           )}
@@ -48,7 +58,7 @@ export function ProfileOrderDetailsSheet({ orderId, onOpenChange }: {
                 className='self-start gap-2 rounded-none'
                 disabled={isValidating}
                 aria-busy={isValidating}
-                onClick={() => void mutate()}
+                onClick={refreshOrder}
               >
                 <RefreshCw
                   aria-hidden='true'

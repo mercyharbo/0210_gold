@@ -1,7 +1,8 @@
 import Link from '@/components/storefront/navigation-link'
 import { formatOrderDate } from '@/lib/commerce/account-orders'
 import { formatServerMoney } from '@/lib/commerce/money'
-import { ownedOrderHref } from '@/lib/commerce/recovery'
+import { orderConfirmation } from '@/lib/commerce/order-confirmation'
+import { ProfileOrderLink } from './profile-order-link'
 import type { AccountOrder } from '@/types/account'
 import { ProfileOrderStatus } from './profile-order-status'
 import { OrderTrackingProgress } from '@/components/orders/order-tracking-progress'
@@ -11,7 +12,7 @@ export function ProfileOrderDetails({ order }: { order: AccountOrder }) {
     <div className='flex min-w-0 flex-col gap-6'>
       <p className='text-sm'>Placed on {formatOrderDate(order.created_at)}</p>
       <ProfileOrderStatus order={order} />
-      <OrderTrackingProgress order={order} />
+      {orderConfirmation(order).canTrack && <OrderTrackingProgress order={order} />}
       <section aria-label='Order items' className='flex flex-col gap-3'>
         <h3 className='text-sm font-semibold'>Items</h3>
         <ul className='divide-y divide-gray-200 border border-gray-200'>
@@ -56,22 +57,7 @@ export function ProfileOrderDetails({ order }: { order: AccountOrder }) {
         </div>
       </dl>
       <div className='flex flex-wrap gap-4 text-sm'>
-        {order.status === 'paid' && (
-          <Link
-            href={ownedOrderHref('/track-order', order.id, 'signed_in')}
-            className='underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary'
-          >
-            Track delivery
-          </Link>
-        )}
-        {(order.status === 'awaiting_payment' || order.status === 'payment_review') && (
-          <Link
-            href={ownedOrderHref('/payment-status', order.id, 'signed_in')}
-            className='underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary'
-          >
-            View payment status
-          </Link>
-        )}
+        <ProfileOrderLink order={order} />
         <Link
           href='/contact'
           className='underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary'

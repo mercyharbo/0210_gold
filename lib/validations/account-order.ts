@@ -46,7 +46,7 @@ export const accountOrderSchema = z.object({
 }) satisfies z.ZodType<AccountOrder>
 
 export const accountOrderPageSchema = z.object({
-  items: z.array(accountOrderSchema),
+  items: z.array(accountOrderSchema.extend({ checkout_type: z.literal('signed_in') })),
   total: z.number().int().nonnegative(),
   page: z.number().int().positive(),
   page_size: z.number().int().positive().max(100),

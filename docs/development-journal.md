@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-30 - F43 My orders
+
+- Show saved product names, quantities, totals and payment, acceptance, refund or delivery status in account history. Link to the relevant signed-in status page. The existing details panel uses the same delivery eligibility and navigation.
+- Reject guest snapshots in history and mismatched detail reads. Hide selected details when history access fails, label stale results during temporary failures and allow recovery from empty or failed later pages.
+- Passed 25 backend checks using isolated PostgreSQL, including a new ownership and pagination regression test, plus 83 frontend checks, scoped lint and the production build. Reviewed private indexing, analytics exclusions, accessible action labels and wrapping. Browser, assistive technology and live account testing remain unverified.
+
 ## 2026-12-30 - F42 customer profile and shopping preferences
 
 - Kept the existing contact and category APIs. Added discard actions, selection count and local clearing before saving. Verified returned account identity and preference membership before accepting updates. Report refresh failures separately from save failures.
