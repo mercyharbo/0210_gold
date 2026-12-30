@@ -57,6 +57,9 @@ export function parseBrowseQuery(params: BrowseSearchParams): BrowseQuery {
 }
 
 export function browseHref(path: BrowsePath, query: BrowseQuery) {
+  if (path === '/new-arrivals' && !activeBrowseFilters(query) && query.sort === 'newest' && query.page === '1') {
+    return path
+  }
   if (path === '/shop' && !activeBrowseFilters(query) && query.sort === 'newest') {
     return query.page === '1' ? path : path + '?page=' + query.page
   }

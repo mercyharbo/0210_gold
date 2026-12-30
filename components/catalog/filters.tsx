@@ -15,9 +15,8 @@ import { generalSans } from '@/lib/fonts/storefront'
 import type { CatalogCategory } from '@/types/catalog'
 import type { BrowseCollection } from '@/lib/catalog/collection'
 
-export function CatalogFilters({ query, categories, categoriesLoadError, busy, onApply, shop, collection }: {
+export function CatalogFilters({ query, categories, categoriesLoadError, busy, onApply, collection }: {
   collection?: BrowseCollection
-  shop: boolean
   query: BrowseQuery
   categories: CatalogCategory[]
   categoriesLoadError?: string
@@ -39,7 +38,7 @@ export function CatalogFilters({ query, categories, categoriesLoadError, busy, o
 
   const handleApplyFilters = form.handleSubmit((values) => {
     const next = { ...values, q: values.q.trim(), sort: query.sort, page: '1' }
-    onApply(shop ? parseShopQuery(next) : next)
+    onApply(parseShopQuery(next))
     setFiltersOpen(false)
   })
 
@@ -122,7 +121,7 @@ export function CatalogFilters({ query, categories, categoriesLoadError, busy, o
                 />
               </Field>
             )}
-            {shop && <ShopFilterFields form={form} options={collection?.options} />}
+            <ShopFilterFields form={form} options={collection?.options} />
           </div>
 
           <div className='flex flex-col gap-2'>

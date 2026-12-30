@@ -61,8 +61,7 @@ export function CatalogBrowse({
   const isUpdatingProducts = isNavigating || isValidating
   const showProductLoading = isNavigating || (isLoading && !productResults)
   const { heading, description } = collection ?? catalogPageCopy[catalogPath]
-  const shop = catalogPath === '/shop'
-  const analyticsList = collection ? 'collection' : shop ? 'shop' : 'new_arrivals'
+  const analyticsList = collection ? 'collection' : catalogPath === '/shop' ? 'shop' : 'new_arrivals'
   const productIds =
     productResults?.items.map((product) => product.id).join(',') || ''
   const impressionKey = `list:${analyticsList}:${productQueryString}:${productIds}`
@@ -121,7 +120,6 @@ export function CatalogBrowse({
           />
 
           <CatalogFilters
-            shop={shop}
             collection={collection}
             query={query}
             categories={categories}
@@ -161,7 +159,7 @@ export function CatalogBrowse({
                     <HomeProductCard
                       key={product.id}
                       product={product}
-                      shopQuery={shop ? query : undefined}
+                      shopQuery={query}
                       analyticsList={analyticsList}
                       imageSizes='(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 25vw'
                     />

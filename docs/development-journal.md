@@ -1,5 +1,10 @@
 # Development journal
 
+## 2026-12-30 - F35 new arrivals
+
+- Kept newest-first published products as the default, matching the homepage. No age cutoff or manual label requirement. New Arrivals now shares the shop filters and variant-aware cards, including matching images, karats, server prices and availability. Filtered URLs remain noindex with the base canonical.
+- Passed 51 focused tests, scoped lint and the production build. Rendered fixture checks covered refreshed prices, unavailable variants, gallery selection and server/client query alignment. Reviewed shared accessible controls and consent-aware list tracking. Browser visuals and live user interactions remain unverified.
+
 ## 2026-12-30 - F34 collection details
 
 - Collection routes keep the slug fixed when searching, sorting, clearing filters or changing pages. Option controls use the API choices, preserve stale selections for clearing, and fall back to general shop options if the response lacks a usable list. Filtered URLs stay noindex and canonicalise to the collection. Consent-gated list events use the collection label.
