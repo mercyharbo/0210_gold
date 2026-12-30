@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { OrderTracking } from '@/components/orders/order-tracking'
+import { paymentLink } from '@/lib/commerce/payment-status'
 import { privateRobots } from '@/lib/seo'
 
 export const metadata: Metadata = {
@@ -14,8 +15,8 @@ export default async function TrackOrderPage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   const query = await searchParams
-  const reference = typeof query.order_id === 'string' ? query.order_id : ''
-  const checkoutType = query.checkout_type === 'guest' ? 'guest' : 'signed_in'
+  const { orderId, checkoutType } = paymentLink(query.order_id, query.checkout_type)
+  const reference = orderId ?? ''
 
   return (
     <OrderTracking

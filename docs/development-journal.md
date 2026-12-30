@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-30 - F41 order tracking
+
+- Reused the receipt’s acceptance and refund guidance. Only accepted or acceptance-exempt paid orders show the delivery timeline, carrier and tracking reference. Paid customers can reopen the receipt with the same checkout type.
+- Reject ambiguous return links and mismatched results. Hide details after denied access and label retained updates during temporary failures. Reviewed private indexing, status announcements and the tracking page’s analytics exclusion.
+- Passed 67 frontend checks, 34 backend checks and two additional checks on isolated local PostgreSQL, scoped lint and the production build. Browser, assistive technology and live payment or carrier operations were not tested.
+
 ## 2026-12-30 - F40 order confirmation
 
 - Show pending acceptance separately from verified payment. Only accepted and acceptance-exempt paid orders offer delivery tracking. Declined orders explain refund progress, including manual follow-up and bank posting delays.

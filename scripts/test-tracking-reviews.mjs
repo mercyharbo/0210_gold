@@ -34,7 +34,6 @@ function mount() {
     '@/components/ui/field': { Field: 'Field', FieldError: 'FieldError', FieldGroup: 'FieldGroup', FieldLabel: 'FieldLabel' },
     '@/components/ui/api-feedback': { ApiFeedback: 'Feedback' },
     '@/components/ui/skeleton': { Skeleton: 'Skeleton' },
-    '@/components/profile/profile-order-status': { ProfileOrderStatus: 'Status' },
     './order-tracking-form': { OrderTrackingForm: 'TrackingForm' },
     './order-tracking-result': { OrderTrackingResult: 'TrackingResult' },
     './order-tracking-loading': { OrderTrackingResultLoading: 'Loading' },
@@ -63,7 +62,7 @@ test('account failure never switches to guest; drafts clear results and explicit
   let tree = h.render()
   find(tree, 'TrackingForm').props.onTrack({ order_reference: id, checkout_type: 'signed_in' })
   h.read.error = { status: 401, message: 'Sign in to continue.' }
-  h.read.data = { data: { id, status: 'paid' } }
+  h.read.data = { data: { id, checkout_type: 'signed_in', status: 'paid' } }
   tree = h.render()
   assert.deepEqual(h.calls.at(-1), [id, 'signed_in'])
   assert.equal(find(tree, 'TrackingResult'), undefined)
@@ -83,7 +82,7 @@ test('tracking handles initial loading, retained background data, retries and sa
   h.read.isLoading = true
   assert.ok(find(h.render(props), 'Loading'))
   h.read.isLoading = false
-  h.read.data = { data: { id, status: 'paid' } }
+  h.read.data = { data: { id, checkout_type: 'signed_in', status: 'paid' } }
   h.read.error = { status: 503, message: 'Temporarily unavailable.' }
   let tree = h.render(props)
   assert.ok(find(tree, 'TrackingResult'))
@@ -104,6 +103,7 @@ test('tracking form has purchase mode and reference only; status never exposes p
   for (const status of ['paid', 'awaiting_payment', 'payment_review', 'expired', 'cancelled']) {
     const view = JSON.stringify(OrderTrackingResult({ order: {
       id, status, checkout_type: 'guest', created_at: '2026-12-03T00:00:00Z', total: '1000.00', items: [],
+      payment_attempts: [{ status: 'pending' }],
     } }))
     assert.doesNotMatch(view, /payment-attempts|Cancel order|Pay again|checkout_url/)
     if (status === 'awaiting_payment') assert.match(view, /don’t pay again/)
@@ -129,4 +129,20 @@ test('tracking sign-in link appears only after a confirmed unauthenticated accou
   assert.equal(links().length, 0)
   h.account.error = { status: 503 }
   assert.equal(links().length, 0)
+})
+
+test('tracking refuses mismatched cached references and purchase modes', () => {
+  const h = mount()
+  const props = { initialReference: id, initialCheckoutType: 'guest' }
+  for (const data of [{ id, checkout_type: 'signed_in' }, { id: 'different', checkout_type: 'guest' }]) {
+    h.read.data = { data }
+    const tree = h.render(props)
+    assert.equal(find(tree, 'TrackingResult'), undefined)
+    assert.match(find(tree, 'Feedback').props.message, /verify this order/)
+  }
+  h.read.data = { data: { id, checkout_type: 'guest' } }
+  h.read.error = { status: 503, message: 'Offline' }
+  assert.match(JSON.stringify(h.render(props)), /last available update/)
+  h.read.error = { status: 403, message: 'Access denied' }
+  assert.equal(find(h.render(props), 'TrackingResult'), undefined)
 })
