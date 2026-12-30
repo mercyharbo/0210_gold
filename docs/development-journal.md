@@ -2,6 +2,9 @@
 
 ## 2026-12-30 - F33 category listing
 
+- Verified the live public API after a703467 returned counts for seven active categories. The storefront preserves server order, displays category type, featured status and design totals, and distinguishes missing counts from empty collections. Cards link to the existing collection route. An empty directory stays noindex.
+- Passed 29 storefront checks covering rendered cards, route fallbacks, SEO and consent-aware analytics, scoped lint and production build. Reviewed accessible names, focus styling and image text in source. Browser and screen reader behaviour remain unverified.
+
 - The public category API returns published product counts, including sold-out listings. Active categories with no products remain visible. Covers and counts take two reads for a nonempty list. No database migration. Verified the OpenAPI example, cover batching, ordering, visibility and counts in 16 passing local tests including isolated PostgreSQL.
 
 ## 2026-12-30 - F32 shop

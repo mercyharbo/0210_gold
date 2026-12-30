@@ -999,7 +999,7 @@ export interface paths {
         };
         /**
          * Read active categories
-         * @description Public. Ordered by sort order then name. Includes featured-card configuration.
+         * @description Public read without authentication, parameters or pagination. Ordered by sort order, name and ID. Includes featured-card configuration, optional cover and published product count, including sold-out products. Empty active categories return zero. No stock guarantees.
          */
         get: operations["listPublicCategories"];
         put?: never;
@@ -4325,6 +4325,21 @@ export interface components {
             /** Message */
             message?: string | null;
         };
+        /** ApiSuccess[list[PublicCategory]] */
+        ApiSuccess_list_PublicCategory__: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            /** Data */
+            data: components["schemas"]["PublicCategory"][];
+            /** Message */
+            message?: string | null;
+        };
         /** ApiSuccess[list[PurityData]] */
         ApiSuccess_list_PurityData__: {
             /**
@@ -7349,6 +7364,64 @@ export interface components {
              * @description Optional leading + followed by 7–30 digits, spaces, parentheses or hyphens. Null clears it; omitted leaves it unchanged.
              */
             phone?: string | null;
+        };
+        /** PublicCategory */
+        PublicCategory: {
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /**
+             * Category Type
+             * @enum {string}
+             */
+            category_type: "Fashion" | "Gold" | "Accessories" | "Bags" | "Footwear" | "Modest Wear";
+            /**
+             * Sku Code
+             * @description Immutable SKU family code, e.g. BR. Categories may share a family counter. Known names infer a code on first save.
+             */
+            sku_code?: string | null;
+            /** Description */
+            description?: string | null;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+            /**
+             * Is Featured
+             * @default false
+             */
+            is_featured: boolean;
+            /**
+             * Sort Order
+             * @default 0
+             */
+            sort_order: number;
+            /**
+             * Featured Sort Order
+             * @default 0
+             */
+            featured_sort_order: number;
+            /** Images */
+            images: components["schemas"]["ImageData"][];
+            /** Id */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Product Count
+             * @description Published products including sold-out listings. Counts each product once, regardless of variants.
+             */
+            product_count: number;
         };
         /** PublicReview */
         PublicReview: {
@@ -18538,13 +18611,19 @@ export interface operations {
                      *           ],
                      *           "id": "00000000-0000-4000-8000-000000000001",
                      *           "created_at": "2026-10-30T12:00:00Z",
-                     *           "updated_at": "2026-10-30T12:00:00Z"
+                     *           "updated_at": "2026-10-30T12:00:00Z",
+                     *           "product_count": 3,
+                     *           "description": "Explore gold pendants.",
+                     *           "is_active": true,
+                     *           "is_featured": true,
+                     *           "sort_order": 1,
+                     *           "featured_sort_order": 2
                      *         }
                      *       ],
                      *       "message": "Categories retrieved successfully."
                      *     }
                      */
-                    "application/json": components["schemas"]["ApiSuccess_list_CategoryData__"];
+                    "application/json": components["schemas"]["ApiSuccess_list_PublicCategory__"];
                 };
             };
             /** @description A valid Neon bearer token is required. */
