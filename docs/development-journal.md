@@ -1,5 +1,10 @@
 # Development journal
 
+## 2026-12-30 - F39 payment status
+
+- Checked return links, order references and checkout types. The status page now distinguishes unstarted payments, supports order refresh without a provider session and waits ten seconds between verification attempts. A pending read cannot hide a verified result. Access errors hide cached details.
+- Passed 46 backend checks with isolated PostgreSQL and mocked Bachs calls, 59 frontend checks, scoped lint and the production build. Reviewed private metadata, status announcements, purchase event deduplication and recovery controls. Browser, assistive technology and live payment flows remain unverified.
+
 ## 2026-12-30 - F38 checkout
 
 - Checked the existing guest cookie, account ownership, Nigerian delivery, order reservation, idempotency and full Bachs payment paths. No backend contract or configuration changes.

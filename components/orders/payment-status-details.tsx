@@ -16,7 +16,7 @@ export function PaymentStatusDetails({
       ? CircleCheck
       : status.kind === 'pending'
         ? Clock3
-        : status.kind === 'review'
+        : status.tone === 'warning'
           ? TriangleAlert
           : CircleX
 
@@ -44,7 +44,14 @@ export function PaymentStatusDetails({
           <dt className='font-medium'>Amount</dt>
           <dd className='min-w-0 wrap-anywhere text-lg font-semibold'>{formatServerMoney(order.total)}</dd>
         </div>
+        <div className='flex flex-wrap justify-between gap-3'>
+          <dt className='font-medium'>Checkout</dt>
+          <dd>{order.checkout_type === 'guest' ? 'Guest' : 'Signed in'}</dd>
+        </div>
       </dl>
+      {order.checkout_type === 'guest' && (
+        <p className='text-sm leading-6'>Keep your order reference and use this browser to access your guest order.</p>
+      )}
     </>
   )
 }

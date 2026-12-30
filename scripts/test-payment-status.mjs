@@ -13,7 +13,11 @@ const { paymentPresentation, canCancelCheckout, confirmationOrder } = load('lib/
 const { PaymentStatusActions } = load('components/orders/payment-status-actions.tsx')
 const { PaymentStatusDetails } = load('components/orders/payment-status-details.tsx')
 const base = { id: 'known-order', status: 'awaiting_payment', checkout_type: 'guest', total: '1000.00',
-  payment_attempts: [{ status: 'pending', checkout_id: 'session' }] }
+  review_reason: null, items: [], shipping: { name: 'Customer', phone: '08012345678', address: 'Example road',
+    country: 'Nigeria', state: 'Lagos', local_area: 'Ikeja' },
+  subtotal: '1000.00', delivery: '0.00', currency: 'NGN', expires_at: '2026-12-30', created_at: '2026-12-30',
+  fulfilment_status: 'unfulfilled', carrier: null, tracking_reference: null, fulfilment_history: [],
+  payment_attempts: [{ id: 'attempt', status: 'pending', checkout_id: 'session', checkout_url: null, expires_at: '2026-12-30' }] }
 
 test('confirmed payment is green and contains no expiry, retry warning or cancellation action', () => {
   const paid = { ...base, status: 'paid' }
@@ -117,4 +121,44 @@ test('automatic provider verification runs once at twelve seconds, stops after t
   effects.forEach((effect) => effect())
   assert.equal(checks, previous)
   order = { ...base, status: 'paid' }
+})
+
+test('verification can resolve an existing review but cannot silently override a newer review', () => {
+  const { mergeVerification } = load('lib/commerce/payment-status.ts')
+  const review = { ...base, status: 'payment_review' }
+  const paid = { ...base, status: 'paid' }
+  assert.equal(confirmationOrder(base, review), review)
+  assert.equal(mergeVerification(review, paid, review), paid)
+  assert.equal(mergeVerification(review, paid, base), review)
+  assert.equal(mergeVerification(paid, base, base), paid)
+  assert.equal(confirmationOrder(base, { ...paid, id: 'another' }), base)
+  assert.equal(confirmationOrder(base, { ...paid, checkout_type: 'signed_in' }), base)
+  for (const status of ['expired', 'cancelled']) {
+    assert.equal(confirmationOrder(base, { ...base, status }).status, status)
+  }
+})
+
+test('payment links require an unambiguous reference and a supported checkout type', () => {
+  const { paymentLink } = load('lib/commerce/payment-status.ts')
+  const id = '00000000-0000-4000-8000-000000000001'
+  assert.deepEqual(paymentLink(id, 'guest'), { orderId: id, checkoutType: 'guest' })
+  assert.equal(paymentLink(id).checkoutType, 'signed_in')
+  for (const invalid of [null, undefined, 'paid', [id, id], '../orders']) {
+    assert.equal(paymentLink(invalid, 'guest').orderId, null)
+  }
+  assert.equal(paymentLink(id, ['guest', 'signed_in']).orderId, null)
+  assert.equal(paymentLink(id, 'bad').orderId, null)
+})
+
+test('unstarted and unknown payments show different recovery steps without a payment link', () => {
+  const order = { ...base, payment_attempts: [] }
+  const render = (component, extras) => renderToStaticMarkup(React.createElement(component, { order, ...extras }))
+  assert.match(render(PaymentStatusDetails), /Payment not started/)
+  assert.match(render(PaymentStatusDetails), /guest order/)
+  assert.match(render(PaymentStatusActions, { polling: true }), /Refresh order status/)
+  assert.doesNotMatch(render(PaymentStatusActions), /href="\/(checkout|cart)/)
+  const unknown = { ...base, payment_attempts: [{ status: 'unknown', checkout_id: null }] }
+  assert.equal(paymentPresentation(unknown, false).kind, 'pending')
+  assert.match(render(PaymentStatusActions, { order: unknown, polling: false }), /Refresh order status/)
+  assert.match(render(PaymentStatusActions, { order: base, coolingDown: true }), /disabled/)
 })

@@ -9,14 +9,18 @@ export function PaymentStatusActions({
   polling,
   checking,
   onCheck,
+  coolingDown = false,
 }: {
   order: CheckoutOrder
   polling: boolean
   checking: boolean
   onCheck: () => void
+  coolingDown?: boolean
 }) {
   const status = paymentPresentation(order, polling)
   const knownSession = Boolean(order.payment_attempts.at(-1)?.checkout_id)
+  const canRefresh = status.kind === 'review' || status.kind === 'unstarted' ||
+    (status.kind === 'pending' && !polling)
   const details = ownedOrderHref('/order-success', order.id, order.checkout_type)
 
   return (
@@ -32,10 +36,19 @@ export function PaymentStatusActions({
         </>
       ) : (
         <>
-          {status.kind === 'pending' && !polling && knownSession && (
-            <Button type='button' disabled={checking} onClick={onCheck} className='h-12 rounded-none'>
-              {checking ? 'Checking payment…' : 'Check payment status'}
+          {canRefresh && (
+            <Button
+              type='button'
+              variant={status.kind === 'review' ? 'outline' : 'default'}
+              disabled={checking || coolingDown}
+              onClick={onCheck}
+              className='h-12 rounded-none'
+            >
+              {checking ? 'Checking payment…' : knownSession ? 'Check payment status' : 'Refresh order status'}
             </Button>
+          )}
+          {canRefresh && coolingDown && !checking && (
+            <p role='status' className='text-sm'>Please wait a few seconds before checking again.</p>
           )}
           {(status.kind !== 'pending' || !polling) && (
             <Button
@@ -44,11 +57,6 @@ export function PaymentStatusActions({
               className='h-12 rounded-none'
             >
               <Link href='/contact'>Contact payment support</Link>
-            </Button>
-          )}
-          {status.kind === 'review' && !polling && knownSession && (
-            <Button type='button' variant='outline' disabled={checking} onClick={onCheck}>
-              {checking ? 'Checking payment…' : 'Check payment status'}
             </Button>
           )}
           <Link href={details} className='text-sm underline underline-offset-4'>

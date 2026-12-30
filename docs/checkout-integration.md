@@ -57,6 +57,10 @@ Guest-session creation is capped at 60/minute per backend network peer using dat
 
 ## Confirmation-only payment status
 
+The return link requires one order UUID and a supported checkout type. Omitted checkout type defaults to signed-in access. Payment results must match the order and checkout type. Missing guest access prompts the customer to reopen the link in the original browser. Signed-in customers can sign in again. Access failures hide cached results.
+
+When there is no known provider session, **Refresh order status** reads the owned order without initiating a payment. A known session supports verification with a ten-second cooldown. An order with no attempts displays **Payment not started**. An uncertain attempt stays pending.
+
 Payment status now shows one compact result, reference and authoritative amount. Confirmed payment uses semantic green, pending/review uses amber, and cancelled/expired/definitively failed initiation uses red. Icons and explicit headings accompany the colors. Copy does not describe implementation internals or imply an uncertain payment failed. Expiry and the permanent retry sidebar are removed; confirmed payments lead to order details and optional shopping.
 
 The status page never starts payment, cancels an order or links back to the bag. It preserves five-second reads for one minute. If an awaiting-payment order has a known Bachs session, one additional verification request is scheduled after 12 seconds, with overlap/duplicate protection and cleanup. After the window, unresolved known sessions can be checked manually; review states emphasize support. Read failures do not remove a known confirmed outcome, and a genuine later payment-review update remains visible.
