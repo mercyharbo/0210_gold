@@ -1,9 +1,10 @@
 import { MapPin } from 'lucide-react'
 import Link from '@/components/storefront/navigation-link'
+import { fulfilmentLabels } from '@/lib/commerce/account-orders'
 import { formatServerMoney } from '@/lib/commerce/money'
 import type { CheckoutOrder } from '@/types/commerce'
 
-export function OrderReceipt({ order }: { order: CheckoutOrder }) {
+export function OrderReceipt({ order, showFulfilment }: { order: CheckoutOrder; showFulfilment: boolean }) {
   return (
     <div className='grid gap-10 lg:grid-cols-3 lg:gap-12'>
       <section aria-labelledby='order-items-heading' className='flex min-w-0 flex-col gap-6 lg:col-span-2'>
@@ -13,12 +14,13 @@ export function OrderReceipt({ order }: { order: CheckoutOrder }) {
         <ul className='flex flex-col divide-y divide-gray-200'>
           {order.items.map((line, index) => (
             <li key={index} className='flex min-w-0 flex-col gap-2 py-4 text-sm'>
-              <Link href={'/products/' + line.slug} className='wrap-anywhere font-medium hover:text-primary'>
+              <Link href={'/products/' + encodeURIComponent(line.slug)} className='wrap-anywhere font-medium hover:text-primary'>
                 {line.name}
               </Link>
               <p className='wrap-anywhere'>
-                {[line.karat, line.weight_grams ? `${line.weight_grams} g` : null, line.color, line.size].filter(Boolean).join(' / ')}
+                {[line.karat?.toUpperCase(), line.weight_grams ? `${line.weight_grams} g` : null, line.color, line.size].filter(Boolean).join(' / ')}
               </p>
+              {line.variant_sku && <p className='wrap-anywhere'>SKU: {line.variant_sku}</p>}
               <p>Quantity: {line.quantity}</p>
               <p className='wrap-anywhere'>{formatServerMoney(line.unit_price)} each</p>
               <p className='wrap-anywhere font-medium'>{formatServerMoney(line.line_total)}</p>
@@ -57,10 +59,12 @@ export function OrderReceipt({ order }: { order: CheckoutOrder }) {
           </p>
           <p>{order.shipping.phone}</p>
         </address>
-        <p className='text-sm'>Fulfilment: {order.fulfilment_status.replaceAll('_', ' ')}</p>
-        {order.carrier && <p className='wrap-anywhere text-sm'>Carrier: {order.carrier}</p>}
-        {order.tracking_reference && (
-          <p className='wrap-anywhere text-sm'>Tracking reference: {order.tracking_reference}</p>
+        {showFulfilment && (
+          <div className='flex max-w-full flex-col gap-2 wrap-anywhere text-sm'>
+            <p>Delivery status: {fulfilmentLabels[order.fulfilment_status]}</p>
+            {order.carrier && <p>Carrier: {order.carrier}</p>}
+            {order.tracking_reference && <p>Tracking reference: {order.tracking_reference}</p>}
+          </div>
         )}
       </section>
     </div>

@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-30 - F40 order confirmation
+
+- Show pending acceptance separately from verified payment. Only accepted and acceptance-exempt paid orders offer delivery tracking. Declined orders explain refund progress, including manual follow-up and bank posting delays.
+- Reused the checkout read, validated return links and server totals. Errors or mismatched references and checkout types hide the receipt and purchase effects. Reviewed private metadata, polite status updates and existing consent-aware purchase handling.
+- Passed 34 backend checks, 61 frontend checks, scoped lint and the production build. Browser, assistive technology, live payments and refunds remain unverified.
+
 ## 2026-12-30 - F39 payment status
 
 - Checked return links, order references and checkout types. The status page now distinguishes unstarted payments, supports order refresh without a provider session and waits ten seconds between verification attempts. A pending read cannot hide a verified result. Access errors hide cached details.

@@ -3,6 +3,10 @@
 import Link from '@/components/storefront/navigation-link'
 import { useCheckoutOrder } from '@/hooks/use-commerce-endpoint'
 import { ApiFeedback } from '@/components/ui/api-feedback'
+import { Button } from '@/components/ui/button'
+import { accountOrderStatus, formatOrderDate } from '@/lib/commerce/account-orders'
+import { orderConfirmation } from '@/lib/commerce/order-confirmation'
+import { matchesPayment } from '@/lib/commerce/payment-status'
 import { ownedOrderHref } from '@/lib/commerce/recovery'
 import type { CheckoutType } from '@/types/commerce'
 import { OrderReceipt } from './order-receipt'
@@ -17,31 +21,40 @@ export function OrderConfirmation({
   checkoutType: CheckoutType
 }) {
   const { data, error, isLoading, isValidating, mutate } = useCheckoutOrder(orderId, checkoutType)
-  const order = data?.data
 
-  if (isLoading && !order) return <OrderConfirmationLoading />
+  const order = orderId && !error && matchesPayment(data?.data, orderId, checkoutType) ? data?.data : undefined
+  const confirmation = order && orderConfirmation(order)
+
+  function refreshOrder() {
+    void mutate().catch(() => {
+      // SWR exposes the refresh error through ApiFeedback.
+    })
+  }
+
+
+  if (orderId && isLoading && !error && !order) {
+    return <OrderConfirmationLoading />
+  }
 
   return (
     <section className='mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-12 md:gap-14 md:py-16'>
-      <div className='flex max-w-2xl flex-col gap-5'>
-        <h1 className='text-3xl font-semibold'>
-          {order?.status === 'paid' ? 'Payment confirmed' : 'Order confirmation'}
-        </h1>
-        <p className='text-base leading-7'>
-          {order?.status === 'paid'
-            ? 'Thank you—your payment was successful.'
-            : 'Your payment is not confirmed yet. View payment status for updates. Please don’t pay again if you have already tried.'}
-        </p>
+      <div role='status' aria-atomic='true' className='flex max-w-2xl flex-col gap-4'>
+        <h1 className='text-3xl font-semibold'>{confirmation?.title ?? 'Order confirmation'}</h1>
+        {confirmation && <p className='text-base leading-7'>{confirmation.message}</p>}
       </div>
-      <ApiFeedback
-        error
-        message={error?.message}
-        onRetry={() => {
-          void mutate()
-        }}
-        isRetrying={isValidating}
-      />
-      {order ? (
+      {!orderId && <p>Open the original link from checkout to view your order.</p>}
+      {orderId && !order && (
+        <ApiFeedback
+          error
+          message={error?.message || 'We couldn’t verify this order. Check your checkout link or contact support.'}
+          onRetry={refreshOrder}
+          isRetrying={isValidating}
+        />
+      )}
+      {checkoutType === 'signed_in' && error?.status === 401 && (
+        <Link href='/login' className='w-fit underline underline-offset-4'>Sign in</Link>
+      )}
+      {order && confirmation && (
         <>
           <VerifiedOrderEffects order={order} />
           <dl className='grid gap-6 border-y border-gray-200 py-6 text-sm sm:grid-cols-3'>
@@ -51,28 +64,35 @@ export function OrderConfirmation({
             </div>
             <div className='flex flex-col gap-2'>
               <dt>Order date</dt>
-              <dd>{new Date(order.created_at).toLocaleDateString('en-NG')}</dd>
+              <dd>{formatOrderDate(order.created_at)}</dd>
             </div>
             <div className='flex flex-col gap-2'>
               <dt>Payment status</dt>
-              <dd>{order.status.replaceAll('_', ' ')}</dd>
+              <dd>{accountOrderStatus(order).label}</dd>
             </div>
           </dl>
-          <OrderReceipt order={order} />
-          {order.status === 'paid' && (
-            <Link href={ownedOrderHref('/track-order', order.id, order.checkout_type)} className='w-fit text-sm underline'>
-              Track delivery
+          <OrderReceipt order={order} showFulfilment={confirmation.canTrack} />
+          <div className='flex flex-wrap items-center gap-5 text-sm'>
+            {confirmation.canTrack ? (
+              <Link
+                href={ownedOrderHref('/track-order', order.id, order.checkout_type)}
+                className='underline underline-offset-4 hover:text-primary'
+              >
+                Track delivery
+              </Link>
+            ) : (
+              <Button type='button' variant='outline' disabled={isValidating} onClick={refreshOrder}>
+                {isValidating ? 'Refreshing…' : 'Refresh order'}
+              </Button>
+            )}
+            <Link
+              href={ownedOrderHref('/payment-status', order.id, order.checkout_type)}
+              className='underline underline-offset-4 hover:text-primary'
+            >
+              View payment status
             </Link>
-          )}
-          <Link
-            href={ownedOrderHref('/payment-status', order.id, order.checkout_type)}
-            className='w-fit text-sm underline'
-          >
-            View payment status
-          </Link>
+          </div>
         </>
-      ) : (
-        !error && <p>No order reference was provided. Open the return link from your checkout.</p>
       )}
       {checkoutType === 'guest' && (
         <p className='text-sm'>
