@@ -28,16 +28,18 @@ type CartState = {
     goldOptionId?: string,
     weight?: string,
     rangeWeight?: number,
+    variantId?: string,
   ) => void
-  removeItem: (productId: string, size?: string, color?: string, karat?: string, goldOptionId?: string, rangeWeight?: number) => void
-  updateQuantity: (productId: string, quantity: number, size?: string, color?: string, karat?: string, goldOptionId?: string, rangeWeight?: number) => void
+  removeItem: (productId: string, size?: string, color?: string, karat?: string, goldOptionId?: string, rangeWeight?: number, variantId?: string) => void
+  updateQuantity: (productId: string, quantity: number, size?: string, color?: string, karat?: string, goldOptionId?: string, rangeWeight?: number, variantId?: string) => void
   removePurchasedItems: (orderId: string, lines: PricedCartLine[]) => void
   clearCart: () => void
 }
 
-function sameSelection(item: CartItem, id: string, size?: string, color?: string, karat?: string, goldOptionId?: string, rangeWeight?: number) {
+function sameSelection(item: CartItem, id: string, size?: string, color?: string, karat?: string, goldOptionId?: string, rangeWeight?: number, variantId?: string) {
   return (
     item.product.id === id &&
+    item.selectedVariantId === variantId &&
     item.selectedSize === size &&
     item.selectedColor === color &&
     item.selectedKarat === karat && item.selectedGoldOptionId === goldOptionId && item.selectedRangeWeight === rangeWeight
@@ -50,7 +52,7 @@ export const useCartStore = create<CartState>()(
       items: [],
       invalidItems: 0,
       completedOrders: [],
-      addItem: (product, quantity, size, color, karat, goldOptionId, weight, rangeWeight) =>
+      addItem: (product, quantity, size, color, karat, goldOptionId, weight, rangeWeight, variantId) =>
         set((state) => {
           const snapshot = {
             id: product.id,
@@ -61,7 +63,7 @@ export const useCartStore = create<CartState>()(
             imageAlt: product.imageAlt,
           }
           if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10000) return state
-          const existing = state.items.find((item) => sameSelection(item, product.id, size, color, karat, goldOptionId, rangeWeight))
+          const existing = state.items.find((item) => sameSelection(item, product.id, size, color, karat, goldOptionId, rangeWeight, variantId))
           return {
             items: existing
               ? state.items.map((item) =>
@@ -72,6 +74,7 @@ export const useCartStore = create<CartState>()(
                   {
                     product: snapshot,
                     quantity,
+                    selectedVariantId: variantId,
                     selectedSize: size,
                     selectedColor: color,
                     selectedKarat: karat,
@@ -82,16 +85,16 @@ export const useCartStore = create<CartState>()(
                 ],
           }
         }),
-      removeItem: (id, size, color, karat, goldOptionId, rangeWeight) =>
+      removeItem: (id, size, color, karat, goldOptionId, rangeWeight, variantId) =>
         set((state) => ({
-          items: state.items.filter((item) => !sameSelection(item, id, size, color, karat, goldOptionId, rangeWeight)),
+          items: state.items.filter((item) => !sameSelection(item, id, size, color, karat, goldOptionId, rangeWeight, variantId)),
         })),
-      updateQuantity: (id, quantity, size, color, karat, goldOptionId, rangeWeight) =>
+      updateQuantity: (id, quantity, size, color, karat, goldOptionId, rangeWeight, variantId) =>
         set((state) => {
           if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10000) return state
           return {
             items: state.items.map((item) =>
-              sameSelection(item, id, size, color, karat, goldOptionId, rangeWeight) ? { ...item, quantity } : item,
+              sameSelection(item, id, size, color, karat, goldOptionId, rangeWeight, variantId) ? { ...item, quantity } : item,
             ),
           }
         }),
@@ -124,6 +127,7 @@ export const useCartStore = create<CartState>()(
             imageAlt: item.product.imageAlt,
           },
           quantity: item.quantity,
+          selectedVariantId: item.selectedVariantId,
           selectedSize: item.selectedSize,
           selectedColor: item.selectedColor,
           selectedKarat: item.selectedKarat,

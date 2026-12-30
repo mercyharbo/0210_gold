@@ -1,3 +1,4 @@
+import { validRangeWeight } from '@/lib/catalog/weight-selection'
 import type { CartItem, CartProductSnapshot } from '@/types/cart'
 import type { CartLine, PricedCartLine } from '@/types/commerce'
 import type { CatalogProduct } from '@/types/catalog'
@@ -16,7 +17,7 @@ export function cartProductSnapshot(product: CatalogProduct): CartProductSnapsho
 export function cartLines(items: CartItem[]): CartLine[] {
   return items.map<CartLine>((item) => {
     const karat = item.selectedKarat || null
-    if (karat && karat !== '18k' && karat !== '22k' && karat !== '24k') {
+    if (karat && !/^(?:[1-9]|1[0-9]|2[0-4])k$/.test(karat)) {
       throw new Error('Re-select the karat for this piece from its product page.')
     }
     return {
@@ -24,7 +25,8 @@ export function cartLines(items: CartItem[]): CartLine[] {
       quantity: item.quantity,
       size: item.selectedSize || null,
       color: item.selectedColor || null,
-      karat: karat === '18k' || karat === '22k' || karat === '24k' ? karat : null,
+      karat,
+      ...(item.selectedVariantId ? { variant_id: item.selectedVariantId } : {}),
       ...(item.selectedGoldOptionId ? { gold_option_id: item.selectedGoldOptionId } : {}),
       ...(item.selectedRangeWeight !== undefined ? { weight_grams: item.selectedRangeWeight } : {}),
     }
@@ -34,6 +36,7 @@ export function cartLines(items: CartItem[]): CartLine[] {
 export function matchingLine(item: CartItem, line: CartLine | PricedCartLine) {
   return (
     item.product.id === line.product_id &&
+    (item.selectedVariantId || null) === (line.variant_id || null) &&
     (item.selectedSize || null) === line.size &&
     (item.selectedColor || null) === line.color &&
     (item.selectedKarat || null) === line.karat &&
@@ -58,10 +61,9 @@ export function validCartItem(value: unknown): value is CartItem {
     value.quantity > 0 &&
     value.quantity <= 10000 &&
     (!('selectedRangeWeight' in value) || value.selectedRangeWeight === undefined || (
-      typeof value.selectedRangeWeight === 'number' && Number.isInteger(value.selectedRangeWeight) &&
-      value.selectedRangeWeight >= 1 && value.selectedRangeWeight <= 999999999
+      typeof value.selectedRangeWeight === 'number' && validRangeWeight(String(value.selectedRangeWeight), 999999999)
     )) &&
-    ['selectedSize', 'selectedColor', 'selectedKarat', 'selectedGoldOptionId', 'selectedWeight'].every(
+    ['selectedVariantId', 'selectedSize', 'selectedColor', 'selectedKarat', 'selectedGoldOptionId', 'selectedWeight'].every(
       (key) =>
         !(key in value) ||
         value[key as keyof typeof value] === undefined ||

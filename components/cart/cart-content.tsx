@@ -103,6 +103,7 @@ export function CartContent() {
                 <CartProductRow
                   key={JSON.stringify([
                     item.product.id,
+                    item.selectedVariantId,
                     item.selectedKarat,
                     item.selectedGoldOptionId,
                     item.selectedRangeWeight,

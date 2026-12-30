@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-30 - F36 storefront product details
+
+- Reused existing backend pricing, recommendation and quote contracts. Variant selections now drive the gallery, available quantity, price and bag identity. Range weights accept up to three decimals from 1 g through the configured maximum. Supplier availability is independent of physical counts. Only server-approved breakdowns are displayed.
+- Retained the product information, guides and reviews. Added up to four curated-first suggestions with consent-aware impressions and clicks. Reviewed fixed-offer metadata, option labels, keyboard controls, live price announcements and unavailable states.
+- Passed 18 backend tests, 56 frontend tests, scoped lint and the production build. Browser appearance, assistive technology and live purchases were not tested. General bag reconciliation remains F37.
+
 ## 2026-12-30 - Admin image upload progress
 
 - Product, category and banner editors show file transfer progress and a separate validation stage. Only Save is locked by uploading. Product replacements follow the image ID through reordering and read the latest description.

@@ -28,7 +28,8 @@ test('cart and checkout payloads contain IDs, options and quantities; never brow
   assert.equal(body.shipping.country, 'Nigeria')
   assert.equal(checkout.checkoutQuoteBody([item], { email: 'ignored@example.invalid' }, 'signed_in').email, undefined)
   assert.doesNotMatch(JSON.stringify(body), /unitPrice|subtotal|delivery|total|price/)
-  assert.throws(() => cart.cartLines([{ ...item, selectedKarat: '9k' }]))
+  assert.equal(cart.cartLines([{ ...item, selectedKarat: '9k' }])[0].karat, '9k')
+  assert.throws(() => cart.cartLines([{ ...item, selectedKarat: '25k' }]))
   assert.equal(cart.validCartItem({ ...item, selectedSize: {} }), false)
 })
 

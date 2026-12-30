@@ -10,7 +10,7 @@ export type AnalyticsItem = {
   item_variant?: string
 }
 
-export type AnalyticsList = 'home_arrivals' | 'home_necklaces' | 'home_featured' | 'shop' | 'new_arrivals' | 'collection'
+export type AnalyticsList = 'home_arrivals' | 'home_necklaces' | 'home_featured' | 'shop' | 'new_arrivals' | 'collection' | 'recommendations'
 
 export type EcommerceEvent =
   | 'view_item_list'

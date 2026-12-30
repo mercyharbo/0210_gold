@@ -19,10 +19,12 @@ import { ProductPurchaseControls } from './product-purchase-controls'
 import { useStoreAnalytics } from '@/stores/hooks/use-store-analytics'
 import { trackEcommerce } from '@/lib/analytics/events'
 import { catalogAnalyticsItem } from '@/lib/analytics/items'
+import { selectedVariant, selectionImages } from '@/lib/catalog/product-selection'
+import { ProductRecommendations } from './product-recommendations'
 import { validRangeWeight } from '@/lib/catalog/weight-selection'
 
 export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
-  const { productId, karat, goldOptionId, weight, select, reset } = useStoreProduct()
+  const { productId, size, color, karat, goldOptionId, weight, select, reset } = useStoreProduct()
   const selectedKarat = productId === product.id ? karat : null
   const { ready } = useStoreAnalytics()
 
@@ -33,12 +35,33 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
   }, [product, ready])
 
   // FastAPI owns option prices; the purchase control validates the complete proposed bag.
+  const variant = productId === product.id ? selectedVariant(product, size, color) : undefined
+  const images = selectionImages(product, variant)
   const selectedOption = productId === product.id ? goldOptionId : null
   const maximum = product.gold_options?.find((row) => row.id === selectedOption)?.max_weight_grams
   const validWeight = maximum == null || validRangeWeight(weight, maximum)
   const { data, error, isValidating, mutate } = useCatalogPrice(
-    product.slug, selectedKarat, selectedOption, maximum != null && validWeight ? Number(weight) : null, validWeight,
+    product.slug, selectedKarat, selectedOption, maximum != null && validWeight ? Number(weight) : null, validWeight, variant?.id,
   )
+
+  const exact = Boolean(variant || selectedOption || (selectedKarat && !product.uses_gold_options))
+  const incompleteVariant = productId === product.id && product.variant_revision > 0 && (size || color) && !variant
+  const price = data?.data ?? (exact || selectedKarat ? undefined : product.display_price)
+  const breakdown = exact && validWeight && price?.available && !error ? price.breakdown : null
+
+  function displayPrice() {
+    if (incompleteVariant) return 'Select a size and color for the price'
+    if (!validWeight) return 'Choose a valid weight'
+    if (error) return 'Price unavailable'
+    if (!price) return 'Calculating price…'
+
+    return (
+      <span className='inline-flex flex-wrap items-center gap-2'>
+        <CatalogPriceLabel price={price} starting={product.pricing_type === 'starting_from' && !exact} />
+        {isValidating && <span className='text-xs text-gray-600'>Updating…</span>}
+      </span>
+    )
+  }
 
   useEffect(() => {
     select({ productId: product.id, karat: null, size: null, color: null, goldOptionId: null, weight: '1' })
@@ -76,17 +99,12 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
       </nav>
 
       <ProductDetailLayout
-        gallery={<ProductGallery key={product.id} images={product.images} productName={product.name} />}
+        gallery={<ProductGallery key={variant?.id ?? product.id} images={images} productName={product.name} />}
       >
         <ProductIntro
           product={product}
           pending={isValidating}
-          price={!validWeight ? 'Choose a valid weight' : (selectedKarat || selectedOption) && !data?.data ? 'Calculating price…' : (
-            <CatalogPriceLabel
-              price={data?.data ?? product.display_price}
-              starting={product.pricing_type === 'starting_from' && (product.uses_gold_options ? !selectedOption : !selectedKarat)}
-            />
-          )}
+          price={displayPrice()}
           feedback={(
             <ApiFeedback
               message={error?.message}
@@ -99,9 +117,15 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
 
         <div className='flex min-w-0 flex-col gap-3'>
           <ProductOptions product={product} />
+          {breakdown && (
+            <p className='text-sm text-gray-700'>
+              {breakdown.karat.toUpperCase()} · {breakdown.weight_grams} g at ₦{breakdown.selling_rate_per_gram} per gram
+            </p>
+          )}
           <ProductPurchaseControls
             product={product}
-            price={selectedKarat ? data?.data : (data?.data ?? product.display_price)}
+            key={product.id}
+            price={price}
             pricePending={!validWeight || isValidating || Boolean(error)}
           />
         </div>
@@ -115,6 +139,7 @@ export function CatalogProductDetail({ product }: { product: CatalogProduct }) {
           </Link>
         </p>
       </ProductDetailLayout>
+      <ProductRecommendations slug={product.slug} />
       <ProductReviews productId={product.id} productSlug={product.slug} />
     </section>
   )

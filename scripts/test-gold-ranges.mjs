@@ -48,13 +48,13 @@ test('cart distinguishes weights within one pool and removes only purchased quan
   const exact = { ...useCartStore.getState().items[0], selectedRangeWeight: undefined }
   assert.equal(matchingLine(exact, lines[0]), false)
   assert.equal(matchingLine({ ...exact, selectedWeight: '1.000' }, { ...lines[0], weight_grams: '5' }), false)
-  assert.equal(validCartItem({ ...exact, selectedRangeWeight: 1.5 }), false)
+  assert.equal(validCartItem({ ...exact, selectedRangeWeight: 1.5 }), true)
   const { checkoutDraft } = load('lib/commerce/checkout.ts')
   assert.notEqual(checkoutDraft([{ ...exact, selectedRangeWeight: 5 }]).cartSignature,
     checkoutDraft([{ ...exact, selectedRangeWeight: 6 }]).cartSignature)
 })
 
-test('weight control steps within bounds, permits typing and reports invalid whole grams', () => {
+test('weight control steps within bounds, permits typing and reports invalid gram values', () => {
   const selection = { weight: '1' }
   const load = sourceLoader({
     '@/stores/hooks/use-store-product': { useStoreProduct: () => ({ ...selection, select: (values) => Object.assign(selection, values) }) },
@@ -67,11 +67,11 @@ test('weight control steps within bounds, permits typing and reports invalid who
   buttons[1].props.onClick()
   assert.equal(selection.weight, '2')
   const input = findAll(render(), (node) => node.type === 'Input')[0]
-  assert.equal(input.props.step, 1)
+  assert.equal(input.props.step, 0.001)
   input.props.onChange({ target: { value: '20' } })
   buttons = findAll(render(), (node) => node.type === 'Button')
   assert.equal(buttons[1].props.disabled, true)
-  for (const invalid of ['', '0', '21', '1.5']) {
+  for (const invalid of ['', '0', '21', '1.5555']) {
     selection.weight = invalid
     assert.equal(findAll(render(), (node) => node.type === 'Input')[0].props['aria-invalid'], true)
   }
@@ -101,9 +101,9 @@ test('carat selection chooses its range and resets weight; price keys include gr
   assert.equal(reads[2], null)
 })
 
-test('range purchase sends whole grams, adds only after quote success and measures the returned amount', async () => {
+test('range purchase sends fractional grams, adds only after quote success and measures the returned amount', async () => {
   const writes = [], additions = [], events = []
-  const selection = { productId: product.id, karat: '18k', goldOptionId: OPTION, weight: '5' }
+  const selection = { productId: product.id, karat: '18k', goldOptionId: OPTION, weight: '5.125' }
   const load = sourceLoader({
     react: { useState: () => [1, () => {}] }, '@/components/ui/button': { Button: 'Button' },
     '@/components/ui/input': { Input: 'Input' }, '@/components/ui/api-feedback': { ApiFeedback: 'Feedback' },
@@ -114,7 +114,7 @@ test('range purchase sends whole grams, adds only after quote success and measur
     '@/lib/analytics/events': { trackEcommerce: (...args) => events.push(args) },
     '@/hooks/use-api-request': { useApiRequest: () => ({ execute: async (...args) => {
       writes.push(args)
-      return { data: { items: [{ ...args[2].items[0], name: 'Bracelet', weight_grams: '5', unit_price: '700000.00' }] } }
+      return { data: { items: [{ ...args[2].items[0], name: 'Bracelet', weight_grams: '5.125', unit_price: '700000.00' }] } }
     } }) },
   })
   const { ProductPurchaseControls } = load('components/catalog/product-purchase-controls.tsx')
@@ -122,9 +122,9 @@ test('range purchase sends whole grams, adds only after quote success and measur
   const button = () => findAll(render(), (node) => node.type === 'Button' && node.props.onClick)[0]
   await button().props.onClick()
   await new Promise((resolve) => setImmediate(resolve))
-  assert.equal(writes[0][2].items[0].weight_grams, 5)
-  assert.equal(additions[0].at(-1), 5)
+  assert.equal(writes[0][2].items[0].weight_grams, 5.125)
+  assert.equal(additions[0][7], 5.125)
   assert.equal(events[0][1][0].price, 700000)
-  selection.weight = '1.5'
+  selection.weight = '1.5555'
   assert.equal(button().props.disabled, true)
 })

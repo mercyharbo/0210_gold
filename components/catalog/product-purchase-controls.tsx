@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { ApiFeedback } from '@/components/ui/api-feedback'
 import { useApiRequest } from '@/hooks/use-api-request'
 import { cartLines, cartProductSnapshot, matchingLine } from '@/lib/commerce/cart'
+import { availableQuantity, selectedVariant, selectionImages } from '@/lib/catalog/product-selection'
 import { validRangeWeight } from '@/lib/catalog/weight-selection'
 import { trackEcommerce } from '@/lib/analytics/events'
 import { pricedAnalyticsItem } from '@/lib/analytics/items'
@@ -32,17 +33,23 @@ export function ProductPurchaseControls({
   const goldOption = product.gold_options?.find((option) => option.id === goldOptionId && option.karat === karat)
   const rangeWeight = goldOption?.max_weight_grams != null ? Number(weight) : undefined
   const validWeight = goldOption?.max_weight_grams == null || validRangeWeight(weight, goldOption.max_weight_grams)
-  const availablePieces = goldOption?.available_stock ?? product.stock
+  const variant = selectedVariant(product, size, color)
+  const availablePieces = availableQuantity(product, variant, goldOption)
+  const maximum = Math.min(10000, availablePieces)
+  const supplier = product.availability_mode === 'supplier'
+  const available = availablePieces > 0 && price?.available !== false
+  const status = !available ? 'Currently unavailable' : supplier ? 'Available to order' : 'In stock'
   const { items, addItem, isHydrated } = useCart()
   const { toast } = useToast()
   const { execute, loading, error } = useApiRequest<CartQuote, CartQuoteBody>()
   const [quantity, setQuantity] = useState(1)
   const selectionReady =
     productId === product.id &&
+    (!(product.variant_revision || product.variants?.length) || Boolean(variant?.available)) &&
     (!product.sizes?.length || Boolean(size)) &&
     (!product.colors?.length || Boolean(color)) &&
     (!product.gold_karats?.length || Boolean(karat)) &&
-    (!product.uses_gold_options || Boolean(goldOption && goldOption.available_stock > 0 && validWeight))
+    (!product.uses_gold_options || Boolean(goldOption && validWeight))
   const purchasable =
     selectionReady &&
     isHydrated &&
@@ -50,22 +57,23 @@ export function ProductPurchaseControls({
     price?.available &&
     price.amount !== null &&
     Number(price.amount) > 0 &&
-    product.stock > 0 &&
+    available &&
     Number.isInteger(quantity) &&
     quantity >= 1 &&
-    quantity <= 10000
+    quantity <= maximum
 
   async function handleAddToCart() {
     if (!purchasable || loading) return
-    const snapshot = cartProductSnapshot(product)
+    const snapshot = cartProductSnapshot({ ...product, images: selectionImages(product, variant) })
     const selected = {
       product: snapshot,
       quantity,
+      selectedVariantId: variant?.id,
       selectedSize: size || undefined,
       selectedColor: color || undefined,
       selectedKarat: karat || undefined,
       selectedGoldOptionId: goldOption?.id,
-      selectedWeight: rangeWeight !== undefined ? String(rangeWeight) : goldOption ? String(goldOption.weight_grams) : undefined,
+      selectedWeight: rangeWeight !== undefined ? String(rangeWeight) : goldOption?.weight_grams ?? product.gold_weight_grams ?? undefined,
       selectedRangeWeight: rangeWeight,
     }
     try {
@@ -75,21 +83,27 @@ export function ProductPurchaseControls({
         ? items.map((item) => (item === existing ? { ...item, quantity: item.quantity + quantity } : item))
         : [...items, selected]
       const response = await execute('post', '/cart/quote', { items: cartLines(proposed) })
-      if (!response.data) return
-      addItem(snapshot, quantity, size || undefined, color || undefined, karat || undefined, goldOption?.id, selected.selectedWeight, rangeWeight)
+      const line = response.data?.items.find(item => matchingLine(selected, item))
+      if (!line) {
+        toast('Could not confirm this selection. Please try again.', 'failure')
+        return
+      }
+      addItem(
+        snapshot, quantity, selected.selectedSize, selected.selectedColor, selected.selectedKarat,
+        selected.selectedGoldOptionId, selected.selectedWeight, rangeWeight, selected.selectedVariantId,
+      )
       toast(response.message || 'Your bag was updated.', 'success')
-      const line = response.data.items.find((item) => matchingLine(selected, item))
-      if (line) trackEcommerce('add_to_cart', [{ ...pricedAnalyticsItem(line), quantity }])
+      trackEcommerce('add_to_cart', [{ ...pricedAnalyticsItem(line), quantity }])
     } catch (failure) {
-      if (failure instanceof Error && !('status' in failure)) toast(failure.message, 'error')
+      if (failure instanceof Error && !('status' in failure)) toast(failure.message, 'failure')
     }
   }
 
   return (
     <div className='flex flex-col gap-4'>
-      <p className='flex items-center gap-2 text-sm'>
-        <span className={`size-2 rounded-full ${availablePieces > 0 ? 'bg-secondary' : 'bg-gray-400'}`} />
-        {availablePieces > 0 ? 'In stock' : 'Out of stock'}
+      <p role='status' className='flex items-center gap-2 text-sm font-normal'>
+        <span className={`size-2 rounded-full ${available ? 'bg-secondary' : 'bg-gray-400'}`} />
+        {status}
       </p>
       <div className='flex flex-col gap-2'>
         <label htmlFor='product-quantity' className='text-sm'>
@@ -99,9 +113,9 @@ export function ProductPurchaseControls({
           id='product-quantity'
           type='number'
           min={1}
-          max={10000}
+          max={maximum || 1}
           step={1}
-          value={quantity}
+          value={Number.isNaN(quantity) ? '' : quantity}
           onChange={(event) => setQuantity(event.target.valueAsNumber)}
           disabled={loading}
           className='h-11 w-24 rounded-none'
@@ -116,15 +130,18 @@ export function ProductPurchaseControls({
           disabled={!purchasable || loading}
           className='h-12 flex-1 rounded-none bg-secondary text-secondary-foreground hover:bg-primary'
         >
-          {loading ? 'Checking availability…' : availablePieces > 0 ? 'Add to bag' : 'Out of stock'}
+          {loading ? 'Checking availability…' : available ? 'Add to bag' : 'Unavailable'}
           <ArrowUpRight data-icon='inline-end' />
         </Button>
         <WishlistButton product={product} />
       </div>
+      {selectionReady && available && (quantity > maximum || quantity < 1 || !Number.isInteger(quantity)) && (
+        <p role='alert' className='text-sm text-destructive'>Choose a whole quantity from 1 to {maximum}.</p>
+      )}
       {!selectionReady && (
         <p className='text-xs'>Select each available option before adding this piece.</p>
       )}
-      {product.is_gold_karat_priced && <p className='text-xs leading-5'>Prices depend on the selected carat and weight and may change with the gold market. Your total is confirmed at checkout.</p>}
+      {product.is_gold_karat_priced && <p className='text-xs leading-5'>Prices depend on the selected karat and weight and may change with the gold market. Your total is confirmed at checkout.</p>}
       <ApiFeedback error message={error?.message} />
     </div>
   )

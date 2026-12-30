@@ -36,14 +36,14 @@ export function CartProductRow({
       return
     }
 
-    updateQuantity(product.id, nextQuantity, selectedSize, selectedColor, selectedKarat, selectedGoldOptionId, item.selectedRangeWeight)
+    updateQuantity(product.id, nextQuantity, selectedSize, selectedColor, selectedKarat, selectedGoldOptionId, item.selectedRangeWeight, item.selectedVariantId)
     trackEcommerce(difference > 0 ? 'add_to_cart' : 'remove_from_cart', [
       cartAnalyticsItem(item, Math.abs(difference), pricing),
     ])
   }
 
   function handleRemoveCartProduct() {
-    removeItem(product.id, selectedSize, selectedColor, selectedKarat, selectedGoldOptionId, item.selectedRangeWeight)
+    removeItem(product.id, selectedSize, selectedColor, selectedKarat, selectedGoldOptionId, item.selectedRangeWeight, item.selectedVariantId)
     trackEcommerce('remove_from_cart', [cartAnalyticsItem(item, item.quantity, pricing)])
     toast('Product removed from your bag.', 'success')
   }

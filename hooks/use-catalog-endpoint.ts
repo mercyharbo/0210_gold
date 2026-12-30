@@ -1,7 +1,7 @@
 'use client'
 
 import { useApiRead } from './use-api-read'
-import type { CatalogCategory, CatalogPage, CatalogPrice, CatalogPurity, CatalogSettings } from '@/types/catalog'
+import type { CatalogCategory, CatalogPage, CatalogProduct, CatalogPrice, CatalogPurity, CatalogSettings } from '@/types/catalog'
 import { productReviewsKey } from '@/lib/reviews/review-reads'
 import type { PublicProductReviews } from '@/types/reviews'
 import { publicProductReviewsSchema } from '@/lib/validations/review-read'
@@ -36,8 +36,9 @@ export function useCatalogSettings() {
   return useApiRead<CatalogSettings>(catalogSettingsKey, { schema: storeSettingsSchema, shouldRetryOnError: false })
 }
 
-export function useCatalogPrice(slug: string, karat: string | null, goldOptionId?: string | null, weight?: number | null, enabled = true) {
+export function useCatalogPrice(slug: string, karat: string | null, goldOptionId?: string | null, weight?: number | null, enabled = true, variantId?: string) {
   const params = new URLSearchParams()
+  if (variantId) params.set('variant_id', variantId)
   if (karat) params.set('karat', karat)
   if (goldOptionId) params.set('gold_option_id', goldOptionId)
   if (weight !== undefined && weight !== null) params.set('weight_grams', String(weight))
@@ -48,6 +49,12 @@ export function useCatalogPrice(slug: string, karat: string | null, goldOptionId
 export function useProductReviews(slug: string, page: number) {
   return useApiRead<PublicProductReviews>(productReviewsKey(slug, page), {
     schema: publicProductReviewsSchema,
+    shouldRetryOnError: false,
+  })
+}
+
+export function useProductRecommendations(slug: string) {
+  return useApiRead<CatalogProduct[]>(`/api/catalog/products/${encodeURIComponent(slug)}/recommendations?limit=4`, {
     shouldRetryOnError: false,
   })
 }
