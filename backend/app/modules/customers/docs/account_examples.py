@@ -65,10 +65,9 @@ def add_account_examples(schema):
         "bulkTransitionOrderFulfilment": ({"order_ids": [ID], "status": "processing"},
             [{**admin_order, "status": "paid", "acceptance_status": "accepted", "fulfilment_status": "processing"}]),
     }
-    for role in ("Customer", "Admin"):
-        examples[f"list{role}Notifications"] = (None, page(NOTIFICATION))
-        examples[f"read{role}Notification"] = ({"is_read": True}, {"changed": 1})
-        examples[f"readAll{role}Notifications"] = (None, {"changed": 1})
+    examples["listCustomerNotifications"] = (None, page(NOTIFICATION))
+    examples["readCustomerNotification"] = ({"is_read": True}, {"changed": 1})
+    examples["readAllCustomerNotifications"] = (None, {"changed": 1})
     for methods in schema["paths"].values():
         for operation in methods.values():
             identifier = operation.get("operationId")
