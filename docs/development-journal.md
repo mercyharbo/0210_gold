@@ -1,5 +1,9 @@
 # Development journal
 
+## 2026-12-30 - F34 collection details
+
+- Public categories accept an optional filters_for slug. One extra query retrieves distinct sizes, colours and karats across all published products in the selected active collection, including sold-out options. Ordinary listing reads stay unchanged in query count. No migration. Passed 39 local backend tests including isolated PostgreSQL, then rechecked the documented 422 example against the actual response.
+
 ## 2026-12-30 - F33 category listing
 
 - Verified the live public API after a703467 returned counts for seven active categories. The storefront preserves server order, displays category type, featured status and design totals, and distinguishes missing counts from empty collections. Cards link to the existing collection route. An empty directory stays noindex.

@@ -37,6 +37,9 @@ async def test_category_order_counts_and_batched_cover_reads(monkeypatch):
         assert [row.name for row in rows] == ["Anklets", "Rings", "Gold"]
         assert all(row.product_count == 0 for row in rows)
         assert rows[-1].images[0].alt == "Gold bracelet"
+        selected = await public_categories(session, "gold")
+        assert selected[-1].filter_options.gold_karats == []
+        assert all(row.filter_options is None for row in await public_categories(session, "missing"))
     finally:
         db.close()
         engine.dispose()

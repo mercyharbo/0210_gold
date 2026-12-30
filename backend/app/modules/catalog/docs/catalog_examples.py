@@ -70,8 +70,15 @@ def add_catalog_examples(schema):
                 data.update(id=ID, created_at="2026-10-30T12:00:00Z", updated_at="2026-10-30T12:00:00Z")
                 data["images"] = [IMAGE | {"url": "https://storage.example.com/catalog-images/product/image.png", "position": 0}]
                 if path == "/v1/catalog/categories":
+                    operation["responses"]["422"]["content"]["application/json"]["example"] = {
+                        "success": False, "status": 422, "error": {
+                            "code": "VALIDATION_ERROR", "message": "The request contains invalid fields.",
+                            "fieldErrors": {"query.filters_for": ["String should have at most 180 characters"]},
+                        },
+                    }
                     data.update(product_count=3, description="Explore gold pendants.", is_active=True, is_featured=True,
-                                sort_order=1, featured_sort_order=2)
+                                sort_order=1, featured_sort_order=2,
+                                filter_options={"sizes": ["one size"], "colors": ["gold"], "gold_karats": ["18k", "22k"]})
                 if kind == "products":
                     data["sku"] = "0210-PD-0001"
                     data.update(category={"name": "Gold jewellery", "slug": "gold-jewellery"},

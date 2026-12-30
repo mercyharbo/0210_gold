@@ -69,6 +69,16 @@ def test_public_category_counts_include_sold_out_but_exclude_drafts(catalog_data
     assert hidden not in categories
     assert categories[slug]["product_count"] == 4
     assert categories[slug]["images"] == []
+    assert categories[slug].get("filter_options") is None
+    options = harness.call("GET", f"catalog/categories?filters_for={slug}")["data"]
+    assert next(row for row in options if row["slug"] == slug)["filter_options"] == {
+        "sizes": ["one size", "s"], "colors": ["black", "gold"], "gold_karats": ["18k", "24k"],
+    }
+    assert all(row.get("filter_options") is None for row in options if row["slug"] != slug)
+    invalid = harness.call("GET", "catalog/categories?filters_for=" + "x" * 181, status=422)
+    from app.main import app
+    responses = app.openapi()["paths"]["/v1/catalog/categories"]["get"]["responses"]
+    assert invalid["error"] == responses["422"]["content"]["application/json"]["example"]["error"]
 
 
 def test_combined_filters_count_before_pagination_without_option_duplicates(catalog_data):
