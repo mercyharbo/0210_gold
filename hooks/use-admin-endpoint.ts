@@ -1,5 +1,6 @@
 'use client'
 
+import { inboxSchema, type InboxPage } from '@/lib/admin/notifications'
 import { refundSchema, type Refund } from '@/lib/validations/admin-refund'
 import { procurementSchema, type Procurement } from '@/lib/validations/procurement'
 import { movementKey, reportKey, type MovementFilters, type Period } from '@/lib/admin/inventory-history'
@@ -83,17 +84,12 @@ export function useAdminPricingHistory(filters: HistoryFilters, page: number, en
 }
 
 export function useAdminGoldMarket(enabled: boolean, onSuccess: () => void) {
-  return useApiRead<MarketReview>(enabled ? '/api/admin/gold-market' : null, {
-    schema: marketSchema,
-    onSuccess,
-    shouldRetryOnError: false,
-  })
+  const key = enabled ? '/api/admin/gold-market' : null
+  return useApiRead<MarketReview>(key, { ...readOptions(marketSchema), onSuccess })
 }
 
 export function useAdminGoldPurities(enabled: boolean) {
-  return useApiRead<CatalogPurity[]>(enabled ? '/api/admin/gold-purities' : null, {
-    schema: adminPuritiesSchema, shouldRetryOnError: false,
-  })
+  return useApiRead<CatalogPurity[]>(enabled ? '/api/admin/gold-purities' : null, readOptions(adminPuritiesSchema))
 }
 
 export function useAdminGoldRates(enabled = true) {
@@ -137,9 +133,8 @@ export function useAdminBanners() {
 }
 
 export function useAdminBanner(id: string | null) {
-  return useApiRead<CatalogBanner>(id ? `/api/admin/banners/${encodeURIComponent(id)}` : null, {
-    schema: bannerSchema, shouldRetryOnError: false,
-  })
+  const key = id ? `/api/admin/banners/${encodeURIComponent(id)}` : null
+  return useApiRead<CatalogBanner>(key, readOptions(bannerSchema))
 }
 
 export function useAdminCategory(id: string | null) {
@@ -190,9 +185,12 @@ export function useAdminAccess() {
 }
 
 export function useAdminUsers(query: string | null) {
-  return useApiRead<AdminUserPage>(query === null ? null : adminUsersKey(query), {
-    schema: adminUserPageSchema,
-    keepPreviousData: false,
-    shouldRetryOnError: false,
-  })
+  const key = query === null ? null : adminUsersKey(query)
+  return useApiRead<AdminUserPage>(key, { ...readOptions(adminUserPageSchema), keepPreviousData: false })
+}
+
+export function useAdminNotifications(page: number, unreadOnly: boolean, size = 24) {
+  const params = new URLSearchParams({ page: String(page), page_size: String(size) })
+  if (unreadOnly) params.set('unread_only', 'true')
+  return useApiRead<InboxPage>(`/api/admin/notifications?${params}`, { ...readOptions(inboxSchema), refreshWhenHidden: false })
 }

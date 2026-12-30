@@ -1,5 +1,13 @@
 # Development journal
 
+## 2026-12-30 - F30 staff notifications
+
+- Added explicit staff inbox success messages, recipient-specific error examples and API tests. Verified the public Render OpenAPI list message after backend commit 40e6f4f. No database migration or new delivery service.
+- Replaced unused legacy notification actions and popover with a header bell and private /admin/notifications page. Unread totals use the filtered server count. The shared read interval is five minutes while visible, with manual refresh. Listing messages does not mark them read. Mark all requires confirmation and covers every page for the current staff recipient.
+- Linked only permitted destinations. Review and stock alerts open the relevant queues. Order and refund links require valid UUIDs. Admin pages inherit private indexing and are excluded from analytics.
+- Passed 12 isolated backend checks, including recipient and audience isolation, repeat writes, denied access and documented response checks. The 80 frontend tests passed after rerunning the 13 inbox and loading checks with the new loading route and corrected confirmation fixture. Changed-file ESLint and production build passed.
+- No live notifications were changed. Browser layout, keyboard behaviour, authenticated production reads and writes, and event delivery remain unverified.
+
 ## 2026-12-30 - F29 user roles
 
 - Verified existing FastAPI inventory, gold pricing, procurement and refund permissions. No endpoint changes, migrations or live role assignments. The editor selects the required View permission and keeps it selected until the last dependent action is cleared. Removing an action retains read access until explicitly removed. Procurement and refunds remain separate.

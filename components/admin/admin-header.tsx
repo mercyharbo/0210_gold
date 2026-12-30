@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { useAdminAccess } from '@/hooks/use-admin-endpoint'
 import { canOpenAdminPage } from '@/lib/admin/page-access'
+import { InboxBell } from './notifications/inbox-bell'
 import { AdminAccountMenu } from './admin-account-menu'
 
 export function AdminHeader() {
@@ -45,6 +46,7 @@ export function AdminHeader() {
         <Button variant='outline' size='sm' asChild className='hidden border-primary/40 text-primary sm:inline-flex'>
           <Link href='/' target='_blank'>View store<ExternalLink className='size-3' /></Link>
         </Button>
+        {!access.error && canOpenAdminPage(access.data?.data, '/admin/notifications') && <InboxBell />}
         <AdminAccountMenu />
       </div>
     </header>
