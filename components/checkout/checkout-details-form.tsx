@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 
 import Link from '@/components/storefront/navigation-link'
-import { ApiFeedback } from '@/components/ui/api-feedback'
+import { CheckoutReview } from './checkout-review'
+import { validCheckoutQuote, changedSelections } from '@/lib/commerce/checkout-review'
 import { useApiRequest } from '@/hooks/use-api-request'
 import { ApiError } from '@/lib/api/client'
 import { checkoutFieldNames, checkoutDraft } from '@/lib/commerce/checkout'
@@ -26,22 +27,14 @@ export function CheckoutDetailsForm({ checkoutType }: { checkoutType: CheckoutTy
   const valuesKey = JSON.stringify(values)
   const parsed = useMemo(() => checkoutDetailsSchema.safeParse(JSON.parse(valuesKey)), [valuesKey])
   const [quotedInput, setQuotedInput] = useState('')
-  const [detailsHash, setDetailsHash] = useState('')
+  const [fingerprint, setFingerprint] = useState({ key: '', hash: '' })
   const [expiredId, setExpiredId] = useState('')
   const [revision, setRevision] = useState(0)
   const [requestedInput, setRequestedInput] = useState('')
+  const [reviewError, setReviewError] = useState<string>()
   const [notice, setNotice] = useState<string>()
-  const {
-    execute: executeQuote,
-    response: quoteResponse,
-    loading: quoteLoading,
-    error: quoteError,
-  } = useApiRequest<CheckoutQuote, CheckoutQuoteBody>()
-  const {
-    execute: executeGuest,
-    loading: guestLoading,
-    error: guestError,
-  } = useApiRequest<GuestCheckoutSession>()
+  const { execute: executeQuote, response, loading } = useApiRequest<CheckoutQuote, CheckoutQuoteBody>()
+  const { execute: executeGuest, loading: guestLoading } = useApiRequest<GuestCheckoutSession>()
   const attempted = useRef('')
   const currentInput = useRef('')
   const draft = useMemo(
@@ -49,12 +42,16 @@ export function CheckoutDetailsForm({ checkoutType }: { checkoutType: CheckoutTy
     [items, parsed, checkoutType],
   )
   const inputKey = JSON.stringify(draft.body) || ''
-  const quoted = quoteResponse?.data
+  const quoted = quotedInput && quotedInput === inputKey ? response?.data : undefined
   const quote = reviewedQuote(quoted, quotedInput, inputKey, expiredId)
-  const busy = quoteLoading || guestLoading
+  const busy = loading || guestLoading
+  const error = draft.error || (!busy && requestedInput === inputKey
+    ? reviewError : undefined)
+  const needsReview = changedSelections(items, quote).length > 0
 
   useEffect(() => {
     currentInput.current = inputKey
+    if (!inputKey) attempted.current = ''
   }, [inputKey])
 
   const handleRefreshQuote = useCallback(async () => {
@@ -62,33 +59,46 @@ export function CheckoutDetailsForm({ checkoutType }: { checkoutType: CheckoutTy
     const key = inputKey
     attempted.current = key + ':' + revision
     setRequestedInput(key)
+    setQuotedInput('')
+    setReviewError(undefined)
     form.clearErrors()
     try {
-      if (checkoutType === 'guest') await executeGuest('post', '/checkout/guest-session')
-      const response = await executeQuote('post', '/checkout/quote', draft.body)
       const hash = await checkoutDetailsHash(key)
       if (currentInput.current !== key) return
+      setFingerprint({ key, hash })
+      if (checkoutType === 'guest') await executeGuest('post', '/checkout/guest-session')
+      if (currentInput.current !== key) return
+      const response = await executeQuote('post', '/checkout/quote', draft.body)
+      if (currentInput.current !== key) return
+      if (!validCheckoutQuote(response.data, draft.body, items)) {
+        setReviewError('We could not confirm the current items, delivery details and total. Please try again.')
+        return
+      }
       setQuotedInput(key)
-      setDetailsHash(hash)
-      if (response.data)
-        trackEcommerce(
-          'add_shipping_info',
-          response.data.items.map(pricedAnalyticsItem),
-          undefined,
-          'shipping:' + response.data.id,
-          response.data.total,
-          { checkout_type: checkoutType },
-        )
+      trackEcommerce(
+        'add_shipping_info',
+        response.data.items.map(pricedAnalyticsItem),
+        undefined,
+        'shipping:' + response.data.id,
+        response.data.total,
+        { checkout_type: checkoutType },
+      )
     } catch (failure) {
       if (currentInput.current !== key) return
       if (failure instanceof ApiError) {
+        setReviewError(failure.message)
+        let focus = true
         for (const [path, messages] of Object.entries(failure.fieldErrors || {})) {
           const name = checkoutFieldNames[path]
-          if (name) form.setError(name, { message: messages.join(' ') })
+          if (!name) continue
+          form.setError(name, { message: messages.join(' ') }, { shouldFocus: focus })
+          focus = false
         }
+      } else {
+        setReviewError('Unable to prepare checkout. Please try again.')
       }
     }
-  }, [draft.body, inputKey, busy, revision, checkoutType, executeGuest, executeQuote, form])
+  }, [draft.body, inputKey, busy, revision, checkoutType, executeGuest, executeQuote, form, items])
 
   useEffect(() => {
     if (!isHydrated || !draft.body || busy || attempted.current === inputKey + ':' + revision) return
@@ -143,8 +153,8 @@ export function CheckoutDetailsForm({ checkoutType }: { checkoutType: CheckoutTy
     <CheckoutPayment
       quote={quote}
       cartSignature={draft.cartSignature}
-      detailsHash={quotedInput === inputKey ? detailsHash : ''}
-      disabled={busy || !quote || Boolean(draft.error)}
+      detailsHash={fingerprint.key === inputKey ? fingerprint.hash : ''}
+      disabled={busy || !quote || needsReview || Boolean(error)}
       onValidate={() => form.trigger(undefined, { shouldFocus: true })}
       onQuoteRejected={handleQuoteRejected}
     >
@@ -165,28 +175,18 @@ export function CheckoutDetailsForm({ checkoutType }: { checkoutType: CheckoutTy
                 Complete the required delivery details to calculate your total and proceed to payment.
               </p>
             )}
-            {draft.body && !quote && !busy && !acceptedOrder && (
+            {draft.body && !quote && !busy && !acceptedOrder && !error && (
               <p role='status' className='text-sm'>
                 Preparing your current total…
               </p>
             )}
-            {notice && (
-              <p role='status' className='text-sm'>
-                {notice}
-              </p>
-            )}
-            <ApiFeedback
-              error
-              message={
-                draft.error ||
-                (requestedInput === inputKey && !acceptedOrder
-                  ? quoteError?.message || guestError?.message
-                  : undefined)
-              }
-              onRetry={() => {
-                setRevision((value) => value + 1)
-              }}
-              isRetrying={busy}
+            <CheckoutReview
+              quote={acceptedOrder || quote}
+              accepted={Boolean(acceptedOrder)}
+              busy={busy || paymentBusy}
+              error={!acceptedOrder ? error : undefined}
+              notice={notice}
+              onRetry={() => setRevision(value => value + 1)}
             />
             {paymentControls}
           </CheckoutSummary>

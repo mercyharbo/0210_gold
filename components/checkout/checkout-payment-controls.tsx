@@ -4,6 +4,7 @@ import { ApiFeedback } from '@/components/ui/api-feedback'
 import { ownedOrderHref } from '@/lib/commerce/recovery'
 import type { CheckoutRecovery } from '@/lib/commerce/recovery'
 import type { CheckoutOrder } from '@/types/commerce'
+import { formatServerMoney } from '@/lib/commerce/money'
 import { canCancelCheckout } from '@/lib/commerce/payment-status'
 import { CheckoutRecoveryPanel } from './checkout-recovery-panel'
 
@@ -16,6 +17,7 @@ export function CheckoutPaymentControls({
   order,
   feedback,
   statusPage,
+  total,
   onCancelled,
 }: {
   busy: boolean
@@ -26,6 +28,7 @@ export function CheckoutPaymentControls({
   order?: CheckoutOrder
   feedback?: string
   statusPage: boolean
+  total?: string
   onCancelled?: (message: string) => void
 }) {
   return (
@@ -46,7 +49,7 @@ export function CheckoutPaymentControls({
             ? 'Recover previous checkout'
             : order
               ? 'Continue payment'
-              : 'Proceed to payment'}
+              : total ? `Pay ${formatServerMoney(total)}` : 'Proceed to payment'}
       </Button>
       <ApiFeedback error message={feedback} />
       {!statusPage && recovery?.orderId && (

@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-30 - F38 checkout
+
+- Checked the existing guest cookie, account ownership, Nigerian delivery, order reservation, idempotency and full Bachs payment paths. No backend contract or configuration changes.
+- Checkout checks the returned quote against the current selections, quantities, delivery details and checkout type. Changes to reviewed unit prices require acceptance. The summary shows the address, supplier confirmation notice when applicable and full NGN payment amount. Account changes reset the form. An uncertain order retry returns to review before starting payment.
+- Passed 71 isolated backend tests using local PostgreSQL and mocked payments, 69 frontend tests, scoped lint and the production build. Tested late address responses, expiry, recovery, price review and analytics payloads. Reviewed private metadata, labels, keyboard controls and feedback. Browser and assistive technology checks, hosted provider returns and real transactions remain unverified.
+
 ## 2026-12-30 - F37 shopping bag
 
 - Cart and checkout quotes flag affected shared-stock rows and unavailable supplier selections. Updated OpenAPI conflict examples and regenerated the frontend contract. No migration.

@@ -39,3 +39,31 @@ export function reviewedQuote(
 export function latestPayment(order?: CheckoutOrder) {
   return order?.payment_attempts.at(-1)
 }
+
+export function paymentState(
+  recovery: CheckoutRecovery | null,
+  order: CheckoutOrder | undefined,
+  conflict: boolean,
+  disabled: boolean,
+  statusPage: boolean,
+) {
+  // An uncertain order request can be replayed with the original key, but cannot open payment.
+  const recoverOnly = Boolean(!statusPage && recovery && !recovery.orderId)
+  const resuming = Boolean(order && recovery?.orderId === order.id && !conflict)
+  const awaitingRead = !statusPage && recovery?.orderId && (
+    !order || order.id !== recovery.orderId || order.checkout_type !== recovery.checkoutType
+  )
+  const blocked = Boolean(
+    awaitingRead || (order && order.status !== 'awaiting_payment') ||
+    (conflict && recovery?.orderId) || (disabled && !recoverOnly && !resuming),
+  )
+  return { recoverOnly, blocked }
+}
+
+export function rejectedCheckout(code: string) {
+  return [
+    'QUOTE_EXPIRED', 'QUOTE_CHANGED', 'QUOTE_NOT_FOUND', 'PRODUCT_UNAVAILABLE',
+    'SUPPLIER_UNAVAILABLE', 'INSUFFICIENT_STOCK', 'PRICE_UNAVAILABLE', 'INVALID_OPTION',
+    'INVALID_WEIGHT', 'INVALID_GOLD_OPTION', 'INVALID_VARIANT', 'VARIANT_REQUIRED', 'GOLD_OPTION_REQUIRED',
+  ].includes(code)
+}

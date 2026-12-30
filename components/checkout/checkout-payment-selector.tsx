@@ -22,7 +22,7 @@ export function CheckoutPaymentSelector() {
 
         <div className='flex min-w-0 flex-1 flex-col gap-1'>
           <FieldLabel htmlFor='checkout-bachs'>Bachs checkout</FieldLabel>
-          <p className='text-xs leading-5'>Payment options will be provided by Bachs.</p>
+          <p className='text-xs leading-5'>Pay the full order total through Bachs.</p>
         </div>
       </Field>
 

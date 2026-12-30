@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { OrderSummary } from '@/components/cart/order-summary'
 import { ApiFeedback } from '@/components/ui/api-feedback'
 import { useApiRequest } from '@/hooks/use-api-request'
+import { quoteMatches } from '@/lib/commerce/cart-review'
 import { cartLines } from '@/lib/commerce/cart'
 import { useCart } from '@/stores/hooks/use-cart'
 import type { CartQuote, CartQuoteBody, CheckoutQuote } from '@/types/commerce'
@@ -53,15 +54,17 @@ export function CheckoutSummary({
     }
   }, [handleRefreshBagQuote])
 
-  const pricing = quote || (!error ? response?.data : undefined)
+  const validBag = quoteMatches(items, response?.data)
+  const pricing = quote || (!error && !loading && validBag ? response?.data : undefined)
+  const mismatch = response && !validBag ? 'Your bag could not be confirmed. Please try again.' : undefined
   const initialPricing = Boolean(items.length && !response && !error && !pricingInput.error)
 
   return (
-    <OrderSummary context='checkout' pricing={pricing} isLoading={isReviewing || loading || initialPricing}>
+    <OrderSummary context='checkout' pricing={pricing} isLoading={!quote && (isReviewing || loading || initialPricing)}>
       {!quote && (
         <ApiFeedback
           error
-          message={pricingInput.error || error?.message}
+          message={pricingInput.error || error?.message || mismatch}
           onRetry={
             pricingInput.error
               ? undefined

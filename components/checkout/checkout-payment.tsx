@@ -5,6 +5,7 @@ import { useSWRConfig } from 'swr'
 
 import { useApiRequest } from '@/hooks/use-api-request'
 import { checkoutOrderKey, useCheckoutOrder } from '@/hooks/use-commerce-endpoint'
+import { unitPriceKey } from '@/lib/commerce/cart-review'
 import { ApiError } from '@/lib/api/client'
 import {
   createCheckoutRecovery,
@@ -13,7 +14,7 @@ import {
   saveCheckoutRecovery,
   paymentDestination,
 } from '@/lib/commerce/recovery'
-import { latestPayment, recoveryConflict } from '@/lib/commerce/checkout-state'
+import { latestPayment, paymentState, recoveryConflict, rejectedCheckout } from '@/lib/commerce/checkout-state'
 import { trackEcommerce } from '@/lib/analytics/events'
 import { pricedAnalyticsItem } from '@/lib/analytics/items'
 import type { BachsPaymentSession } from '@/types/bachs'
@@ -51,24 +52,23 @@ export function CheckoutPayment({
   const { mutate } = useSWRConfig()
   const order = existingOrder || (!recoveredRead.error ? recoveredRead.data?.data : undefined)
   const conflict = !existingOrder && recoveryConflict(recovery, cartSignature, detailsHash)
-  const recoverOnly = Boolean(recovery && !recovery.orderId && (conflict || !quote))
-  const blocked = Boolean(
-    (!existingOrder && recoveredRead.error) ||
-    (order && order.status !== 'awaiting_payment') ||
-    (conflict && recovery?.orderId),
-  )
+  const { recoverOnly, blocked } = paymentState(recovery, order, conflict, disabled, Boolean(existingOrder))
   const busy = preparing || Boolean(modal)
-  const resuming = Boolean(order && recovery?.orderId === order.id && !conflict)
+  const unavailable = blocked || (!quote && !recovery && !existingOrder)
 
   async function handleStartPayment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (pending.current || blocked || (disabled && !recoverOnly && !resuming)) return
+    if (pending.current || busy || unavailable) return
     pending.current = true
     setPreparing(true)
     setFeedback(undefined)
     let record = recovery
     try {
       if (!recoverOnly && onValidate && !(await onValidate())) return
+      if (!order && !recoverOnly && quote && !(Date.parse(quote.expires_at) > Date.now())) {
+        onQuoteRejected?.('Your total has expired. Review the refreshed total before paying.')
+        return
+      }
       record =
         existingOrder && record?.orderId !== existingOrder.id
           ? createCheckoutRecovery(existingOrder, cartSignature)
@@ -87,13 +87,14 @@ export function CheckoutPayment({
           },
           { headers: { 'Idempotency-Key': record.orderKey } },
         )
-        if (!response.data)
+        if (!response.data?.id || response.data.checkout_type !== record.checkoutType)
           throw new Error('Your order could not be confirmed. Please recover this checkout.')
         acceptedOrder = response.data
         record = { ...record, orderId: acceptedOrder.id }
         saveCheckoutRecovery(record)
         setRecovery(record)
-        if (recoverOnly) {
+        if (recoverOnly || acceptedOrder.status !== 'awaiting_payment' ||
+          !unitPriceKey(acceptedOrder.total) || unitPriceKey(acceptedOrder.total) !== unitPriceKey(quote?.total)) {
           await mutate(checkoutOrderKey(record.orderId!, record.checkoutType), response, false)
           return
         }
@@ -124,15 +125,12 @@ export function CheckoutPayment({
         return
       }
       paymentDestination(attempt.checkout_url)
-      if (acceptedOrder)
+      if (acceptedOrder) {
         trackEcommerce(
-          'add_payment_info',
-          acceptedOrder.items.map(pricedAnalyticsItem),
-          undefined,
-          'payment:' + attempt.id,
-          acceptedOrder.total,
-          { checkout_type: record.checkoutType },
+          'add_payment_info', acceptedOrder.items.map(pricedAnalyticsItem), undefined,
+          'payment:' + attempt.id, acceptedOrder.total, { checkout_type: record.checkoutType },
         )
+      }
       setModal({
         checkoutUrl: attempt.checkout_url,
         orderId: record.orderId!,
@@ -145,7 +143,7 @@ export function CheckoutPayment({
       const saved = readCheckoutRecovery()
       if (
         failure instanceof ApiError &&
-        ['QUOTE_EXPIRED', 'QUOTE_CHANGED', 'QUOTE_NOT_FOUND'].includes(failure.code) &&
+        rejectedCheckout(failure.code) &&
         saved?.quoteId &&
         !saved.orderId
       ) {
@@ -171,7 +169,8 @@ export function CheckoutPayment({
   ) : (
     <CheckoutPaymentControls
       busy={preparing}
-      disabled={blocked || (disabled && !recoverOnly && !resuming) || (!quote && !recovery && !existingOrder)}
+      disabled={unavailable}
+      total={order?.total ?? quote?.total}
       recovery={recovery}
       conflict={conflict}
       recoverOnly={recoverOnly}
@@ -186,12 +185,7 @@ export function CheckoutPayment({
   )
 
   return (
-    <form
-      onSubmit={(event) => {
-        void handleStartPayment(event)
-      }}
-      noValidate
-    >
+    <form onSubmit={handleStartPayment} noValidate>
       {children ? children(controls, busy, !conflict ? order : undefined) : controls}
     </form>
   )

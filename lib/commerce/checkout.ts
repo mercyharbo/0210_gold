@@ -45,6 +45,7 @@ export function checkoutQuoteBody(
 }
 
 export const checkoutFieldNames: Record<string, keyof CheckoutDetails> = {
+  shipping: 'local_area',
   'shipping.name': 'recipient_name',
   'shipping.phone': 'phone',
   'shipping.address': 'address_line_1',

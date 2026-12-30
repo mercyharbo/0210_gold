@@ -22,7 +22,7 @@ function hooks() {
 
 const tick = () => new Promise((resolve) => setImmediate(resolve))
 const order = { id: 'order', checkout_type: 'guest', status: 'awaiting_payment', items: [], total: '1000.00', payment_attempts: [] }
-const quote = { id: 'quote', checkout_type: 'guest', items: [], total: '1000.00' }
+const quote = { id: 'quote', expires_at: new Date(Date.now() + 300000).toISOString(), checkout_type: 'guest', items: [], total: '1000.00' }
 
 test('one form submission creates one order/attempt, keeps keys and opens the exact returned session', async () => {
   const storage = new Map()

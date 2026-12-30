@@ -37,7 +37,7 @@ export function OrderSummary({
           aria-label='Order items'
         >
           {pricing.items.map((line, index) => (
-            <li key={index} className='flex min-w-0 flex-col gap-2 text-sm '>
+            <li key={index} className='flex min-w-0 flex-col gap-2 text-sm'>
               <Link
                 href={'/products/' + line.slug}
                 className='wrap-anywhere font-semibold hover:text-primary'
@@ -45,11 +45,14 @@ export function OrderSummary({
                 {line.name}
               </Link>
               <p className='wrap-anywhere text-xs'>
-                {[line.karat, line.weight_grams ? `${line.weight_grams} g` : null, line.color, line.size]
+                {[line.karat?.toUpperCase(), line.weight_grams ? `${line.weight_grams} g` : null, line.color, line.size]
                   .filter(Boolean)
-                  .join(' / ')}{' '}
-                · Quantity: {line.quantity}
+                  .concat('Quantity ' + line.quantity)
+                  .join(' · ')}
               </p>
+              {line.quantity > 1 && (
+                <p className='text-xs text-gray-700'>{formatServerMoney(line.unit_price)} per piece</p>
+              )}
               <p className='wrap-anywhere font-medium'>
                 {formatServerMoney(line.line_total)}
               </p>
@@ -76,14 +79,14 @@ export function OrderSummary({
         {pricing?.total != null && (
           <div className='flex flex-wrap justify-between gap-2 border-t border-gray-200 pt-5 font-medium'>
             <dt>Total</dt>
-            <dd className='wrap-anywhere font-bold'>
+            <dd aria-live='polite' className='wrap-anywhere font-bold'>
               {formatServerMoney(pricing.total)}
             </dd>
           </div>
         )}
       </dl>
       <p className='text-xs leading-5 font-medium'>
-        Review your total before payment. Delivery is included once your address is complete.
+        Review your total before payment. Delivery charges appear once your address is complete.
       </p>
       {context === 'cart' &&
         (pricing && onAcceptPrices ? (

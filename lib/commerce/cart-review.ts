@@ -23,7 +23,7 @@ export function reviewPrices(items: CartItem[], lines: PricedCartLine[], accept:
   })
 }
 
-export function quoteMatches(items: CartItem[], quote?: CartQuote) {
+export function quoteMatches(items: CartItem[], quote?: Pick<CartQuote, 'currency' | 'items' | 'subtotal'>) {
   if (!quote || quote.currency !== 'NGN' || !unitPriceKey(quote.subtotal) ||
     !Array.isArray(quote.items) || quote.items.length !== items.length || !items.length) return false
 

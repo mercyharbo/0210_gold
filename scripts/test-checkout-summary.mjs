@@ -4,7 +4,11 @@ import test from 'node:test'
 import { sourceLoader } from './helpers/load-typescript.mjs'
 
 const bag = [{ product: { id: 'product-id' }, quantity: 2 }]
-const pricedBag = { items: [], subtotal: '1200.00', delivery: null, total: null }
+const pricedBag = {
+  items: [{ product_id: 'product-id', name: 'Ring', slug: 'ring', size: null, color: null, karat: null,
+    quantity: 2, unit_price: '600.00', line_total: '1200.00' }],
+  subtotal: '1200.00', currency: 'NGN', delivery: null, total: null,
+}
 
 function mount(items = bag, isHydrated = true) {
   const effects = []
