@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-30 - F32 shop
+
+- Shop filter drafts stay in React Hook Form. Applied filters use the URL, shared server reads and matching SWR keys. Prices use whole NGN and compare the product-wide display price. Added oldest and reverse-name sorting to the shared sort control. Extended filters are confined to /shop.
+- Filtered shop URLs are noindex. Cards show karats or variant options and use a matching gallery when provided. The backend now checks the selected karat against unreserved pieces or supplier availability before pagination. Price and availability remain independent. No schema migration.
+- 37 backend and 48 frontend tests passed, including isolated PostgreSQL, SEO, analytics consent and wishlist checks. Production build and scoped lint passed. Reviewed labels, focus and keyboard controls in source. Browser interaction, screen readers and deployed behaviour unverified at commit time.
+
 ## 2026-12-30 - F31 homepage product cards
 
 - Follow-up styling added a light circular wishlist background and medium-weight availability labels. All 13 focused offer and wishlist checks and scoped lint passed. Visual review remains with the owner.

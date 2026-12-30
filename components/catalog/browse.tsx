@@ -10,6 +10,7 @@ import { useCatalogProducts } from '@/hooks/use-catalog-endpoint'
 import { collectionHref } from '@/lib/catalog/collection'
 import { catalogPageCopy } from '@/lib/catalog/browse-copy'
 import {
+  activeBrowseFilters,
   browseHref,
   clearBrowseFilters,
   type BrowsePath,
@@ -62,6 +63,7 @@ export function CatalogBrowse({
   const showProductLoading = isNavigating || (isLoading && !productResults)
   const { heading, description } = collection ?? catalogPageCopy[catalogPath]
   const analyticsList = catalogPath === '/shop' ? 'shop' : 'new_arrivals'
+  const shop = catalogPath === '/shop' && !collection
   const productIds =
     productResults?.items.map((product) => product.id).join(',') || ''
   const impressionKey = `list:${analyticsList}:${productQueryString}:${productIds}`
@@ -82,9 +84,6 @@ export function CatalogBrowse({
 
   function destination(values: BrowseQuery) {
     if (collection && values.category === collection.slug) return collectionHref(collection.slug, values)
-    if (catalogPath === '/shop' && !values.q && !values.category && values.sort === 'newest') {
-      return values.page === '1' ? '/shop' : '/shop?page=' + values.page
-    }
     return browseHref(catalogPath, values)
   }
 
@@ -118,6 +117,7 @@ export function CatalogBrowse({
           />
 
           <CatalogFilters
+            shop={shop}
             query={query}
             categories={categories}
             categoriesLoadError={categoriesLoadError}
@@ -156,6 +156,7 @@ export function CatalogBrowse({
                     <HomeProductCard
                       key={product.id}
                       product={product}
+                      shopQuery={shop ? query : undefined}
                       analyticsList={analyticsList}
                       imageSizes='(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 25vw'
                     />
@@ -171,7 +172,7 @@ export function CatalogBrowse({
                   Try another search or visit again as our collection grows.
                 </p>
 
-                {(query.q || query.category) && (
+                {activeBrowseFilters(query) > 0 && (
                   <Button
                     variant='link'
                     className='h-auto p-0 text-foreground'

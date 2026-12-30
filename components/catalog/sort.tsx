@@ -19,11 +19,10 @@ export function CatalogSort({ value, disabled, onValueChange }: {
     <Select value={value} disabled={disabled} onValueChange={onValueChange}>
       <SelectTrigger
         aria-label='Sort products'
-        className='gap-2 rounded-none border-0 px-0 text-base font-medium shadow-none focus-visible:ring-0'
+        size='md'
+        className='max-w-full gap-2 rounded-none border-0 px-0 text-base font-medium shadow-none'
       >
-        <span>
-          Sorted by <SelectValue />
-        </span>
+        <SelectValue />
       </SelectTrigger>
 
       <SelectContent>

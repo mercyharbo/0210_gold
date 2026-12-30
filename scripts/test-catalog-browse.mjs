@@ -97,6 +97,15 @@ test('both pages share existing FastAPI reads and SWR keys with graceful partial
     assert.equal(reads.at(-1).key, requests[0].replace('/v1/', '/api/'))
     assert.deepEqual(reads.at(-1).options.fallbackData.data, content.serverProductResults)
 
+    const { parseShopQuery } = load('lib/catalog/browse-query.ts')
+    const shop = await readBrowseContent(Promise.resolve({
+      gold_karat: '22k', min_price: '40000', in_stock: 'true', size: '7.5', sort: 'oldest',
+    }), parseShopQuery)
+    const shopKey = new URLSearchParams(shop.query).toString()
+    load('hooks/use-catalog-endpoint.ts').useCatalogProducts(shopKey, shop.serverProductResults)
+    assert.match(shopKey, /gold_karat=22k/)
+    assert.equal(reads.at(-1).key, requests[2].replace('/v1/', '/api/'))
+
     failCategories = true
     const partial = await readBrowseContent(Promise.resolve({}))
     assert.equal(partial.serverProductResults.total, 0)

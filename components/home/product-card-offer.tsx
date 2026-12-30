@@ -1,6 +1,7 @@
 import { CatalogPriceLabel } from '@/components/catalog/price'
 import type { WishlistItem } from '@/types/account'
 import type { CatalogPage } from '@/types/catalog'
+import type { ShopCardSelection } from '@/lib/catalog/shop-card-selection'
 
 type CardProduct = CatalogPage['items'][number] | WishlistItem
 
@@ -21,11 +22,14 @@ function availabilityLabel(product: CardProduct) {
   return product.in_stock ? 'In stock' : 'Out of stock'
 }
 
-export function ProductCardOffer({ product }: { product: CardProduct }) {
+export function ProductCardOffer({ product, selection }: {
+  product: CardProduct
+  selection?: ShopCardSelection
+}) {
   const price = product.display_price
   const hasPrice = price?.available === true && price.currency === 'NGN' &&
     typeof price.amount === 'number' && Number.isSafeInteger(price.amount) && price.amount > 0
-  const status = availabilityLabel(product)
+  const status = selection?.unavailable ? 'Selection unavailable' : availabilityLabel(product)
   const soldOut = 'product_id' in product ? !product.available : product.in_stock === false
 
   return (
@@ -38,7 +42,10 @@ export function ProductCardOffer({ product }: { product: CardProduct }) {
           />
         </p>
       )}
-      {!hasPrice && !soldOut ? (
+      {selection?.description && (
+        <p className='text-xs text-gray-700'>{selection.description}</p>
+      )}
+      {!hasPrice && !soldOut && !selection?.unavailable ? (
         <p className='text-xs text-gray-700'>Price currently unavailable</p>
       ) : status && (
         <p className='text-xs font-medium text-gray-700'>{status}</p>

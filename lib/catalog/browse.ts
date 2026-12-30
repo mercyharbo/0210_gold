@@ -6,8 +6,8 @@ import { CatalogReadError, readCatalog } from './server'
 import { parseBrowseQuery, type BrowseSearchParams } from './browse-query'
 import type { CatalogCategory, CatalogPage } from '@/types/catalog'
 
-export async function readBrowseContent(searchParams: Promise<BrowseSearchParams>) {
-  const query = parseBrowseQuery(await searchParams)
+export async function readBrowseContent(searchParams: Promise<BrowseSearchParams>, parse = parseBrowseQuery) {
+  const query = parse(await searchParams)
 
   const [productsReadResult, categoriesReadResult] = await Promise.allSettled([
     readCatalog<CatalogPage>(`products?${new URLSearchParams(query)}`),

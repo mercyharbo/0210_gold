@@ -904,7 +904,9 @@ export interface paths {
          *     Expired reservations are ignored without writing to the database. Availability
          *     can change before checkout; `stock` in the response remains recorded stock.
          *     Each item's `in_stock` reports product-wide availability even when filtering by
-         *     size or colour. Supplier products use the merchant's availability flag instead
+         *     size, colour or karat. For option-based gold, combining `gold_karat` with
+         *     `in_stock=true` requires an available option of that purity before pagination.
+         *     False requires no available option of that purity. Supplier products use the merchant's availability flag instead
          *     of physical stock. Check `display_price.available` separately before showing a price.
          *
          *     Defaults: newest, page 1, page_size 24 (maximum 100). Sorting ties use product ID.
@@ -1061,7 +1063,9 @@ export interface paths {
          *     Expired reservations are ignored without writing to the database. Availability
          *     can change before checkout; `stock` in the response remains recorded stock.
          *     Each item's `in_stock` reports product-wide availability even when filtering by
-         *     size or colour. Supplier products use the merchant's availability flag instead
+         *     size, colour or karat. For option-based gold, combining `gold_karat` with
+         *     `in_stock=true` requires an available option of that purity before pagination.
+         *     False requires no available option of that purity. Supplier products use the merchant's availability flag instead
          *     of physical stock. Check `display_price.available` separately before showing a price.
          *
          *     Defaults: newest, page 1, page_size 24 (maximum 100). Sorting ties use product ID.

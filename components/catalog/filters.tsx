@@ -9,11 +9,13 @@ import { Input } from '@/components/ui/input'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { useStoreCatalog } from '@/stores/hooks/use-store-catalog'
-import { activeBrowseFilters, clearBrowseFilters, type BrowseQuery } from '@/lib/catalog/browse-query'
+import { activeBrowseFilters, clearBrowseFilters, parseShopQuery, type BrowseQuery } from '@/lib/catalog/browse-query'
+import { ShopFilterFields } from './shop-filter-fields'
 import { generalSans } from '@/lib/fonts/storefront'
 import type { CatalogCategory } from '@/types/catalog'
 
-export function CatalogFilters({ query, categories, categoriesLoadError, busy, onApply }: {
+export function CatalogFilters({ query, categories, categoriesLoadError, busy, onApply, shop }: {
+  shop: boolean
   query: BrowseQuery
   categories: CatalogCategory[]
   categoriesLoadError?: string
@@ -25,7 +27,7 @@ export function CatalogFilters({ query, categories, categoriesLoadError, busy, o
   const draft = useWatch({ control: form.control })
 
   const count = activeBrowseFilters(query)
-  const draftCount = activeBrowseFilters({ q: draft.q ?? '', category: draft.category ?? '' })
+  const draftCount = activeBrowseFilters(draft)
 
   useEffect(() => {
     if (filtersOpen) {
@@ -34,7 +36,8 @@ export function CatalogFilters({ query, categories, categoriesLoadError, busy, o
   }, [filtersOpen, query, form])
 
   const handleApplyFilters = form.handleSubmit((values) => {
-    onApply({ ...query, q: values.q.trim(), category: values.category, page: '1' })
+    const next = { ...values, q: values.q.trim(), sort: query.sort, page: '1' }
+    onApply(shop ? parseShopQuery(next) : next)
     setFiltersOpen(false)
   })
 
@@ -50,7 +53,7 @@ export function CatalogFilters({ query, categories, categoriesLoadError, busy, o
     <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
       <SheetTrigger asChild>
         <Button variant='ghost' disabled={busy} className='gap-2 rounded-none px-0 text-base font-medium hover:bg-transparent'>
-          Filter & Sort
+          Filters
           {count > 0 && <span className='text-xs text-primary'>{count}</span>}
         </Button>
       </SheetTrigger>
@@ -58,7 +61,7 @@ export function CatalogFilters({ query, categories, categoriesLoadError, busy, o
       <SheetContent
         overlayClassName='bg-secondary/50 backdrop-blur-none supports-backdrop-filter:backdrop-blur-none motion-reduce:animate-none'
         className={`${generalSans.className} gap-0 border-0 bg-background p-6 text-foreground shadow-none
-          data-[side=right]:w-full data-[side=right]:sm:max-w-none data-[side=right]:md:max-w-[480px]
+          data-[side=right]:w-full data-[side=right]:sm:max-w-none data-[side=right]:md:max-w-120
           motion-reduce:animate-none motion-reduce:transition-none`}
       >
         <SheetHeader className='p-0 pb-8'>
@@ -66,11 +69,11 @@ export function CatalogFilters({ query, categories, categoriesLoadError, busy, o
             Filter <span className='font-normal text-gray-500'>{draftCount}</span>
           </SheetTitle>
 
-          <SheetDescription className='sr-only'>Search or choose a collection, then apply your filters.</SheetDescription>
+          <SheetDescription className='sr-only'>Choose filters and select Show results to apply them.</SheetDescription>
         </SheetHeader>
 
         <form onSubmit={handleApplyFilters} className='flex min-h-0 flex-1 flex-col gap-8' aria-label='Filter products'>
-          <div className='flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto'>
+          <div className='flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-1'>
             <Field>
               <FieldLabel htmlFor='catalog-search' className='text-sm font-normal'>Search</FieldLabel>
 
@@ -114,6 +117,7 @@ export function CatalogFilters({ query, categories, categoriesLoadError, busy, o
                 )}
               />
             </Field>
+            {shop && <ShopFilterFields form={form} />}
           </div>
 
           <div className='flex flex-col gap-2'>

@@ -167,6 +167,12 @@ test('collections and shop expose distinct page URLs and protect filters and emp
     params: Promise.resolve({ slug }), searchParams: Promise.resolve(query),
   })
   assert.equal((await collection.default(props())).props.query.category, 'rings')
+  const shop = routes('app/(index)/shop/page.tsx')
+  for (const key of ['min_price', 'max_price', 'size', 'gold_karat', 'in_stock', 'color']) {
+    const metadata = await shop.generateMetadata(props({ [key]: '1', page: '2' }))
+    assert.equal(metadata.robots.index, false)
+    assert.equal(metadata.alternates.canonical, 'https://shop.example/shop')
+  }
   for (const [route, path] of [[collection, '/categories/rings'], [routes('app/(index)/shop/page.tsx'), '/shop']]) {
     const first = await route.generateMetadata(props())
     const second = await route.generateMetadata(props({ page: '2' }))

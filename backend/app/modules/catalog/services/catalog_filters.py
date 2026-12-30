@@ -27,6 +27,18 @@ def matching_variant(filters):
     return query.correlate(Product).exists()
 
 
+def matching_gold_stock(karat):
+    held = select(func.coalesce(func.sum(Reservation.quantity), 0)).where(
+        Reservation.gold_option_id == GoldOption.id, Reservation.status == "held",
+        Reservation.availability_mode == "owned_stock", Reservation.expires_at > now()
+    ).correlate(GoldOption).scalar_subquery()
+    return select(GoldOption.id).where(
+        GoldOption.product_id == Product.id, GoldOption.is_active.is_(True), GoldOption.karat == karat,
+        or_(and_(Product.availability_mode == "supplier", Product.supplier_available.is_(True)),
+            and_(Product.availability_mode == "owned_stock", GoldOption.stock > held)),
+    ).correlate(Product).exists()
+
+
 def display_price_expression():
     def total(weight, rate):
         return func.round(weight * rate)
@@ -95,6 +107,10 @@ def product_query(filters: ProductFilters, *, public=True):
     if filters.in_stock is not None:
         available = available_stock_expression()
         check = available > 0 if filters.in_stock else available <= 0
+        if filters.gold_karat:
+            matching = matching_gold_stock(filters.gold_karat)
+            check = case((Product.uses_gold_options.is_(True), matching if filters.in_stock else ~matching),
+                         else_=check)
         query = query.where(or_(Product.variant_revision > 0, check) if filters.size or filters.color else check)
     if not public and isinstance(filters, AdminProductFilters):
         if filters.status is not None:

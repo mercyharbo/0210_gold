@@ -4,6 +4,8 @@ import { useRef, type MouseEvent } from 'react'
 import { useSWRConfig } from 'swr'
 
 import { ProductCardOffer } from './product-card-offer'
+import { shopCardSelection } from '@/lib/catalog/shop-card-selection'
+import type { BrowseQuery } from '@/lib/catalog/browse-query'
 import { Button } from '@/components/ui/button'
 import {
   accountWishlistKey,
@@ -24,15 +26,19 @@ export function HomeProductCard({
   product,
   imageSizes = '(max-width: 767px) 50vw, 25vw',
   analyticsList,
+  shopQuery,
 }: {
   product: CatalogPage['items'][number] | WishlistItem
   imageSizes?: string
   analyticsList?: AnalyticsList
+  shopQuery?: BrowseQuery
 }) {
   const productId = 'product_id' in product ? product.product_id : product.id
-  const imageUrl = 'images' in product ? product.images[0]?.url : product.image_url
-  const imageAlt = 'images' in product ? product.images[0]?.alt : product.image_alt
-  const alternate = 'images' in product ? product.images[1] : undefined
+  const selection = shopQuery && 'images' in product ? shopCardSelection(product, shopQuery) : undefined
+  const images = selection?.images ?? ('images' in product ? product.images : [])
+  const imageUrl = 'images' in product ? images[0]?.url : product.image_url
+  const imageAlt = 'images' in product ? images[0]?.alt : product.image_alt
+  const alternate = images[1]
 
   const { toast } = useToast()
   const { mutate } = useSWRConfig()
@@ -167,7 +173,7 @@ export function HomeProductCard({
             {product.name}
           </h3>
         </Link>
-        <ProductCardOffer product={product} />
+        <ProductCardOffer product={product} selection={selection} />
       </div>
     </article>
   )
