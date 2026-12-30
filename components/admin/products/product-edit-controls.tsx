@@ -39,8 +39,8 @@ export function ProductSaveActions({ editing, dirty, busy, uploading, disabled, 
       </Button>
       <Button
         type='submit'
-        disabled={busy || disabled}
-        aria-busy={busy}
+        disabled={busy || uploading || disabled}
+        aria-busy={busy || uploading}
         className='h-11 flex-1 rounded-md bg-secondary px-5 text-primary-foreground hover:bg-primary sm:flex-none'
       >
         {uploading ? 'Uploading…' : busy ? 'Saving…' : editing ? 'Save changes' : 'Save product'}

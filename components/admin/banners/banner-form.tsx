@@ -24,7 +24,7 @@ export function BannerForm({ banner }: { banner?: CatalogBanner }) {
   const [uploading, setUploading] = useState(false)
   const { execute, loading } = useApiRequest<CatalogBanner, components['schemas']['BannerBody']>()
   const form = useForm<BannerFormValues>({ resolver: zodResolver(bannerFormSchema), defaultValues: bannerFormValues(banner) })
-  const busy = uploading || loading || form.formState.isSubmitting
+  const busy = loading || form.formState.isSubmitting
 
   const handleSaveBanner = form.handleSubmit(async (values) => {
     if (uploading) return
@@ -70,8 +70,8 @@ export function BannerForm({ banner }: { banner?: CatalogBanner }) {
             <AdminPageHeader title={banner ? 'Edit banner' : 'Add banner'} description='Create a clear message and a destination for your homepage.' />
             <div className='flex items-center gap-3'>
               <Button type='button' variant='outline' disabled={busy} onClick={() => router.push('/admin/hero-banners')} className='h-11 rounded-md'>Cancel</Button>
-              <Button type='submit' disabled={busy} aria-busy={busy} className='h-11 rounded-md'>
-                {uploading ? 'Validating image…' : busy ? 'Saving…' : 'Save banner'}
+              <Button type='submit' disabled={busy || uploading} aria-busy={busy || uploading} className='h-11 rounded-md'>
+                {uploading ? 'Uploading…' : busy ? 'Saving…' : 'Save banner'}
               </Button>
             </div>
           </div>
@@ -86,7 +86,6 @@ export function BannerForm({ banner }: { banner?: CatalogBanner }) {
               <BannerSettingsFields />
             </div>
           </fieldset>
-          {uploading && <p role='status' className='text-sm'>Uploading and validating your image. Your existing image is unchanged until this finishes.</p>}
         </form>
       </FormProvider>
     </section>

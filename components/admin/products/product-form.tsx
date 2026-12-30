@@ -53,7 +53,7 @@ export function ProductForm({
     resolver: zodResolver(productFormSchema),
     defaultValues: duplicateOf ? duplicateProductValues(duplicateOf) : productFormValues(product),
   })
-  const busy = loading || uploading || form.formState.isSubmitting
+  const busy = loading || form.formState.isSubmitting
 
   async function handleCreateProduct(values: ProductFormValues) {
     const payload = productPayload(values)
@@ -187,7 +187,6 @@ export function ProductForm({
             </div>
           </fieldset>
 
-          {uploading && <p role='status' className='text-sm'>Uploading and validating images...</p>}
         </form>
       </FormProvider>
     </section>

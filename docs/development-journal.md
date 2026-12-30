@@ -1,5 +1,10 @@
 # Development journal
 
+## 2026-12-30 - Admin image upload progress
+
+- Product, category and banner editors show file transfer progress and a separate validation stage. Only Save is locked by uploading. Product replacements follow the image ID through reordering and read the latest description.
+- All 40 focused tests passed with simulated uploads. Scoped lint and the production build passed. Browser appearance and live storage transfers remain unverified.
+
 ## 2026-12-30 - F35 new arrivals
 
 - Kept newest-first published products as the default, matching the homepage. No age cutoff or manual label requirement. New Arrivals now shares the shop filters and variant-aware cards, including matching images, karats, server prices and availability. Filtered URLs remain noindex with the base canonical.

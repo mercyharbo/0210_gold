@@ -33,7 +33,7 @@ export function CategoryForm({ category, duplicateOf }: { category?: CatalogCate
     resolver: zodResolver(categoryFormSchema),
     defaultValues: duplicateOf ? duplicateCategoryValues(duplicateOf) : categoryFormValues(category),
   })
-  const busy = request.loading || form.formState.isSubmitting || uploading
+  const busy = request.loading || form.formState.isSubmitting
 
   const submit = form.handleSubmit(async (values) => {
     if (uploading) return
@@ -95,7 +95,7 @@ export function CategoryForm({ category, duplicateOf }: { category?: CatalogCate
             <AdminPageHeader title={category ? 'Edit category' : duplicateOf ? 'Duplicate category' : 'Add category'} description='Set up the details and appearance of your collection.' />
             <div className='flex shrink-0 items-center gap-3'>
               <Button type='button' variant='outline' disabled={busy} onClick={() => router.push('/admin/categories')} className='h-11 flex-1 rounded-md px-5 sm:flex-none'>Cancel</Button>
-              <Button type='submit' disabled={busy} aria-busy={busy} className='h-11 flex-1 rounded-md bg-secondary px-5 text-primary-foreground hover:bg-primary sm:flex-none'>
+              <Button type='submit' disabled={busy || uploading} aria-busy={busy || uploading} className='h-11 flex-1 rounded-md bg-secondary px-5 text-primary-foreground hover:bg-primary sm:flex-none'>
                 {uploading ? 'Uploading...' : busy ? 'Saving...' : 'Save category'}
               </Button>
             </div>
@@ -116,7 +116,6 @@ export function CategoryForm({ category, duplicateOf }: { category?: CatalogCate
             </div>
             <CategoryVisibilityFields />
           </fieldset>
-          {uploading && <p role='status' className='text-sm'>Uploading and validating image…</p>}
         </form>
       </FormProvider>
     </section>
