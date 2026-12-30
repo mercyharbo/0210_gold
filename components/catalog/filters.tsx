@@ -13,8 +13,10 @@ import { activeBrowseFilters, clearBrowseFilters, parseShopQuery, type BrowseQue
 import { ShopFilterFields } from './shop-filter-fields'
 import { generalSans } from '@/lib/fonts/storefront'
 import type { CatalogCategory } from '@/types/catalog'
+import type { BrowseCollection } from '@/lib/catalog/collection'
 
-export function CatalogFilters({ query, categories, categoriesLoadError, busy, onApply, shop }: {
+export function CatalogFilters({ query, categories, categoriesLoadError, busy, onApply, shop, collection }: {
+  collection?: BrowseCollection
   shop: boolean
   query: BrowseQuery
   categories: CatalogCategory[]
@@ -26,8 +28,8 @@ export function CatalogFilters({ query, categories, categoriesLoadError, busy, o
   const form = useForm<BrowseQuery>({ defaultValues: query })
   const draft = useWatch({ control: form.control })
 
-  const count = activeBrowseFilters(query)
-  const draftCount = activeBrowseFilters(draft)
+  const count = activeBrowseFilters(query, collection?.slug)
+  const draftCount = activeBrowseFilters(draft, collection?.slug)
 
   useEffect(() => {
     if (filtersOpen) {
@@ -42,7 +44,7 @@ export function CatalogFilters({ query, categories, categoriesLoadError, busy, o
   })
 
   function handleClearFilters() {
-    const cleared = clearBrowseFilters(query)
+    const cleared = clearBrowseFilters(query, collection?.slug)
 
     form.reset(cleared)
     onApply(cleared)
@@ -66,7 +68,8 @@ export function CatalogFilters({ query, categories, categoriesLoadError, busy, o
       >
         <SheetHeader className='p-0 pb-8'>
           <SheetTitle className='flex items-center gap-2 text-base [font-family:inherit]'>
-            Filter <span className='font-normal text-gray-500'>{draftCount}</span>
+            <span className='wrap-anywhere'>{collection ? `Filter ${collection.heading}` : 'Filters'}</span>
+            <span className='font-normal text-gray-600'>{draftCount}</span>
           </SheetTitle>
 
           <SheetDescription className='sr-only'>Choose filters and select Show results to apply them.</SheetDescription>
@@ -89,35 +92,37 @@ export function CatalogFilters({ query, categories, categoriesLoadError, busy, o
               <FieldError>{form.formState.errors.q?.message}</FieldError>
             </Field>
 
-            <Field>
-              <p id='catalog-collection-label' className='text-sm'>Collection</p>
+            {!collection && (
+              <Field>
+                <p id='catalog-collection-label' className='text-sm'>Collection</p>
 
-              <ApiFeedback message={categoriesLoadError} error />
+                <ApiFeedback message={categoriesLoadError} error />
 
-              <Controller
-                control={form.control}
-                name='category'
-                render={({ field }) => (
-                  <div role='group' aria-labelledby='catalog-collection-label' className='flex flex-wrap gap-2'>
-                    {[{ slug: '', name: 'All jewellery' }, ...categories].map((category) => (
-                      <Button
-                        key={category.slug}
-                        ref={category.slug === '' ? field.ref : undefined}
-                        type='button'
-                        variant='ghost'
-                        aria-pressed={field.value === category.slug}
-                        onClick={() => field.onChange(category.slug)}
-                        className={`h-auto min-h-9 max-w-full whitespace-normal break-words rounded-none px-2 py-1 text-left text-sm font-normal
-                          ${field.value === category.slug ? 'bg-secondary text-primary-foreground hover:bg-secondary hover:text-primary-foreground' : 'bg-gray-200 text-foreground hover:bg-gray-300'}`}
-                      >
-                        {category.name}
-                      </Button>
-                    ))}
-                  </div>
-                )}
-              />
-            </Field>
-            {shop && <ShopFilterFields form={form} />}
+                <Controller
+                  control={form.control}
+                  name='category'
+                  render={({ field }) => (
+                    <div role='group' aria-labelledby='catalog-collection-label' className='flex flex-wrap gap-2'>
+                      {[{ slug: '', name: 'All jewellery' }, ...categories].map((category) => (
+                        <Button
+                          key={category.slug}
+                          ref={category.slug === '' ? field.ref : undefined}
+                          type='button'
+                          variant='ghost'
+                          aria-pressed={field.value === category.slug}
+                          onClick={() => field.onChange(category.slug)}
+                          className={`h-auto min-h-9 max-w-full whitespace-normal break-words rounded-none px-2 py-1 text-left text-sm font-normal
+                            ${field.value === category.slug ? 'bg-secondary text-primary-foreground hover:bg-secondary hover:text-primary-foreground' : 'bg-gray-200 text-foreground hover:bg-gray-300'}`}
+                        >
+                          {category.name}
+                        </Button>
+                      ))}
+                    </div>
+                  )}
+                />
+              </Field>
+            )}
+            {shop && <ShopFilterFields form={form} options={collection?.options} />}
           </div>
 
           <div className='flex flex-col gap-2'>

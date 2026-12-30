@@ -156,9 +156,14 @@ test('collections and shop expose distinct page URLs and protect filters and emp
     './server': {
       CatalogReadError: Error,
       async readCatalog(path) {
-        if (path !== 'categories') return { items }
+        if (!path.startsWith('categories')) return { items }
         if (unavailable) throw Error('offline')
-        return [{ slug: 'rings', name: 'Rings', is_active: true }]
+        return [{
+          slug: 'rings', name: 'Rings', is_active: true,
+          filter_options: path === 'categories?filters_for=rings'
+            ? { sizes: ['7.5'], colors: ['gold'], gold_karats: ['18k'] }
+            : null,
+        }]
       },
     },
   })
@@ -167,11 +172,18 @@ test('collections and shop expose distinct page URLs and protect filters and emp
     params: Promise.resolve({ slug }), searchParams: Promise.resolve(query),
   })
   assert.equal((await collection.default(props())).props.query.category, 'rings')
+  const scoped = await collection.default(props({ category: 'watches', size: '7.5', in_stock: 'true' }))
+  assert.equal(scoped.props.query.category, 'rings')
+  assert.equal(scoped.props.query.size, '7.5')
+  assert.deepEqual(scoped.props.collection.options.gold_karats, ['18k'])
   const shop = routes('app/(index)/shop/page.tsx')
   for (const key of ['min_price', 'max_price', 'size', 'gold_karat', 'in_stock', 'color']) {
     const metadata = await shop.generateMetadata(props({ [key]: '1', page: '2' }))
     assert.equal(metadata.robots.index, false)
     assert.equal(metadata.alternates.canonical, 'https://shop.example/shop')
+    const collectionMetadata = await collection.generateMetadata(props({ [key]: '1', page: '2' }))
+    assert.equal(collectionMetadata.robots.index, false)
+    assert.equal(collectionMetadata.alternates.canonical, 'https://shop.example/categories/rings')
   }
   for (const [route, path] of [[collection, '/categories/rings'], [routes('app/(index)/shop/page.tsx'), '/shop']]) {
     const first = await route.generateMetadata(props())

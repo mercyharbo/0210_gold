@@ -5,14 +5,12 @@ import { useEffect, useTransition } from 'react'
 
 import { HomeProductCard } from '@/components/home/product-card'
 import { ApiFeedback } from '@/components/ui/api-feedback'
-import { Button } from '@/components/ui/button'
+import Link from '@/components/storefront/navigation-link'
 import { useCatalogProducts } from '@/hooks/use-catalog-endpoint'
-import { collectionHref } from '@/lib/catalog/collection'
+import { collectionHref, type BrowseCollection } from '@/lib/catalog/collection'
 import { catalogPageCopy } from '@/lib/catalog/browse-copy'
 import {
-  activeBrowseFilters,
   browseHref,
-  clearBrowseFilters,
   type BrowsePath,
   type BrowseQuery,
 } from '@/lib/catalog/browse-query'
@@ -23,6 +21,7 @@ import { useAnalyticsImpression } from '@/hooks/use-analytics-impression'
 import { trackEcommerce } from '@/lib/analytics/events'
 import { catalogAnalyticsItem } from '@/lib/analytics/items'
 import { CatalogFilters } from './filters'
+import { BrowseEmpty } from './browse-empty'
 import { CatalogPagination } from './pagination'
 import { CatalogProductsLoading } from './products-loading'
 import { CatalogSort } from './sort'
@@ -40,7 +39,7 @@ export function CatalogBrowse({
   categories: CatalogCategory[]
   query: BrowseQuery
   catalogPath: BrowsePath
-  collection?: { slug: string; heading: string; description: string }
+  collection?: BrowseCollection
   productsLoadError?: string
   categoriesLoadError?: string
 }) {
@@ -62,8 +61,8 @@ export function CatalogBrowse({
   const isUpdatingProducts = isNavigating || isValidating
   const showProductLoading = isNavigating || (isLoading && !productResults)
   const { heading, description } = collection ?? catalogPageCopy[catalogPath]
-  const analyticsList = catalogPath === '/shop' ? 'shop' : 'new_arrivals'
-  const shop = catalogPath === '/shop' && !collection
+  const shop = catalogPath === '/shop'
+  const analyticsList = collection ? 'collection' : shop ? 'shop' : 'new_arrivals'
   const productIds =
     productResults?.items.map((product) => product.id).join(',') || ''
   const impressionKey = `list:${analyticsList}:${productQueryString}:${productIds}`
@@ -83,7 +82,7 @@ export function CatalogBrowse({
   }, [catalogPath, productQueryString, reset])
 
   function destination(values: BrowseQuery) {
-    if (collection && values.category === collection.slug) return collectionHref(collection.slug, values)
+    if (collection) return collectionHref(collection.slug, values)
     return browseHref(catalogPath, values)
   }
 
@@ -95,7 +94,12 @@ export function CatalogBrowse({
 
   return (
     <section className='flex w-full flex-col gap-12 px-6 pb-12 pt-10 md:gap-16'>
-      <div className='flex flex-col gap-4'>
+      <div className='flex flex-col gap-4 wrap-anywhere'>
+        {collection && (
+          <Link href='/categories' className='w-fit text-sm underline underline-offset-4 hover:text-primary'>
+            All collections
+          </Link>
+        )}
         <h1 className='text-2xl font-semibold leading-tight md:text-4xl'>
           {heading}
         </h1>
@@ -118,6 +122,7 @@ export function CatalogBrowse({
 
           <CatalogFilters
             shop={shop}
+            collection={collection}
             query={query}
             categories={categories}
             categoriesLoadError={categoriesLoadError}
@@ -166,24 +171,11 @@ export function CatalogBrowse({
             )}
 
             {!productResults.items.length && (
-              <div className='flex flex-col items-start gap-4 py-12'>
-                <h2 className='text-xl font-medium'>No pieces to show yet</h2>
-                <p className='text-sm'>
-                  Try another search or visit again as our collection grows.
-                </p>
-
-                {activeBrowseFilters(query) > 0 && (
-                  <Button
-                    variant='link'
-                    className='h-auto p-0 text-foreground'
-                    onClick={() =>
-                      handleNavigateCatalog(clearBrowseFilters(query))
-                    }
-                  >
-                    Clear filters
-                  </Button>
-                )}
-              </div>
+              <BrowseEmpty
+                query={query}
+                collectionSlug={collection?.slug}
+                onClear={handleNavigateCatalog}
+              />
             )}
 
             <CatalogPagination

@@ -9,8 +9,8 @@ import { storeSettingsSchema } from '@/lib/validations/admin-settings'
 
 export const catalogGoldPuritiesKey = '/api/catalog/gold-purities'
 
-export function useCatalogGoldPurities() {
-  return useApiRead<CatalogPurity[]>(catalogGoldPuritiesKey, { shouldRetryOnError: false })
+export function useCatalogGoldPurities(enabled = true) {
+  return useApiRead<CatalogPurity[]>(enabled ? catalogGoldPuritiesKey : null, { shouldRetryOnError: false })
 }
 
 export function useCatalogProducts(queryString: string, serverProductResults?: CatalogPage) {

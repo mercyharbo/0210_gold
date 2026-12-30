@@ -113,6 +113,10 @@ test('view deduplication survives effect replay and repeated SWR data; navigatio
   window.location.pathname = '/shop'
   events.trackPageView()
   assert.equal(calls.length, 5)
+  window.location.pathname = '/categories/rings'
+  events.trackEcommerce('view_item_list', [item], 'collection', 'list:collection:q=private')
+  assert.equal(calls.at(-1)[2].item_list_id, 'collection')
+  assert.doesNotMatch(JSON.stringify(calls.at(-1)), /private/)
 })
 
 test('money uses NGN and quantity deltas; unknown prices omit price and total', () => {

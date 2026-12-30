@@ -3,14 +3,18 @@ import { Controller, type UseFormReturn } from 'react-hook-form'
 import { ApiFeedback } from '@/components/ui/api-feedback'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { ShopOptionSelect } from './shop-option-select'
 import { Switch } from '@/components/ui/switch'
 import { useCatalogGoldPurities } from '@/hooks/use-catalog-endpoint'
 import { shopPricePattern, type BrowseQuery } from '@/lib/catalog/browse-query'
-import { formatKaratLabel, isSupportedSize, productColorOptions, productSizeOptions } from '@/lib/products/product-options'
+import { isSupportedSize, productColorOptions, productSizeOptions } from '@/lib/products/product-options'
+import type { CollectionOptions } from '@/lib/catalog/collection'
 
-export function ShopFilterFields({ form }: { form: UseFormReturn<BrowseQuery> }) {
-  const purities = useCatalogGoldPurities()
+export function ShopFilterFields({ form, options }: {
+  form: UseFormReturn<BrowseQuery>
+  options?: CollectionOptions
+}) {
+  const purities = useCatalogGoldPurities(!options)
   const karats = (purities.data?.data ?? []).filter((row) => row.is_active).map((row) => row.karat)
   const errors = form.formState.errors
 
@@ -59,64 +63,57 @@ export function ShopFilterFields({ form }: { form: UseFormReturn<BrowseQuery> })
         </p>
       </fieldset>
 
-      {(['gold_karat', 'color'] as const).map((name) => (
-        <Field key={name}>
-          <FieldLabel htmlFor={name}>{name === 'color' ? 'Colour' : 'Gold karat'}</FieldLabel>
-          <Controller
-            name={name}
-            control={form.control}
-            render={({ field }) => {
-              const options = name === 'color' ? productColorOptions : karats
-              const choices = new Set<string>(options)
-              if (field.value) choices.add(field.value)
-
-              return (
-                <Select value={field.value || 'all'} onValueChange={(value) => field.onChange(value === 'all' ? '' : value)}>
-                  <SelectTrigger id={name} size='lg' className='w-full rounded-none'>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value='all'>{name === 'color' ? 'All colours' : 'All karats'}</SelectItem>
-                    {[...choices].map((value) => (
-                      <SelectItem key={value} value={value}>
-                        {name === 'color' ? value[0].toUpperCase() + value.slice(1) : formatKaratLabel(value)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )
-            }}
-          />
-          {name === 'gold_karat' && purities.error && (
-            <ApiFeedback
-              error
-              message={purities.error.message}
-              onRetry={() => { void purities.mutate() }}
-              isRetrying={purities.isValidating}
-            />
-          )}
-        </Field>
-      ))}
-
-      <Field>
-        <FieldLabel htmlFor='shop-size'>Size</FieldLabel>
-        <Input
-          id='shop-size'
-          list='shop-sizes'
-          placeholder='One size, XS–XXL or 7.5'
-          className='h-11 rounded-none'
-          aria-invalid={!!errors.size}
-          aria-describedby='shop-size-error'
-          {...form.register('size', {
-            setValueAs: (value: string) => value?.trim().toLowerCase(),
-            validate: (value) => !value || isSupportedSize(value) || 'Choose a listed size or enter 1–99.5 in half sizes.',
-          })}
+      <ShopOptionSelect
+        control={form.control}
+        name='gold_karat'
+        label='Gold karat'
+        all='All karats'
+        values={options?.gold_karats ?? karats}
+      />
+      {purities.error && (
+        <ApiFeedback
+          error
+          message={purities.error.message}
+          onRetry={() => { void purities.mutate() }}
+          isRetrying={purities.isValidating}
         />
-        <datalist id='shop-sizes'>
-          {productSizeOptions.map((size) => <option key={size} value={size} />)}
-        </datalist>
-        <FieldError id='shop-size-error'>{errors.size?.message}</FieldError>
-      </Field>
+      )}
+      <ShopOptionSelect
+        control={form.control}
+        name='color'
+        label='Colour'
+        all='All colours'
+        values={options?.colors ?? productColorOptions}
+      />
+      {options ? (
+        <ShopOptionSelect
+          control={form.control}
+          name='size'
+          label='Size'
+          all='All sizes'
+          values={options.sizes}
+        />
+      ) : (
+        <Field>
+          <FieldLabel htmlFor='shop-size'>Size</FieldLabel>
+          <Input
+            id='shop-size'
+            list='shop-sizes'
+            placeholder='One size, XS–XXL or 7.5'
+            className='h-11 rounded-none'
+            aria-invalid={!!errors.size}
+            aria-describedby='shop-size-error'
+            {...form.register('size', {
+              setValueAs: (value: string) => value?.trim().toLowerCase(),
+              validate: (value) => !value || isSupportedSize(value) || 'Choose a listed size or enter 1–99.5 in half sizes.',
+            })}
+          />
+          <datalist id='shop-sizes'>
+            {productSizeOptions.map((size) => <option key={size} value={size} />)}
+          </datalist>
+          <FieldError id='shop-size-error'>{errors.size?.message}</FieldError>
+        </Field>
+      )}
     </>
   )
 }

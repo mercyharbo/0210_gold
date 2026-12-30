@@ -1,5 +1,13 @@
 import { z } from 'zod'
 import type { components } from '@/types/api-schema'
+import { isSupportedSize, productColorOptions } from '@/lib/products/product-options'
+import type { CollectionOptions } from './collection'
+
+export const collectionOptionsSchema = z.object({
+  sizes: z.array(z.string().refine(isSupportedSize)),
+  colors: z.array(z.enum(productColorOptions)),
+  gold_karats: z.array(z.string().regex(/^(?:[1-9]|1\d|2[0-4])k$/)),
+}) satisfies z.ZodType<CollectionOptions>
 
 type PublicCategory = components['schemas']['PublicCategory']
 export type CollectionCardData = Pick<PublicCategory,

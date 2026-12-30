@@ -999,7 +999,7 @@ export interface paths {
         };
         /**
          * Read active categories
-         * @description Public read without authentication, parameters or pagination. Ordered by sort order, name and ID. Includes featured-card configuration, optional cover and published product count, including sold-out products. Empty active categories return zero. No stock guarantees.
+         * @description Public read without authentication or pagination. Ordered by sort order, name and ID. Includes featured-card configuration, optional cover and published product count, including sold-out products. Empty active categories return zero. No stock guarantees. Use ?filters_for=gold-jewellery to include all published filter choices for that category, independent of product pagination. Unknown or inactive slugs leave all filter_options null. Invalid slugs return 422.
          */
         get: operations["listPublicCategories"];
         put?: never;
@@ -4812,6 +4812,24 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** CollectionOptions */
+        CollectionOptions: {
+            /**
+             * Sizes
+             * @description Distinct offered sizes, including numeric half sizes.
+             */
+            sizes: (("one size" | "xs" | "s" | "m" | "l" | "xl" | "xxl") | string)[];
+            /**
+             * Colors
+             * @description Distinct offered colours.
+             */
+            colors: ("gold" | "black" | "cream" | "ivory" | "white" | "brown" | "neutral" | "sage" | "blush" | "rose" | "taupe" | "lavender" | "slate")[];
+            /**
+             * Gold Karats
+             * @description Distinct offered gold purities, e.g. 18k.
+             */
+            gold_karats: string[];
+        };
         /** CostEstimateBody */
         CostEstimateBody: {
             /**
@@ -7417,6 +7435,8 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /** @description Only populated for the active category requested by filters_for. Includes sold-out options. */
+            filter_options?: components["schemas"]["CollectionOptions"] | null;
             /**
              * Product Count
              * @description Published products including sold-out listings. Counts each product once, regardless of variants.
@@ -18578,7 +18598,10 @@ export interface operations {
     };
     listPublicCategories: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Exact active category slug for optional filter choices. */
+                filters_for?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -18617,7 +18640,19 @@ export interface operations {
                      *           "is_active": true,
                      *           "is_featured": true,
                      *           "sort_order": 1,
-                     *           "featured_sort_order": 2
+                     *           "featured_sort_order": 2,
+                     *           "filter_options": {
+                     *             "sizes": [
+                     *               "one size"
+                     *             ],
+                     *             "colors": [
+                     *               "gold"
+                     *             ],
+                     *             "gold_karats": [
+                     *               "18k",
+                     *               "22k"
+                     *             ]
+                     *           }
                      *         }
                      *       ],
                      *       "message": "Categories retrieved successfully."
@@ -18714,13 +18749,10 @@ export interface operations {
                      *       "status": 422,
                      *       "error": {
                      *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; error.fieldErrors maps field names to messages.",
+                     *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "name": [
-                     *             "Enter a product name."
-                     *           ],
-                     *           "stock": [
-                     *             "Stock cannot be negative."
+                     *           "query.filters_for": [
+                     *             "String should have at most 180 characters"
                      *           ]
                      *         }
                      *       }

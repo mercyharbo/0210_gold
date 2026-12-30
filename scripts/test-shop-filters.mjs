@@ -1,10 +1,51 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { useForm } from 'react-hook-form'
 import { sourceLoader } from './helpers/load-typescript.mjs'
 
 const load = sourceLoader()
 const { parseShopQuery, browseHref, activeBrowseFilters, clearBrowseFilters } = load('lib/catalog/browse-query.ts')
 const { shopCardSelection } = load('lib/catalog/shop-card-selection.ts')
+const { collectionHref } = load('lib/catalog/collection.ts')
+
+test('collection controls hide empty dimensions and retain old filters for clearing', () => {
+  const controls = sourceLoader({
+    '@/components/ui/field': { Field: 'div', FieldLabel: 'label' },
+    '@/components/ui/select': {
+      Select: ({ children }) => children, SelectTrigger: 'button', SelectContent: 'div',
+      SelectItem: 'span', SelectValue: () => null,
+    },
+  })
+  const { ShopOptionSelect } = controls('components/catalog/shop-option-select.tsx')
+
+  function Sizes({ values, size }) {
+    const { control } = useForm({ defaultValues: { size } })
+    return createElement(ShopOptionSelect, { control, name: 'size', label: 'Size', all: 'All sizes', values })
+  }
+
+  assert.equal(renderToStaticMarkup(createElement(Sizes, { values: [] })), '')
+  const html = renderToStaticMarkup(createElement(Sizes, { values: ['10', '7', '7'], size: '7.5' }))
+  assert.match(html, /All sizes.*>7<.*>7\.5<.*>10</)
+  assert.equal(html.match(/>7</g).length, 1)
+})
+
+test('category slugs stay in the path through pagination and clearing filters', () => {
+  const query = parseShopQuery({
+    category: 'rings', size: '7.5', color: 'gold', gold_karat: '22k', q: 'gold & silver',
+    in_stock: 'true', min_price: '0', max_price: '500000', page: '2', sort: 'price_asc',
+  })
+  const url = new URL(collectionHref('rings', query), 'https://example.invalid')
+  assert.equal(url.pathname, '/categories/rings')
+  assert.equal(url.searchParams.has('category'), false)
+  assert.deepEqual(parseShopQuery({ ...Object.fromEntries(url.searchParams), category: 'rings' }), query)
+  assert.equal(activeBrowseFilters(query, 'rings'), 7)
+  const cleared = clearBrowseFilters(query, 'rings')
+  assert.equal(activeBrowseFilters(cleared, 'rings'), 0)
+  assert.equal(cleared.category, 'rings')
+  assert.equal(collectionHref('rings', cleared), '/categories/rings?sort=price_asc')
+})
 
 test('shop filters survive pagination even without a search or category', () => {
   const filters = {

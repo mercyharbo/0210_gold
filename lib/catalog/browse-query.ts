@@ -63,10 +63,11 @@ export function browseHref(path: BrowsePath, query: BrowseQuery) {
   return `${path}?${new URLSearchParams(query)}`
 }
 
-export function clearBrowseFilters(query: BrowseQuery): BrowseQuery {
-  return { q: '', category: '', sort: query.sort, page: '1' }
+export function clearBrowseFilters(query: BrowseQuery, collectionSlug = ''): BrowseQuery {
+  return { q: '', category: collectionSlug, sort: query.sort, page: '1' }
 }
 
-export function activeBrowseFilters(query: Partial<BrowseQuery>) {
-  return [query.q, query.category, ...shopFields.map((key) => query[key])].filter(Boolean).length
+export function activeBrowseFilters(query: Partial<BrowseQuery>, collectionSlug?: string) {
+  const category = collectionSlug ? undefined : query.category
+  return [query.q, category, ...shopFields.map((key) => query[key])].filter(Boolean).length
 }

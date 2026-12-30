@@ -4,14 +4,21 @@ import { unstable_rethrow } from 'next/navigation'
 
 import { CatalogReadError, readCatalog } from './server'
 import { parseBrowseQuery, type BrowseSearchParams } from './browse-query'
-import type { CatalogCategory, CatalogPage } from '@/types/catalog'
+import type { CatalogPage } from '@/types/catalog'
+import type { components } from '@/types/api-schema'
 
-export async function readBrowseContent(searchParams: Promise<BrowseSearchParams>, parse = parseBrowseQuery) {
-  const query = parse(await searchParams)
+export async function readBrowseContent(
+  searchParams: Promise<BrowseSearchParams>,
+  parse = parseBrowseQuery,
+  collectionSlug?: string,
+) {
+  const params = await searchParams
+  const query = parse(collectionSlug ? { ...params, category: collectionSlug } : params)
+  const categoriesPath = collectionSlug ? 'categories?filters_for=' + encodeURIComponent(collectionSlug) : 'categories'
 
   const [productsReadResult, categoriesReadResult] = await Promise.allSettled([
     readCatalog<CatalogPage>(`products?${new URLSearchParams(query)}`),
-    readCatalog<CatalogCategory[]>('categories'),
+    readCatalog<components['schemas']['PublicCategory'][]>(categoriesPath),
   ])
 
   return {

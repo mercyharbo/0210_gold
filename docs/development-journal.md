@@ -2,6 +2,9 @@
 
 ## 2026-12-30 - F34 collection details
 
+- Collection routes keep the slug fixed when searching, sorting, clearing filters or changing pages. Option controls use the API choices, preserve stale selections for clearing, and fall back to general shop options if the response lacks a usable list. Filtered URLs stay noindex and canonicalise to the collection. Consent-gated list events use the collection label.
+- Verified the deployed API returned choices only for Bracelets when requested. Passed 44 frontend tests and production build. Fixed a selector lint issue by destructuring the controller field, then verified the rendered control and scoped lint. Reviewed focus, labels and empty states in source. Browser and screen reader testing remain pending.
+
 - Public categories accept an optional filters_for slug. One extra query retrieves distinct sizes, colours and karats across all published products in the selected active collection, including sold-out options. Ordinary listing reads stay unchanged in query count. No migration. Passed 39 local backend tests including isolated PostgreSQL, then rechecked the documented 422 example against the actual response.
 
 ## 2026-12-30 - F33 category listing
