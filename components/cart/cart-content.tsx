@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { ApiFeedback } from '@/components/ui/api-feedback'
 import { useApiRequest } from '@/hooks/use-api-request'
+import { priceChanged, quoteMatches, rowMessage } from '@/lib/commerce/cart-review'
 import { cartLines, matchingLine } from '@/lib/commerce/cart'
 import { trackEcommerce } from '@/lib/analytics/events'
 import { pricedAnalyticsItem } from '@/lib/analytics/items'
@@ -17,9 +18,8 @@ import { OrderSummary } from './order-summary'
 import { CartLoading } from './cart-loading'
 
 export function CartContent() {
-  const { items, totalItems, isHydrated, invalidItems } = useCart()
+  const { items, totalItems, isHydrated, invalidItems, reviewBagPrices } = useCart()
   const { execute, response, error, loading } = useApiRequest<CartQuote, CartQuoteBody>()
-  const [pricedKey, setPricedKey] = useState('')
   const [requestedKey, setRequestedKey] = useState('')
   const attempted = useRef('')
   const pricingInput = useMemo<{ body?: CartQuoteBody; error?: string }>(() => {
@@ -29,25 +29,25 @@ export function CartContent() {
       return { error: failure instanceof Error ? failure.message : 'Re-select your bag items.' }
     }
   }, [items])
-  const inputKey = JSON.stringify(pricingInput.body)
-  const pricing = pricedKey === inputKey && !loading && !error ? response?.data : undefined
+  const inputKey = JSON.stringify(pricingInput.body ?? null)
+  const current = requestedKey === inputKey && !loading
+  const currentError = current ? error : undefined
+  const pending = Boolean(pricingInput.body?.items.length && !current)
+  const quote = current && !error ? response?.data : undefined
+  const pricing = quoteMatches(items, quote) ? quote : undefined
+  const changed = pricing && items.some(item =>
+    priceChanged(item, pricing.items.find(line => matchingLine(item, line))),
+  )
+  const mismatch = current && !error && !pricing && items.length > 0
+  const message = pricingInput.error || currentError?.message ||
+    (mismatch ? 'We could not confirm every selection. Refresh your bag or review the items.' : undefined)
 
   const handleRefreshCartQuote = useCallback(async () => {
     if (!pricingInput.body?.items.length || loading || !isHydrated) return
     attempted.current = inputKey
     setRequestedKey(inputKey)
     try {
-      const result = await execute('post', '/cart/quote', pricingInput.body)
-      setPricedKey(inputKey)
-      if (result.data) {
-        trackEcommerce(
-          'view_cart',
-          result.data.items.map(pricedAnalyticsItem),
-          undefined,
-          'view_cart:' + inputKey,
-          result.data.subtotal,
-        )
-      }
+      await execute('post', '/cart/quote', pricingInput.body)
     } catch {
       // The shared request owns the readable server error; bag controls stay usable.
     }
@@ -57,6 +57,31 @@ export function CartContent() {
     if (attempted.current !== inputKey) void handleRefreshCartQuote()
   }, [inputKey, handleRefreshCartQuote])
 
+  useEffect(() => {
+    if (!pricing) return
+    if (items.some(item => !item.reviewedUnitPrice)) reviewBagPrices(pricing.items, false)
+    trackEcommerce(
+      'view_cart',
+      pricing.items.map(pricedAnalyticsItem),
+      undefined,
+      'view_cart:' + inputKey,
+      pricing.subtotal,
+    )
+  }, [pricing, inputKey, items, reviewBagPrices])
+
+  useEffect(() => {
+    if (!items.length || !isHydrated) return
+    function refresh() {
+      if (document.visibilityState === 'visible') void handleRefreshCartQuote()
+    }
+    window.addEventListener('focus', refresh)
+    const timer = window.setInterval(refresh, 300_000)
+    return () => {
+      window.removeEventListener('focus', refresh)
+      window.clearInterval(timer)
+    }
+  }, [items.length, isHydrated, handleRefreshCartQuote])
+
   if (!isHydrated) return <CartLoading />
 
   return (
@@ -64,7 +89,7 @@ export function CartContent() {
       <div className='flex flex-wrap items-end justify-between gap-5'>
         <div className='flex flex-col gap-3'>
           <h1 className='text-2xl font-semibold leading-snug md:text-4xl'>Your bag</h1>
-          <p className='text-sm'>{totalItems} pieces in your bag</p>
+          <p className='text-sm'>{totalItems} {totalItems === 1 ? 'piece' : 'pieces'} in your bag</p>
         </div>
         <Link href='/shop' className='text-sm font-medium underline underline-offset-4 hover:text-primary'>
           Continue shopping
@@ -80,10 +105,8 @@ export function CartContent() {
 
       <ApiFeedback
         error
-        message={pricingInput.error || (requestedKey === inputKey ? error?.message : undefined)}
-        onRetry={() => {
-          void handleRefreshCartQuote()
-        }}
+        message={message}
+        onRetry={pricingInput.error ? undefined : () => void handleRefreshCartQuote()}
         isRetrying={loading}
       />
 
@@ -112,15 +135,29 @@ export function CartContent() {
                   ])}
                   item={item}
                   pricing={pricing?.items.find((line) => matchingLine(item, line))}
-                  fieldError={Object.entries(error?.fieldErrors || {})
-                    .filter(([key]) => key.startsWith('items.' + index + '.'))
-                    .flatMap(([, messages]) => messages)
-                    .join(' ')}
+                  pending={pending}
+                  fieldError={rowMessage(currentError?.fieldErrors, index)}
                 />
               ))}
             </ul>
           </div>
-          <OrderSummary context='cart' pricing={pricing} isLoading={loading} />
+          <OrderSummary
+            context='cart'
+            pricing={pricing}
+            isLoading={pending}
+            onAcceptPrices={pricing && changed ? () => reviewBagPrices(pricing.items, true) : undefined}
+          >
+            {pricing && (
+              <Button
+                type='button'
+                variant='outline'
+                onClick={() => void handleRefreshCartQuote()}
+                className='h-11 rounded-none'
+              >
+                Refresh prices and availability
+              </Button>
+            )}
+          </OrderSummary>
         </div>
       ) : (
         <div className='flex flex-col items-center gap-6 py-16 text-center'>

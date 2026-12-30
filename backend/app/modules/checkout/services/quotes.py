@@ -2,6 +2,7 @@ from collections import defaultdict
 from datetime import timedelta
 from decimal import Decimal
 from sqlalchemy import select
+from app.core.errors import AppError
 from app.modules.catalog.models.catalog import Category, Product, ProductOption, StoreSettings
 from app.modules.orders.models.commerce import Quote
 from app.modules.catalog.services.variants import read_variants
@@ -24,6 +25,7 @@ async def price_cart(session, body: QuoteBody, products=None):
     options = (await session.scalars(select(ProductOption).where(ProductOption.product_id.in_(ids)))).all()
     rates = await load_rates(session)
     quantities = defaultdict(int)
+    stock_rows = defaultdict(list)
     from app.modules.catalog.services.gold_options import read_options
     gold = await read_options(session, [row.id for row in products.values() if row.uses_gold_options])
     variants = await read_variants(session, products.values())
@@ -54,6 +56,7 @@ async def price_cart(session, body: QuoteBody, products=None):
             reject("PRICE_UNAVAILABLE", "This product cannot be purchased at present.", 422, f"items.{index}.product_id")
         inventory_key = (product.id, selected.id) if selected else product.id
         quantities[inventory_key] += line.quantity
+        stock_rows[inventory_key].append(index)
         unit = Decimal(price.amount).quantize(Decimal("0.01"))
         lines.append({"availability_mode": product.availability_mode, "product_id": product.id, "sku": product.sku, "name": product.name, "slug": product.slug,
                       "quantity": line.quantity, "size": line.size, "color": line.color, "karat": chosen_karat,
@@ -73,14 +76,18 @@ async def price_cart(session, body: QuoteBody, products=None):
             continue
         if products[product_id].availability_mode == "supplier":
             if not products[product_id].supplier_available:
-                reject("SUPPLIER_UNAVAILABLE", "This selection is currently unavailable.", 409)
+                message = "This selection is currently unavailable."
+                raise AppError(code="SUPPLIER_UNAVAILABLE", message=message, status_code=409,
+                               field_errors={f"items.{i}.product_id": [message] for i, row in enumerate(body.items)
+                                             if str(row.product_id) == product_id})
             continue
         available = next(row.available_stock for row in gold if row.id == identifier[1]) if isinstance(identifier, tuple) else products[product_id].stock - await held_quantity(session, product_id)
         if quantity > available:
-            index = next(index for index, line in enumerate(body.items)
-                         if str(line.product_id) == product_id and (
-                             not isinstance(identifier, tuple) or str(line.gold_option_id) == identifier[1]))
-            reject("INSUFFICIENT_STOCK", "Some items no longer have enough stock.", 409, f"items.{index}.quantity")
+            indexes = stock_rows[identifier]
+            message = ("Reduce the combined quantity of these selections." if len(indexes) > 1
+                       else "Some items no longer have enough stock.")
+            raise AppError(code="INSUFFICIENT_STOCK", message=message, status_code=409,
+                           field_errors={f"items.{i}.quantity": [message] for i in indexes})
     subtotal = sum((Decimal(line["line_total"]) for line in lines), Decimal(0))
     if subtotal > Decimal("9999999999999999.99"):
         reject("ORDER_TOTAL_TOO_LARGE", "Reduce the quantities in this order.", 422, "items")

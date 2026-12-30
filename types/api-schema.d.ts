@@ -1467,7 +1467,7 @@ export interface paths {
         put?: never;
         /**
          * Price a shopping bag without shipping
-         * @description Public, CSRF-protected JSON calculation. Accepts IDs, piece quantities and options, never amounts. Send variant_id for independent variants, without gold fields. Missing or mismatched selections return 422 VARIANT_REQUIRED or INVALID_VARIANT. For a range, include gold_option_id and decimal weight_grams within the saved maximum; omit weight_grams for exact/legacy options. Different weights remain separate lines but quantities share the carat's stock pool. Invalid range weights return 422 INVALID_WEIGHT; insufficient shared stock returns 409 INSUFFICIENT_STOCK. Returns authoritative NGN lines/subtotal and saved grams. Delivery/total are null. No reservation or saved quote is created.
+         * @description Public, CSRF-protected JSON calculation. Accepts IDs, piece quantities and options, never amounts. Send variant_id for independent variants, without gold fields. Missing or mismatched selections return 422 VARIANT_REQUIRED or INVALID_VARIANT. For a range, include gold_option_id and decimal weight_grams within the saved maximum; omit weight_grams for exact/legacy options. Different weights remain separate lines but quantities share the carat's stock pool. Invalid range weights return 422 INVALID_WEIGHT; insufficient shared stock returns 409 INSUFFICIENT_STOCK. Returns authoritative NGN lines/subtotal and saved grams. Delivery/total are null. No reservation or saved quote is created. Stock conflicts identify all rows sharing the affected stock pool in error.fieldErrors using zero-based items.N.quantity keys. Supplier unavailability returns 409 SUPPLIER_UNAVAILABLE on items.N.product_id or items.N.variant_id.
          */
         post: operations["priceShoppingCart"];
         delete?: never;
@@ -1507,7 +1507,7 @@ export interface paths {
         put?: never;
         /**
          * Calculate a five-minute checkout quote
-         * @description Verified customer or explicit guest cookie owner. Guest email is required; signed-in email comes from the account. CSRF required. Variant products require variant_id. Each selected ID reserves independently at order creation. Missing or mismatched selections return 422 VARIANT_REQUIRED or INVALID_VARIANT. Range items require a carat-range gold_option_id and decimal weight_grams within its maximum; quantity counts pieces shared across weights. FastAPI calculates all NGN prices and delivery; browser amounts are forbidden. Quote does not reserve stock. Changing shipping, selected weight or items requires a new quote. Invalid weights return 422 INVALID_WEIGHT; insufficient shared stock returns 409 INSUFFICIENT_STOCK.
+         * @description Verified customer or explicit guest cookie owner. Guest email is required; signed-in email comes from the account. CSRF required. Variant products require variant_id. Each selected ID reserves independently at order creation. Missing or mismatched selections return 422 VARIANT_REQUIRED or INVALID_VARIANT. Range items require a carat-range gold_option_id and decimal weight_grams within its maximum; quantity counts pieces shared across weights. FastAPI calculates all NGN prices and delivery; browser amounts are forbidden. Quote does not reserve stock. Changing shipping, selected weight or items requires a new quote. Invalid weights return 422 INVALID_WEIGHT; insufficient shared stock returns 409 INSUFFICIENT_STOCK. Stock conflicts identify all rows sharing the affected stock pool in error.fieldErrors using zero-based items.N.quantity keys. Supplier unavailability returns 409 SUPPLIER_UNAVAILABLE on items.N.product_id or items.N.variant_id.
          */
         post: operations["createCheckoutQuote"];
         delete?: never;
@@ -24177,16 +24177,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 409,
-                     *       "error": {
-                     *         "code": "ORDER_CONFLICT",
-                     *         "message": "Quote, stock, idempotency key or order state conflicts with the request."
-                     *       }
-                     *     }
-                     */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
@@ -24632,16 +24622,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 409,
-                     *       "error": {
-                     *         "code": "ORDER_CONFLICT",
-                     *         "message": "Quote, stock, idempotency key or order state conflicts with the request."
-                     *       }
-                     *     }
-                     */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };

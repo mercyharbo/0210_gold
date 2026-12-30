@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-30 - F37 shopping bag
+
+- Cart and checkout quotes flag affected shared-stock rows and unavailable supplier selections. Updated OpenAPI conflict examples and regenerated the frontend contract. No migration.
+- The bag checks the full returned selection and quantity before showing totals or enabling checkout. Rechecks run on edits, window focus, manual refresh and every five visible minutes. Changed unit prices require review in the bag. Saved comparison amounts never enter quote requests. Older entries establish a baseline on the first successful check.
+- Verified 25 backend and 48 frontend tests across focused runs, including isolated HTTP conflict examples, fractional weights, variant identity, saved price restoration, stale responses, private indexing and consent-aware analytics. Scoped lint and production build passed. Reviewed status messages and keyboard controls in source. Browser appearance, assistive technology and live checkout remain untested.
+
 ## 2026-12-30 - F36 storefront product details
 
 - Reused existing backend pricing, recommendation and quote contracts. Variant selections now drive the gallery, available quantity, price and bag identity. Range weights accept up to three decimals from 1 g through the configured maximum. Supplier availability is independent of physical counts. Only server-approved breakdowns are displayed.

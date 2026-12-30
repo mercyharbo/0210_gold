@@ -45,6 +45,22 @@ def add_commerce_examples(schema):
                 operation["responses"]["200"]["content"]["application/json"]["example"] = {
                     "success": True, "status": 200, "message": "Order acceptance decision recorded.", "data": deepcopy(DATA)}
                 continue
+            if path in ("/v1/cart/quote", "/v1/checkout/quote"):
+                operation["description"] += (
+                    " Stock conflicts identify all rows sharing the affected stock pool in error.fieldErrors "
+                    "using zero-based items.N.quantity keys. Supplier unavailability returns 409 SUPPLIER_UNAVAILABLE "
+                    "on items.N.product_id or items.N.variant_id.")
+                conflict = operation["responses"]["409"]["content"]["application/json"]
+                conflict.pop("example", None)
+                conflict["examples"] = {
+                    code: {"value": {"success": False, "status": 409, "error": {
+                        "code": code, "message": message, "fieldErrors": {field: [message] for field in fields}}}}
+                    for code, message, fields in (
+                        ("INSUFFICIENT_STOCK", "Reduce the combined quantity of these selections.",
+                         ["items.0.quantity", "items.1.quantity"]),
+                        ("SUPPLIER_UNAVAILABLE", "This selection is currently unavailable.", ["items.0.product_id"]),
+                    )
+                }
             body = None
             data = deepcopy(ORDER)
             status = "200"

@@ -5,6 +5,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { useShallow } from 'zustand/react/shallow'
 
+import { reviewPrices, unitPriceKey } from '@/lib/commerce/cart-review'
 import { matchingLine, validCartItem } from '@/lib/commerce/cart'
 import type { CartItem, CartProductSnapshot } from '@/types/cart'
 import type { PricedCartLine } from '@/types/commerce'
@@ -29,9 +30,11 @@ type CartState = {
     weight?: string,
     rangeWeight?: number,
     variantId?: string,
+    reviewedUnitPrice?: string,
   ) => void
   removeItem: (productId: string, size?: string, color?: string, karat?: string, goldOptionId?: string, rangeWeight?: number, variantId?: string) => void
   updateQuantity: (productId: string, quantity: number, size?: string, color?: string, karat?: string, goldOptionId?: string, rangeWeight?: number, variantId?: string) => void
+  reviewBagPrices: (lines: PricedCartLine[], accept: boolean) => void
   removePurchasedItems: (orderId: string, lines: PricedCartLine[]) => void
   clearCart: () => void
 }
@@ -52,7 +55,7 @@ export const useCartStore = create<CartState>()(
       items: [],
       invalidItems: 0,
       completedOrders: [],
-      addItem: (product, quantity, size, color, karat, goldOptionId, weight, rangeWeight, variantId) =>
+      addItem: (product, quantity, size, color, karat, goldOptionId, weight, rangeWeight, variantId, reviewedUnitPrice) =>
         set((state) => {
           const snapshot = {
             id: product.id,
@@ -74,6 +77,7 @@ export const useCartStore = create<CartState>()(
                   {
                     product: snapshot,
                     quantity,
+                    reviewedUnitPrice,
                     selectedVariantId: variantId,
                     selectedSize: size,
                     selectedColor: color,
@@ -98,6 +102,8 @@ export const useCartStore = create<CartState>()(
             ),
           }
         }),
+      reviewBagPrices: (lines, accept) =>
+        set(state => ({ items: reviewPrices(state.items, lines, accept) })),
       removePurchasedItems: (orderId, lines) =>
         set((state) => {
           if (state.completedOrders.includes(orderId)) return state
@@ -127,6 +133,7 @@ export const useCartStore = create<CartState>()(
             imageAlt: item.product.imageAlt,
           },
           quantity: item.quantity,
+          reviewedUnitPrice: unitPriceKey(item.reviewedUnitPrice) ? item.reviewedUnitPrice : undefined,
           selectedVariantId: item.selectedVariantId,
           selectedSize: item.selectedSize,
           selectedColor: item.selectedColor,
@@ -158,6 +165,7 @@ export function useCart() {
       addItem: state.addItem,
       removeItem: state.removeItem,
       updateQuantity: state.updateQuantity,
+      reviewBagPrices: state.reviewBagPrices,
       removePurchasedItems: state.removePurchasedItems,
       clearCart: state.clearCart,
     })),

@@ -10,6 +10,7 @@ export type CartProductSnapshot = {
 export type CartItem = {
   product: CartProductSnapshot
   quantity: number
+  reviewedUnitPrice?: string
   selectedVariantId?: string
   selectedSize?: string
   selectedColor?: string

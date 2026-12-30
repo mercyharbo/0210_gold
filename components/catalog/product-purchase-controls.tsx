@@ -90,7 +90,7 @@ export function ProductPurchaseControls({
       }
       addItem(
         snapshot, quantity, selected.selectedSize, selected.selectedColor, selected.selectedKarat,
-        selected.selectedGoldOptionId, selected.selectedWeight, rangeWeight, selected.selectedVariantId,
+        selected.selectedGoldOptionId, selected.selectedWeight, rangeWeight, selected.selectedVariantId, String(price.amount),
       )
       toast(response.message || 'Your bag was updated.', 'success')
       trackEcommerce('add_to_cart', [{ ...pricedAnalyticsItem(line), quantity }])

@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from '@/components/storefront/navigation-link'
 import { Minus, Plus } from 'lucide-react'
 
+import { priceChanged } from '@/lib/commerce/cart-review'
 import { formatServerMoney } from '@/lib/commerce/money'
 import type { PricedCartLine } from '@/types/commerce'
 import { Button } from '@/components/ui/button'
@@ -16,17 +17,22 @@ export function CartProductRow({
   item,
   pricing,
   fieldError,
+  pending,
 }: {
   item: CartItem
   pricing?: PricedCartLine
   fieldError?: string
+  pending: boolean
 }) {
   const { updateQuantity, removeItem } = useCart()
   const { toast } = useToast()
   const { product, selectedSize, selectedColor, selectedKarat, selectedGoldOptionId } = item
 
-  const weight = pricing?.weight_grams ?? item.selectedWeight
-  const selectedOptions = [selectedKarat, weight ? `${weight} g` : null, selectedColor, selectedSize].filter(Boolean).join(' / ')
+  const weight = pricing?.weight_grams ?? item.selectedRangeWeight ?? item.selectedWeight
+  const path = '/products/' + encodeURIComponent(pricing?.slug || product.slug)
+  const name = pricing?.name || product.name
+  const placeholder = pending ? 'Checking…' : 'Price unavailable'
+  const selectedOptions = [selectedKarat?.toUpperCase(), weight ? `${weight} g` : null, selectedColor, selectedSize].filter(Boolean).join(' / ')
 
   function handleChangeQuantity(quantity: number) {
     const nextQuantity = Math.max(1, quantity)
@@ -52,7 +58,7 @@ export function CartProductRow({
     <li className='grid min-w-0 grid-cols-2 items-start gap-5 py-6 md:grid-cols-4'>
       <div className='col-span-2 flex min-w-0 gap-4'>
         <Link
-          href={`/products/${product.slug}`}
+          href={path}
           className='relative h-32 w-24 shrink-0 bg-gray-100 sm:h-40 sm:w-32'
         >
           {product.imageSrc && (
@@ -69,21 +75,31 @@ export function CartProductRow({
         <div className='flex min-w-0 flex-col items-start justify-between gap-4'>
           <div className='flex flex-col gap-2'>
             <Link
-              href={`/products/${product.slug}`}
+              href={path}
               className='break-words text-sm font-semibold hover:text-primary'
             >
-              {product.name}
+              {name}
             </Link>
 
-            {selectedOptions && <p className='wrap-anywhere text-xs font-medium text-gray-700 capitalize'>{selectedOptions}</p>}
-            <p className='wrap-anywhere text-sm text-gray-800 font-medium'>{formatServerMoney(pricing?.unit_price)}</p>
+            {selectedOptions && <p className='wrap-anywhere text-xs font-medium text-gray-700'>{selectedOptions}</p>}
+            {priceChanged(item, pricing) && (
+              <p className='text-sm font-medium text-primary'>
+                Price changed from {formatServerMoney(item.reviewedUnitPrice)} per piece
+              </p>
+            )}
+            <p className='wrap-anywhere text-sm font-medium text-gray-800'>
+              {pricing ? formatServerMoney(pricing.unit_price) : placeholder}
+            </p>
+            {pricing?.availability_mode === 'supplier' && (
+              <p className='text-xs text-gray-700'>Subject to confirmation after payment</p>
+            )}
           </div>
 
           <Button
             type='button'
             variant='link'
             onClick={handleRemoveCartProduct}
-            aria-label={`Remove ${product.name} from your bag`}
+            aria-label={`Remove ${name} from your bag`}
             className='h-auto p-0 text-xs text-black underline underline-offset-4 hover:text-primary'
           >
             Remove
@@ -97,7 +113,7 @@ export function CartProductRow({
           variant='ghost'
           disabled={item.quantity <= 1}
           onClick={() => handleChangeQuantity(item.quantity - 1)}
-          aria-label={`Decrease ${product.name} quantity`}
+          aria-label={`Decrease ${name} quantity`}
           className='size-11 rounded-none hover:bg-gray-100'
         >
           <Minus />
@@ -116,21 +132,22 @@ export function CartProductRow({
           variant='ghost'
           disabled={item.quantity >= 10000}
           onClick={() => handleChangeQuantity(item.quantity + 1)}
-          aria-label={`Increase ${product.name} quantity`}
+          aria-label={`Increase ${name} quantity`}
           className='size-11 rounded-none hover:bg-gray-100'
         >
           <Plus />
         </Button>
       </div>
 
-      {fieldError && (
-        <p role='alert' className='col-span-full text-sm text-destructive'>
-          {fieldError}
-        </p>
-      )}
       <p className='min-w-0 justify-self-start wrap-anywhere text-sm font-medium'>
-        {formatServerMoney(pricing?.line_total)}
+        {pricing ? formatServerMoney(pricing.line_total) : placeholder}
       </p>
+      {fieldError && (
+        <div className='col-span-full flex flex-wrap gap-3 text-sm'>
+          <p role='alert' className='text-destructive'>{fieldError}</p>
+          <Link href={path} className='underline underline-offset-4'>Review options</Link>
+        </div>
+      )}
     </li>
   )
 }

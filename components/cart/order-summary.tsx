@@ -9,11 +9,13 @@ export function OrderSummary({
   pricing,
   isLoading = false,
   children,
+  onAcceptPrices,
 }: {
   context: 'cart' | 'checkout'
   pricing?: CartQuote | CheckoutQuote
   isLoading?: boolean
   children?: ReactNode
+  onAcceptPrices?: () => void
 }) {
   return (
     <aside
@@ -84,7 +86,14 @@ export function OrderSummary({
         Review your total before payment. Delivery is included once your address is complete.
       </p>
       {context === 'cart' &&
-        (pricing ? (
+        (pricing && onAcceptPrices ? (
+          <div className='flex flex-col gap-3'>
+            <p role='status' className='text-sm'>Review the changed prices in your bag before checkout.</p>
+            <Button type='button' onClick={onAcceptPrices} className='h-12 rounded-none'>
+              Accept updated prices
+            </Button>
+          </div>
+        ) : pricing && !isLoading ? (
           <Button
             asChild
             className='h-12 rounded-none bg-secondary text-secondary-foreground hover:bg-primary'

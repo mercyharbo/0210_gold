@@ -11,7 +11,7 @@ def variant_line(product, choices, line, index):
             or (line.color is not None and line.color != choice.color)):
         reject("INVALID_VARIANT", "The selected variant does not match this product and options.", 422, field)
     if product.availability_mode == "supplier" and not choice.available:
-        reject("SUPPLIER_UNAVAILABLE", "This selection is currently unavailable.", 409)
+        reject("SUPPLIER_UNAVAILABLE", "This selection is currently unavailable.", 409, field)
     if product.availability_mode == "owned_stock" and choice.available_stock < line.quantity:
         reject("INSUFFICIENT_STOCK", "Some items no longer have enough stock.", 409, f"items.{index}.quantity")
     return dict(product_id=product.id, name=product.name, slug=product.slug, sku=product.sku,
