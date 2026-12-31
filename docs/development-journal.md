@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-31 - F55 frequently asked questions
+
+- Expanded the FAQ to 15 questions across four groups. Covered selling rates with workmanship included once, price reviews, stock and supplier confirmation, guest access, full payment, tracking, cancellations and refund progress. Added links to order tracking, shipping and returns.
+- Kept test checkout visible based on the sandbox-only payment path. Revisit this notice and the payment answer before live launch. Delivery dates and refund deadlines remain unpromised. No payment, policy or backend changes.
+- Passed 28 FAQ, SEO, analytics and fallback checks, scoped ESLint and the production build. Component checks compared accordion text with JSON-LD, reviewed heading associations, linked routes and metadata. Browser interaction, assistive technology, deployment and real transactions were not tested.
+
 ## 2026-12-31 - F54 About us
 
 - Rewrote the About page around the owner's account of Instagram sales, choosing jewellery by weight and karat, and checking and packaging orders in Nigeria. The questions illustrate buying decisions. They are not customer testimonials.

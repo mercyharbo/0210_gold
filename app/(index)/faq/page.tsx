@@ -3,7 +3,7 @@ import { publicMetadata } from '@/lib/seo'
 
 export const metadata = publicMetadata(
   'Frequently asked questions',
-  'Find answers about choosing 0210 Gold jewellery, product details, prices and customer support.',
+  'Learn how 0210 Gold prices jewellery in naira, checks availability and handles checkout, order tracking, cancellations and refunds.',
   '/faq',
 )
 
