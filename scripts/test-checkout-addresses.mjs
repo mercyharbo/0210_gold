@@ -6,6 +6,14 @@ import { address, findAll, mountSavedAddresses } from './helpers/checkout-addres
 const select = (tree) => findAll(tree, (node) => node.type === 'Select')[0]
 const mapping = sourceLoader()('lib/commerce/checkout-address.ts')
 
+async function readyAddresses() {
+  const h = mountSavedAddresses()
+  h.render()
+  h.effects()
+  await Promise.resolve()
+  return h
+}
+
 test('saved address mapping preserves delivery details but includes no email or money', () => {
   const mapped = mapping.checkoutAddressValues(address)
   assert.equal(mapped.address_line_1, '12 Example Road; Flat 2; Postal code: 100001; Delivery instructions: Call on arrival')
@@ -18,8 +26,8 @@ test('saved address mapping preserves delivery details but includes no email or 
   assert.equal(minimal.locality, '')
 })
 
-test('default fills once and preserves account email and original saved record', () => {
-  const h = mountSavedAddresses(), original = structuredClone(address)
+test('default fills once and preserves account email and original saved record', async () => {
+  const h = await readyAddresses(), original = structuredClone(address)
   h.render()
   h.effects()
   assert.equal(h.values.recipient_name, address.recipient_name)
@@ -39,9 +47,9 @@ test('guests do not request or see saved addresses', () => {
   assert.equal(h.writes.length, 0)
 })
 
-test('dirty delivery, prefilled drafts, recovery and payment preparation all suppress auto-fill', () => {
+test('dirty delivery, prefilled drafts, recovery and payment preparation all suppress auto-fill', async () => {
   for (const kind of ['dirty', 'draft', 'recovery', 'payment']) {
-    const h = mountSavedAddresses()
+    const h = await readyAddresses()
     if (kind === 'dirty') h.dirty.add('recipient_name')
     if (kind === 'draft') h.values.address_line_1 = 'Already entered street'
     if (kind === 'recovery') h.recover({ orderId: 'existing-order' })
@@ -51,8 +59,8 @@ test('dirty delivery, prefilled drafts, recovery and payment preparation all sup
   }
 })
 
-test('loading/errors remain recoverable; a missing default never selects the first address', () => {
-  const h = mountSavedAddresses()
+test('loading/errors remain recoverable; a missing default never selects the first address', async () => {
+  const h = await readyAddresses()
   h.read.data = undefined
   h.read.isLoading = true
   assert.match(JSON.stringify(h.render()), /Loading saved addresses/)
@@ -62,7 +70,7 @@ test('loading/errors remain recoverable; a missing default never selects the fir
   const tree = h.render()
   findAll(tree, (node) => node.type === 'Feedback')[0].props.onRetry()
   h.effects()
-  assert.equal(h.retries(), 1)
+  assert.equal(h.retries(), 2)
   assert.equal(h.writes.length, 0)
   h.read.error = undefined
   h.read.data = { data: [{ ...address, is_default: false }] }
@@ -73,8 +81,8 @@ test('loading/errors remain recoverable; a missing default never selects the fir
   assert.equal(h.values.state, 'Lagos')
 })
 
-test('background changes and manual edits never overwrite checkout; manual mode preserves current values', () => {
-  const h = mountSavedAddresses()
+test('background changes and manual edits never overwrite checkout; manual mode preserves current values', async () => {
+  const h = await readyAddresses()
   h.render()
   h.effects()
   h.values.phone = '08099999999'
@@ -90,8 +98,8 @@ test('background changes and manual edits never overwrite checkout; manual mode 
   assert.deepEqual(h.values, before)
 })
 
-test('address switching updates the full pair and payment-busy controls cannot select another record', () => {
-  const h = mountSavedAddresses()
+test('address switching updates the full pair and payment-busy controls cannot select another record', async () => {
+  const h = await readyAddresses()
   const other = { ...address, id: 'other-id', state: 'Ogun', local_area: 'Ifo', is_default: false }
   h.read.data.data.push(other)
   h.render()
@@ -106,7 +114,7 @@ test('address switching updates the full pair and payment-busy controls cannot s
 })
 
 test('overlength combined text remains intact, shows inline validation and cannot produce a valid quote draft', async () => {
-  const h = mountSavedAddresses()
+  const h = await readyAddresses()
   h.read.data = { data: [{ ...address, address_line_1: 'x'.repeat(1000) }] }
   h.render()
   h.effects()
@@ -121,16 +129,16 @@ test('overlength combined text remains intact, shows inline validation and canno
   assert.equal(draft.body, undefined)
 })
 
-test('empty address book keeps manual entry available without a selector', () => {
-  const h = mountSavedAddresses()
+test('empty address book keeps manual entry available without a selector', async () => {
+  const h = await readyAddresses()
   h.read.data = { data: [] }
   assert.equal(select(h.render()), undefined)
   h.effects()
   assert.equal(h.writes.length, 0)
 })
 
-test('location controls preserve an applied pair while options mount and clear LGA only for a real state change', () => {
-  const h = mountSavedAddresses()
+test('location controls preserve an applied pair while options mount and clear LGA only for a real state change', async () => {
+  const h = await readyAddresses()
   Object.assign(h.values, mapping.checkoutAddressValues(address))
   const { CheckoutShippingForm } = h.load('components/checkout/checkout-shipping-form.tsx')
   const controllers = findAll(CheckoutShippingForm({ signedIn: true }), (node) => node.type === 'Controller')
@@ -148,8 +156,8 @@ test('location controls preserve an applied pair while options mount and clear L
   assert.equal(h.values.local_area, '')
 })
 
-test('a different saved address changes the existing quote payload and invalidates the old payable quote', () => {
-  const h = mountSavedAddresses()
+test('a different saved address changes the existing quote payload and invalidates the old payable quote', async () => {
+  const h = await readyAddresses()
   const checkout = h.load('lib/commerce/checkout.ts')
   const { reviewedQuote } = h.load('lib/commerce/checkout-state.ts')
   const items = [{ product: { id: 'product-id' }, quantity: 1 }]

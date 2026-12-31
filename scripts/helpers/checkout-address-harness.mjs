@@ -15,10 +15,11 @@ export function findAll(node, predicate) {
 
 export function mountSavedAddresses() {
   const effects = [], writes = [], readFlags = [], dirty = new Set(), refs = [], state = []
-  let index = 0, refIndex = 0, recovery = null, retries = 0
+  let index = 0, refIndex = 0, effectIndex = 0, recovery = null, retries = 0
+  const previous = []
   const values = { email: 'account@example.invalid', recipient_name: 'Profile Customer', phone: '',
     address_line_1: '', state: '', local_area: '', locality: '' }
-  const read = { data: { data: [address] }, isLoading: false, isValidating: false, mutate: () => { retries++ } }
+  const read = { data: { data: [address] }, isLoading: false, isValidating: false, mutate: async () => { retries++ } }
   const form = {
     control: {}, formState: { errors: {} }, getFieldState: (name) => ({ isDirty: dirty.has(name) }),
     getValues: (name) => name ? values[name] : values,
@@ -31,13 +32,19 @@ export function mountSavedAddresses() {
   }
   const load = sourceLoader({
     react: {
-      useEffect: (effect) => effects.push(effect), useCallback: (fn) => fn,
+      useEffect: (effect, deps) => {
+        const at = effectIndex++
+        if (!previous[at] || deps.some((value, i) => value !== previous[at][i])) effects.push(effect)
+        previous[at] = deps
+      },
+      useCallback: (fn) => fn,
       useRef: (value) => refs[refIndex++] ||= { current: value },
       useState: (initial) => { const at = index++; if (!(at in state)) state[at] = initial; return [state[at], (next) => { state[at] = next }] },
     },
     'react-hook-form': { useFormContext: () => form, useWatch: ({ name }) => name ? values[name] : values, Controller: 'Controller' },
     '@/hooks/use-account-endpoint': { useAccountAddresses: (enabled) => { readFlags.push(enabled); return read } },
     '@/lib/commerce/recovery': { readCheckoutRecovery: () => recovery },
+    '@/components/ui/button': { Button: 'Button' },
     '@/components/ui/api-feedback': { ApiFeedback: 'Feedback' },
     '@/components/ui/field': { Field: 'Field', FieldLabel: 'FieldLabel', FieldGroup: 'FieldGroup', FieldError: 'FieldError' },
     '@/components/ui/select': Object.fromEntries(['Select', 'SelectContent', 'SelectItem', 'SelectTrigger', 'SelectValue', 'SelectGroup'].map((name) => [name, name])),
@@ -54,7 +61,7 @@ export function mountSavedAddresses() {
   return {
     load, read, values, dirty, writes, readFlags, form, retries: () => retries,
     recover: (value) => { recovery = value },
-    render: (props = {}) => { index = 0; refIndex = 0; return CheckoutSavedAddresses({ enabled: true, ...props }) },
+    render: (props = {}) => { index = 0; refIndex = 0; effectIndex = 0; return CheckoutSavedAddresses({ enabled: true, ...props }) },
     effects: () => { effects.splice(0).forEach((effect) => effect()) },
   }
 }

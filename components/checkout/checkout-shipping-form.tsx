@@ -44,6 +44,8 @@ export function CheckoutShippingForm({ signedIn = false, disabled = false }: { s
           </p>
         )}
 
+        {signedIn && <CheckoutSavedAddresses enabled disabled={disabled} />}
+
         <FieldGroup className='grid gap-5 sm:grid-cols-2'>
           <CheckoutTextField name='recipient_name' label='Full name' autoComplete='shipping name' />
           <CheckoutTextField
@@ -66,7 +68,6 @@ export function CheckoutShippingForm({ signedIn = false, disabled = false }: { s
         </h2>
 
         <FieldGroup className='gap-5'>
-          <CheckoutSavedAddresses enabled={signedIn} disabled={disabled} />
           <ApiFeedback
             error
             message={statesRead.error?.message || localAreasRead.error?.message}

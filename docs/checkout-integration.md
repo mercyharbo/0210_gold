@@ -85,9 +85,9 @@ Consent and the disabled-by-default GA4 switch remain required. Checkout events 
 
 No real transaction, browser test, load test, production activation or isolated-database concurrency result is claimed by the automated mocked checks.
 
-## Saved delivery addresses (2026-12-03)
+## Saved delivery addresses (F47)
 
-Signed-in checkout reuses the account address GET through the shared SWR hook; the optional enable flag keeps that read disabled for guests. The selector shows saved labels, recipients and locations, with manual entry available for empty/unavailable address books. It does not create, edit or delete saved addresses.
+Signed-in checkout reuses the account address GET through the shared SWR hook; the optional enable flag keeps that read disabled for guests. Checkout waits for a fresh read before offering saved details. The selector precedes contact fields and shows the recipient, a street preview and the area. Customers can refresh the list without replacing their current delivery details. Failed reads hide cached choices and leave manual entry available. It does not create, edit or delete saved addresses.
 
 The first successful address read may fill the default once, only while delivery fields are untouched, no delivery draft exists, payment preparation is inactive and no valid checkout recovery record is present. No default means explicit selection. Background refreshes never rewrite checkout fields. Choosing manual preserves current values, and edits that differ from the selected saved address show the manual indicator. Applied fields are marked dirty so later profile refreshes cannot overwrite the recipient/phone; account email is unchanged.
 

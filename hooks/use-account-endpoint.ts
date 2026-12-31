@@ -25,9 +25,11 @@ export function useAccountOrders(page = 1) {
   })
 }
 
-export function useAccountAddresses(enabled = true) {
+export function useAccountAddresses(enabled = true, { revalidateOnMount = true } = {}) {
   return useApiRead<AccountAddress[]>(enabled ? accountAddressesKey : null, {
     schema: accountAddressesSchema,
+    revalidateOnMount,
+    keepPreviousData: false,
     shouldRetryOnError: false,
   })
 }

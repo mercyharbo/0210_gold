@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-31 - F47 saved addresses at checkout
+
+- The existing signed-in address picker now waits for a fresh read before applying a default. It appears before the contact fields and includes a street preview so customers can distinguish similar locations. Refreshing preserves current edits. Failed reads hide saved choices and leave manual entry available.
+- Kept guest checkout, payment recovery, server quotes and the existing address API. No address writes, database migration or new analytics events. Reviewed private checkout metadata, labels and keyboard controls in source.
+- Passed 23 isolated backend checks and 79 distinct frontend checks across focused runs, scoped lint and a production build. Browser, assistive technology and live checkout remain unverified.
+
 ## 2026-12-31 - F46 My reviews
 
 - The private account list includes current names and links for active products in active categories. Unlisted pieces retain review controls without exposing draft details. Moderation notes remain private. Deploy the backend before the frontend for the new required, nullable product field. No migration is needed.
