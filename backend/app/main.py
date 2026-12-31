@@ -89,7 +89,7 @@ def create_app() -> FastAPI:
             exc.status_code,
         )
         if isinstance(exc, throttle.TooManyAttempts):
-            response.headers["Retry-After"] = str(throttle.WINDOW)
+            response.headers["Retry-After"] = str(exc.retry_after)
         return response
 
     @app.exception_handler(RequestValidationError)

@@ -52,6 +52,19 @@ def add_authentication_docs(schema: dict) -> dict:
         for method, operation in methods.items():
             if not isinstance(operation, dict):
                 continue
+            if operation.get("operationId") == "loginCustomer":
+                operation["requestBody"]["content"]["application/json"]["example"] = {
+                    "email": "customer@example.com", "password": "Example-only-42!"}
+                for status, code, message in [
+                    (401, "INVALID_CREDENTIALS", "Email or password is incorrect."),
+                    (403, "EMAIL_NOT_VERIFIED", "Verify your email before signing in."),
+                ]:
+                    content = operation["responses"][str(status)]["content"]["application/json"]
+                    content["example"] = failure(status, code, message)["content"]["application/json"]["example"]
+                for parameter in operation.get("parameters", []):
+                    if parameter["name"].lower() == "x-csrf-token":
+                        parameter["required"] = True
+                        parameter["schema"] = {"type": "string"}
             security = operation.get("security", [])
             public_csrf = path in {"/v1/cart/quote", "/v1/checkout/guest-session"}
             if method in {"post", "put", "patch", "delete"} and ({"BackendSession": []} in security or public_csrf):

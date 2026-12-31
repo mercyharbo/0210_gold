@@ -11,7 +11,8 @@ import {
 } from '@/lib/api/client'
 import type { ApiResponse } from '@/lib/api/types'
 import type { AuthCsrf } from '@/types/authentication'
-import { useAuthCsrf } from './use-auth-endpoint'
+import { useSWRConfig } from 'swr'
+import { authCsrfKey, useAuthCsrf } from './use-auth-endpoint'
 
 // Coordinate concurrent browser protocol reads, never mutation state or credentials.
 let csrfRead: Promise<string> | null = null
@@ -37,7 +38,15 @@ export function useApiRequest<
   const [error, setError] = useState<ApiError | null>(null)
   const [response, setResponse] = useState<ApiResponse<TResponse> | null>(null)
   const pendingRef = useRef(false)
-  const { mutate: refreshCsrf } = useAuthCsrf()
+  const { cache } = useSWRConfig()
+  const { mutate } = useAuthCsrf()
+  const refreshCsrf = useCallback(async () => {
+    const result = await mutate()
+    // SWR can resolve with the previous token after a failed refresh.
+    const failure = cache.get(authCsrfKey)?.error
+    if (failure) throw failure
+    return result
+  }, [cache, mutate])
 
   const clearError = useCallback(() => setError(null), [])
 

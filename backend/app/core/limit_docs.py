@@ -34,6 +34,10 @@ def document_limits(schema, prefix):
                 limit["description"] += " Provider limits may also apply."
             if auth and action:
                 limit["description"] += f" Also {ATTEMPTS[action]} attempts per email per {WINDOW}s across workers."
+                limit["headers"]["Retry-After"]["description"] = (
+                    "Remaining seconds rounded up for local limits. A blocked attempt does not restart the window. "
+                    "Provider limits may omit this header.")
+                limit["headers"]["Retry-After"]["example"] = 42
                 limit["content"]["application/json"]["example"]["error"] = {"code": "AUTH_RATE_LIMITED", "message": MESSAGE}
             responses["429"] = limit
     return schema

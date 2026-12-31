@@ -141,6 +141,7 @@ export async function apiRequest<TData = unknown>(
     const details = getErrorDetails(response, parsedBody)
     throw new ApiError({
       ...details,
+      retryAfter: response.headers.get('retry-after'),
       status: response.status,
       payload: parsedBody,
     })

@@ -1,12 +1,11 @@
 # Login request example
 
-The UI, React Hook Form setup, validation and both mutation handlers are directly
-in `app/(auth)/login/page.tsx`. There is no separate login form component.
+The login route renders `components/auth/login-form.tsx`. The form owns validation and both sign-in handlers.
 
 ## Follow one password request
 
-1. React Hook Form validates email/password using the page's Zod schema.
-2. The page calls `passwordRequest.execute('post', '/auth/login', values)`.
+1. React Hook Form validates email/password using the shared login schema.
+2. The form calls `passwordRequest.execute('post', '/auth/login', values)`.
    The method, path and payload remain visible in its submit handler.
 3. `useApiRequest` obtains fresh CSRF through the focused SWR auth read and attaches
    `X-CSRF-Token` automatically. Concurrent protocol reads share one promise; each
@@ -16,7 +15,7 @@ in `app/(auth)/login/page.tsx`. There is no separate login form component.
    No Neon client, SQL call or Supabase action runs in the login page.
 6. FastAPI validates credentials, initializes the profile and returns an HttpOnly
    session cookie. Next.js preserves every `Set-Cookie` header separately.
-7. The page validates the returned role, resets UI selections and calls
+7. The form validates the returned role, resets UI selections and calls
    `window.location.replace`: admin/super_admin → `/admin/categories`; customer → `/`.
    This single full navigation starts with the new cookie and fresh in-memory SWR
    caches. Do not await SWR cleanup or call `router.refresh()` on the login page.
@@ -30,8 +29,10 @@ permissions: a browser cookie or client-side redirect never grants admin access.
 
 - Field values and validation stay in React Hook Form. Field errors render using
   shadcn `FieldError`, with the first invalid input focused.
-- General API errors are toasted directly in the owning handler. The shared
-  `QueryParamToast` adapter handles readable Google callback errors once.
+- The form shows server errors beside the affected method and uses the existing toast system. Login callback messages are limited to known outcomes. Unknown callback errors use a fixed fallback.
+- The account limit allows ten validated password attempts per normalized email in a ten-minute window. A blocked attempt leaves the original deadline intact. The shared peer budget can also pause both sign-in methods.
+- For HTTP 429, the proxy preserves a positive integer Retry-After value in seconds. The form counts down from that deadline, announces availability once and never resubmits automatically. A provider may omit the duration. In that case only the server message is shown. No countdown or credentials are persisted.
+- A failed CSRF refresh stops the mutation even when SWR has a previous token. A new attempt requests a fresh token.
 - Each `useApiRequest` owns its own POST lifecycle. Both login buttons are disabled
   while either flow runs; a local submission lock also prevents rapid duplicates.
 - Failed requests preserve the entered values. After success, inputs remain locked
@@ -51,7 +52,7 @@ AUTH_PUBLIC_API_URL=http://localhost:4100/api
 AUTH_SUCCESS_PATH=/login
 ```
 
-Google's buttons on login and signup visibly call `/auth/google/start` in their pages; the shared hook
+The login and signup forms call `/auth/google/start`; the shared hook
 handles CSRF. The browser visits the returned authorization URL. Google returns through
 Neon to `/api/v1/auth/google/callback`, which is explicitly proxied to FastAPI.
 FastAPI sets the session and returns to `/login`; Next.js proxy selects the role's
@@ -75,7 +76,7 @@ hooks or stores. No catalog forms were rewritten as part of login.
 
 The generated `types/api-schema.d.ts` comes from FastAPI OpenAPI. Small aliases in
 `types/authentication.ts` reference those schemas; do not hand-edit generated types.
-Proxy/session regression checks: `node --test scripts/test-login-proxy.mjs`.
+Run `node --test scripts/test-login-proxy.mjs scripts/test-login-feedback.mjs` for login regression checks.
 
 ## Adding another API integration
 

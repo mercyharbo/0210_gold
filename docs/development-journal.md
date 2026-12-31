@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-31 - F49 login security feedback
+
+- Login now displays server messages inline, preserves form values and pauses affected submissions for the supplied retry duration. Shared limits pause password and Google sign-in. Callback feedback uses known messages. Failed security-token reads stop pending writes even when older data is cached.
+- The shared authentication limiter now reports the remaining seconds in the existing window. Attempt budgets and expiry rules are unchanged. Updated the OpenAPI examples, generated contracts and login guide. Deploy the backend first for accurate remaining times. No database migration is required.
+- Passed 47 backend checks with isolated PostgreSQL and simulated authentication, 63 frontend checks, scoped lint and the production build. Reviewed field labels, timer announcements, private indexing and analytics exclusions. Browser, assistive technology and live sign-in remain unverified.
+
 ## 2026-12-31 - F48 customer notifications
 
 - Added a private Notifications tab at /profile?tab=notifications. Customers can filter unread messages, refresh, page through history, inspect an owned order and open My reviews. Opening the inbox leaves read status unchanged. Marking every page as read requires confirmation.

@@ -18,7 +18,8 @@ MESSAGE = "Too many attempts. Please wait before trying again."
 
 
 class TooManyAttempts(AppError):
-    def __init__(self):
+    def __init__(self, retry_after: int):
+        self.retry_after = retry_after
         super().__init__(code="AUTH_RATE_LIMITED", message=MESSAGE, status_code=429)
 
 
@@ -41,7 +42,12 @@ async def check_attempt(db: AsyncSession, action: str, email: str):
         stale = select(AuthLimit.bucket).where(expired).order_by(AuthLimit.expires_at).limit(50).with_for_update(
             skip_locked=True)
         await db.execute(delete(AuthLimit).where(AuthLimit.bucket.in_(stale)).execution_options(synchronize_session=False))
+    if hits is None:
+        # The conflicting row remains locked until commit. Read its existing deadline without extending it.
+        remaining = await db.scalar(select(func.ceil(func.extract(
+            "epoch", AuthLimit.expires_at - func.clock_timestamp()))).where(AuthLimit.bucket == bucket))
+        await db.commit()
+        raise TooManyAttempts(max(1, min(WINDOW, int(remaining))))
+
     # Provider rejection or a later transaction rollback must not erase the attempt.
     await db.commit()
-    if hits is None:
-        raise TooManyAttempts()

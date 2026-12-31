@@ -1,4 +1,5 @@
 import { backendCookieHeader } from '@/lib/auth/backend-cookies'
+import { retryDelay } from './error'
 import { jsonResponse } from './response'
 import type { ApiMethod } from './types'
 
@@ -88,6 +89,10 @@ export async function proxyBackendRequest(request: Request, method: ApiMethod, b
     for (const name of ['content-type', 'location', 'referrer-policy']) {
       const value = upstream.headers.get(name)
       if (value) responseHeaders.set(name, value)
+    }
+    const retryAfter = retryDelay(upstream.status, upstream.headers.get('retry-after'))
+    if (retryAfter) {
+      responseHeaders.set('Retry-After', String(retryAfter))
     }
     for (const cookie of upstream.headers.getSetCookie()) responseHeaders.append('Set-Cookie', cookie)
     return new Response(upstream.body, { status: upstream.status, headers: responseHeaders })

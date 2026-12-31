@@ -58,9 +58,39 @@ def test_limited_requests_stop_before_provider(auth_db):
                 example = operation["responses"][str(response.status_code)]["content"]["application/json"]["example"]
                 assert response.json() == example
             assert len(state["calls"]) == 3
-            assert response.headers["Retry-After"] == "600"
+            assert 1 <= int(response.headers["Retry-After"]) <= throttle.WINDOW
             assert response.json()["error"]["code"] == "AUTH_RATE_LIMITED"
             assert response.headers["Cache-Control"] == "no-store"
+
+    harness.run(scenario())
+
+
+def test_login_reports_remaining_window_and_preserves_provider_budget(auth_db):
+    harness, state = auth_db
+
+    async def scenario():
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            headers = await csrf_headers(client)
+            path = "/v1/auth/login"
+            body = {"email": f"{uuid4()}@example.test", "password": "Wrong-example-42!"}
+            responses = app.openapi()["paths"][path]["post"]["responses"]
+            for _ in range(throttle.ATTEMPTS["login"]):
+                rejected = await client.post(path, headers=headers, json=body)
+                assert rejected.status_code == 401
+                assert rejected.json() == responses["401"]["content"]["application/json"]["example"]
+
+            async with harness.factory() as db:
+                query = select(AuthLimit).where(AuthLimit.hits == throttle.ATTEMPTS["login"])
+                limit = (await db.scalars(query)).one()
+                limit.expires_at = cookies.now() + timedelta(seconds=42)
+                await db.commit()
+
+            for _ in range(2):
+                limited = await client.post(path, headers=headers, json=body)
+                assert limited.status_code == 429
+                assert limited.json() == responses["429"]["content"]["application/json"]["example"]
+                assert 1 <= int(limited.headers["Retry-After"]) <= 42
+            assert len(state["calls"]) == throttle.ATTEMPTS["login"]
 
     harness.run(scenario())
 

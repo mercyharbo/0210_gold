@@ -13632,7 +13632,10 @@ export interface operations {
             /** @description Shared auth budget of 120 requests per peer per worker per minute. Provider limits may also apply. Also 5 attempts per email per 600s across workers. */
             429: {
                 headers: {
-                    /** @description Seconds to wait for local limits. */
+                    /**
+                     * @description Remaining seconds rounded up for local limits. A blocked attempt does not restart the window. Provider limits may omit this header.
+                     * @example 42
+                     */
                     "Retry-After"?: number;
                     [name: string]: unknown;
                 };
@@ -13693,15 +13696,21 @@ export interface operations {
     loginCustomer: {
         parameters: {
             query?: never;
-            header?: {
+            header: {
                 /** @description Token from GET /v1/auth/csrf. Also send its fmluxe_csrf cookie. */
-                "x-csrf-token"?: string | null;
+                "x-csrf-token": string;
             };
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
+                /**
+                 * @example {
+                 *       "email": "customer@example.com",
+                 *       "password": "Example-only-42!"
+                 *     }
+                 */
                 "application/json": components["schemas"]["LoginBody"];
             };
         };
@@ -13771,8 +13780,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 401,
                      *       "error": {
-                     *         "code": "UNAUTHENTICATED",
-                     *         "message": "Missing, expired or revoked session; invalid credentials."
+                     *         "code": "INVALID_CREDENTIALS",
+                     *         "message": "Email or password is incorrect."
                      *       }
                      *     }
                      */
@@ -13790,8 +13799,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 403,
                      *       "error": {
-                     *         "code": "CSRF_REJECTED",
-                     *         "message": "Untrusted origin, invalid CSRF token or unverified email."
+                     *         "code": "EMAIL_NOT_VERIFIED",
+                     *         "message": "Verify your email before signing in."
                      *       }
                      *     }
                      */
@@ -13863,7 +13872,10 @@ export interface operations {
             /** @description Shared auth budget of 120 requests per peer per worker per minute. Provider limits may also apply. Also 10 attempts per email per 600s across workers. */
             429: {
                 headers: {
-                    /** @description Seconds to wait for local limits. */
+                    /**
+                     * @description Remaining seconds rounded up for local limits. A blocked attempt does not restart the window. Provider limits may omit this header.
+                     * @example 42
+                     */
                     "Retry-After"?: number;
                     [name: string]: unknown;
                 };
@@ -14079,7 +14091,10 @@ export interface operations {
             /** @description Shared auth budget of 120 requests per peer per worker per minute. Provider limits may also apply. Also 3 attempts per email per 600s across workers. */
             429: {
                 headers: {
-                    /** @description Seconds to wait for local limits. */
+                    /**
+                     * @description Remaining seconds rounded up for local limits. A blocked attempt does not restart the window. Provider limits may omit this header.
+                     * @example 42
+                     */
                     "Retry-After"?: number;
                     [name: string]: unknown;
                 };
@@ -14295,7 +14310,10 @@ export interface operations {
             /** @description Shared auth budget of 120 requests per peer per worker per minute. Provider limits may also apply. Also 6 attempts per email per 600s across workers. */
             429: {
                 headers: {
-                    /** @description Seconds to wait for local limits. */
+                    /**
+                     * @description Remaining seconds rounded up for local limits. A blocked attempt does not restart the window. Provider limits may omit this header.
+                     * @example 42
+                     */
                     "Retry-After"?: number;
                     [name: string]: unknown;
                 };
@@ -14511,7 +14529,10 @@ export interface operations {
             /** @description Shared auth budget of 120 requests per peer per worker per minute. Provider limits may also apply. Also 3 attempts per email per 600s across workers. */
             429: {
                 headers: {
-                    /** @description Seconds to wait for local limits. */
+                    /**
+                     * @description Remaining seconds rounded up for local limits. A blocked attempt does not restart the window. Provider limits may omit this header.
+                     * @example 42
+                     */
                     "Retry-After"?: number;
                     [name: string]: unknown;
                 };
@@ -14727,7 +14748,10 @@ export interface operations {
             /** @description Shared auth budget of 120 requests per peer per worker per minute. Provider limits may also apply. Also 6 attempts per email per 600s across workers. */
             429: {
                 headers: {
-                    /** @description Seconds to wait for local limits. */
+                    /**
+                     * @description Remaining seconds rounded up for local limits. A blocked attempt does not restart the window. Provider limits may omit this header.
+                     * @example 42
+                     */
                     "Retry-After"?: number;
                     [name: string]: unknown;
                 };
