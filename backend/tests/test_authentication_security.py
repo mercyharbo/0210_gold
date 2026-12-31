@@ -88,6 +88,8 @@ def test_reset_revokes_all_backend_sessions(auth_db, monkeypatch):
                 result = await a.post("/v1/auth/password-reset/confirm", headers=await csrf_headers(a),
                     json={"email": "checkout@example.invalid", "code": "012345", "password": "New-secret-password-42"})
                 assert result.status_code == 200
+                assert cookies.SESSION_COOKIE not in a.cookies
+                assert cookies.CSRF_COOKIE not in a.cookies
                 assert (await a.get("/v1/auth/session")).status_code == 401
                 assert (await b.get("/v1/auth/session")).status_code == 401
     harness.run(scenario())

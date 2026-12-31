@@ -35,3 +35,13 @@ export const verificationSchema = z.object({
   email: signupSchema.shape.email,
   code: z.string().regex(/^[0-9]{6}$/, 'Enter the six-digit code from your email.'),
 })
+
+export const passwordResetSchema = verificationSchema.extend({
+  password: signupSchema.shape.password,
+  confirmPassword: z.string().min(1, 'Confirm your new password.'),
+}).refine(values => values.password === values.confirmPassword, {
+  path: ['confirmPassword'],
+  message: 'Passwords do not match.',
+})
+
+export type PasswordResetValues = z.infer<typeof passwordResetSchema>

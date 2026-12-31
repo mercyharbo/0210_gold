@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-31 - F53 change password
+
+- Shared signup password rules and six-digit code validation with password reset. Updated API documentation and generated types. No migration required.
+- Verified removal of the reset account's backend sessions and expiry of its current session and CSRF cookies. Other accounts retain their sessions. Provider changes and database sign-out are separate operations. A missing subject or database error after provider acceptance now reports unconfirmed sign-out and directs the customer to support.
+- Added matching password confirmation, inline recovery feedback, timed retries and fresh sign-in after clearing private state. Reviewed labels, focus, private indexing and analytics exclusions.
+- Passed 56 backend checks on disposable PostgreSQL with simulated authentication, 90 frontend checks, scoped lint and production build. Isolated a test client after the shared peer budget masked the email limit. Browser, assistive technology and live Neon reset and session behaviour remain unverified.
+
 ## 2026-12-31 - F52 forgot password
 
 - Password reset requests now mask unverified account responses alongside unknown accounts. Updated OpenAPI request, CSRF and response examples and regenerated types. No migration required.

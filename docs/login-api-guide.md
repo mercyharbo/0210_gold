@@ -119,6 +119,24 @@ The form never retries automatically. Password confirmation has its own limit.
 
 Run `node --test scripts/test-forgot-password.mjs` for recovery form checks.
 
+## Change password after recovery
+
+POST /api/auth/password-reset/confirm with the email, six-digit code as a
+string and new password. Confirmation stays in the form. The password follows
+the signup rules and is preserved exactly. Six attempts per email are allowed
+per 600 seconds. Respect Retry-After when present. INVALID_CODE and CODE_EXPIRED
+focus the code field. A new code can be requested at /forgot-password.
+
+The provider validates the code and changes the password. FastAPI then revokes
+the account's backend sessions and expires the session and CSRF cookies when
+they belong to that account. Only accepted=true with next_action=sign_in
+completes the form. Clear sensitive inputs and private caches and sign in again.
+Provider changes and database revocation are separate operations. A 503 with
+SESSION_REVOCATION_UNCONFIRMED requires support follow-up to check sign-out.
+Do not automatically repeat the reset.
+
+Run `node --test scripts/test-change-password.mjs` for form checks.
+
 ## Related flows
 
 Signup, email verification and password recovery now use FastAPI with the shared

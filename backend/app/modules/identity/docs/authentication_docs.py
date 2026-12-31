@@ -42,6 +42,7 @@ def add_authentication_docs(schema: dict) -> dict:
         "type": "apiKey", "in": "cookie", "name": "0210_checkout_guest",
         "description": "HttpOnly same-browser guest checkout cookie; mutations also require CSRF."}
     cookie_responses = {
+        ("/v1/auth/password-reset/confirm", "post"): "Expires fmluxe_session and fmluxe_csrf when the current session belongs to the reset account.",
         ("/v1/checkout/guest-session", "post"): "Sets the 30-day host-only HttpOnly 0210_checkout_guest cookie; Secure in production.",
         ("/v1/auth/csrf", "get"): "Sets the HttpOnly fmluxe_csrf cookie; return the JSON token in X-CSRF-Token.",
         ("/v1/auth/login", "post"): "Sets or rotates the host-only HttpOnly fmluxe_session cookie.",
@@ -75,10 +76,15 @@ def add_authentication_docs(schema: dict) -> dict:
                 ]:
                     content = operation["responses"][str(status)]["content"]["application/json"]
                     content["example"] = failure(status, code, message)["content"]["application/json"]["example"]
-            if action in {"requestEmailVerification", "confirmEmailVerification", "requestPasswordReset"}:
-                confirm = action == "confirmEmailVerification"
+            if action in {"requestEmailVerification", "confirmEmailVerification", "requestPasswordReset", "confirmPasswordReset"}:
+                confirm = action in {"confirmEmailVerification", "confirmPasswordReset"}
                 body = {"email": "customer@example.com"}
                 responses = operation["responses"]
+                if action == "confirmPasswordReset":
+                    body["password"] = "New-example-password-42!"
+                    responses["503"]["description"] = (
+                        "AUTH_UNAVAILABLE or DATABASE_UNAVAILABLE. SESSION_REVOCATION_UNCONFIRMED means the password "
+                        "may have changed but sign-out could not be confirmed. Contact support.")
                 if confirm:
                     body["code"] = "012345"
                     responses["422"]["content"]["application/json"]["example"]["error"]["fieldErrors"] = {
@@ -95,7 +101,7 @@ def add_authentication_docs(schema: dict) -> dict:
                 ]:
                     content = responses[str(status)]["content"]["application/json"]
                     content["example"] = failure(status, code, message)["content"]["application/json"]["example"]
-            if action in {"loginCustomer", "signupCustomer", "requestEmailVerification", "confirmEmailVerification", "requestPasswordReset"}:
+            if action in {"loginCustomer", "signupCustomer", "requestEmailVerification", "confirmEmailVerification", "requestPasswordReset", "confirmPasswordReset"}:
                 for parameter in operation.get("parameters", []):
                     if parameter["name"].lower() == "x-csrf-token":
                         parameter["required"] = True

@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Header, Request, Response, Security
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.identity.docs.authentication_docs import AUTHENTICATION_RESPONSES, COOKIE_PROTOCOL, SESSION_EXAMPLE, success_example
-from app.modules.identity.security import sessions, throttle
+from app.modules.identity.security import cookies, sessions, throttle
 from app.modules.identity.security.cookies import csrf_token, validate_csrf
 from app.modules.identity.security.tokens import session_cookie
 from app.db.session import get_db_session
@@ -115,12 +115,16 @@ async def request_reset(body: EmailBody, db: Database):
 
 @router.post("/password-reset/confirm", operation_id="confirmPasswordReset", response_model=ApiSuccess[ActionData],
     dependencies=Mutation, summary="Reset a password using its emailed code", description=COOKIE_PROTOCOL +
-    "JSON email/code/password. Neon validates the single-use code and changes the password. "
+    "Public JSON email, six-digit single-use code and new password following signup rules. "
+    "Invalid or reused codes return INVALID_CODE. Expired codes return CODE_EXPIRED. "
     "Revokes this account's backend sessions. Requires a fresh login; does not change roles or Google identity.",
     responses=success_example({"accepted": True, "next_action": "sign_in"}, RESET_MESSAGE))
-async def confirm_reset(body: ResetBody, db: Database):
+async def confirm_reset(body: ResetBody, db: Database, request: Request, response: Response):
     await throttle.check_attempt(db, "reset", body.email)
-    await auth_credentials.reset_password(body, db)
+    raw = request.cookies.get(cookies.SESSION_COOKIE)
+    if await auth_credentials.reset_password(body, db, cookies.digest(raw) if raw else None):
+        cookies.clear_cookie(response, cookies.SESSION_COOKIE)
+        cookies.clear_cookie(response, cookies.CSRF_COOKIE)
     return ApiSuccess(status=200, message=RESET_MESSAGE, data=ActionData(next_action="sign_in"))
 
 

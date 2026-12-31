@@ -1,8 +1,8 @@
 import re
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, SecretStr, field_validator
 
 from pydantic_core import PydanticCustomError
 
@@ -20,27 +20,33 @@ class LoginBody(EmailBody):
         "email": "customer@example.com", "password": "Example-password-42!"}]})
 
 
+def validate_new_password(value: SecretStr) -> SecretStr:
+    password = value.get_secret_value()
+    for pattern, message in [
+        (r"[A-Z]", "Include an uppercase letter."),
+        (r"[a-z]", "Include a lowercase letter."),
+        (r"[0-9]", "Include a number."),
+        (r"[^A-Za-z0-9\s]", "Include a special character."),
+    ]:
+        if not re.search(pattern, password):
+            raise PydanticCustomError("new_password", message)
+    return value
+
+
+NewPassword = Annotated[
+    SecretStr,
+    Field(min_length=8, max_length=128, description=(
+        "8–128 characters with uppercase and lowercase English letters, a digit and a non-space special character. "
+        "Preserved exactly as entered.")),
+    AfterValidator(validate_new_password),
+]
+
+
 class SignupBody(LoginBody):
     name: str = Field(min_length=1, max_length=255, description="Customer's display name. Roles are not accepted.")
-    password: SecretStr = Field(min_length=8, max_length=128, description=(
-        "8–128 characters with uppercase and lowercase English letters, a digit and a non-space special character. "
-        "Preserved exactly as entered."))
+    password: NewPassword
     model_config = ConfigDict(extra="forbid", json_schema_extra={"examples": [{
         "name": "Ada James", "email": "customer@example.com", "password": "Example-password-42!"}]})
-
-    @field_validator("password")
-    @classmethod
-    def signup_password(cls, value: SecretStr) -> SecretStr:
-        password = value.get_secret_value()
-        for pattern, message in [
-            (r"[A-Z]", "Include an uppercase letter."),
-            (r"[a-z]", "Include a lowercase letter."),
-            (r"[0-9]", "Include a number."),
-            (r"[^A-Za-z0-9\s]", "Include a special character."),
-        ]:
-            if not re.search(pattern, password):
-                raise PydanticCustomError("signup_password", message)
-        return value
 
     @field_validator("name")
     @classmethod
@@ -50,12 +56,8 @@ class SignupBody(LoginBody):
         return value.strip()
 
 
-class VerificationBody(EmailBody):
-    code: str = Field(min_length=1, max_length=128, description="Exact email verification code; preserve leading zeros.")
+class EmailVerificationBody(EmailBody):
     model_config = ConfigDict(extra="forbid", json_schema_extra={"examples": [{"email": "customer@example.com", "code": "012345"}]})
-
-
-class EmailVerificationBody(VerificationBody):
     code: str = Field(min_length=6, max_length=6, pattern=r"^[0-9]{6}$",
                       description="Six digits from the email, including leading zeros.")
 
@@ -67,8 +69,8 @@ class EmailVerificationBody(VerificationBody):
         return value
 
 
-class ResetBody(VerificationBody):
-    password: SecretStr = Field(min_length=8, max_length=128, description="New password, 8–128 characters.")
+class ResetBody(EmailVerificationBody):
+    password: NewPassword
     model_config = ConfigDict(extra="forbid", json_schema_extra={"examples": [{
         "email": "customer@example.com", "code": "012345", "password": "New-example-password-42!"}]})
 

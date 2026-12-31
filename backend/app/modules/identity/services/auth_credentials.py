@@ -1,4 +1,5 @@
-from sqlalchemy import delete, text
+from sqlalchemy import delete, select, text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError
@@ -23,10 +24,23 @@ async def subject_for_email(db: AsyncSession, email: str) -> str | None:
     return str(subject) if subject is not None else None
 
 
-async def reset_password(body: ResetBody, db: AsyncSession):
+async def reset_password(body: ResetBody, db: AsyncSession, token_hash: str | None) -> bool:
     await neon_auth.call("email-otp/reset-password", body={"email": body.email, "otp": body.code,
                                                          "password": body.password.get_secret_value()})
-    subject = await subject_for_email(db, body.email)
-    if subject:
-        await db.execute(delete(AuthSession).where(AuthSession.subject == subject))
-        await db.commit()
+    failure = AppError(status_code=503, code="SESSION_REVOCATION_UNCONFIRMED",
+                       message="Your password may have changed, but we could not confirm sign-out. Contact support.")
+    try:
+        subject = await subject_for_email(db, body.email)
+        if not subject:
+            raise failure
+        return await revoke_sessions(db, subject, token_hash)
+    except SQLAlchemyError as exc:
+        raise failure from exc
+
+
+async def revoke_sessions(db: AsyncSession, subject: str, token_hash: str | None) -> bool:
+    current_subject = await db.scalar(select(AuthSession.subject).where(
+        AuthSession.token_hash == token_hash)) if token_hash else None
+    await db.execute(delete(AuthSession).where(AuthSession.subject == subject))
+    await db.commit()
+    return current_subject == subject

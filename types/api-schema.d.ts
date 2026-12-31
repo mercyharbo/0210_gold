@@ -534,7 +534,7 @@ export interface paths {
         put?: never;
         /**
          * Reset a password using its emailed code
-         * @description Uses a host-only HttpOnly fmluxe_session cookie, Path=/, SameSite=Lax; Secure outside development/test. No password, provider token or JWT is returned. Send cookies on later requests. All auth POSTs require GET /v1/auth/csrf first, its cookie, and X-CSRF-Token. Tokens expire in one hour and must be fetched again after login/logout. Browser origins must be explicitly allowed. Responses use Cache-Control: no-store. JSON email/code/password. Neon validates the single-use code and changes the password. Revokes this account's backend sessions. Requires a fresh login; does not change roles or Google identity.
+         * @description Uses a host-only HttpOnly fmluxe_session cookie, Path=/, SameSite=Lax; Secure outside development/test. No password, provider token or JWT is returned. Send cookies on later requests. All auth POSTs require GET /v1/auth/csrf first, its cookie, and X-CSRF-Token. Tokens expire in one hour and must be fetched again after login/logout. Browser origins must be explicitly allowed. Responses use Cache-Control: no-store. Public JSON email, six-digit single-use code and new password following signup rules. Invalid or reused codes return INVALID_CODE. Expired codes return CODE_EXPIRED. Revokes this account's backend sessions. Requires a fresh login; does not change roles or Google identity.
          */
         post: operations["confirmPasswordReset"];
         delete?: never;
@@ -7878,13 +7878,13 @@ export interface components {
             email: string;
             /**
              * Code
-             * @description Exact email verification code; preserve leading zeros.
+             * @description Six digits from the email, including leading zeros.
              */
             code: string;
             /**
              * Password
              * Format: password
-             * @description New password, 8–128 characters.
+             * @description 8–128 characters with uppercase and lowercase English letters, a digit and a non-space special character. Preserved exactly as entered.
              */
             password: string;
         };
@@ -14616,15 +14616,22 @@ export interface operations {
     confirmPasswordReset: {
         parameters: {
             query?: never;
-            header?: {
+            header: {
                 /** @description Token from GET /v1/auth/csrf. Also send its fmluxe_csrf cookie. */
-                "x-csrf-token"?: string | null;
+                "x-csrf-token": string;
             };
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
+                /**
+                 * @example {
+                 *       "email": "customer@example.com",
+                 *       "password": "New-example-password-42!",
+                 *       "code": "012345"
+                 *     }
+                 */
                 "application/json": components["schemas"]["ResetBody"];
             };
         };
@@ -14632,6 +14639,8 @@ export interface operations {
             /** @description Successful Response */
             200: {
                 headers: {
+                    /** @description Expires fmluxe_session and fmluxe_csrf when the current session belongs to the reset account. */
+                    "Set-Cookie"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -14660,8 +14669,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 400,
                      *       "error": {
-                     *         "code": "INVALID_CODE",
-                     *         "message": "Invalid, expired or used code; rejected provider request; invalid OAuth state."
+                     *         "code": "CODE_EXPIRED",
+                     *         "message": "The code has expired. Request another code."
                      *       }
                      *     }
                      */
@@ -14699,7 +14708,7 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "CSRF_REJECTED",
-                     *         "message": "Untrusted origin, invalid CSRF token or unverified email."
+                     *         "message": "Fetch a CSRF token and send it with this request."
                      *       }
                      *     }
                      */
@@ -14758,8 +14767,8 @@ export interface operations {
                      *         "code": "VALIDATION_ERROR",
                      *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "email": [
-                     *             "Enter a valid email address."
+                     *           "code": [
+                     *             "Enter the six-digit code from your email."
                      *           ]
                      *         }
                      *       }
@@ -14811,7 +14820,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Provider, encryption configuration or database unavailable. */
+            /** @description AUTH_UNAVAILABLE or DATABASE_UNAVAILABLE. SESSION_REVOCATION_UNCONFIRMED means the password may have changed but sign-out could not be confirmed. Contact support. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -14823,7 +14832,7 @@ export interface operations {
                      *       "status": 503,
                      *       "error": {
                      *         "code": "AUTH_UNAVAILABLE",
-                     *         "message": "Provider, encryption configuration or database unavailable."
+                     *         "message": "Authentication is temporarily unavailable."
                      *       }
                      *     }
                      */
