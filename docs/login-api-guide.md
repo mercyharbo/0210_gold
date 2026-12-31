@@ -63,7 +63,28 @@ the configured Neon callback, not the Next.js callback.
 Sign-out in the existing admin control uses `/auth/logout` with fresh CSRF, clears
 private caches/UI state and returns to login.
 
-## What remains for manual integration
+## Signup and verification handoff
+
+The signup form sends only name, email and password. The website trims the
+name and email. Passwords are preserved exactly. The website and FastAPI require
+8–128 characters, uppercase and lowercase English letters, a digit and a
+non-space special character. This rule applies to new registrations.
+
+Registration allows five validated attempts per normalized email per ten
+minutes. Verification code requests have a separate three-request limit over
+the same duration. The shared peer budget may also pause Google sign-in.
+The form follows Retry-After when supplied and never retries automatically.
+
+After accepted registration with next_action=verify_email, the form clears
+the credentials and requests a verification code. A failed code request can
+be retried without repeating registration. An accepted code request with
+next_action=none opens /verify-email. The form passes only the email in memory
+and clears the handoff when the verification page mounts. A reload or direct
+visit allows entering the email again. No code or password enters the URL.
+
+Run `node --test scripts/test-signup.mjs` for the signup checks.
+
+## Related flows
 
 Signup, email verification and password recovery now use FastAPI with the shared
 request hook. Signup sends name/email/password, explicitly requests an email code,

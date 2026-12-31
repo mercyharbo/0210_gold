@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-31 - F50 signup
+
+- FastAPI now enforces the existing signup password requirements. Updated OpenAPI request, security and failure examples and regenerated the TypeScript contract. Existing accounts and sign-in rules are unchanged. No migration is required.
+- Signup guards duplicate submissions and distinguishes registration, shared and verification-code limits. Once registration succeeds the password clears. A failed code request can be retried independently. The signup redirect passes the email in memory instead of the URL. Verification consumes it on mount and accepts manual email entry on refresh. Verification-page retry controls remain F51.
+- Passed 49 backend checks with isolated PostgreSQL and simulated authentication, 79 distinct frontend checks across focused runs, scoped lint and a final production build. Reviewed field labels, keyboard submission, private indexing and analytics exclusions. Browser, assistive technology, live signup, Google sign-in and email delivery remain unverified.
+
 ## 2026-12-31 - F49 login security feedback
 
 - Login now displays server messages inline, preserves form values and pauses affected submissions for the supplied retry duration. Shared limits pause password and Google sign-in. Callback feedback uses known messages. Failed security-token reads stop pending writes even when older data is cached.

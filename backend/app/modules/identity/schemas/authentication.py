@@ -1,7 +1,10 @@
+import re
 from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
+
+from pydantic_core import PydanticCustomError
 
 from app.modules.identity.schemas.auth import ProfileData
 
@@ -19,9 +22,25 @@ class LoginBody(EmailBody):
 
 class SignupBody(LoginBody):
     name: str = Field(min_length=1, max_length=255, description="Customer's display name. Roles are not accepted.")
-    password: SecretStr = Field(min_length=8, max_length=128, description="New password, 8–128 characters.")
+    password: SecretStr = Field(min_length=8, max_length=128, description=(
+        "8–128 characters with uppercase and lowercase English letters, a digit and a non-space special character. "
+        "Preserved exactly as entered."))
     model_config = ConfigDict(extra="forbid", json_schema_extra={"examples": [{
         "name": "Ada James", "email": "customer@example.com", "password": "Example-password-42!"}]})
+
+    @field_validator("password")
+    @classmethod
+    def signup_password(cls, value: SecretStr) -> SecretStr:
+        password = value.get_secret_value()
+        for pattern, message in [
+            (r"[A-Z]", "Include an uppercase letter."),
+            (r"[a-z]", "Include a lowercase letter."),
+            (r"[0-9]", "Include a number."),
+            (r"[^A-Za-z0-9\s]", "Include a special character."),
+        ]:
+            if not re.search(pattern, password):
+                raise PydanticCustomError("signup_password", message)
+        return value
 
     @field_validator("name")
     @classmethod

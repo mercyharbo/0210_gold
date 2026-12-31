@@ -8,8 +8,9 @@ export const signupSchema = z.object({
     .min(1, 'Enter your name.')
     .max(255, 'Use no more than 255 characters.'),
   email: z
-    .email('Enter a valid email address.')
-    .max(320, 'Email address is too long.'),
+    .string()
+    .trim()
+    .pipe(z.email('Enter a valid email address.').max(320, 'Email address is too long.')),
   password: z
     .string()
     .min(8, 'Use at least eight characters.')

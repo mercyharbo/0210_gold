@@ -1,3 +1,4 @@
+import { useVerificationUi } from '@/stores/verification-ui'
 import { useCatalogSelection } from '@/stores/catalog-ui'
 import { useStorefrontNavigation } from '@/stores/storefront-navigation'
 import { usePricingHistoryUi } from '@/stores/pricing-history-ui'
@@ -20,6 +21,7 @@ export function isUserScopedKey(key: unknown) {
 }
 
 export function resetSessionUi() {
+  useVerificationUi.getState().reset()
   useCatalogSelection.getState().reset()
   useStorefrontNavigation.getState().reset()
   useAdminProductsUi.getState().reset()

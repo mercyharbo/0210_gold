@@ -137,3 +137,29 @@ def test_limit_migration_round_trip(commerce_database):
             await connection.rollback()
 
     harness.run(scenario())
+
+
+def test_signup_and_verification_have_separate_limits(auth_db):
+    harness, state = auth_db
+
+    async def scenario():
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            headers = await csrf_headers(client)
+            email = f"{uuid4()}@example.test"
+            for path, action, payload in [
+                ("signup", "signup", {"name": "Ada", "password": "Only-example-42!"}),
+                ("email-verification/request", "send_verification", {}),
+            ]:
+                route = f"/v1/auth/{path}"
+                for _ in range(throttle.ATTEMPTS[action]):
+                    response = await client.post(route, headers=headers, json={**payload, "email": email})
+                    assert response.status_code == 200
+                before = len(state["calls"])
+                blocked = await client.post(route, headers=headers, json={**payload, "email": email.upper()})
+                assert blocked.status_code == 429
+                assert 1 <= int(blocked.headers["Retry-After"]) <= throttle.WINDOW
+                responses = app.openapi()["paths"][route]["post"]["responses"]
+                assert blocked.json() == responses["429"]["content"]["application/json"]["example"]
+                assert len(state["calls"]) == before
+
+    harness.run(scenario())

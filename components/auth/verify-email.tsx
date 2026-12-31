@@ -9,6 +9,9 @@ import type {
   VerifyEmailResponse,
 } from '@/types/authentication'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useEffect } from 'react'
+import { useStoreVerification } from '@/stores/hooks/use-store-verification'
+import { Input } from '@/components/ui/input'
 import { useRouter } from 'next/navigation'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -27,10 +30,16 @@ const schema = z.object({
 
 export default function VerifyEmailComp({ email = '' }: { email?: string }) {
   const router = useRouter()
+  const handoff = useStoreVerification()
   const form = useForm<VerifyEmailPayload>({
     resolver: zodResolver(schema),
-    values: { email, code: '' },
+    defaultValues: { email: email || handoff.email, code: '' },
   })
+
+  const { reset } = handoff
+  useEffect(() => {
+    reset()
+  }, [reset])
 
   const {
     setError,
@@ -75,7 +84,6 @@ export default function VerifyEmailComp({ email = '' }: { email?: string }) {
     }
   }
 
-  //   Resend code function
   async function resendCode() {
     if (busy) return
     if (!(await form.trigger('email'))) return
@@ -115,13 +123,19 @@ export default function VerifyEmailComp({ email = '' }: { email?: string }) {
         className='flex flex-col gap-5'
       >
         <FieldGroup>
-          <div className='flex flex-col gap-1'>
-            <p className='text-sm text-muted-foreground'>Email address</p>
-            <p className='break-all font-medium'>
-              {email || 'No email address provided.'}
-            </p>
-            <FieldError errors={[errors.email]} />
-          </div>
+          <Field data-invalid={Boolean(errors.email)}>
+            <FieldLabel htmlFor='verification-email'>Email address</FieldLabel>
+            <Input
+              id='verification-email'
+              type='email'
+              autoComplete='email'
+              readOnly={busy}
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? 'verification-email-error' : undefined}
+              {...form.register('email')}
+            />
+            <FieldError id='verification-email-error' errors={[errors.email]} />
+          </Field>
 
           <Field data-invalid={Boolean(errors.code)}>
             <FieldLabel htmlFor='code'>Verification code</FieldLabel>

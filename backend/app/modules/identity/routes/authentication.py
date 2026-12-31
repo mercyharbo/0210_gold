@@ -55,7 +55,7 @@ async def csrf(request: Request, response: Response):
 
 @router.post("/signup", operation_id="signupCustomer", response_model=ApiSuccess[ActionData], dependencies=Mutation,
     summary="Register an email/password customer", description=COOKIE_PROTOCOL +
-    "JSON name/email/password only. Neon hashes the password. Explicitly request an email code using email-verification/request; do not assume automatic delivery. "
+    "Public signup with no session required. JSON name/email/password only. Name is trimmed. Neon hashes the password. Explicitly request an email code using email-verification/request; do not assume automatic delivery. "
     "Does not establish a backend session. Verify the code, then explicitly log in. Existing identities are preserved.",
     responses=success_example({"accepted": True, "next_action": "verify_email"}, SIGNUP_MESSAGE))
 async def signup(body: SignupBody, db: Database):

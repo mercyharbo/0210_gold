@@ -434,7 +434,7 @@ export interface paths {
         put?: never;
         /**
          * Register an email/password customer
-         * @description Uses a host-only HttpOnly fmluxe_session cookie, Path=/, SameSite=Lax; Secure outside development/test. No password, provider token or JWT is returned. Send cookies on later requests. All auth POSTs require GET /v1/auth/csrf first, its cookie, and X-CSRF-Token. Tokens expire in one hour and must be fetched again after login/logout. Browser origins must be explicitly allowed. Responses use Cache-Control: no-store. JSON name/email/password only. Neon hashes the password. Explicitly request an email code using email-verification/request; do not assume automatic delivery. Does not establish a backend session. Verify the code, then explicitly log in. Existing identities are preserved.
+         * @description Uses a host-only HttpOnly fmluxe_session cookie, Path=/, SameSite=Lax; Secure outside development/test. No password, provider token or JWT is returned. Send cookies on later requests. All auth POSTs require GET /v1/auth/csrf first, its cookie, and X-CSRF-Token. Tokens expire in one hour and must be fetched again after login/logout. Browser origins must be explicitly allowed. Responses use Cache-Control: no-store. Public signup with no session required. JSON name/email/password only. Name is trimmed. Neon hashes the password. Explicitly request an email code using email-verification/request; do not assume automatic delivery. Does not establish a backend session. Verify the code, then explicitly log in. Existing identities are preserved.
          */
         post: operations["signupCustomer"];
         delete?: never;
@@ -8740,7 +8740,7 @@ export interface components {
             /**
              * Password
              * Format: password
-             * @description New password, 8–128 characters.
+             * @description 8–128 characters with uppercase and lowercase English letters, a digit and a non-space special character. Preserved exactly as entered.
              */
             password: string;
             /**
@@ -13477,15 +13477,22 @@ export interface operations {
     signupCustomer: {
         parameters: {
             query?: never;
-            header?: {
+            header: {
                 /** @description Token from GET /v1/auth/csrf. Also send its fmluxe_csrf cookie. */
-                "x-csrf-token"?: string | null;
+                "x-csrf-token": string;
             };
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
+                /**
+                 * @example {
+                 *       "name": "Ada James",
+                 *       "email": "customer@example.com",
+                 *       "password": "Example-only-42!"
+                 *     }
+                 */
                 "application/json": components["schemas"]["SignupBody"];
             };
         };
@@ -13521,8 +13528,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 400,
                      *       "error": {
-                     *         "code": "INVALID_CODE",
-                     *         "message": "Invalid, expired or used code; rejected provider request; invalid OAuth state."
+                     *         "code": "AUTH_REQUEST_REJECTED",
+                     *         "message": "Authentication request was rejected. Check your details."
                      *       }
                      *     }
                      */
@@ -13560,7 +13567,7 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "CSRF_REJECTED",
-                     *         "message": "Untrusted origin, invalid CSRF token or unverified email."
+                     *         "message": "Fetch a CSRF token and send it with this request."
                      *       }
                      *     }
                      */
@@ -13619,8 +13626,8 @@ export interface operations {
                      *         "code": "VALIDATION_ERROR",
                      *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "email": [
-                     *             "Enter a valid email address."
+                     *           "password": [
+                     *             "Include a special character."
                      *           ]
                      *         }
                      *       }
@@ -13684,7 +13691,7 @@ export interface operations {
                      *       "status": 503,
                      *       "error": {
                      *         "code": "AUTH_UNAVAILABLE",
-                     *         "message": "Provider, encryption configuration or database unavailable."
+                     *         "message": "Authentication is temporarily unavailable."
                      *       }
                      *     }
                      */
@@ -13936,9 +13943,9 @@ export interface operations {
     requestEmailVerification: {
         parameters: {
             query?: never;
-            header?: {
+            header: {
                 /** @description Token from GET /v1/auth/csrf. Also send its fmluxe_csrf cookie. */
-                "x-csrf-token"?: string | null;
+                "x-csrf-token": string;
             };
             path?: never;
             cookie?: never;

@@ -1,9 +1,15 @@
 import type { ApiError } from '@/lib/api/client'
 
-export function LoginFeedback({ error, seconds }: { error: ApiError | null; seconds: number }) {
+type Props = {
+  error: ApiError | null
+  seconds: number
+  readyMessage?: string
+}
+
+export function LoginFeedback({ error, seconds, readyMessage = 'You can try signing in again.' }: Props) {
   if (!error) return null
   if (error.retryAt && seconds === 0) {
-    return <p role='status' className='text-sm'>You can try signing in again.</p>
+    return <p role='status' className='text-sm'>{readyMessage}</p>
   }
 
   const minutes = Math.floor(seconds / 60)

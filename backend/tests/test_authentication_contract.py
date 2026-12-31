@@ -122,3 +122,33 @@ def test_swagger_describes_auth_contract_and_security():
     assert any(p["name"] == "x-csrf-token" for p in login["parameters"])
     assert schema["components"]["securitySchemes"]["BackendSession"]["in"] == "cookie"
     assert "303" in schema["paths"]["/v1/auth/google/callback"]["get"]["responses"]
+
+@pytest.mark.asyncio
+async def test_signup_password_rules_and_examples(auth_client, monkeypatch):
+    from unittest.mock import AsyncMock
+    from app.modules.identity.security import throttle
+
+    provider = AsyncMock(return_value=neon_auth.ProviderResult({}, {}))
+    monkeypatch.setattr(neon_auth, "call", provider)
+    path = "/v1/auth/signup"
+    operation = app.openapi()["paths"][path]["post"]
+    body = operation["requestBody"]["content"]["application/json"]["example"]
+    headers = await csrf_headers(auth_client)
+
+    def example(status):
+        return operation["responses"][str(status)]["content"]["application/json"]["example"]
+
+    assert (await auth_client.post(path, json=body)).json() == example(403)
+    for password in ["lowercase42!", "UPPERCASE42!", "NoNumber!", "NoSymbol42 ", "Aa1!", "Aa1!" * 33]:
+        response = await auth_client.post(path, headers=headers, json={**body, "password": password})
+        assert response.status_code == 422 and password not in response.text
+        assert "password" in response.json()["error"]["fieldErrors"]
+        if password == "NoSymbol42 ":
+            assert response.json() == example(422)
+    throttle.check_attempt.assert_not_awaited()
+    provider.assert_not_awaited()
+    password = " Example-only-42! "
+    response = await auth_client.post(path, headers=headers, json={**body, "name": " Ada James ", "password": password})
+    assert response.json() == example(200)
+    assert SESSION_COOKIE not in response.cookies
+    provider.assert_awaited_once_with("sign-up/email", body={**body, "password": password})
