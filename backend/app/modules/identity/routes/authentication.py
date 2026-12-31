@@ -12,7 +12,7 @@ from app.db.session import get_db_session
 from app.core.errors import AppError
 from app.modules.identity.models.profile import Profile
 from app.modules.identity.schemas.auth import BootstrapBody, ProfileData
-from app.modules.identity.schemas.authentication import ActionData, CsrfData, EmailBody, IdentityData, LoginBody, LogoutData, ResetBody, SessionData, SignupBody, VerificationBody
+from app.modules.identity.schemas.authentication import ActionData, CsrfData, EmailBody, IdentityData, LoginBody, LogoutData, ResetBody, SessionData, SignupBody, EmailVerificationBody
 from app.schemas.envelope import ApiSuccess
 from app.modules.identity.services import auth_credentials
 from app.integrations import neon_auth
@@ -83,7 +83,7 @@ async def login(body: LoginBody, request: Request, response: Response, db: Datab
 
 @router.post("/email-verification/request", operation_id="requestEmailVerification", response_model=ApiSuccess[ActionData],
     dependencies=Mutation, summary="Request an email verification code", description=COOKIE_PROTOCOL +
-    "JSON email. Generic accepted response whether the account exists. Provider cooldown and code lifetime apply.",
+    "Public JSON email. Generic acceptance does not confirm account existence or delivery. Provider cooldown and code lifetime apply. Request and confirmation limits are independent.",
     responses=success_example({"accepted": True, "next_action": "none"}, SEND_VERIFICATION_MESSAGE))
 async def request_verification(body: EmailBody, db: Database):
     await throttle.check_attempt(db, "send_verification", body.email)
@@ -93,9 +93,9 @@ async def request_verification(body: EmailBody, db: Database):
 
 @router.post("/email-verification/confirm", operation_id="confirmEmailVerification", response_model=ApiSuccess[ActionData],
     dependencies=Mutation, summary="Verify ownership with an email code", description=COOKIE_PROTOCOL +
-    "JSON email/code. Invalid, expired or reused codes fail. Does not sign in; call login after success.",
+    "Public JSON email and six-digit code. Invalid or used codes return INVALID_CODE and expired codes return CODE_EXPIRED. Verification does not sign in. Sign in separately after success.",
     responses=success_example({"accepted": True, "next_action": "sign_in"}, VERIFY_MESSAGE))
-async def confirm_verification(body: VerificationBody, db: Database):
+async def confirm_verification(body: EmailVerificationBody, db: Database):
     await throttle.check_attempt(db, "verify", body.email)
     await neon_auth.call("email-otp/verify-email", body={"email": body.email, "otp": body.code})
     return ApiSuccess(status=200, message=VERIFY_MESSAGE, data=ActionData(next_action="sign_in"))

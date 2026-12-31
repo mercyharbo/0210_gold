@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-31 - F51 email verification
+
+- Aligned FastAPI email confirmation with the six-digit form, preserving leading zeros and the separate password reset contract. Updated OpenAPI examples and regenerated types. No migration required.
+- Confirmation and resend use separate retry timers. Shared throttling pauses both actions. Duplicate submits are guarded. Failed requests preserve input. An accepted resend or an email change clears the old code. Only confirmed verification opens login.
+- Passed 51 backend checks using isolated PostgreSQL and simulated authentication, 77 frontend checks, scoped lint and a production build. Reviewed accessible labels, field focus, timers, private indexing and analytics exclusions. Browser behaviour, assistive technology and live provider delivery remain unverified.
+
 ## 2026-12-31 - F50 signup
 
 - FastAPI now enforces the existing signup password requirements. Updated OpenAPI request, security and failure examples and regenerated the TypeScript contract. Existing accounts and sign-in rules are unchanged. No migration is required.

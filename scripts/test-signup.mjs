@@ -146,7 +146,7 @@ test('verification consumes the handoff and accepts manual email entry after ref
   let email = values.email
   const defaults = []
   const ui = sourceLoader({
-    react: { useEffect: fn => fn() },
+    react: { useEffect: fn => fn(), useRef: () => ({}), useState: value => [value] },
     'next/navigation': { useRouter: () => ({}) },
     'react-hook-form': { useForm: options => {
       defaults.push(options.defaultValues)
@@ -161,6 +161,7 @@ test('verification consumes the handoff and accepts manual email entry after ref
     '../ui/field': { Field: 'Field', FieldLabel: 'Label', FieldError: 'Error', FieldGroup: 'Group' },
     '../ui/spinner': { Spinner: 'Spinner' },
     './confirmation-code-input': {},
+    './verification-actions': {},
   })
   const verify = ui('components/auth/verify-email.tsx').default
   verify({})

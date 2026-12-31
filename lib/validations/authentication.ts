@@ -29,3 +29,8 @@ export const loginSchema = z.object({
     .max(1024, 'Password is too long.'),
 })
 
+
+export const verificationSchema = z.object({
+  email: signupSchema.shape.email,
+  code: z.string().regex(/^[0-9]{6}$/, 'Enter the six-digit code from your email.'),
+})

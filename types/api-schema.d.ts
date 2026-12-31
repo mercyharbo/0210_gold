@@ -474,7 +474,7 @@ export interface paths {
         put?: never;
         /**
          * Request an email verification code
-         * @description Uses a host-only HttpOnly fmluxe_session cookie, Path=/, SameSite=Lax; Secure outside development/test. No password, provider token or JWT is returned. Send cookies on later requests. All auth POSTs require GET /v1/auth/csrf first, its cookie, and X-CSRF-Token. Tokens expire in one hour and must be fetched again after login/logout. Browser origins must be explicitly allowed. Responses use Cache-Control: no-store. JSON email. Generic accepted response whether the account exists. Provider cooldown and code lifetime apply.
+         * @description Uses a host-only HttpOnly fmluxe_session cookie, Path=/, SameSite=Lax; Secure outside development/test. No password, provider token or JWT is returned. Send cookies on later requests. All auth POSTs require GET /v1/auth/csrf first, its cookie, and X-CSRF-Token. Tokens expire in one hour and must be fetched again after login/logout. Browser origins must be explicitly allowed. Responses use Cache-Control: no-store. Public JSON email. Generic acceptance does not confirm account existence or delivery. Provider cooldown and code lifetime apply. Request and confirmation limits are independent.
          */
         post: operations["requestEmailVerification"];
         delete?: never;
@@ -494,7 +494,7 @@ export interface paths {
         put?: never;
         /**
          * Verify ownership with an email code
-         * @description Uses a host-only HttpOnly fmluxe_session cookie, Path=/, SameSite=Lax; Secure outside development/test. No password, provider token or JWT is returned. Send cookies on later requests. All auth POSTs require GET /v1/auth/csrf first, its cookie, and X-CSRF-Token. Tokens expire in one hour and must be fetched again after login/logout. Browser origins must be explicitly allowed. Responses use Cache-Control: no-store. JSON email/code. Invalid, expired or reused codes fail. Does not sign in; call login after success.
+         * @description Uses a host-only HttpOnly fmluxe_session cookie, Path=/, SameSite=Lax; Secure outside development/test. No password, provider token or JWT is returned. Send cookies on later requests. All auth POSTs require GET /v1/auth/csrf first, its cookie, and X-CSRF-Token. Tokens expire in one hour and must be fetched again after login/logout. Browser origins must be explicitly allowed. Responses use Cache-Control: no-store. Public JSON email and six-digit code. Invalid or used codes return INVALID_CODE and expired codes return CODE_EXPIRED. Verification does not sign in. Sign in separately after success.
          */
         post: operations["confirmEmailVerification"];
         delete?: never;
@@ -5231,6 +5231,25 @@ export interface components {
              */
             email: string;
         };
+        /**
+         * EmailVerificationBody
+         * @example {
+         *       "code": "012345",
+         *       "email": "customer@example.com"
+         *     }
+         */
+        EmailVerificationBody: {
+            /**
+             * Email
+             * @description Identity email address.
+             */
+            email: string;
+            /**
+             * Code
+             * @description Six digits from the email, including leading zeros.
+             */
+            code: string;
+        };
         /** ErrorDetail */
         ErrorDetail: {
             /**
@@ -8939,25 +8958,6 @@ export interface components {
              * @description Supplier availability or unreserved owned stock.
              */
             available: boolean;
-        };
-        /**
-         * VerificationBody
-         * @example {
-         *       "code": "012345",
-         *       "email": "customer@example.com"
-         *     }
-         */
-        VerificationBody: {
-            /**
-             * Email
-             * @description Identity email address.
-             */
-            email: string;
-            /**
-             * Code
-             * @description Exact email verification code; preserve leading zeros.
-             */
-            code: string;
         };
         /** WebhookResult */
         WebhookResult: {
@@ -13952,6 +13952,11 @@ export interface operations {
         };
         requestBody: {
             content: {
+                /**
+                 * @example {
+                 *       "email": "customer@example.com"
+                 *     }
+                 */
                 "application/json": components["schemas"]["EmailBody"];
             };
         };
@@ -13987,8 +13992,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 400,
                      *       "error": {
-                     *         "code": "INVALID_CODE",
-                     *         "message": "Invalid, expired or used code; rejected provider request; invalid OAuth state."
+                     *         "code": "AUTH_REQUEST_REJECTED",
+                     *         "message": "Authentication request was rejected. Check your details."
                      *       }
                      *     }
                      */
@@ -14026,7 +14031,7 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "CSRF_REJECTED",
-                     *         "message": "Untrusted origin, invalid CSRF token or unverified email."
+                     *         "message": "Fetch a CSRF token and send it with this request."
                      *       }
                      *     }
                      */
@@ -14086,7 +14091,7 @@ export interface operations {
                      *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
                      *           "email": [
-                     *             "Enter a valid email address."
+                     *             "Field required"
                      *           ]
                      *         }
                      *       }
@@ -14150,7 +14155,7 @@ export interface operations {
                      *       "status": 503,
                      *       "error": {
                      *         "code": "AUTH_UNAVAILABLE",
-                     *         "message": "Provider, encryption configuration or database unavailable."
+                     *         "message": "Authentication is temporarily unavailable."
                      *       }
                      *     }
                      */
@@ -14162,16 +14167,22 @@ export interface operations {
     confirmEmailVerification: {
         parameters: {
             query?: never;
-            header?: {
+            header: {
                 /** @description Token from GET /v1/auth/csrf. Also send its fmluxe_csrf cookie. */
-                "x-csrf-token"?: string | null;
+                "x-csrf-token": string;
             };
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["VerificationBody"];
+                /**
+                 * @example {
+                 *       "email": "customer@example.com",
+                 *       "code": "012345"
+                 *     }
+                 */
+                "application/json": components["schemas"]["EmailVerificationBody"];
             };
         };
         responses: {
@@ -14206,8 +14217,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 400,
                      *       "error": {
-                     *         "code": "INVALID_CODE",
-                     *         "message": "Invalid, expired or used code; rejected provider request; invalid OAuth state."
+                     *         "code": "CODE_EXPIRED",
+                     *         "message": "The code has expired. Request another code."
                      *       }
                      *     }
                      */
@@ -14245,7 +14256,7 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "CSRF_REJECTED",
-                     *         "message": "Untrusted origin, invalid CSRF token or unverified email."
+                     *         "message": "Fetch a CSRF token and send it with this request."
                      *       }
                      *     }
                      */
@@ -14304,8 +14315,8 @@ export interface operations {
                      *         "code": "VALIDATION_ERROR",
                      *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "email": [
-                     *             "Enter a valid email address."
+                     *           "code": [
+                     *             "Enter the six-digit code from your email."
                      *           ]
                      *         }
                      *       }
@@ -14369,7 +14380,7 @@ export interface operations {
                      *       "status": 503,
                      *       "error": {
                      *         "code": "AUTH_UNAVAILABLE",
-                     *         "message": "Provider, encryption configuration or database unavailable."
+                     *         "message": "Authentication is temporarily unavailable."
                      *       }
                      *     }
                      */

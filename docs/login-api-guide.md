@@ -84,6 +84,25 @@ visit allows entering the email again. No code or password enters the URL.
 
 Run `node --test scripts/test-signup.mjs` for the signup checks.
 
+## Verify email
+
+POST /api/auth/email-verification/confirm with the email and a six-digit
+string, including any leading zeros. Only accepted=true with next_action=sign_in
+opens /login. Verification creates no session. INVALID_CODE and CODE_EXPIRED
+leave the code editable and focus the field.
+
+POST /api/auth/email-verification/request with the email alone. Acceptance
+with next_action=none clears the previous code. This generic response protects
+account privacy and does not guarantee delivery. A failed resend preserves input.
+
+Per email, the backend permits six confirmations and three code requests per
+600 seconds in separate windows. The signup code request counts toward the
+request limit. AUTH_RATE_LIMITED pauses the affected action. RATE_LIMITED
+pauses both. Countdown timers use Retry-After seconds when provided. There
+is no automatic retry or guessed provider cooldown.
+
+Run `node --test scripts/test-email-verification.mjs` for verification checks.
+
 ## Related flows
 
 Signup, email verification and password recovery now use FastAPI with the shared

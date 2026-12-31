@@ -13,7 +13,7 @@ export type LogoutResult = Schemas['LogoutData']
 export type RequestEmailVerificationPayload = Schemas['EmailBody']
 
 // Confirm the code: { email, code }
-export type VerifyEmailPayload = Schemas['VerificationBody']
+export type VerifyEmailPayload = Schemas['EmailVerificationBody']
 
 // Response data for both
 export type VerifyEmailResponse = Schemas['ActionData']

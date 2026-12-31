@@ -75,7 +75,27 @@ def add_authentication_docs(schema: dict) -> dict:
                 ]:
                     content = operation["responses"][str(status)]["content"]["application/json"]
                     content["example"] = failure(status, code, message)["content"]["application/json"]["example"]
-            if action in {"loginCustomer", "signupCustomer", "requestEmailVerification"}:
+            if action in {"requestEmailVerification", "confirmEmailVerification"}:
+                confirm = action == "confirmEmailVerification"
+                body = {"email": "customer@example.com"}
+                responses = operation["responses"]
+                if confirm:
+                    body["code"] = "012345"
+                    responses["422"]["content"]["application/json"]["example"]["error"]["fieldErrors"] = {
+                        "code": ["Enter the six-digit code from your email."]}
+                else:
+                    responses["422"]["content"]["application/json"]["example"]["error"]["fieldErrors"] = {
+                        "email": ["Field required"]}
+                operation["requestBody"]["content"]["application/json"]["example"] = body
+                for status, code, message in [
+                    (400, "CODE_EXPIRED", "The code has expired. Request another code.") if confirm else
+                    (400, "AUTH_REQUEST_REJECTED", "Authentication request was rejected. Check your details."),
+                    (403, "CSRF_REJECTED", "Fetch a CSRF token and send it with this request."),
+                    (503, "AUTH_UNAVAILABLE", "Authentication is temporarily unavailable."),
+                ]:
+                    content = responses[str(status)]["content"]["application/json"]
+                    content["example"] = failure(status, code, message)["content"]["application/json"]["example"]
+            if action in {"loginCustomer", "signupCustomer", "requestEmailVerification", "confirmEmailVerification"}:
                 for parameter in operation.get("parameters", []):
                     if parameter["name"].lower() == "x-csrf-token":
                         parameter["required"] = True

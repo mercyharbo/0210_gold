@@ -55,6 +55,18 @@ class VerificationBody(EmailBody):
     model_config = ConfigDict(extra="forbid", json_schema_extra={"examples": [{"email": "customer@example.com", "code": "012345"}]})
 
 
+class EmailVerificationBody(VerificationBody):
+    code: str = Field(min_length=6, max_length=6, pattern=r"^[0-9]{6}$",
+                      description="Six digits from the email, including leading zeros.")
+
+    @field_validator("code", mode="before")
+    @classmethod
+    def validate_code(cls, value: object) -> str:
+        if not isinstance(value, str) or not re.fullmatch(r"[0-9]{6}", value):
+            raise PydanticCustomError("verification_code", "Enter the six-digit code from your email.")
+        return value
+
+
 class ResetBody(VerificationBody):
     password: SecretStr = Field(min_length=8, max_length=128, description="New password, 8–128 characters.")
     model_config = ConfigDict(extra="forbid", json_schema_extra={"examples": [{

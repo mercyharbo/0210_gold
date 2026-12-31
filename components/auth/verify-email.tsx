@@ -9,30 +9,21 @@ import type {
   VerifyEmailResponse,
 } from '@/types/authentication'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useStoreVerification } from '@/stores/hooks/use-store-verification'
 import { Input } from '@/components/ui/input'
 import { useRouter } from 'next/navigation'
-import { Controller, useForm } from 'react-hook-form'
-import { z } from 'zod'
-import { Button } from '../ui/button'
+import { useForm } from 'react-hook-form'
+import { useRetrySeconds } from '@/hooks/use-retry-seconds'
+import { verificationSchema } from '@/lib/validations/authentication'
+import { VerificationActions } from './verification-actions'
 import { Field, FieldError, FieldGroup, FieldLabel } from '../ui/field'
-import { ConfirmationCodeInput } from './confirmation-code-input'
-import { Spinner } from '../ui/spinner'
-
-const schema = z.object({
-  email: z.email('Enter a valid email address.'),
-  code: z
-    .string()
-    .trim()
-    .regex(/^\d{6}$/, 'Enter the six-digit code from your email.'),
-})
-
+import { VerificationCodeField } from './verification-code-field'
 export default function VerifyEmailComp({ email = '' }: { email?: string }) {
   const router = useRouter()
   const handoff = useStoreVerification()
   const form = useForm<VerifyEmailPayload>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(verificationSchema),
     defaultValues: { email: email || handoff.email, code: '' },
   })
 
@@ -47,14 +38,28 @@ export default function VerifyEmailComp({ email = '' }: { email?: string }) {
   } = form
 
   const verifyRequest = useApiRequest<VerifyEmailResponse, VerifyEmailPayload>()
-  const resendRequest = useApiRequest<
-    VerifyEmailResponse,
-    RequestEmailVerificationPayload
-  >()
+  const resendRequest = useApiRequest<VerifyEmailResponse, RequestEmailVerificationPayload>()
   const { toast } = useToast()
-  const busy = isSubmitting || verifyRequest.loading || resendRequest.loading
+  const locked = useRef(false)
+  const [redirecting, setRedirecting] = useState(false)
+  const busy = isSubmitting || verifyRequest.loading || resendRequest.loading || redirecting
+  const verifyWait = useRetrySeconds(verifyRequest.error)
+  const resendWait = useRetrySeconds(resendRequest.error)
+  const sharedWait = (verifyWait > 0 && verifyRequest.error?.code === 'RATE_LIMITED') ||
+    (resendWait > 0 && resendRequest.error?.code === 'RATE_LIMITED')
+  const verifyPaused = sharedWait || verifyWait > 0
+  const resendPaused = sharedWait || resendWait > 0
+
+  function clearObsoleteFeedback() {
+    if (!verifyWait) verifyRequest.clearError()
+    if (!resendWait) resendRequest.clearError()
+  }
 
   async function onSubmit(data: VerifyEmailPayload) {
+    if (locked.current || verifyPaused || redirecting) return
+    locked.current = true
+    let verified = false
+
     try {
       const response = await verifyRequest.execute(
         'post',
@@ -63,16 +68,20 @@ export default function VerifyEmailComp({ email = '' }: { email?: string }) {
       )
       if (
         response.success &&
-        response.data?.accepted &&
+        response.data?.accepted === true &&
         response.data.next_action === 'sign_in'
       ) {
         toast(response.message || 'Email verified. Sign in to continue.', 'success')
+        setRedirecting(true)
         router.replace('/login')
+        verified = true
       } else {
-        toast(response.message || 'Email verification could not be confirmed. Try again.', 'failure')
+        toast('Email verification could not be confirmed. Try again.', 'failure')
       }
     } catch (error: unknown) {
-      if (error instanceof ApiError && error.fieldErrors) {
+      if (error instanceof ApiError && ['CODE_EXPIRED', 'INVALID_CODE'].includes(error.code)) {
+        setError('code', { message: error.message }, { shouldFocus: true })
+      } else if (error instanceof ApiError && error.fieldErrors) {
         for (const name of ['email', 'code'] as const) {
           const message = error.fieldErrors[name]?.[0]
           if (message) setError(name, { message })
@@ -81,30 +90,39 @@ export default function VerifyEmailComp({ email = '' }: { email?: string }) {
         if (firstInvalid) form.setFocus(firstInvalid)
       }
       toast(error instanceof Error ? error.message : 'Email verification failed. Try again.', 'failure')
+    } finally {
+      locked.current = verified
     }
   }
 
   async function resendCode() {
-    if (busy) return
-    if (!(await form.trigger('email'))) return
+    if (busy || locked.current || resendPaused) return
+    locked.current = true
+
     try {
-      const payload = { email: form.getValues('email') }
+      if (!(await form.trigger('email', { shouldFocus: true }))) return
+
+      const payload = { email: form.getValues('email').trim() }
       const response = await resendRequest.execute(
         'post',
         '/auth/email-verification/request',
         payload,
       )
-      if (response.success && response.data?.accepted) {
+      if (response.success && response.data?.accepted === true && response.data.next_action === 'none') {
+        if (!verifyWait) verifyRequest.clearError()
         form.resetField('code')
-        toast(response.message || 'Check your inbox and spam folder for a new verification code.', 'success')
+        form.setFocus('code')
+        toast(response.message || 'If eligible, you will receive a verification code.', 'info')
       } else {
-        toast(response.message || 'The verification-code request could not be confirmed.', 'failure')
+        toast('The verification-code request could not be confirmed.', 'failure')
       }
     } catch (error: unknown) {
       if (error instanceof ApiError && error.fieldErrors?.email?.[0]) {
         setError('email', { message: error.fieldErrors.email[0] }, { shouldFocus: true })
       }
       toast(error instanceof Error ? error.message : 'The verification code could not be requested. Try again.', 'failure')
+    } finally {
+      locked.current = false
     }
   }
 
@@ -118,7 +136,7 @@ export default function VerifyEmailComp({ email = '' }: { email?: string }) {
       </header>
 
       <form
-        onSubmit={form.handleSubmit(onSubmit)}
+        onSubmit={event => form.handleSubmit(onSubmit)(event)}
         noValidate
         className='flex flex-col gap-5'
       >
@@ -132,67 +150,41 @@ export default function VerifyEmailComp({ email = '' }: { email?: string }) {
               readOnly={busy}
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? 'verification-email-error' : undefined}
-              {...form.register('email')}
+              {...form.register('email', {
+                onChange: () => {
+                  form.resetField('code')
+                  clearObsoleteFeedback()
+                },
+              })}
             />
             <FieldError id='verification-email-error' errors={[errors.email]} />
           </Field>
 
-          <Field data-invalid={Boolean(errors.code)}>
-            <FieldLabel htmlFor='code'>Verification code</FieldLabel>
-            <Controller
-              name='code'
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <ConfirmationCodeInput
-                  {...field}
-                  id='code'
-                  onComplete={() => {
-                    if (!busy) void form.handleSubmit(onSubmit)()
-                  }}
-                  aria-invalid={fieldState.invalid}
-                  aria-describedby={fieldState.invalid ? 'code-error' : undefined}
-                  disabled={busy}
-                />
-              )}
-            />
-            <FieldError id='code-error' errors={[errors.code]} />
-          </Field>
+          <VerificationCodeField
+            control={form.control}
+            busy={busy}
+            onComplete={() => {
+              if (!busy && !verifyPaused) void form.handleSubmit(onSubmit)()
+            }}
+            onEdit={() => {
+              if (!verifyWait) verifyRequest.clearError()
+            }}
+          />
         </FieldGroup>
 
-        <div className='flex flex-col gap-2'>
-          <Button type='submit' disabled={busy}>
-            {isSubmitting ? (
-              <div className='flex items-center gap-2'>
-                <Spinner /> Verifying...
-              </div>
-            ) : (
-              'Verify email'
-            )}
-          </Button>
-          <Button
-            type='button'
-            variant='outline'
-            onClick={resendCode}
-            disabled={busy}
-            aria-busy={resendRequest.loading}
-          >
-            {resendRequest.loading ? (
-              <div className='flex items-center gap-2'>
-                <Spinner /> Resending…
-              </div>
-            ) : (
-              'Resend code'
-            )}
-          </Button>
-          <Button
-            type='button'
-            variant='link'
-            onClick={() => router.push('/login')}
-            disabled={busy}
-          >
-            Back to login
-          </Button>
-        </div>
+        <VerificationActions
+          busy={busy}
+          verifying={isSubmitting}
+          resending={resendRequest.loading}
+          verifyError={verifyRequest.error}
+          resendError={resendRequest.error}
+          verifyWait={verifyWait}
+          resendWait={resendWait}
+          verifyPaused={verifyPaused}
+          resendPaused={resendPaused}
+          onResend={resendCode}
+          onLogin={() => router.push('/login')}
+        />
       </form>
     </div>
   )
