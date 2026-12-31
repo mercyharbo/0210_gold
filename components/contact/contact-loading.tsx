@@ -20,7 +20,6 @@ export function ContactLoading() {
         <div className='flex flex-col gap-6 bg-gray-50 p-6 md:p-8'>
           <Skeleton className='h-8 w-3/4 rounded-none motion-reduce:animate-none' />
           <Skeleton className='h-16 w-full rounded-none motion-reduce:animate-none' />
-          {[0, 1, 2].map((field) => <Skeleton key={field} className='h-20 w-full rounded-none motion-reduce:animate-none' />)}
           <Skeleton className='h-36 w-full rounded-none motion-reduce:animate-none' />
           <Skeleton className='h-12 w-40 rounded-none motion-reduce:animate-none' />
         </div>

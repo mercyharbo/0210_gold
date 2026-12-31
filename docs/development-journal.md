@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-31 - F60 customer support channels
+
+- Contact and footer use separate public call, WhatsApp and email settings. Contact displays configured hours and city/state only. No new destinations, hours or fallback privacy number were configured.
+- Customers can review and send drafts in their own apps. Updated the privacy disclosure and added self-service links for missing channels. No inbox, Resend integration, message storage or new analytics events.
+- Passed 64 focused checks, scoped lint and production build. Reviewed markup, labels, metadata, analytics routing and draft encoding. Live settings, app handoff, browser visuals, delivery and deployment remain unverified.
+
 ## 2026-12-31 - F59 privacy policy
 
 - Updated the privacy notice and metadata with the owner-provided business location and public phone contact, guest and account purchases, recorded direct sales, saved addresses, public reviews, notifications, conditional order emails, test payment data, consent controls and rights requests.

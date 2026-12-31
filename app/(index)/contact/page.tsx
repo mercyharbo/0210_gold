@@ -1,5 +1,5 @@
 import { ContactDetails } from '@/components/contact/contact-details'
-import { ContactForm } from '@/components/contact/contact-form'
+import { supportDetails } from '@/lib/catalog/support'
 import { readStoreSettings } from '@/lib/catalog/home'
 import { publicMetadata } from '@/lib/seo'
 
@@ -22,10 +22,7 @@ export default async function ContactPage() {
         </p>
       </div>
 
-      <div className='grid items-start gap-12 lg:grid-cols-2 lg:gap-16'>
-        <ContactDetails settings={settings} />
-        <ContactForm />
-      </div>
+      <ContactDetails support={supportDetails(settings)} unavailable={!settings} />
     </section>
   )
 }

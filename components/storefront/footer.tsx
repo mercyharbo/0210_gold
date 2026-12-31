@@ -4,6 +4,7 @@ import { BrandLogo } from '@/components/brand-logo'
 import Link from '@/components/storefront/navigation-link'
 
 import { useStoreSettings } from '@/hooks/use-home-endpoint'
+import { supportDetails } from '@/lib/catalog/support'
 import { analyticsMeasurementId } from '@/lib/analytics/config'
 import { useStoreAnalytics } from '@/stores/hooks/use-store-analytics'
 import { useStoreFooter } from '@/stores/hooks/use-storefront-navigation'
@@ -15,6 +16,7 @@ export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
   const { openPreferences } = useStoreAnalytics()
 
   const settings = data?.data
+  const { email, phone, whatsapp } = supportDetails(settings)
 
   function handleBackToTop() {
     window.scrollTo({
@@ -71,16 +73,13 @@ export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
         <div className='flex min-w-0 flex-col items-start gap-2'>
           <p className='pb-4 font-semibold'>Contact</p>
 
-          {settings?.support_email && (
-            <Link
-              className='break-words'
-              href={`mailto:${settings.support_email}`}
-            >
-              {settings.support_email}
-            </Link>
+          {email && (
+            <a className='max-w-full wrap-anywhere hover:text-primary' href={email.href}>
+              {email.label}
+            </a>
           )}
-
-          {settings?.support_phone && <p>{settings.support_phone}</p>}
+          {phone && <a className='hover:text-primary' href={phone.href}>{phone.label}</a>}
+          {whatsapp && <a className='hover:text-primary' href={whatsapp.href}>WhatsApp</a>}
 
           <Link href='/contact'>Get in Touch</Link>
         </div>

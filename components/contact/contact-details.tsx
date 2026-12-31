@@ -1,75 +1,78 @@
+import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
+
+import { ContactForm } from '@/components/contact/contact-form'
 import Link from '@/components/storefront/navigation-link'
-import { Clock, Mail, MapPin, Phone } from 'lucide-react'
-
 import { ApiFeedback } from '@/components/ui/api-feedback'
-import type { CatalogSettings } from '@/types/catalog'
+import type { supportDetails } from '@/lib/catalog/support'
 
-export function ContactDetails({ settings }: { settings?: CatalogSettings }) {
-  const phone = settings?.support_phone?.trim() ?? ''
-  const email = settings?.support_email?.trim() ?? ''
-  const phoneNumber = phone.replace(/[^0-9+]/g, '')
-  const contactMethods = [
-    { title: 'Email us', detail: email, href: `mailto:${email}`, Icon: Mail },
-    { title: 'Call us', detail: phone, href: `tel:${phoneNumber}`, Icon: Phone },
-    { title: 'Our address', detail: settings?.store_address?.trim(), Icon: MapPin },
-    { title: 'Opening hours', detail: settings?.business_hours?.trim(), Icon: Clock },
-  ].filter(({ detail }) => detail)
+const resources = [
+  { href: '/track-order', label: 'Track an order' },
+  { href: '/shipping-information', label: 'Delivery information' },
+  { href: '/return-policy', label: 'Returns and refunds' },
+  { href: '/faq', label: 'Frequently asked questions' },
+  { href: '/privacy-policy', label: 'Privacy enquiries' },
+]
+
+type ContactProps = {
+  support: ReturnType<typeof supportDetails>
+  unavailable: boolean
+}
+
+export function ContactDetails({ support, unavailable }: ContactProps) {
+  const { email, phone, whatsapp, hours } = support
+  const methods = [
+    { title: 'WhatsApp', detail: whatsapp?.label, href: whatsapp?.href, Icon: MessageCircle },
+    { title: 'Call us', detail: phone?.label, href: phone?.href, Icon: Phone },
+    { title: 'Email us', detail: email?.label, href: email?.href, Icon: Mail },
+    { title: 'Support hours', detail: hours, Icon: Clock },
+    { title: 'Based in', detail: 'Osogbo, Osun State, Nigeria', Icon: MapPin },
+  ]
 
   return (
-    <div className='flex min-w-0 flex-col gap-8'>
-      <div className='flex flex-col gap-3'>
+    <div className='grid items-start gap-10 lg:grid-cols-2 lg:gap-16'>
+      <section className='flex min-w-0 flex-col gap-6'>
         <h2 className='text-2xl font-medium'>Get in touch</h2>
-        <p className='text-sm leading-relaxed'>
-          For product enquiries, send the product link and the details you would
-          like to check. For order support, include your order reference.
-        </p>
-      </div>
+        {!phone && !email && !whatsapp && (
+          <ApiFeedback
+            error={unavailable}
+            message={unavailable
+              ? 'Contact details are currently unavailable. Please try again later.'
+              : 'Contact details are being updated. Please check back soon.'}
+          />
+        )}
+        <div className='grid gap-6 sm:grid-cols-2'>
+          {methods.map(({ title, detail, href, Icon }) => detail && (
+            <section key={title} className='flex min-w-0 flex-col items-start gap-2 border-t border-gray-200 py-4'>
+              <Icon aria-hidden='true' className='size-5 text-primary' strokeWidth={1.5} />
+              <h3 className='text-sm font-medium'>{title}</h3>
+              {href ? (
+                <a
+                  href={href}
+                  aria-label={title + ' ' + detail}
+                  className='max-w-full wrap-anywhere text-sm leading-relaxed underline underline-offset-4 hover:text-primary'
+                >
+                  {detail}
+                </a>
+              ) : (
+                <p className='max-w-full whitespace-pre-line wrap-anywhere text-sm leading-relaxed'>{detail}</p>
+              )}
+            </section>
+          ))}
+        </div>
+      </section>
 
-      {!contactMethods.length && (
-        <ApiFeedback
-          error={!settings}
-          message={settings
-            ? 'Contact details are being updated. Please check back soon.'
-            : 'Contact details are currently unavailable. Please try again later.'}
-        />
-      )}
-
-      <div className='grid gap-6 sm:grid-cols-2'>
-        {contactMethods.map(({ title, detail, href, Icon }) => (
-          <section key={title} className='flex min-w-0 flex-col items-start gap-3 border-t border-gray-200 py-5'>
-            <Icon aria-hidden='true' className='size-5 text-primary' strokeWidth={1.5} />
-            <h3 className='text-sm font-medium'>{title}</h3>
-            {href ? (
-              <a href={href} className='break-words text-sm leading-relaxed underline underline-offset-4 hover:text-primary'>
-                {detail}
-              </a>
-            ) : (
-              <p className='whitespace-pre-line break-words text-sm leading-relaxed'>{detail}</p>
-            )}
-          </section>
-        ))}
-      </div>
-
-      {phoneNumber && (
-        <a
-          href={`https://wa.me/${phoneNumber.replace('+', '')}`}
-          target='_blank'
-          rel='noopener noreferrer'
-          className='w-fit text-sm font-medium underline underline-offset-4 hover:text-primary'
-        >
-          Message on WhatsApp
-        </a>
-      )}
-
-      <div className='flex flex-col items-start gap-3 border-t border-gray-200 py-6'>
-        <h2 className='text-xl font-medium'>A quick answer might be here.</h2>
-        <p className='text-sm leading-relaxed'>
-          Explore our answers to common questions about choosing jewellery,
-          product details and order support.
-        </p>
-        <Link href='/faq' className='text-sm font-medium underline underline-offset-4 hover:text-primary'>
-          Read the FAQs
-        </Link>
+      <div className='flex min-w-0 flex-col gap-8'>
+        {(email || whatsapp) && (
+          <ContactForm email={email?.href} whatsapp={whatsapp?.href} />
+        )}
+        <nav aria-label='Customer help' className='flex flex-col items-start gap-3'>
+          <h2 className='text-xl font-medium'>Quick answers</h2>
+          {resources.map(({ href, label }) => (
+            <Link key={href} href={href} className='text-sm underline underline-offset-4 hover:text-primary'>
+              {label}
+            </Link>
+          ))}
+        </nav>
       </div>
     </div>
   )
