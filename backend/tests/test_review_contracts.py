@@ -7,14 +7,14 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import TypeAdapter
 
-from app.modules.customers.docs.account_examples import REVIEW, REVIEW_BODY
+from app.modules.customers.docs.account_examples import OWNED_REVIEW, REVIEW, REVIEW_BODY
 from app.modules.checkout.docs.commerce_examples import ID
 from app.modules.reviews.docs.review_docs import REVIEW_MESSAGES
 from app.core.errors import AppError
 from app.db.session import get_db_session
 from app.main import create_app
 from app.modules.customers.schemas.account import Page
-from app.modules.reviews.schemas.reviews import PublicReviewPage, ReviewBody, ReviewData
+from app.modules.reviews.schemas.reviews import OwnedReview, PublicReviewPage, ReviewBody, ReviewData
 from app.modules.reviews.services import reviews
 from app.modules.identity.services.identity import current_profile
 
@@ -32,7 +32,7 @@ def api(monkeypatch):
     app.dependency_overrides[get_db_session] = database
     app.dependency_overrides[current_profile] = customer
     services = {}
-    for name, result in {"listing": {"items": [REVIEW], "total": 1, "page": 1, "page_size": 24},
+    for name, result in {"listing": {"items": [OWNED_REVIEW], "total": 1, "page": 1, "page_size": 24},
         "put": REVIEW, "remove": {"deleted": True}, "public_listing": {
             "items": [], "total": 0, "page": 1, "page_size": 24, "average_rating": None, "rating_count": 0}}.items():
         services[name] = AsyncMock(return_value=result)
@@ -64,6 +64,9 @@ def test_owned_routes_return_messages_product_ids_and_preserve_csrf(api):
         response = client.request(method, path, json=body) if body else client.request(method, path)
         assert response.status_code == 200
         assert response.json()["message"] == REVIEW_MESSAGES[operation]
+    listing = client.get("/v1/account/reviews")
+    assert listing.headers["cache-control"] == "private, no-store"
+    assert listing.json()["data"]["items"] == [OWNED_REVIEW]
     assert services["listing"].await_args.kwargs["customer_id"] == "owner"
     assert services["put"].await_args.args[1:3] == ("owner", ID)
     client.app.dependency_overrides.pop(current_profile)
@@ -86,7 +89,7 @@ def test_invalid_review_fields_do_not_start_writes(api, body):
 def test_swagger_examples_match_public_and_owned_contracts(api):
     client, _ = api
     schema = client.app.openapi()
-    for path, method, model in [("/v1/account/reviews", "get", Page[ReviewData]),
+    for path, method, model in [("/v1/account/reviews", "get", Page[OwnedReview]),
         ("/v1/account/reviews/{product_id}", "put", ReviewData),
         ("/v1/catalog/products/{slug}/reviews", "get", PublicReviewPage)]:
         operation = schema["paths"][path][method]

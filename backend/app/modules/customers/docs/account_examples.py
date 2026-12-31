@@ -14,6 +14,7 @@ ADDRESS = {**ADDRESS_BODY, "id": ID, "is_default": True, "created_at": "2026-11-
 REVIEW_BODY = {"rating": 5, "comment": "The pendant matches the description and arrived safely."}
 REVIEW = {**REVIEW_BODY, "id": ID, "product_id": ID, "status": "pending", "verified_purchase": True,
     "created_at": "2026-11-18T12:00:00Z", "updated_at": "2026-11-18T12:00:00Z"}
+OWNED_REVIEW = {**REVIEW, "product": {"name": "Gold pendant", "slug": "gold-pendant"}}
 ADMIN_REVIEW = {**REVIEW, "customer_id": "identity_example", "moderation_note": None, "moderated_by": None,
     "customer": {"id": PROFILE["id"], "name": PROFILE["name"], "email": PROFILE["email"]},
     "product": {"id": ID, "name": "Gold pendant", "slug": "gold-pendant", "image_url": None, "image_alt": None}}
@@ -47,7 +48,7 @@ def add_account_examples(schema):
         "addWishlistProduct": (None, {"changed": 1}), "removeWishlistProduct": (None, {"changed": 1}),
         "getProductReviewEligibility": (None, {"account_id": PROFILE["id"], "product_id": ID,
                                                "eligible": True, "review": REVIEW}),
-        "listOwnedReviews": (None, page(REVIEW)), "writePurchasedProductReview": (REVIEW_BODY, REVIEW),
+        "listOwnedReviews": (None, page(OWNED_REVIEW)), "writePurchasedProductReview": (REVIEW_BODY, REVIEW),
         "deleteOwnedProductReview": (None, {"deleted": True}),
         "listApprovedProductReviews": (None, {**page({**REVIEW_BODY, "id": ID, "author_name": "Ada",
             "verified_purchase": True, "created_at": "2026-11-18T12:00:00Z"}), "average_rating": "5.00", "rating_count": 1}),

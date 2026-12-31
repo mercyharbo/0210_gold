@@ -80,6 +80,9 @@ export function useReviewEligibility(productId: string | null) {
 export function useAccountReviews(page = 1) {
   return useApiRead<AccountReviewPage>(`${accountReviewsKey}?page=${page}&page_size=24`, {
     schema: accountReviewPageSchema,
+    keepPreviousData: false,
+    revalidateOnMount: true,
+    revalidateOnFocus: true,
     shouldRetryOnError: false,
   })
 }

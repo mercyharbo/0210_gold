@@ -18,14 +18,27 @@ export function ProfileReviewsTab() {
   const [editingReviewId, setEditingReviewId] = useState<string | null>(null)
   const { data, error, isLoading, isValidating, mutate } = useAccountReviews(page)
 
-  const sessionRejected = error?.status === 401 || error?.status === 403
+  const sessionRejected = error?.status === 401 || error?.status === 403 || error?.status === 409
   const reviewPage = sessionRejected ? undefined : data?.data
   const editingReview = reviewPage?.items.find((review) => review.id === editingReviewId)
+
+  const missingPage = reviewPage && reviewPage.items.length === 0 && reviewPage.page > 1
+
+  function refreshReviews() {
+    void mutate().catch(() => undefined)
+  }
 
   return (
     <section aria-labelledby='reviews-heading' className='flex flex-col gap-6'>
       <div className='flex flex-col gap-2'>
-        <h2 id='reviews-heading' className='text-xl font-medium'>My reviews</h2>
+        <div className='flex flex-wrap items-center justify-between gap-3'>
+          <h2 id='reviews-heading' className='text-xl font-medium'>My reviews</h2>
+          {reviewPage && !error && (
+            <Button type='button' variant='outline' disabled={isValidating} onClick={refreshReviews}>
+              {isValidating ? 'Refreshing…' : 'Refresh reviews'}
+            </Button>
+          )}
+        </div>
         <p className='text-sm leading-6'>
           Share your experience with pieces you have purchased. New and edited reviews are published after approval.
         </p>
@@ -44,9 +57,22 @@ export function ProfileReviewsTab() {
         <ApiFeedback
           error
           message={error.message}
-          onRetry={() => void mutate().catch(() => undefined)}
+          onRetry={refreshReviews}
           isRetrying={isValidating}
         />
+      )}
+
+      {error && reviewPage && (
+        <p role='status' className='text-sm'>These reviews may be out of date. Retry to see the latest changes.</p>
+      )}
+
+      {missingPage && (
+        <div className='flex flex-col items-start gap-3'>
+          <p role='status' className='text-sm'>There are no more reviews on this page.</p>
+          <Button type='button' variant='outline' onClick={() => setPage(1)}>
+            Back to the first page
+          </Button>
+        </div>
       )}
 
       {reviewPage && reviewPage.items.length > 0 && (
@@ -61,7 +87,7 @@ export function ProfileReviewsTab() {
         </div>
       )}
 
-      {reviewPage && reviewPage.total === 0 && (
+      {reviewPage && !missingPage && reviewPage.total === 0 && (
         <div className='flex flex-col items-start gap-4 border border-gray-200 p-6 sm:p-8'>
           <MessageSquare aria-hidden='true' className='size-6 text-primary' strokeWidth={1.5} />
 
@@ -78,7 +104,7 @@ export function ProfileReviewsTab() {
         </div>
       )}
 
-      {reviewPage && reviewPage.total > 0 && (
+      {reviewPage && !missingPage && reviewPage.total > 0 && (
         <ReviewPagination
           label='Your review pages'
           page={reviewPage.page}

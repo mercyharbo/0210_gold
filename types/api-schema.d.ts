@@ -1919,7 +1919,7 @@ export interface paths {
         };
         /**
          * Read your product reviews
-         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Newest first. Includes pending and rejected reviews, but never private moderation notes.
+         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Session cookie or bearer token required. Newest first by creation time, then ID. Includes pending, rejected and approved reviews without private notes. Product name and slug are current and only included for active products in active categories. A null product keeps the review available for management. Read-only, private, no-store.
          */
         get: operations["listOwnedReviews"];
         put?: never;
@@ -3869,8 +3869,8 @@ export interface components {
             /** Message */
             message?: string | null;
         };
-        /** ApiSuccess[Page[ReviewData]] */
-        ApiSuccess_Page_ReviewData__: {
+        /** ApiSuccess[Page[OwnedReview]] */
+        ApiSuccess_Page_OwnedReview__: {
             /**
              * Success
              * @default true
@@ -3879,7 +3879,7 @@ export interface components {
             success: true;
             /** Status */
             status: number;
-            data: components["schemas"]["Page_ReviewData_"];
+            data: components["schemas"]["Page_OwnedReview_"];
             /** Message */
             message?: string | null;
         };
@@ -6535,6 +6535,40 @@ export interface components {
              */
             amount: string;
         };
+        /** OwnedReview */
+        OwnedReview: {
+            /** Rating */
+            rating: number;
+            /** Comment */
+            comment: string;
+            /** Id */
+            id: string;
+            /** Product Id */
+            product_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "rejected";
+            /**
+             * Verified Purchase
+             * @default true
+             * @constant
+             */
+            verified_purchase: true;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** @description Null when the product or its category is no longer active. */
+            product: components["schemas"]["ReviewedPiece"] | null;
+        };
         /** Packaged */
         Packaged: {
             /**
@@ -6589,10 +6623,10 @@ export interface components {
             /** Page Size */
             page_size: number;
         };
-        /** Page[ReviewData] */
-        Page_ReviewData_: {
+        /** Page[OwnedReview] */
+        Page_OwnedReview_: {
             /** Items */
-            items: components["schemas"]["ReviewData"][];
+            items: components["schemas"]["OwnedReview"][];
             /** Total */
             total: number;
             /** Page */
@@ -7890,6 +7924,19 @@ export interface components {
             image_url: string | null;
             /** Image Alt */
             image_alt: string | null;
+        };
+        /** ReviewedPiece */
+        ReviewedPiece: {
+            /**
+             * Name
+             * @description Current public product name.
+             */
+            name: string;
+            /**
+             * Slug
+             * @description Current product page slug.
+             */
+            slug: string;
         };
         /** SaleBatch */
         SaleBatch: {
@@ -30109,7 +30156,11 @@ export interface operations {
                      *             "status": "pending",
                      *             "verified_purchase": true,
                      *             "created_at": "2026-11-18T12:00:00Z",
-                     *             "updated_at": "2026-11-18T12:00:00Z"
+                     *             "updated_at": "2026-11-18T12:00:00Z",
+                     *             "product": {
+                     *               "name": "Gold pendant",
+                     *               "slug": "gold-pendant"
+                     *             }
                      *           }
                      *         ],
                      *         "total": 1,
@@ -30118,7 +30169,7 @@ export interface operations {
                      *       }
                      *     }
                      */
-                    "application/json": components["schemas"]["ApiSuccess_Page_ReviewData__"];
+                    "application/json": components["schemas"]["ApiSuccess_Page_OwnedReview__"];
                 };
             };
             /** @description Valid customer authentication or same-browser guest access is required. */

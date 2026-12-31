@@ -22,15 +22,20 @@ export const publicProductReviewsSchema: z.ZodType<PublicProductReviews> = z.obj
   rating_count: z.number().int().nonnegative(),
 })
 
-const accountReview = review.extend({
-  product_id: z.string().min(1),
+export const accountReview = review.extend({
+  product_id: z.uuid(),
   status: z.enum(['pending', 'approved', 'rejected']),
   updated_at: z.iso.datetime({ offset: true }),
 })
 
 export const accountReviewPageSchema: z.ZodType<AccountReviewPage> = z.object({
   ...pagination,
-  items: z.array(accountReview),
+  items: z.array(accountReview.extend({
+    product: z.object({
+      name: z.string().trim().min(1),
+      slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    }).nullable(),
+  })),
 })
 
 export const reviewEligibilitySchema: z.ZodType<ReviewEligibility> = z.object({

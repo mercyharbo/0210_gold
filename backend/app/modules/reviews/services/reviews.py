@@ -4,7 +4,7 @@ from app.modules.customers.models.account import Review
 from app.modules.catalog.models.catalog import Category, Product
 from app.modules.orders.models.commerce import Order, OrderItem
 from app.modules.identity.models.profile import Profile
-from app.modules.reviews.schemas.reviews import AdminReviewData, PublicReview, ReviewData
+from app.modules.reviews.schemas.reviews import AdminReviewData, OwnedReview, PublicReview, ReviewData
 from app.modules.customers.services.account import page_rows
 from app.modules.orders.services.commerce_common import advisory, reject
 from app.modules.notifications.services.notifications import admins, emit
@@ -65,6 +65,16 @@ async def remove(session, customer_id, product_id):
     return {"deleted": True}
 
 
+async def owned_review_data(session, rows):
+    if not rows:
+        return []
+    products = await session.scalars(select(Product).join(Category).where(
+        Product.id.in_({row.product_id for row in rows}),
+        Product.status == "active", Category.is_active.is_(True)))
+    pieces = {product.id: {"name": product.name, "slug": product.slug} for product in products.all()}
+    return [OwnedReview(**data(row).model_dump(), product=pieces.get(row.product_id)) for row in rows]
+
+
 async def listing(session, page, page_size, customer_id=None, status=None, admin=False, q=None, rating=None):
     query = select(Review)
     if customer_id:
@@ -82,7 +92,7 @@ async def listing(session, page, page_size, customer_id=None, status=None, admin
             func.coalesce(Profile.first_name, '') + ' ' + func.coalesce(Profile.last_name, ''),
             Profile.email, Product.name))))
     rows, meta = await page_rows(session, query.order_by(Review.created_at.desc(), Review.id), page, page_size)
-    return {**meta, "items": await admin_review_data(session, rows) if admin else [data(row) for row in rows]}
+    return {**meta, "items": await admin_review_data(session, rows) if admin else await owned_review_data(session, rows)}
 
 
 async def public_listing(session, slug, page, page_size):

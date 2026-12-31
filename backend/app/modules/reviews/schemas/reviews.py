@@ -22,6 +22,15 @@ class ReviewData(ReviewBody):
     updated_at: datetime
 
 
+class ReviewedPiece(StrictBody):
+    name: str = Field(description="Current public product name.")
+    slug: str = Field(description="Current product page slug.")
+
+
+class OwnedReview(ReviewData):
+    product: ReviewedPiece | None = Field(description="Null when the product or its category is no longer active.")
+
+
 class ReviewEligibility(StrictBody):
     account_id: str = Field(description="Authenticated profile ID for matching private responses to the active account.")
     product_id: UUID = Field(description="Requested product UUID.")

@@ -3,7 +3,7 @@ import { sourceLoader } from './load-typescript.mjs'
 export const PRODUCT_ID = '00000000-0000-4000-8000-000000000001'
 
 export const accountReview = {
-  id: 'review-a', product_id: PRODUCT_ID, rating: 4, comment: 'Lovely chain.', status: 'approved',
+  id: 'review-a', product: { name: 'Gold chain', slug: 'gold-chain' }, product_id: PRODUCT_ID, rating: 4, comment: 'Lovely chain.', status: 'approved',
   verified_purchase: true, created_at: '2026-12-03T00:00:00Z', updated_at: '2026-12-03T00:00:00Z',
 }
 

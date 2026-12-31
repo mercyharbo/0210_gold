@@ -18,6 +18,11 @@ export function ProfileReviewDelete({ productId }: { productId: string }) {
   async function handleDelete() {
     try {
       const response = await execute('delete', `/account/reviews/${productId}`)
+      if (response.data?.deleted !== true) {
+        toast('We couldn’t confirm removal. Refresh your reviews before trying again.', 'warning')
+        return
+      }
+
       toast(response.message || 'Review removed.', 'success')
     } catch (failure: unknown) {
       // Keep the dialog open so the customer can retry or cancel.

@@ -30,7 +30,7 @@ All browser reads use same-origin `/api/**`; the proxy forwards to `/v1/**` with
 | --- | --- | --- |
 | `GET /api/catalog/products/{slug}/reviews?page=1&page_size=24` | Public approved reviews | `PublicReviewPage`; `Product reviews loaded.` |
 | `GET /api/account/reviews/{product_id}/eligibility` | Verified account, exact product UUID. Returns account ID, product ID, eligibility and nullable own review. | `ReviewEligibility`; `Review eligibility checked.` |
-| `GET /api/account/reviews?page=1&page_size=24` | Customer's pending/approved/rejected reviews | `Page_ReviewData_`; `Your reviews loaded.` |
+| `GET /api/account/reviews?page=1&page_size=24` | Customer's pending/approved/rejected reviews | `Page_OwnedReview_`; `Your reviews loaded.` |
 | `PUT /api/account/reviews/{product_id}` | Create or update one owned product review | `ReviewData`; `Your review has been saved.` |
 | `DELETE /api/account/reviews/{product_id}` | Delete the customer's review; no body | `{deleted:true}`; `Review removed.` |
 
@@ -62,7 +62,7 @@ Show the returned server message through the shared toast. New or changed conten
 
 ## 6. Profile list and deletion
 
-Implement a typed, paginated account review read using `useApiRead`; no default empty array before a successful response. Preserve server ordering and status. `ReviewData` supplies `product_id`, not product name/slug; the existing `ProfileReview.product` display metadata is optional. Keep a neutral “Product review” fallback if metadata is unavailable. Do not fabricate names, fetch the entire catalog/order history or guess a product URL from its UUID. Product-page context already supplies the product ID/slug.
+Use the paginated useAccountReviews read and preserve server ordering and status. OwnedReview includes the current product name and slug for active listings. When product is null, omit the link and retain the review and management controls. Use product_id for edits and deletion. A changed rating or comment returns the review to pending. Identical retries preserve moderation. Keep failed refreshes distinct from failed writes.
 
 Put DELETE directly in the owning handler, with the product ID and no body. Reuse `ConfirmDialog`; prevent duplicate submission and dismissal while deleting. On failure, retain the dialog/data and show the server message. On success close and revalidate affected reads. Deletion is idempotent even when no owned review exists and cannot delete another customer's review. Do not modify admin moderation APIs.
 

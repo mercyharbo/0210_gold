@@ -26,7 +26,20 @@ def test_reviews_require_purchase_moderation_and_private_notes(commerce):
     commerce.activate(commerce.other)
     commerce.call('DELETE', path)
     commerce.activate()
-    assert commerce.call('GET', 'account/reviews')['data']['total'] >= 1
+    def owned():
+        items = commerce.call('GET', 'account/reviews')['data']['items']
+        return next(item for item in items if item['id'] == review['id'])
+
+    assert owned()['product'] == {'name': commerce.value(Product, product, 'name'), 'slug': slug}
+    commerce.activate(commerce.admin)
+    commerce.call('PATCH', f"admin/reviews/{review['id']}", {'status': 'rejected', 'moderation_note': 'Private'})
+    commerce.activate()
+    commerce.edit(Product, product, status='draft')
+    hidden = owned()
+    assert hidden['status'] == 'rejected' and hidden['product'] is None
+    assert 'moderation_note' not in hidden and 'moderated_by' not in hidden
+    commerce.call('DELETE', path)
+    assert review['id'] not in {item['id'] for item in commerce.call('GET', 'account/reviews')['data']['items']}
 
 
 def test_fulfilment_atomicity_notifications_and_customer_boundaries(commerce):

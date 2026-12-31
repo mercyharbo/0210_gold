@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-31 - F46 My reviews
+
+- The private account list includes current names and links for active products in active categories. Unlisted pieces retain review controls without exposing draft details. Moderation notes remain private. Deploy the backend before the frontend for the new required, nullable product field. No migration is needed.
+- Customers can refresh status, see what each decision means, return from an empty page and keep dialogs open after unconfirmed writes. Changed reviews return to pending. Updated the API examples, generated types and integration guide.
+- Passed 28 backend checks including isolated PostgreSQL, 98 frontend checks, scoped lint and the production build. Reviewed keyboard controls, private profile indexing and analytics exclusions in source. Browser, assistive technology and production account flows remain unverified.
+
 ## 2026-12-31 - F45 wishlist
 
 - Saved products now refresh against current selling rates, orderable variants, active holds and supplier availability. Saving a product does not reserve a piece or price. Customers choose the exact options on the product page. Unlisted products remain removable without draft details or broken links.

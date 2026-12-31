@@ -4,7 +4,7 @@ from app.modules.customers.docs.account_docs import Allowed, Granted, Customer, 
 from app.modules.customers.schemas.account import Page
 from app.modules.catalog.schemas.catalog import Deleted
 from app.schemas.envelope import ApiSuccess
-from app.modules.reviews.schemas.reviews import AdminReviewData, BulkModeration, ModerationBody, PublicReviewPage, ReviewBody, ReviewData, ReviewEligibility, ReviewStatus
+from app.modules.reviews.schemas.reviews import AdminReviewData, BulkModeration, ModerationBody, OwnedReview, PublicReviewPage, ReviewBody, ReviewData, ReviewEligibility, ReviewStatus
 from app.modules.reviews.services import reviews
 from app.modules.identity.services.identity import ensure_permission
 from app.modules.reviews.docs.review_docs import ELIGIBILITY_ERRORS, REVIEW_MESSAGES, PURCHASE_REQUIRED, REVIEW_VALIDATION, REVIEW_NOT_FOUND
@@ -16,9 +16,13 @@ def decision_permission(status: str) -> str:
 router = APIRouter(tags=["product reviews"], responses=ERRORS)
 
 
-@router.get("/account/reviews", response_model=ApiSuccess[Page[ReviewData]], operation_id="listOwnedReviews",
-    summary="Read your product reviews", description=PRIVATE + "Newest first. Includes pending and rejected reviews, but never private moderation notes.")
-async def owned_list(session: Session, customer: Customer, page: PageNumber = 1, page_size: PageSize = 24):
+@router.get("/account/reviews", response_model=ApiSuccess[Page[OwnedReview]], operation_id="listOwnedReviews",
+    summary="Read your product reviews", description=PRIVATE +
+    "Session cookie or bearer token required. Newest first by creation time, then ID. Includes pending, rejected and "
+    "approved reviews without private notes. Product name and slug are current and only included for active products "
+    "in active categories. A null product keeps the review available for management. Read-only, private, no-store.")
+async def owned_list(session: Session, customer: Customer, response: Response, page: PageNumber = 1, page_size: PageSize = 24):
+    response.headers["Cache-Control"] = "private, no-store"
     return ApiSuccess(status=200, data=await reviews.listing(session, page, page_size, customer_id=customer.id),
         message=REVIEW_MESSAGES["listOwnedReviews"])
 

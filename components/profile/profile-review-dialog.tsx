@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useApiRequest } from '@/hooks/use-api-request'
 import { isReviewReadKey } from '@/lib/reviews/review-reads'
 import { reviewFieldErrors, reviewFormSchema, reviewStatusNote } from '@/lib/validations/review'
+import { accountReview } from '@/lib/validations/review-read'
 import { useToast } from '@/stores/hooks/use-toast'
 import type { AccountReview, ProfileReview, ReviewFormValues } from '@/types/reviews'
 
@@ -32,13 +33,25 @@ export function ProfileReviewDialog({ review, onClose }: { review: ProfileReview
   }
 
   async function onSubmit(values: ReviewFormValues) {
+    if (values.rating === review.rating && values.comment === review.comment) {
+      toast('Change your rating or comment before saving.', 'warning')
+      return
+    }
+
     try {
       const response = await execute('put', `/account/reviews/${review.product_id}`, {
         rating: values.rating,
         comment: values.comment,
       })
 
-      const note = response.data ? reviewStatusNote(response.data.status) : ''
+      const saved = accountReview.safeParse(response.data)
+      if (!saved.success || saved.data.product_id !== review.product_id ||
+          saved.data.rating !== values.rating || saved.data.comment !== values.comment) {
+        toast('We couldn’t confirm your changes. Refresh your reviews before trying again.', 'warning')
+        return
+      }
+
+      const note = reviewStatusNote(saved.data.status)
       toast(`${response.message || 'Your review has been saved.'} ${note}`.trim(), 'success')
     } catch (failure: unknown) {
       reviewFieldErrors(failure).forEach(({ name, message }, index) => {
@@ -64,7 +77,8 @@ export function ProfileReviewDialog({ review, onClose }: { review: ProfileReview
         <DialogHeader>
           <DialogTitle>Edit your review</DialogTitle>
           <DialogDescription>
-            Update your rating and comment. Edited reviews require approval before publication.
+            {review.product?.name && <span className='block wrap-anywhere'>{review.product.name}</span>}
+            Saving changes hides your review from the product page until it’s approved again.
           </DialogDescription>
         </DialogHeader>
 
@@ -77,7 +91,11 @@ export function ProfileReviewDialog({ review, onClose }: { review: ProfileReview
             <Button type='button' variant='outline' disabled={loading} onClick={onClose} className='rounded-none'>
               Cancel
             </Button>
-            <Button type='submit' disabled={loading} className='rounded-none bg-secondary text-primary-foreground'>
+            <Button
+              type='submit'
+              disabled={loading || !form.formState.isDirty}
+              className='rounded-none bg-secondary text-primary-foreground'
+            >
               {loading ? 'Saving...' : 'Save changes'}
             </Button>
           </DialogFooter>
