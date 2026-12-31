@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-31 - F45 wishlist
+
+- Saved products now refresh against current selling rates, orderable variants, active holds and supplier availability. Saving a product does not reserve a piece or price. Customers choose the exact options on the product page. Unlisted products remain removable without draft details or broken links.
+- Added pagination, manual refresh, validated reads and a shared visible-product lookup for lists beyond 100 saves. Updated wishlist messages, OpenAPI examples and generated types. Deploy the backend before the frontend. No database migration is needed.
+- Passed 36 backend checks including isolated PostgreSQL, 101 frontend checks, scoped lint and the production build. Reviewed keyboard controls, private profile indexing and analytics exclusions. Browser, assistive technology and production account flows remain unverified.
+
 ## 2026-12-30 - F44 order details
 
 - Account details now retain the saved product and variant codes, per-piece specifications and optional public gold rate. Shared the existing saved breakdown validator with admin orders. Prices, totals and delivery address come from the order snapshot without live catalogue lookups or repricing.

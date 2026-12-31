@@ -41,7 +41,7 @@ export function HomeProductSection({
   const products = data?.data
   const { id, title, empty } = sections[section]
   const list: AnalyticsList = `home_${section}`
-  const productIds = products?.items.map((product) => product.id).join(',') || ''
+  const productIds = products?.items.map((product) => product.id) ?? []
   const impressionRef = useAnalyticsImpression(() => {
     trackEcommerce('view_item_list', products?.items.map(catalogAnalyticsItem) || [], list, `list:${list}:${productIds}`)
   }, `${list}:${productIds}`)
@@ -70,7 +70,12 @@ export function HomeProductSection({
       {!!products?.items.length && (
         <div ref={impressionRef} className='grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4'>
           {products.items.map((product) => (
-            <HomeProductCard key={product.id} product={product} analyticsList={list} />
+            <HomeProductCard
+              key={product.id}
+              product={product}
+              visibleProductIds={productIds}
+              analyticsList={list}
+            />
           ))}
         </div>
       )}

@@ -1,5 +1,5 @@
 from uuid import UUID
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from app.modules.customers.docs.account_docs import Customer, Session, ERRORS, PRIVATE, PageNumber, PageSize, PROFILE_UPDATE_EXAMPLE, ACCOUNT_MESSAGES
 from app.modules.customers.schemas.account import AddressCreate, AddressData, AddressPatch, Page, PreferencesBody, ProfilePatch, WishlistData
 from app.modules.identity.schemas.auth import ProfileData
@@ -91,18 +91,26 @@ async def address_default(identifier: UUID, session: Session, customer: Customer
 
 
 @router.get("/wishlist", response_model=ApiSuccess[Page[WishlistData]], operation_id="listOwnedWishlist",
-    summary="Read your wishlist", description=PRIVATE + "Newest first. Includes calculated display_price (whole NGN) and first image/alt, or null when no image exists. Availability accounts for active catalog/category, stock and price; unavailable saved products remain visible until removed or deleted from catalog.")
-async def wishlist_list(session: Session, customer: Customer, page: PageNumber = 1, page_size: PageSize = 24):
-    return ApiSuccess(status=200, data=await wishlist.listing(session, customer.id, page, page_size))
+    summary="Read your wishlist", description=PRIVATE +
+    "Newest first. Saves a product, not a selected option or a reservation. Current prices are whole NGN. "
+    "Variants and gold options use the lowest available selection. Active holds reduce owned stock. "
+    "Unlisted items remain removable with no product link, price or image. Deleted items disappear.")
+async def wishlist_list(session: Session, customer: Customer, page: PageNumber = 1, page_size: PageSize = 24,
+                        product_id: list[UUID] | None = Query(None, max_length=100,
+                            description="Repeat product_id to restrict membership to up to 100 visible product UUIDs. Only saved matches are returned.")):
+    data = await wishlist.listing(session, customer.id, page, page_size, product_id)
+    return ApiSuccess(status=200, data=data, message=ACCOUNT_MESSAGES["listOwnedWishlist"])
 
 
 @router.put("/wishlist/{product_id}", response_model=ApiSuccess[ChangedData], operation_id="addWishlistProduct",
     summary="Save a product", description=PRIVATE + "No body. Product UUID must be publicly active. Idempotent unique customer/product membership; changed is 1 only when inserted.")
 async def wishlist_add(product_id: UUID, session: Session, customer: Customer):
-    return ApiSuccess(status=200, data=await wishlist.membership(session, customer.id, str(product_id), True))
+    return ApiSuccess(status=200, message=ACCOUNT_MESSAGES["addWishlistProduct"],
+        data=await wishlist.membership(session, customer.id, str(product_id), True))
 
 
 @router.delete("/wishlist/{product_id}", response_model=ApiSuccess[ChangedData], operation_id="removeWishlistProduct",
     summary="Remove a saved product", description=PRIVATE + "No body. Idempotent even when absent; changed is the number removed.")
 async def wishlist_remove(product_id: UUID, session: Session, customer: Customer):
-    return ApiSuccess(status=200, data=await wishlist.membership(session, customer.id, str(product_id), False))
+    return ApiSuccess(status=200, message=ACCOUNT_MESSAGES["removeWishlistProduct"],
+        data=await wishlist.membership(session, customer.id, str(product_id), False))

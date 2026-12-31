@@ -1,6 +1,7 @@
 'use client'
 
 import { useApiRead } from './use-api-read'
+import { wishlistSchema } from '@/lib/validations/account-wishlist'
 import { accountProfileSchema } from '@/lib/validations/account-profile'
 import { accountAddressesSchema } from '@/lib/validations/account-address'
 import { accountPreferencesSchema } from '@/lib/validations/account-preferences'
@@ -38,13 +39,25 @@ export function useAccountProfile() {
   })
 }
 
-export function useAccountWishlist(page = 1, enabled = true) {
-  return useApiRead<WishlistResponse>(
+export function useAccountWishlist(page = 1, enabled = true, productIds?: string[]) {
+  const options = { schema: wishlistSchema, shouldRetryOnError: false, keepPreviousData: false }
+  const result = useApiRead<WishlistResponse>(
     enabled ? `${accountWishlistKey}?page=${page}&page_size=100` : null,
-    {
-      shouldRetryOnError: false,
-    },
+    options,
   )
+
+  // A miss on the shared first page is inconclusive when older saves exist.
+  const saved = result.data?.data
+  const query = new URLSearchParams({ page_size: '100' })
+  const lookup = enabled && productIds?.length && saved && !result.error && saved.total > saved.items.length
+  if (lookup) {
+    for (const id of productIds) {
+      query.append('product_id', id)
+    }
+  }
+  const membership = useApiRead<WishlistResponse>(lookup ? accountWishlistKey + '?' + query : null, options)
+
+  return lookup ? membership : result
 }
 
 export function useAccountPreferences() {

@@ -1875,7 +1875,7 @@ export interface paths {
         };
         /**
          * Read your wishlist
-         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Newest first. Includes calculated display_price (whole NGN) and first image/alt, or null when no image exists. Availability accounts for active catalog/category, stock and price; unavailable saved products remain visible until removed or deleted from catalog.
+         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Newest first. Saves a product, not a selected option or a reservation. Current prices are whole NGN. Variants and gold options use the lowest available selection. Active holds reduce owned stock. Unlisted items remain removable with no product link, price or image. Deleted items disappear.
          */
         get: operations["listOwnedWishlist"];
         put?: never;
@@ -8892,12 +8892,41 @@ export interface components {
         };
         /** WishlistData */
         WishlistData: {
-            /** Product Id */
+            /**
+             * Product Id
+             * @description Saved product UUID used for removal, even when unlisted.
+             */
             product_id: string;
-            /** Name */
+            /**
+             * Name
+             * @description Current public name or a neutral placeholder for unlisted pieces.
+             */
             name: string;
-            /** Slug */
+            /**
+             * Slug
+             * @description Current storefront slug, empty when unlisted.
+             */
             slug: string;
+            /**
+             * Listed
+             * @description Product and category are public. Only link listed items.
+             */
+            listed: boolean;
+            /**
+             * Availability Mode
+             * @description Null when unlisted.
+             */
+            availability_mode: ("owned_stock" | "supplier") | null;
+            /**
+             * Starting From
+             * @description Display the whole NGN price as a starting price.
+             */
+            starting_from: boolean;
+            /**
+             * Available Variants
+             * @description Currently orderable size/colour combinations. Zero for non-variant or unavailable items.
+             */
+            available_variants: number;
             display_price: components["schemas"]["PriceData"];
             /** Image Url */
             image_url: string | null;
@@ -8905,7 +8934,7 @@ export interface components {
             image_alt: string | null;
             /**
              * Available
-             * @description False when product or category is inactive or its price is unavailable.
+             * @description True for listed, positively priced items with unreserved stock or supplier availability.
              */
             available: boolean;
             /**
@@ -29478,6 +29507,8 @@ export interface operations {
                 page?: number;
                 /** @description Items per page; maximum 100. */
                 page_size?: number;
+                /** @description Repeat product_id to restrict membership to up to 100 visible product UUIDs. Only saved matches are returned. */
+                product_id?: string[] | null;
             };
             header?: never;
             path?: never;
@@ -29495,13 +29526,17 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Wishlist loaded.",
                      *       "data": {
                      *         "items": [
                      *           {
                      *             "product_id": "00000000-0000-4000-8000-000000000001",
                      *             "name": "Gold pendant",
                      *             "slug": "gold-pendant",
+                     *             "listed": true,
+                     *             "availability_mode": "owned_stock",
+                     *             "starting_from": false,
+                     *             "available_variants": 0,
                      *             "display_price": {
                      *               "amount": 120000,
                      *               "currency": "NGN",
@@ -29524,7 +29559,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiSuccess_Page_WishlistData__"];
                 };
             };
-            /** @description Valid customer authentication or same-browser guest access is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -29536,14 +29571,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Email verification or administrator access is required. */
+            /** @description Verify your email before continuing. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -29554,34 +29589,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 403,
                      *       "error": {
-                     *         "code": "FORBIDDEN",
-                     *         "message": "Email verification or administrator access is required."
+                     *         "code": "EMAIL_NOT_VERIFIED",
+                     *         "message": "Verify your email before continuing."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The requested resource was not found or does not belong to this customer. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 404,
-                     *       "error": {
-                     *         "code": "ORDER_NOT_FOUND",
-                     *         "message": "The requested resource was not found or does not belong to this customer."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-            /** @description Quote, stock, idempotency key or order state conflicts with the request. */
+            /** @description Initialize your profile to continue. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -29592,15 +29608,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 409,
                      *       "error": {
-                     *         "code": "ORDER_CONFLICT",
-                     *         "message": "Quote, stock, idempotency key or order state conflicts with the request."
+                     *         "code": "PROFILE_NOT_INITIALIZED",
+                     *         "message": "Initialize your profile to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Invalid fields; see error.fieldErrors. */
+            /** @description The request contains invalid fields. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -29612,10 +29628,10 @@ export interface operations {
                      *       "status": 422,
                      *       "error": {
                      *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; see error.fieldErrors.",
+                     *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "items.0.quantity": [
-                     *             "Quantity must be a positive whole number."
+                     *           "query.page": [
+                     *             "Input should be greater than or equal to 1"
                      *           ]
                      *         }
                      *       }
@@ -29664,7 +29680,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Database or payment provider is unavailable or not configured. */
+            /** @description This service is temporarily unavailable. Please contact support. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -29675,8 +29691,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *         "code": "DATABASE_NOT_CONFIGURED",
+                     *         "message": "This service is temporarily unavailable. Please contact support."
                      *       }
                      *     }
                      */
@@ -29689,7 +29705,9 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                /** @description Required trusted origin with cookie authentication. */
+                Origin?: string;
+                /** @description Required with cookie authentication; supplied automatically by useApiRequest. */
                 "X-CSRF-Token"?: string;
             };
             path: {
@@ -29709,7 +29727,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Product saved to your wishlist.",
                      *       "data": {
                      *         "changed": 1
                      *       }
@@ -29718,7 +29736,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiSuccess_ChangedData_"];
                 };
             };
-            /** @description Valid customer authentication or same-browser guest access is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -29730,14 +29748,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Email verification or administrator access is required. */
+            /** @description Verify your email before continuing. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -29748,15 +29766,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 403,
                      *       "error": {
-                     *         "code": "FORBIDDEN",
-                     *         "message": "Email verification or administrator access is required."
+                     *         "code": "EMAIL_NOT_VERIFIED",
+                     *         "message": "Verify your email before continuing."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The requested resource was not found or does not belong to this customer. */
+            /** @description Product was not found. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -29767,15 +29785,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 404,
                      *       "error": {
-                     *         "code": "ORDER_NOT_FOUND",
-                     *         "message": "The requested resource was not found or does not belong to this customer."
+                     *         "code": "PRODUCT_NOT_FOUND",
+                     *         "message": "Product was not found."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Quote, stock, idempotency key or order state conflicts with the request. */
+            /** @description Initialize your profile to continue. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -29786,15 +29804,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 409,
                      *       "error": {
-                     *         "code": "ORDER_CONFLICT",
-                     *         "message": "Quote, stock, idempotency key or order state conflicts with the request."
+                     *         "code": "PROFILE_NOT_INITIALIZED",
+                     *         "message": "Initialize your profile to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Invalid fields; see error.fieldErrors. */
+            /** @description The request contains invalid fields. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -29806,10 +29824,10 @@ export interface operations {
                      *       "status": 422,
                      *       "error": {
                      *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; see error.fieldErrors.",
+                     *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "items.0.quantity": [
-                     *             "Quantity must be a positive whole number."
+                     *           "path.product_id": [
+                     *             "Input should be a valid UUID, invalid length: expected 32 characters, found 3"
                      *           ]
                      *         }
                      *       }
@@ -29858,7 +29876,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Database or payment provider is unavailable or not configured. */
+            /** @description This service is temporarily unavailable. Please contact support. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -29869,8 +29887,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *         "code": "DATABASE_NOT_CONFIGURED",
+                     *         "message": "This service is temporarily unavailable. Please contact support."
                      *       }
                      *     }
                      */
@@ -29883,7 +29901,9 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                /** @description Required trusted origin with cookie authentication. */
+                Origin?: string;
+                /** @description Required with cookie authentication; supplied automatically by useApiRequest. */
                 "X-CSRF-Token"?: string;
             };
             path: {
@@ -29903,7 +29923,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Product removed from your wishlist.",
                      *       "data": {
                      *         "changed": 1
                      *       }
@@ -29912,7 +29932,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiSuccess_ChangedData_"];
                 };
             };
-            /** @description Valid customer authentication or same-browser guest access is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -29924,14 +29944,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Email verification or administrator access is required. */
+            /** @description Verify your email before continuing. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -29942,34 +29962,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 403,
                      *       "error": {
-                     *         "code": "FORBIDDEN",
-                     *         "message": "Email verification or administrator access is required."
+                     *         "code": "EMAIL_NOT_VERIFIED",
+                     *         "message": "Verify your email before continuing."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The requested resource was not found or does not belong to this customer. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 404,
-                     *       "error": {
-                     *         "code": "ORDER_NOT_FOUND",
-                     *         "message": "The requested resource was not found or does not belong to this customer."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-            /** @description Quote, stock, idempotency key or order state conflicts with the request. */
+            /** @description Initialize your profile to continue. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -29980,15 +29981,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 409,
                      *       "error": {
-                     *         "code": "ORDER_CONFLICT",
-                     *         "message": "Quote, stock, idempotency key or order state conflicts with the request."
+                     *         "code": "PROFILE_NOT_INITIALIZED",
+                     *         "message": "Initialize your profile to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Invalid fields; see error.fieldErrors. */
+            /** @description The request contains invalid fields. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -30000,10 +30001,10 @@ export interface operations {
                      *       "status": 422,
                      *       "error": {
                      *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; see error.fieldErrors.",
+                     *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "items.0.quantity": [
-                     *             "Quantity must be a positive whole number."
+                     *           "path.product_id": [
+                     *             "Input should be a valid UUID, invalid length: expected 32 characters, found 3"
                      *           ]
                      *         }
                      *       }
@@ -30052,7 +30053,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Database or payment provider is unavailable or not configured. */
+            /** @description This service is temporarily unavailable. Please contact support. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -30063,8 +30064,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *         "code": "DATABASE_NOT_CONFIGURED",
+                     *         "message": "This service is temporarily unavailable. Please contact support."
                      *       }
                      *     }
                      */

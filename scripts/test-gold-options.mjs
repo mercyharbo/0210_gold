@@ -68,10 +68,13 @@ test('changing carat clears selected weight and sold-out weights are disabled', 
   })
   const { ProductOptions } = load('components/catalog/product-options.tsx')
   const tree = ProductOptions({ product })
-  findAll(tree, (node) => node.type === 'Button' && node.props.children === '22k')[0].props.onClick()
+  const karat = findAll(tree, (node) => node.type === 'Button' && node.key === '22k')[0]
+  assert.equal(karat.props.children[0], '22K')
+  karat.props.onClick()
+  assert.equal(selection.karat, '22k')
   assert.equal(selection.goldOptionId, null)
   const soldOut = ProductOptions({ product: { ...product, gold_options: [{ ...product.gold_options[1], available_stock: 0 }] } })
-  assert.equal(findAll(soldOut, (node) => node.type === 'Button' && node.props.disabled)[0].props.disabled, true)
+  assert.equal(findAll(soldOut, (node) => node.type === 'Button' && node.key === SECOND)[0].props.disabled, true)
 })
 
 test('gold purchase waits for a valid combination, sends its ID, and uses quoted analytics amounts', async () => {

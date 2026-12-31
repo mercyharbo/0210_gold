@@ -49,5 +49,10 @@ test('an unusable price never advertises a purchase or a zero total', () => {
 
 test('wishlist cards retain their own availability contract', () => {
   assert.match(render({ product_id: 'saved', available: false }), /Currently unavailable/)
-  assert.doesNotMatch(render({ product_id: 'saved', available: true }), /In stock|unavailable/)
+  assert.match(render({ product_id: 'saved', available: true }), /In stock/)
+  const supplier = render({ product_id: 'saved', available: true, availability_mode: 'supplier',
+    available_variants: 2, starting_from: true })
+  assert.match(supplier, /Available to order/)
+  assert.match(supplier, /From ₦125,000/)
+  assert.match(supplier, /2 variants available/)
 })

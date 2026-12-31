@@ -11,7 +11,8 @@ export function ProductRecommendations({ slug }: { slug: string }) {
   const { data, error, mutate, isValidating } = useProductRecommendations(slug)
   // The recommendations endpoint returns only in-stock, purchasable products in curated order.
   const products = data?.data ?? []
-  const identity = `recommendations:${slug}:${products.map(item => item.id).join(',')}`
+  const productIds = products.map((item) => item.id)
+  const identity = `recommendations:${slug}:${productIds}`
   const impression = useAnalyticsImpression(() => {
     if (products.length) trackEcommerce('view_item_list', products.map(catalogAnalyticsItem), 'recommendations', identity)
   }, identity)
@@ -29,6 +30,7 @@ export function ProductRecommendations({ slug }: { slug: string }) {
           <HomeProductCard
             key={product.id}
             product={{ ...product, in_stock: true }}
+            visibleProductIds={productIds}
             analyticsList='recommendations'
           />
         ))}

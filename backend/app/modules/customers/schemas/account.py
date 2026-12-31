@@ -92,13 +92,17 @@ class AddressData(AddressBody):
 
 
 class WishlistData(StrictBody):
-    product_id: str
-    name: str
-    slug: str
+    product_id: str = Field(description="Saved product UUID used for removal, even when unlisted.")
+    name: str = Field(description="Current public name or a neutral placeholder for unlisted pieces.")
+    slug: str = Field(description="Current storefront slug, empty when unlisted.")
+    listed: bool = Field(description="Product and category are public. Only link listed items.")
+    availability_mode: Literal["owned_stock", "supplier"] | None = Field(description="Null when unlisted.")
+    starting_from: bool = Field(description="Display the whole NGN price as a starting price.")
+    available_variants: int = Field(ge=0, description="Currently orderable size/colour combinations. Zero for non-variant or unavailable items.")
     display_price: PriceData
     image_url: str | None
     image_alt: str | None
-    available: bool = Field(description="False when product or category is inactive or its price is unavailable.")
+    available: bool = Field(description="True for listed, positively priced items with unreserved stock or supplier availability.")
     created_at: datetime
 
 

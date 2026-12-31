@@ -25,6 +25,9 @@ ERRORS = {key: value for key, value in RESPONSES.items() if key not in (400, 413
 
 PRIVATE = "Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. "
 ACCOUNT_MESSAGES = {
+    "listOwnedWishlist": "Wishlist loaded.",
+    "addWishlistProduct": "Product saved to your wishlist.",
+    "removeWishlistProduct": "Product removed from your wishlist.",
     "getAdminCustomerMetrics": "Customer metrics loaded.",
     "listAdminCustomers": "Customers loaded.",
     "getAdminCustomer": "Customer loaded.",
@@ -67,3 +70,13 @@ DIRECTORY_VALIDATION = directory_error(
     422, "VALIDATION_ERROR", "The request contains invalid fields.",
     fieldErrors={"query.page": ["Input should be greater than or equal to 1"]},
 )
+
+WISHLIST_ERRORS = {
+    401: DIRECTORY_ERRORS[401],
+    403: directory_error(403, "EMAIL_NOT_VERIFIED", "Verify your email before continuing."),
+    404: directory_error(404, "PRODUCT_NOT_FOUND", "Product was not found."),
+    409: directory_error(409, "PROFILE_NOT_INITIALIZED", "Initialize your profile to continue."),
+    422: directory_error(422, "VALIDATION_ERROR", "The request contains invalid fields.",
+                         fieldErrors={"path.product_id": ["Input should be a valid UUID, invalid length: expected 32 characters, found 3"]}),
+    503: DIRECTORY_ERRORS[503],
+}

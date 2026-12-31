@@ -27,13 +27,18 @@ export function HomeProductCard({
   imageSizes = '(max-width: 767px) 50vw, 25vw',
   analyticsList,
   shopQuery,
+  visibleProductIds,
 }: {
   product: CatalogPage['items'][number] | WishlistItem
   imageSizes?: string
   analyticsList?: AnalyticsList
   shopQuery?: BrowseQuery
+  visibleProductIds?: string[]
 }) {
-  const productId = 'product_id' in product ? product.product_id : product.id
+  const savedItem = 'product_id' in product
+  const productId = savedItem ? product.product_id : product.id
+  const listed = !savedItem || product.listed
+  const href = '/products/' + encodeURIComponent(product.slug)
   const selection = shopQuery && 'images' in product ? shopCardSelection(product, shopQuery) : undefined
   const images = selection?.images ?? ('images' in product ? product.images : [])
   const imageUrl = 'images' in product ? images[0]?.url : product.image_url
@@ -47,11 +52,11 @@ export function HomeProductCard({
     data: wishlistData,
     isLoading: isWishlistLoading,
     error: wishlistError,
-  } = useAccountWishlist()
+  } = useAccountWishlist(1, !savedItem, visibleProductIds ?? [productId])
 
   // Determine if the product is already saved in the user's wishlist
   const isSaved =
-    'product_id' in product ||
+    savedItem ||
     (wishlistData?.data?.items.some((item) => item.product_id === productId) ?? false)
 
   const { execute, loading } = useApiRequest<WishlistChangeResponse>()
@@ -120,31 +125,37 @@ export function HomeProductCard({
   return (
     <article className='flex min-w-0 flex-col gap-2'>
       <div className='relative aspect-7/10 bg-surface-subtle'>
-        <Link
-          href={`/products/${product.slug}`}
-          onClick={handleSelectProduct}
-          aria-label={`View ${product.name}`}
-          className='group absolute inset-0 overflow-hidden focus-visible:outline-2 focus-visible:outline-primary'
-        >
-          {imageUrl && (
-            <Image
-              src={imageUrl}
-              alt={imageAlt || product.name}
-              fill
-              sizes={imageSizes}
-              className='object-cover'
-            />
-          )}
-          {alternate && (
-            <Image
-              src={alternate.url}
-              alt=''
-              fill
-              sizes={imageSizes}
-              className='object-cover opacity-0 transition-opacity duration-300 ease-[ease] group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none'
-            />
-          )}
-        </Link>
+        {listed ? (
+          <Link
+            href={href}
+            onClick={handleSelectProduct}
+            aria-label={`View ${product.name}`}
+            className='group absolute inset-0 overflow-hidden focus-visible:outline-2 focus-visible:outline-primary'
+          >
+            {imageUrl && (
+              <Image
+                src={imageUrl}
+                alt={imageAlt || product.name}
+                fill
+                sizes={imageSizes}
+                className='object-cover'
+              />
+            )}
+            {alternate && (
+              <Image
+                src={alternate.url}
+                alt=''
+                fill
+                sizes={imageSizes}
+                className='object-cover opacity-0 transition-opacity duration-300 ease-[ease] group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none'
+              />
+            )}
+          </Link>
+        ) : (
+          <div className='flex h-full items-center justify-center px-3 text-center text-sm text-gray-600'>
+            No longer listed
+          </div>
+        )}
         <Button
           type='button'
           variant='ghost'
@@ -164,15 +175,13 @@ export function HomeProductCard({
         </Button>
       </div>
       <div className='flex min-w-0 flex-col gap-1 wrap-anywhere'>
-        <Link
-          href={`/products/${product.slug}`}
-          onClick={handleSelectProduct}
-          className='hover:text-primary focus-visible:underline'
-        >
-          <h3 className='text-sm font-semibold leading-5'>
-            {product.name}
-          </h3>
-        </Link>
+        <h3 className='text-sm font-semibold leading-5'>
+          {listed ? (
+            <Link href={href} onClick={handleSelectProduct} className='hover:text-primary focus-visible:underline'>
+              {product.name}
+            </Link>
+          ) : product.name}
+        </h3>
         <ProductCardOffer product={product} selection={selection} />
       </div>
     </article>

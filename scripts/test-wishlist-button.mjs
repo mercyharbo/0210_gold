@@ -55,7 +55,7 @@ test('guests get a sign-in link and membership reads stay disabled', () => {
   const guest = button()
   assert.equal(guest.props.asChild, true)
   assert.equal(find(guest, 'a').props.href, '/login')
-  assert.deepEqual(readArguments, [[1, false]])
+  assert.deepEqual(readArguments, [[1, false, [product.id]]])
   assert.equal(requests.length, 0)
 })
 
@@ -77,7 +77,7 @@ test('add uses the product ID, no body and the server message; refreshes only wi
   assert.deepEqual(requests, [['put', '/account/wishlist/backend-product-id']])
   assert.deepEqual(notices, [['Saved by the server.', 'success']])
   assert.deepEqual(refreshedKeys, keys.slice(0, 2))
-  assert.deepEqual(readArguments, [[1, true]])
+  assert.deepEqual(readArguments, [[1, true, [product.id]]])
 })
 
 test('saved heart is red/filled and switches to DELETE; refreshed SWR data drives the next render', async () => {

@@ -33,9 +33,8 @@ export function WishlistButton({ product }: { product: CatalogProduct }) {
     isLoading: wishlistLoading,
     isValidating: wishlistValidating,
     mutate: refreshWishlist,
-  } = useAccountWishlist(1, isSignedIn)
+  } = useAccountWishlist(1, isSignedIn, [product.id])
 
-  // Match the current product-card pattern: inspect the shared first 100 saved products.
   const isSaved = wishlistResponse?.data?.items.some((item) => item.product_id === product.id) ?? false
   const isGuest = profileError?.status === 401 || wishlistError?.status === 401
   const readError = profileError ?? wishlistError

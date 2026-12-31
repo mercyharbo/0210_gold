@@ -7,7 +7,10 @@ type CardProduct = CatalogPage['items'][number] | WishlistItem
 
 function availabilityLabel(product: CardProduct) {
   if ('product_id' in product) {
-    return product.available ? null : 'Currently unavailable'
+    if (!product.available) {
+      return 'Currently unavailable'
+    }
+    return product.availability_mode === 'supplier' ? 'Available to order' : 'In stock'
   }
 
   // Older cached responses lack the reservation-aware flag.
@@ -38,8 +41,13 @@ export function ProductCardOffer({ product, selection }: {
         <p className='text-sm font-medium'>
           <CatalogPriceLabel
             price={price}
-            starting={'pricing_type' in product && product.pricing_type === 'starting_from'}
+            starting={'product_id' in product ? product.starting_from : product.pricing_type === 'starting_from'}
           />
+        </p>
+      )}
+      {'product_id' in product && product.available && product.available_variants > 0 && (
+        <p className='text-xs text-gray-700'>
+          {product.available_variants} {product.available_variants === 1 ? 'variant' : 'variants'} available
         </p>
       )}
       {selection?.description && (

@@ -1,6 +1,6 @@
 from copy import deepcopy
 from app.modules.checkout.docs.commerce_examples import ID, ORDER
-from app.modules.customers.docs.account_docs import PROFILE_UPDATE_EXAMPLE, ACCOUNT_MESSAGES
+from app.modules.customers.docs.account_docs import PROFILE_UPDATE_EXAMPLE, ACCOUNT_MESSAGES, WISHLIST_ERRORS
 from app.modules.customers.docs.address_docs import ADDRESS_MESSAGES
 from app.modules.reviews.docs.review_docs import REVIEW_MESSAGES
 
@@ -41,6 +41,7 @@ def add_account_examples(schema):
         "patchOwnedAddress": ({"address_line_1": "14 Example Street"}, {**ADDRESS, "address_line_1": "14 Example Street"}),
         "deleteOwnedAddress": (None, {"deleted": True}), "setDefaultAddress": (None, ADDRESS),
         "listOwnedWishlist": (None, page({"product_id": ID, "name": "Gold pendant", "slug": "gold-pendant",
+            "listed": True, "availability_mode": "owned_stock", "starting_from": False, "available_variants": 0,
             "display_price": {"amount": 120000, "currency": "NGN", "available": True, "reason": None, "karat": None},
             "image_url": None, "image_alt": None, "available": True, "created_at": "2026-11-18T12:00:00Z"})),
         "addWishlistProduct": (None, {"changed": 1}), "removeWishlistProduct": (None, {"changed": 1}),
@@ -85,13 +86,28 @@ def add_account_examples(schema):
                 "success": True, "status": int(status),
                 "message": REVIEW_MESSAGES.get(identifier, ACCOUNT_MESSAGES.get(identifier, ADDRESS_MESSAGES.get(identifier))),
                 "data": deepcopy(data)}
-            if identifier in {"writePurchasedProductReview", "deleteOwnedProductReview", "moderateProductReview", "bulkModerateProductReviews"}:
+            if identifier in {"addWishlistProduct", "removeWishlistProduct", "writePurchasedProductReview",
+                              "deleteOwnedProductReview", "moderateProductReview", "bulkModerateProductReviews"} and not any(
+                parameter["name"] == "X-CSRF-Token" for parameter in operation.get("parameters", [])
+            ):
                 operation.setdefault("parameters", []).extend([
                     {"name": "Origin", "in": "header", "required": False, "schema": {"type": "string"},
                      "description": "Required trusted origin with cookie authentication."},
                     {"name": "X-CSRF-Token", "in": "header", "required": False, "schema": {"type": "string"},
                      "description": "Required with cookie authentication; supplied automatically by useApiRequest."},
                 ])
+            if identifier in {"listOwnedWishlist", "addWishlistProduct", "removeWishlistProduct"}:
+                for code, error in WISHLIST_ERRORS.items():
+                    if code == 404 and identifier != 'addWishlistProduct':
+                        continue
+                    response = operation["responses"][str(code)]
+                    response["description"] = error["description"]
+                    response["content"]["application/json"]["example"] = deepcopy(error["content"]["application/json"]["example"])
+                if identifier != "addWishlistProduct":
+                    operation["responses"].pop("404", None)
+                if identifier == "listOwnedWishlist":
+                    operation["responses"]["422"]["content"]["application/json"]["example"]["error"]["fieldErrors"] = {
+                        "query.page": ["Input should be greater than or equal to 1"]}
             if identifier == "replaceCategoryPreferences":
                 operation["responses"]["422"]["content"]["application/json"] = {"examples": {
                     "required": {"value": {"success": False, "status": 422, "error": {
