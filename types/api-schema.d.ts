@@ -514,7 +514,7 @@ export interface paths {
         put?: never;
         /**
          * Request a password-reset code
-         * @description Uses a host-only HttpOnly fmluxe_session cookie, Path=/, SameSite=Lax; Secure outside development/test. No password, provider token or JWT is returned. Send cookies on later requests. All auth POSTs require GET /v1/auth/csrf first, its cookie, and X-CSRF-Token. Tokens expire in one hour and must be fetched again after login/logout. Browser origins must be explicitly allowed. Responses use Cache-Control: no-store. JSON email. Identical accepted response for existing and unknown accounts. Never returns a code.
+         * @description Uses a host-only HttpOnly fmluxe_session cookie, Path=/, SameSite=Lax; Secure outside development/test. No password, provider token or JWT is returned. Send cookies on later requests. All auth POSTs require GET /v1/auth/csrf first, its cookie, and X-CSRF-Token. Tokens expire in one hour and must be fetched again after login/logout. Browser origins must be explicitly allowed. Responses use Cache-Control: no-store. Public JSON email. Identical acceptance for existing, unverified and unknown accounts. Acceptance does not guarantee delivery. No code or session is returned. This does not change the password. The request limit is separate from confirmation. Use Retry-After when present.
          */
         post: operations["requestPasswordReset"];
         delete?: never;
@@ -14392,15 +14392,20 @@ export interface operations {
     requestPasswordReset: {
         parameters: {
             query?: never;
-            header?: {
+            header: {
                 /** @description Token from GET /v1/auth/csrf. Also send its fmluxe_csrf cookie. */
-                "x-csrf-token"?: string | null;
+                "x-csrf-token": string;
             };
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
+                /**
+                 * @example {
+                 *       "email": "customer@example.com"
+                 *     }
+                 */
                 "application/json": components["schemas"]["EmailBody"];
             };
         };
@@ -14436,8 +14441,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 400,
                      *       "error": {
-                     *         "code": "INVALID_CODE",
-                     *         "message": "Invalid, expired or used code; rejected provider request; invalid OAuth state."
+                     *         "code": "AUTH_REQUEST_REJECTED",
+                     *         "message": "Authentication request was rejected. Check your details."
                      *       }
                      *     }
                      */
@@ -14475,7 +14480,7 @@ export interface operations {
                      *       "status": 403,
                      *       "error": {
                      *         "code": "CSRF_REJECTED",
-                     *         "message": "Untrusted origin, invalid CSRF token or unverified email."
+                     *         "message": "Fetch a CSRF token and send it with this request."
                      *       }
                      *     }
                      */
@@ -14535,7 +14540,7 @@ export interface operations {
                      *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
                      *           "email": [
-                     *             "Enter a valid email address."
+                     *             "Field required"
                      *           ]
                      *         }
                      *       }
@@ -14599,7 +14604,7 @@ export interface operations {
                      *       "status": 503,
                      *       "error": {
                      *         "code": "AUTH_UNAVAILABLE",
-                     *         "message": "Provider, encryption configuration or database unavailable."
+                     *         "message": "Authentication is temporarily unavailable."
                      *       }
                      *     }
                      */

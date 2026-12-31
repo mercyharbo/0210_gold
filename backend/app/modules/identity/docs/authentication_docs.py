@@ -75,7 +75,7 @@ def add_authentication_docs(schema: dict) -> dict:
                 ]:
                     content = operation["responses"][str(status)]["content"]["application/json"]
                     content["example"] = failure(status, code, message)["content"]["application/json"]["example"]
-            if action in {"requestEmailVerification", "confirmEmailVerification"}:
+            if action in {"requestEmailVerification", "confirmEmailVerification", "requestPasswordReset"}:
                 confirm = action == "confirmEmailVerification"
                 body = {"email": "customer@example.com"}
                 responses = operation["responses"]
@@ -95,7 +95,7 @@ def add_authentication_docs(schema: dict) -> dict:
                 ]:
                     content = responses[str(status)]["content"]["application/json"]
                     content["example"] = failure(status, code, message)["content"]["application/json"]["example"]
-            if action in {"loginCustomer", "signupCustomer", "requestEmailVerification", "confirmEmailVerification"}:
+            if action in {"loginCustomer", "signupCustomer", "requestEmailVerification", "confirmEmailVerification", "requestPasswordReset"}:
                 for parameter in operation.get("parameters", []):
                     if parameter["name"].lower() == "x-csrf-token":
                         parameter["required"] = True

@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-31 - F52 forgot password
+
+- Password reset requests now mask unverified account responses alongside unknown accounts. Updated OpenAPI request, CSRF and response examples and regenerated types. No migration required.
+- Added recovery instructions, direct access for customers with a code, duplicate submission protection, inline field feedback and server-timed waits. Address corrections are allowed during an email-specific wait. Shared limits still apply. Only confirmed acceptance opens the password change form.
+- Passed 53 backend checks with disposable PostgreSQL and simulated authentication, 83 frontend checks, scoped lint and a production build. Reviewed labels, keyboard submission, private indexing and analytics exclusions. Browser, assistive technology and live email delivery remain unverified.
+
 ## 2026-12-31 - F51 email verification
 
 - Aligned FastAPI email confirmation with the six-digit form, preserving leading zeros and the separate password reset contract. Updated OpenAPI examples and regenerated types. No migration required.

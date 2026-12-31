@@ -103,7 +103,9 @@ async def confirm_verification(body: EmailVerificationBody, db: Database):
 
 @router.post("/password-reset/request", operation_id="requestPasswordReset", response_model=ApiSuccess[ActionData],
     dependencies=Mutation, summary="Request a password-reset code", description=COOKIE_PROTOCOL +
-    "JSON email. Identical accepted response for existing and unknown accounts. Never returns a code.",
+    "Public JSON email. Identical acceptance for existing, unverified and unknown accounts. "
+    "Acceptance does not guarantee delivery. No code or session is returned. This does not change the password. "
+    "The request limit is separate from confirmation. Use Retry-After when present.",
     responses=success_example({"accepted": True, "next_action": "none"}, SEND_RESET_MESSAGE))
 async def request_reset(body: EmailBody, db: Database):
     await throttle.check_attempt(db, "send_reset", body.email)

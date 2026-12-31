@@ -103,6 +103,22 @@ is no automatic retry or guessed provider cooldown.
 
 Run `node --test scripts/test-email-verification.mjs` for verification checks.
 
+## Forgot password
+
+POST /api/auth/password-reset/request with the trimmed email only. The shared
+request hook handles CSRF. A successful response with accepted=true and
+next_action=none opens /change-password without putting the address in the URL.
+The response does not confirm an account exists or that a message was delivered.
+Customers with a code can open /change-password directly.
+
+The backend allows three reset requests per email per 600 seconds. A local
+AUTH_RATE_LIMITED response pauses requests for that address. RATE_LIMITED
+applies across addresses. Both use Retry-After seconds when provided. A
+provider rejection without a delay shows its message without a countdown.
+The form never retries automatically. Password confirmation has its own limit.
+
+Run `node --test scripts/test-forgot-password.mjs` for recovery form checks.
+
 ## Related flows
 
 Signup, email verification and password recovery now use FastAPI with the shared

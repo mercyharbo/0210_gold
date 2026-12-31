@@ -29,6 +29,7 @@ export const loginSchema = z.object({
     .max(1024, 'Password is too long.'),
 })
 
+export const passwordResetRequestSchema = signupSchema.pick({ email: true })
 
 export const verificationSchema = z.object({
   email: signupSchema.shape.email,

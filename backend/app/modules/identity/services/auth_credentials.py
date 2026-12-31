@@ -11,6 +11,8 @@ async def request_code(body: EmailBody, purpose: str):
     try:
         await neon_auth.call("email-otp/send-verification-otp", body={"email": body.email, "type": purpose})
     except AppError as exc:
+        if purpose == "forget-password" and exc.code == "EMAIL_NOT_VERIFIED":
+            return
         if exc.code not in {"INVALID_CODE", "ACCOUNT_EXISTS"}:
             raise
 
