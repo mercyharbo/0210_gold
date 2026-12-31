@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-31 - Launch-readiness audit
+
+- [Launch review](launch-readiness.md) at d74e935 recommends holding paid launch. Read-only public responses showed two linked products, general contact destinations to confirm, no WhatsApp link and search indexing off. Bachs remains sandbox-only in source.
+- Production build passed. Frontend tests had 598 passes and six failures. Repository lint reported 27 errors and eight warnings. Disposable PostgreSQL backend tests had 566 passes, three skips and one warning. A separate fresh upgrade reached 0027. Alembic comparison flagged the history index defined in 0024.
+- No application or hosted data changes. Browser journeys, live provider operations, deployed configuration, restore drills and sustained traffic remain unverified.
+
 ## 2026-12-31 - F60 customer support channels
 
 - Contact and footer use separate public call, WhatsApp and email settings. Contact displays configured hours and city/state only. No new destinations, hours or fallback privacy number were configured.
