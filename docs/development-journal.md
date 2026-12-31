@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-31 - F56 shipping information
+
+- Published the owner-approved delivery target of seven calendar days from payment for in-stock and supplier orders. Supplier confirmation is targeted within the first 24 hours. Both are estimates. The page explains preparation, tracking, delays and delivery issues and retains the test checkout notice.
+- Read validated public coverage and fee terms through the existing catalog reader. Use contact guidance when settings are unavailable. Generic day ranges do not override the approved timing. Added policy-specific dates and links while keeping the original dates for other policies. No remote settings or checkout changes.
+- Passed 36 shipping, navigation, FAQ, SEO, analytics and fallback checks, scoped lint and the final production build. Verified server markup with simulated settings and link stand-ins. Browser appearance, assistive technology, deployed settings and live delivery remain unverified.
+
 ## 2026-12-31 - F55 frequently asked questions
 
 - Expanded the FAQ to 15 questions across four groups. Covered selling rates with workmanship included once, price reviews, stock and supplier confirmation, guest access, full payment, tracking, cancellations and refund progress. Added links to order tracking, shipping and returns.

@@ -45,6 +45,16 @@ The preview takes a positive NGN subtotal plus the three fee fields. It uses the
 
 Existing values determine the initial mode. No fee or dispatch promise is automatically activated. Fees use up to two decimals. A changed quote requires renewed customer review. Existing orders retain accepted totals. General and Delivery cannot modify exchange rates, UK rates or the NGN currency setting.
 
+The shipping information page reads the public coverage and local fee terms.
+It omits fee amounts when the settings read fails. Customers can still contact
+the store for a quote. Checkout remains authoritative for the order total.
+
+The owner-approved shipping policy measures delivery from payment. Both stock
+types have a seven-calendar-day target, including the supplier confirmation
+target of 24 hours. The generic minimum/maximum day fields cannot express this
+start point or confirmation step and do not override the shipping policy.
+Review the policy and its metadata if the approved timing changes.
+
 ### Pricing tools
 
 Staff with `gold_rates.view` can access Gold pricing and Pricing history. Only super admins see Market rates and Pricing calculator. Links grant no additional endpoint permissions.
