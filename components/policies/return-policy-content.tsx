@@ -2,61 +2,74 @@ import { PolicyArticle, type PolicySection } from './policy-article'
 
 const sections: PolicySection[] = [
   {
-    title: 'Start by contacting us',
+    title: 'How to reach us',
     paragraphs: [
-      'If you have a concern about your jewellery or wish to discuss a return, contact us promptly using the details on our Contact page. Include your order reference or other proof of purchase, the item concerned and a short explanation of the issue.',
-      'Please obtain return instructions before sending an item so we can confirm the appropriate address and handling arrangements. This helps us identify and protect your jewellery during the process; it does not remove any legal right to return goods or obtain a remedy.',
+      'Use the contact details on our Contact page. Include your order reference or other proof of purchase, the piece involved and what you would like us to help with. Never share your password, card PIN or one-time code.',
+      'Online checkout is currently in test mode. Test orders do not move real money. For purchases made directly with us, use your receipt or payment reference when you contact us.',
+    ],
+    link: { href: '/contact', label: 'Find our contact details' },
+  },
+  {
+    title: 'Changing or cancelling an order',
+    paragraphs: [
+      'You can cancel an advance order. If checkout shows a cancellation option for an unpaid order, use it and check for confirmation. If you’ve paid, the option is missing or you want to change a selection, contact us promptly.',
+      'We’ll confirm the outcome and explain any refund or reasonable cancellation charge that applies. We won’t charge a cancellation fee where the law prohibits one, including when death or hospitalisation of the intended recipient prevents the order from going ahead.',
+      'If your bank shows a debit but your payment is unconfirmed, contact us with your order reference before paying again.',
     ],
   },
   {
-    title: 'Faulty, damaged, incorrect or misdescribed items',
+    title: 'If we can’t supply your jewellery',
     paragraphs: [
-      'If your item arrives damaged, is faulty, is not the item you ordered or materially differs from its description, let us know as soon as reasonably possible. Describe the problem and keep the item available for assessment. Photographs can help explain an issue where practical, but they are not a blanket condition for exercising your rights.',
-      'We will discuss the appropriate assessment, return arrangements and remedy in accordance with applicable consumer law. Depending on the circumstances and your legal rights, remedies may include repair, replacement or refund. We will not require you to accept store credit instead of a refund where a refund is due.',
-      'Return costs for an item that fails to meet applicable legal requirements will be handled in accordance with those requirements. We will explain the arrangements rather than automatically treating every return as the customer’s expense.',
+      '“Pending acceptance” means we’ve confirmed payment and are checking availability. You don’t need to pay again.',
+      'If we decline your paid order, we open a refund case for the full amount you paid, including any delivery fee. You don’t have to choose another piece or accept store credit.',
     ],
   },
   {
-    title: 'If you change your mind',
+    title: 'How we handle refunds',
     paragraphs: [
-      'For a change-of-mind request that goes beyond your statutory rights, contact us before returning the item. We will discuss the item, its condition and the circumstances, and confirm whether a voluntary return or exchange can be agreed.',
-      'Keep the jewellery unused and retain its original packaging and accompanying materials where possible. Any agreed eligibility conditions, return costs, exchange arrangements or deductions will be explained before you decide how to proceed. We do not publish a fixed voluntary return window at this stage; this does not shorten a period or remove a remedy provided by law.',
+      'We’ll confirm the amount, refund method and expected timing with you. For declined online orders, we process eligible naira card refunds through our payment provider. Naira bank transfers need manual follow-up. We keep the case open until we can independently verify repayment.',
+      'Your bank may take additional time to show the credit after the refund is sent.',
     ],
   },
   {
-    title: 'Looking after an item while a return is discussed',
+    title: 'Checking a refund for a declined online order',
     paragraphs: [
-      'Avoid further wear, alteration or repair that could affect the item or make an issue harder to assess. Keep available receipts, packaging and relevant correspondence. Missing packaging alone does not cancel rights concerning faulty, damaged, incorrect or misdescribed goods.',
-      'Use the agreed return instructions and suitable protective packaging. We will discuss the delivery method and any tracking or collection arrangements with you before the return is sent.',
+      'Enter your order reference on the tracking page. Sign in for an account order. For a guest order, use the browser you checked out with while guest access is active.',
+      '“Refund in progress” means we’re working on your refund. If you see “Refund pending” or “Refund needs follow-up”, or you can’t access the order, contact us with your reference.',
+      '“Refund sent” means we’ve verified that the funds were sent. If the credit is missing after the expected bank processing time, contact us so we can help trace it.',
+    ],
+    link: { href: '/track-order', label: 'Check your refund status' },
+  },
+  {
+    title: 'Damaged, faulty, missing or incorrect jewellery',
+    paragraphs: [
+      'Tell us what went wrong as soon as you reasonably can. For example, let us know if the weight or karat differs from your order. Keep the piece available for assessment and avoid further wear, alteration or repair. Photos can help, but you can raise a concern without them.',
+      'For goods that fail the quality standards covered by section 132 of Nigeria’s Federal Competition and Consumer Protection Act, you can return them within three months of delivery. We bear the cost and risk of the return and charge no penalty. The remedy may be a repair, replacement or refund.',
+      'You may also qualify for a full refund if you had no chance to examine the piece before delivery and reject it within a reasonable time because it differs from the description, sample or agreed type or quality. This can also apply if, within a reasonable time, the piece proves unsuitable for a specific purpose you told us about before purchase.',
     ],
   },
   {
-    title: 'Assessment, refunds and exchanges',
+    title: 'Changing your mind or requesting an exchange',
     paragraphs: [
-      'We will explain what information or assessment is reasonably needed and communicate the outcome and next steps. An assessment must not be used to avoid a remedy required by law.',
-      'Where a refund or exchange is due or agreed, we will confirm the amount or replacement, the method and the expected next steps directly with you. Payment-provider processing can vary, so we do not publish an unconfirmed processing deadline.',
+      'For requests beyond your legal rights, we consider voluntary returns and exchanges individually. Keep the jewellery unused and retain the packaging if you can. We’ll confirm eligibility, any return costs and the proposed exchange or refund before you decide.',
     ],
   },
   {
-    title: 'Order changes and cancellations',
+    title: 'Sending jewellery back',
     paragraphs: [
-      'For a change or cancellation before delivery, contact us promptly with your order reference. We will explain the options based on the order’s progress and applicable consumer rights. Do not assume a request has been completed until its outcome has been confirmed.',
+      'Contact us for the correct return address and delivery or collection instructions before sending a piece back. Pack it securely and keep any tracking receipt. Missing original packaging alone does not take away your rights for faulty or misdescribed jewellery.',
+      'Your rights under Nigerian law remain protected. If we haven’t resolved your concern, you can also raise a complaint with the Federal Competition and Consumer Protection Commission (FCCPC).',
     ],
-  },
-  {
-    title: 'Your consumer rights remain protected',
-    paragraphs: [
-      'This policy operates alongside applicable Nigerian consumer protection law. It does not impose a blanket no-refund rule, exclude statutory remedies or make voluntary change-of-mind conditions apply to every type of return.',
-      'If an issue remains unresolved, you may use the applicable consumer complaint or legal channels, including the Federal Competition and Consumer Protection Commission. Please contact us if you need clarification about any part of this policy.',
-    ],
+    link: { href: 'https://fccpc.gov.ng/consumers/complaint-handling/', label: 'How to contact the FCCPC' },
   },
 ]
 
 export function ReturnPolicyContent() {
   return (
     <PolicyArticle
-      title='Return Policy'
-      introduction='If something is not right with your jewellery, start a conversation with us. Here is how to raise a concern, discuss a return and understand the next steps.'
+      title='Returns and refunds'
+      updatedOn='2026-12-31'
+      introduction='If you need to cancel an order, return a piece or follow up on a refund, start with your order reference or receipt.'
       sections={sections}
       relatedPolicy={{ href: '/terms-and-conditions', label: 'Read our Terms and Conditions' }}
     />

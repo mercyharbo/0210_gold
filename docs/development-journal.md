@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-31 - F57 returns and refunds
+
+- Updated /return-policy and metadata. Distinguished unpaid checkout cancellation, paid order support, full declined-order refunds including delivery, manual transfer follow-up and bank credit delays. Retained individual timing and voluntary exchange review without introducing a new deadline. Test orders do not transfer money.
+- Compared the existing workflow with the [Bachs refund guide](https://docs.bachs.io/guides/refunds). Checked sections 120, 122 and 132 of the [Federal Competition and Consumer Protection Act](https://fccpc.gov.ng/wp-content/uploads/2022/07/FCCPA-2018.pdf) and linked [FCCPC complaint guidance](https://fccpc.gov.ng/consumers/complaint-handling/). This was a source review, not formal legal approval.
+- Passed 39 policy, FAQ, navigation, SEO, analytics and fallback checks, scoped lint and production build. Checked rendered heading associations, link targets and refund labels. Browser, assistive technology and live refunds remain unverified. No payment or backend changes.
+
 ## 2026-12-31 - F56 shipping information
 
 - Published the owner-approved delivery target of seven calendar days from payment for in-stock and supplier orders. Supplier confirmation is targeted within the first 24 hours. Both are estimates. The page explains preparation, tracking, delays and delivery issues and retains the test checkout notice.

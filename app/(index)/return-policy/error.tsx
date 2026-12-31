@@ -5,7 +5,7 @@ import { StorefrontPageError, type PageErrorProps } from '@/components/storefron
 export default function ReturnPolicyError({ unstable_retry }: PageErrorProps) {
   return (
     <StorefrontPageError
-      heading='Return Policy'
+      heading='Returns and refunds'
       message='We could not load this information. Please try again.'
       onRetry={unstable_retry}
     />
