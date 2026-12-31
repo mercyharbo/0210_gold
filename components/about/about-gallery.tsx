@@ -22,12 +22,13 @@ const editorialImages = [
 export function AboutGallery() {
   return (
     <section aria-labelledby='about-editorial-heading' className='flex flex-col gap-5 px-5 py-5'>
-      <div className='mx-auto flex w-full max-w-6xl px-5 flex-col gap-3'>
-        <h2 id='about-editorial-heading' className='text-2xl font-semibold leading-snug md:text-[28px]'>
-          A closer look at personal style
+      <div className='mx-auto flex w-full max-w-6xl flex-col gap-3'>
+        <h2 id='about-editorial-heading' className='text-2xl font-semibold leading-snug md:text-3xl'>
+          How we wear gold
         </h2>
         <p className='text-sm leading-6'>
-          Studio portraits exploring gold jewellery through different poses and details.
+          These editorial portraits show how we style layered necklaces, earrings
+          and cuffs. Visit the shop to see which pieces are available.
         </p>
       </div>
 

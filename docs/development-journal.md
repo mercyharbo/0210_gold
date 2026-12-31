@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-31 - F54 About us
+
+- Rewrote the About page around the owner's account of Instagram sales, choosing jewellery by weight and karat, and checking and packaging orders in Nigeria. The questions illustrate buying decisions. They are not customer testimonials.
+- Kept the five editorial images and existing navigation. Updated the gallery caption, text widths, heading sizes and shared page metadata. The title template supplies the brand name. Indexing and analytics settings are unchanged.
+- Passed 22 SEO and analytics checks, scoped ESLint and production build. Static rendering with stand-ins for links, buttons and images checked heading labels, image files and alt text, destinations, metadata and About analytics mapping. Browser appearance, assistive technology and live publication remain unverified.
+
 ## 2026-12-31 - F53 change password
 
 - Shared signup password rules and six-digit code validation with password reset. Updated API documentation and generated types. No migration required.

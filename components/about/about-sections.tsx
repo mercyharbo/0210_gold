@@ -6,25 +6,16 @@ import { Button } from '@/components/ui/button'
 
 const storySections = [
   {
-    title: 'A collection to explore at your own pace',
-    paragraphs: [
-      'Our collection brings necklaces, earrings, bracelets and rings into one place, so you can explore the details that catch your eye. A simple chain can sit quietly alongside your everyday wardrobe, while a more expressive piece can become the focus of an outfit. There is room for both approaches, and no single way you need to wear gold.',
-      'Start with a category you already love, or browse the wider collection to discover a different shape or style. Compare individual pieces rather than choosing from a photograph alone. The product page is where you can look more closely at the available options and decide what belongs in your own collection.',
-    ],
+    title: 'From Instagram to our online shop',
+    story: 'We sold gold jewellery on Instagram before we had a website. A photo would catch someone’s eye, and a conversation would follow. How long is the chain? What does it weigh? How much would it cost in a different karat?',
   },
   {
-    title: 'Make it personal',
-    paragraphs: [
-      'Think about the jewellery you enjoy wearing and the moments you are choosing it for. You might prefer earrings that work with several outfits, a necklace that complements a favourite neckline, or a ring you can wear alongside pieces you already own. Your choice can be understated, expressive, or somewhere between the two.',
-      'Consider proportion, length and how pieces sit together. Layering can bring different shapes into conversation, but a single piece can feel just as complete. When choosing a gift, take the same thoughtful approach: notice the styles someone reaches for and check any sizing information before deciding.',
-    ],
+    title: 'What a photograph can’t tell you',
+    story: 'Those questions shaped our online shop. Two chains can look much the same in a photo and feel quite different around your neck. We bring the photographs, measurements and available options together so you can compare pieces at your own pace and see the price of your selection.',
   },
   {
-    title: 'Look closely at the details',
-    paragraphs: [
-      'A good choice begins with clear information. Read the description and review the listed material, karat, weight, dimensions and sizing wherever these are provided. Check the selected options and displayed price for the exact piece you are considering, as details can differ between products and variations.',
-      'Use the product photographs to explore the shape and finish, alongside the written specifications. Our studio images on this page are editorial styling, rather than a guide to the availability or specifications of a particular product. If something you need to know is missing or unclear, ask us before making your choice.',
-    ],
+    title: 'Before your jewellery leaves us',
+    story: 'When we receive your jewellery in Nigeria, we weigh it again and check it against your order. Then we pack it in a 0210 Gold bag and arrange delivery. We take the same care whether you found us through a post or chose your piece here.',
   },
 ]
 
@@ -45,11 +36,10 @@ export function AboutIntroduction() {
         <h1 id='about-heading' className='text-2xl font-semibold leading-snug md:text-4xl'>
           About 0210 Gold
         </h1>
-        <p className='text-base leading-7'>
-          0210 Gold is a place to find jewellery that feels like you. Explore
-          pieces for daily wear, occasions worth dressing for, and gifts chosen
-          with someone in mind. We want browsing to feel considered and personal,
-          with space to discover a style you will enjoy making your own.
+        <p className='max-w-3xl text-base leading-7'>
+          0210 Gold is a Nigerian jewellery brand. We have a soft spot for the
+          gold you wear often, like the bracelet you unwrapped on a birthday
+          and now fasten every morning without thinking twice.
         </p>
         <Link
           href='/categories'
@@ -59,7 +49,6 @@ export function AboutIntroduction() {
           <ArrowUpRight className='size-4' aria-hidden='true' />
         </Link>
       </div>
-
     </section>
   )
 }
@@ -67,20 +56,16 @@ export function AboutIntroduction() {
 export function AboutStory() {
   return (
     <div className='mx-auto flex w-full max-w-6xl flex-col gap-5 px-5 py-5'>
-      {storySections.map(({ title, paragraphs }, index) => (
+      {storySections.map(({ title, story }, index) => (
         <section
           key={title}
           aria-labelledby={`about-story-${index}`}
           className='flex flex-col gap-5'
         >
-          <h2 id={`about-story-${index}`} className='text-2xl font-semibold leading-snug md:text-[28px]'>
+          <h2 id={`about-story-${index}`} className='text-2xl font-semibold leading-snug md:text-3xl'>
             {title}
           </h2>
-          {paragraphs.map((paragraph) => (
-            <p key={paragraph} className='text-base leading-7'>
-              {paragraph}
-            </p>
-          ))}
+          <p className='max-w-3xl text-base leading-7'>{story}</p>
         </section>
       ))}
     </div>
@@ -90,14 +75,13 @@ export function AboutStory() {
 export function AboutSupport() {
   return (
     <section aria-labelledby='about-support-heading' className='mx-auto flex w-full max-w-6xl flex-col gap-5 px-5 py-5'>
-      <h2 id='about-support-heading' className='text-[28px] font-semibold leading-snug md:text-[34px]'>
-        A little help with your choice
+      <h2 id='about-support-heading' className='text-2xl font-semibold leading-snug md:text-3xl'>
+        Ask us about a piece
       </h2>
-      <p className='text-base leading-7'>
-        Questions are part of choosing well. Contact our team for clarification
-        about a product, delivery information or support with an existing order.
-        Include the product name or link when asking about a piece, so we can
-        understand what you are looking at and help you find the relevant details.
+      <p className='max-w-3xl text-base leading-7'>
+        Wondering where a necklace will sit or how two bracelets compare?
+        Send us the name or link of the piece you have in mind and tell us
+        what you’d like to know.
       </p>
       <div className='flex flex-wrap items-center gap-5'>
         <Button
@@ -106,7 +90,7 @@ export function AboutSupport() {
         >
           <Link href='/shop'>
             Shop jewellery
-            <ArrowUpRight data-icon='inline-end' />
+            <ArrowUpRight data-icon='inline-end' aria-hidden='true' />
           </Link>
         </Button>
         <Link
