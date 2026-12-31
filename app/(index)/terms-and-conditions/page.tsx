@@ -3,7 +3,7 @@ import { publicMetadata } from '@/lib/seo'
 
 export const metadata = publicMetadata(
   'Terms and Conditions',
-  'Read the terms for using 0210 Gold and purchasing jewellery, including prices, orders, delivery and customer support.',
+  'Read how 0210 Gold calculates jewellery prices, verifies payments and accepts orders. Find delivery estimates, cancellation options and refund terms.',
   '/terms-and-conditions',
 )
 

@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-31 - F58 terms and conditions
+
+- Updated /terms-and-conditions and its metadata. Explained fixed and weight-based prices, included workmanship, quote review, the five-minute quote and 30-minute order payment window, test checkout, payment verification and separate order acceptance. Preserved the approved delivery estimates and full declined-order refund terms.
+- Reviewed [FCCPC consumer rights guidance](https://fccpc.gov.ng/consumers/consumer-rights-responsibilities/rights-responsibilities/) and the existing checkout, pricing and order services. Formal legal review remains outstanding. No backend, payment or launch configuration changes.
+- Passed 42 storefront checks, scoped lint and production build. Checked rendered headings and links, public metadata, sitemap and consent-aware analytics. Browser interaction, live transactions and deployment remain unverified. Review the test-mode notice before activating payments.
+
 ## 2026-12-31 - F57 returns and refunds
 
 - Updated /return-policy and metadata. Distinguished unpaid checkout cancellation, paid order support, full declined-order refunds including delivery, manual transfer follow-up and bank credit delays. Retained individual timing and voluntary exchange review without introducing a new deadline. Test orders do not transfer money.

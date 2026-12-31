@@ -2,64 +2,79 @@ import { PolicyArticle, type PolicySection } from './policy-article'
 
 const sections: PolicySection[] = [
   {
-    title: 'Using our website',
+    title: 'Choosing your jewellery',
     paragraphs: [
-      'These terms explain the use of the 0210 Gold website and purchases made from our jewellery collection where ordering is available. Please read them alongside our Return Policy and any specific information provided for your purchase.',
-      'Use the website lawfully and provide accurate information when contacting us or placing an order. Do not attempt to access another customer’s account, disrupt the service or misuse its content. Keep your account credentials private and contact us if you believe your account has been used without permission.',
+      'Check the description and selected options for the piece you want, including its material, karat, weight, size and length where listed. If a detail is unclear, send us the product link before ordering.',
+      'Lighting and screen settings can affect how gold looks in a photograph. Our editorial images show styling ideas. Check the product page for availability and specifications. Your right to receive the piece as described still applies.',
     ],
   },
   {
-    title: 'Product information',
+    title: 'Gold prices and workmanship',
     paragraphs: [
-      'Review the description, listed material, karat, weight, dimensions, sizing and available options for the exact piece you are considering. Details may differ between products and variations. If information is unclear or missing, ask us before ordering.',
-      'Photographs help illustrate the jewellery, but lighting and screen settings can affect its appearance. Editorial images show styling and do not establish the availability or specifications of a stocked item. These explanations do not excuse a product that is faulty or materially different from its description.',
+      'We display prices in Nigerian naira (NGN). For a fixed-price piece, use the price shown for your selected option. A “From” price is the starting price for a design and may differ from the price of your selection.',
+      'For jewellery priced by weight, we multiply the selected weight in grams by our selling rate per gram for that karat. This rate includes workmanship. We don’t add a second workmanship charge at checkout.',
+      'Gold rates can change while you shop. Adding a piece to your bag does not lock its price or reserve it. Review any updated price before you continue. If the amount due differs from the total you agreed to, stop and contact us before paying.',
     ],
   },
   {
-    title: 'Prices and availability',
+    title: 'Reviewing your order',
     paragraphs: [
-      'Prices are displayed in Nigerian naira (NGN). The selected product options may affect the price; a starting price is not necessarily the price of every variation. Review the applicable product price, delivery charges and total before agreeing to a purchase.',
-      'Catalog prices and availability may change before a purchase is agreed. If an error or stock issue affects your order, we will explain the issue and the available options. We will not substitute a different item or ask you to accept a different price without your agreement.',
+      'You can check out as a guest or sign in. Provide accurate contact and delivery details. Review the pieces, quantities, selected options, delivery charge and total before placing your order.',
+      'Your checkout quote expires after 5 minutes and does not reserve stock. We check the price and availability again when you place your order. If the quote expires or changes, review a fresh quote before proceeding.',
+      'Once we create your order, the payment window lasts 30 minutes. We reserve in-stock pieces during that window. If the order expires unpaid, the reservation ends. A later change in the gold rate does not change the total on an existing order.',
     ],
   },
   {
-    title: 'Orders and payment',
+    title: 'Payment and verification',
     paragraphs: [
-      'Where ordering is available, review your items, selected options and contact details before submitting. A shopping bag, payment reference or return from a payment page is not, by itself, confirmation that an order has been accepted or a payment has succeeded. Rely on the order and payment confirmation provided for your purchase.',
-      'Use only the payment instructions provided for your order. If a payment appears to have left your account but its outcome is unclear, contact us with the reference before attempting another payment. Never send us your password, card PIN or verification codes.',
+      'Online checkout requires full payment of the displayed total, including any delivery charge. We don’t offer online deposits, instalments or payment on delivery. Use only the payment instructions provided for your order.',
+      'An order reference or a return to our website from the payment page does not confirm payment. Check the payment status for verification. If your bank shows a debit but payment is unconfirmed, under review or past the payment window, contact us with your reference before trying again.',
     ],
   },
   {
-    title: 'Delivery information',
+    title: 'When we accept your order',
     paragraphs: [
-      'Confirm delivery availability, applicable charges and the delivery information for your destination before ordering. Provide a complete, accurate address and a contact number that can be used for delivery arrangements.',
-      'Any delivery estimate communicated for an order is an estimate unless expressly agreed otherwise. We will communicate material delays when known. Nothing in these terms removes our responsibility to supply the agreed goods or your remedies where delivery obligations are not met.',
+      '“Payment confirmed” means we’ve verified the payment. While your order is pending acceptance, we’re checking that we can fulfil it. You don’t need to pay again. “Order accepted” means we can proceed with your order.',
+      '“In stock” means we have the piece on hand. For “Available to order” pieces, we aim to confirm availability with our supplier within 24 hours of payment.',
+      'If we decline your paid order, we open a refund case for the full amount paid, including any delivery fee. We won’t substitute another piece without your agreement or require you to accept store credit.',
     ],
+    link: { href: '/track-order', label: 'Check your order or refund status' },
+  },
+  {
+    title: 'Delivery and tracking',
+    paragraphs: [
+      'Confirm delivery coverage and charges for your destination before ordering. We aim to deliver both in-stock and supplier orders within 7 calendar days of payment. This estimate includes supplier confirmation, preparation and transit. We’ll let you know about significant delays.',
+      'Keep your order reference. For account orders, sign in to the account you used. For guest orders, use the original browser while guest access remains active. Contact us if you need help accessing your order.',
+    ],
+    link: { href: '/shipping-information', label: 'Read our shipping information' },
   },
   {
     title: 'Changes, cancellations and returns',
     paragraphs: [
-      'Contact us promptly if you need to change or cancel an order. The options depend on the order’s progress and your applicable rights. Any proposed charge or arrangement will be explained before you agree to it.',
-      'Our Return Policy explains how to raise a concern about an item and request return instructions. It distinguishes change-of-mind requests from faulty, damaged, incorrect or misdescribed goods. No wording on this website removes a remedy available under applicable consumer law.',
+      'You can cancel an advance order. Use “Cancel unfinished order” when available at checkout. If you’ve already paid, need a change or can’t see that option, contact us promptly. We’ll confirm the outcome and explain any refund or reasonable cancellation charge permitted by law.',
+      'If your jewellery is faulty, damaged, incorrect or different from its description, contact us for help and return instructions. We review voluntary changes of mind separately. Those arrangements do not limit your rights if something is wrong with your purchase.',
     ],
+    link: { href: '/return-policy', label: 'Read about returns and refunds' },
   },
   {
-    title: 'Website content',
+    title: 'Accounts and website use',
     paragraphs: [
-      'Website content, including branding, photographs and written material, belongs to 0210 Gold or its respective rights holders. You may browse and share links for personal use. Do not reproduce content for commercial use without the appropriate permission. Nothing here claims ownership of third-party material.',
+      'Keep your login details private. Never send us a password, card PIN or one-time code. Contact us if you suspect someone has used your account without permission.',
+      'Use the site lawfully. Do not access another customer’s account or interfere with the service. Our branding, photographs and written content belong to 0210 Gold or their respective rights holders. You may share links for personal use. Obtain permission before reproducing protected content commercially.',
     ],
+    link: { href: '/privacy-policy', label: 'Read our privacy policy' },
   },
   {
     title: 'Your rights and getting help',
     paragraphs: [
-      'Applicable Nigerian consumer law continues to apply. These terms do not exclude responsibility for fraud, negligence, misrepresentation, defective goods or any other liability that cannot lawfully be excluded. You retain access to applicable complaint and legal remedies.',
-      'If you have a concern, use our Contact page and include the product link or order reference where available. We will discuss the issue and the next steps with you. Contacting us does not prevent you from approaching the relevant consumer protection authority.',
+      'Your rights under Nigerian consumer law remain protected. Nothing in these terms excludes our responsibility for fraud, negligence, misrepresentation, defective goods or any liability that cannot lawfully be excluded.',
+      'For help with a purchase, contact us with your order reference or proof of purchase. You can also raise a complaint with the Federal Competition and Consumer Protection Commission or pursue other remedies available to you.',
     ],
   },
   {
     title: 'Changes to these terms',
     paragraphs: [
-      'We may update these terms as our services develop. The date at the top shows the latest revision. Updates do not retrospectively remove rights or change agreed terms for an existing purchase without a lawful basis or your agreement where required.',
+      'The date above shows when we last updated these terms. Updates do not change the terms of an existing purchase without your agreement or a lawful basis.',
     ],
   },
 ]
@@ -68,9 +83,10 @@ export function TermsContent() {
   return (
     <PolicyArticle
       title='Terms and Conditions'
-      introduction='Clear information for using our website, choosing your jewellery and understanding the terms of your purchase.'
+      updatedOn='2026-12-31'
+      introduction='These terms explain how to use the 0210 Gold website and how online orders work. Checkout is currently in test mode. Test orders do not take real payments or arrange delivery. Contact us directly for help buying a piece.'
       sections={sections}
-      relatedPolicy={{ href: '/return-policy', label: 'Read our Return Policy' }}
+      relatedPolicy={{ href: '/faq', label: 'Frequently asked questions' }}
     />
   )
 }
