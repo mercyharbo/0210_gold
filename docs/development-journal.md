@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-31 - F59 privacy policy
+
+- Updated the privacy notice and metadata with the owner-provided business location and public phone contact, guest and account purchases, recorded direct sales, saved addresses, public reviews, notifications, conditional order emails, test payment data, consent controls and rights requests.
+- Reviewed the Nigerian data protection legislation, NDPC directive and tax record minimum linked in [retention recommendations](privacy-retention.md). Proposed operational periods require confirmation and implementation before publication. No deletion, provider, analytics or mail settings changed.
+- Passed 60 focused frontend checks, scoped lint and production build. Reviewed accessible structure, rendered links, private data boundaries and consent-aware analytics. Browser behaviour, provider configurations, retention enforcement, deployment and live email delivery remain unverified. Obtain legal and operational review before launch.
+
 ## 2026-12-31 - F58 terms and conditions
 
 - Updated /terms-and-conditions and its metadata. Explained fixed and weight-based prices, included workmanship, quote review, the five-minute quote and 30-minute order payment window, test checkout, payment verification and separate order acceptance. Preserved the approved delivery estimates and full declined-order refund terms.

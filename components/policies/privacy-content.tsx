@@ -2,62 +2,99 @@ import { PolicyArticle, type PolicySection } from './policy-article'
 
 const sections: PolicySection[] = [
   {
-    title: 'About this notice',
+    title: 'Who handles your information',
     paragraphs: [
-      'This notice explains how 0210 Gold handles personal information through this website and related customer support. Use our Contact page to ask a privacy question or make a request about your information.',
-      'Some ordering, delivery and account features are still being connected. A form or screen being visible does not mean it currently submits information. This notice distinguishes those features from services that already operate.',
+      '0210 Gold, based in Osogbo, Osun State, Nigeria, is the data controller for this store. We decide how and why we use your personal information. This notice covers the website, purchases we record from other sales channels and customer support.',
+      'For a privacy question or request, call us or use the contact details on our Contact page. Tell us which information you mean and what you would like us to do. Never send a password, card PIN or verification code.',
+    ],
+    link: { href: 'tel:+2349078472701', label: 'Call 0210 Gold about privacy on 0907 847 2701' },
+  },
+  {
+    title: 'Your account, saved details and reviews',
+    paragraphs: [
+      'You can browse without an account. When you register, we use your name, email and verification status to set up and protect your account. Neon Auth handles passwords and verification codes. If you choose Google sign-in, Google shares identity details through our sign-in service.',
+      'Your account can hold your phone number, preferred categories, wishlist, saved addresses, orders and notifications. You can edit or delete a saved address. Previous orders keep the delivery details you used at checkout.',
+      'If you submit a review, we check it before publication. An approved review can show your first name or “Customer”, rating, comment and date on the product page. Keep private details out of your comment. You can manage reviews under My reviews.',
+    ],
+    link: { href: '/profile', label: 'Manage your account' },
+  },
+  {
+    title: 'Orders and guest checkout',
+    paragraphs: [
+      'We use your email, selected pieces, quantities, prices and order reference to manage your purchase. We also need the recipient’s name, phone number, delivery address and any instructions you add. If you order for someone else, let them know how we use their details.',
+      'Guest checkout uses the email you enter. Account orders use your account email. We need these details to prepare the order, provide updates and help with delivery or refunds. A guest order does not create an account.',
+      'For purchases arranged directly or through social media, staff may record your name, phone number or email alongside the items, payments and remaining balance. When you contact us directly, we receive the details and correspondence you send. The website contact and newsletter forms are currently disabled.',
     ],
   },
   {
-    title: 'Information you provide',
+    title: 'Payments and refunds',
     paragraphs: [
-      'When you register or use your account, we process information such as your name, email address, verification status and any profile details you save, including your phone number. Authentication services handle credentials and verification messages. If you choose Google sign-in, information needed to identify and sign you in is exchanged with Google and our authentication service.',
-      'Saved wishlist items are associated with your account. Address records, where provided through an available account service, can include a recipient, phone number, Nigerian state and local government area, street address and delivery notes. Address management in the website is not fully connected yet.',
-      'If you contact us directly, we receive the information you choose to send, such as an email address, product link, order reference and correspondence. The website contact and newsletter forms are currently disabled and do not submit messages or subscriptions.',
+      'Website payments are currently in test mode. Test checkout still sends information to our payment provider, Bachs. Use test details only. A test payment does not move real money.',
+      'To start payment, we send Bachs the order email, recipient’s name and phone number, amount, currency and transaction references. Enter payment credentials only in the provider’s checkout. Our order records include payment references, amounts, verification results and refund progress so we can check transactions and resolve discrepancies.',
     ],
   },
   {
-    title: 'Why we use information',
+    title: 'Order emails and notifications',
     paragraphs: [
-      'We use account information to identify you, provide the account features you request and respond to support enquiries. Where necessary, this processing supports a requested service or steps towards a purchase. Security and service administration may rely on legitimate interests, subject to your rights and interests, while records required by law rely on the applicable legal obligation.',
-      'Optional analytics relies on your consent. We do not treat acceptance of these policies or use of an account as consent to analytics. Checkout can submit order, contact and delivery details to our backend and payment provider for the requested service. Payments currently use a sandbox testing environment; live payment acceptance has not been activated.',
+      'We send account security messages when you request services such as email verification or a password reset. Signed-in customers can also check order and review updates in Notifications.',
+      'When order emails are enabled, we use Resend to send service updates to the email on a guest or account order. These can cover verified payment, acceptance or decline, preparation, dispatch, delivery and refund progress.',
+      'Order emails contain a short update and your order reference. They leave out your delivery address, tracking number and payment details. The reference alone does not give access to your order. Receiving an order update does not subscribe you to marketing.',
     ],
   },
   {
-    title: 'Cookies and information on your device',
+    title: 'Why we use this information',
     paragraphs: [
-      'Necessary cookies support sign-in sessions and security checks. Guest checkout uses a 30-day HttpOnly cookie for order access in the same browser. The shopping bag stores selected product information and quantities locally. Session storage retains opaque checkout identifiers and retry keys, without your address or contact details. A local record helps avoid processing the same confirmed purchase twice. A session preference remembers whether the newsletter prompt has been seen.',
-      'If analytics is configured and you accept it, Google Analytics can receive limited information about visits and product interactions. The site blocks its analytics scripts and events before acceptance. The website does not deliberately include account details, contact information, passwords, verification codes or raw search queries in analytics events.',
-      'The analytics consent choice, version and expiry are stored locally for 180 days. This is the preference-storage lifetime, not a promise about Google’s analytics-data retention. You can accept or reject analytics in the banner and revisit Analytics preferences in the footer when analytics is available. Withdrawal clears accessible analytics cookies and reloads the page to stop the loaded tag.',
+      'We use information to take steps you request before a purchase and to fulfil our agreement with you. This includes providing account features, processing orders, helping with delivery and handling returns.',
+      'We rely on our legitimate interests in protecting accounts, preventing abuse, resolving disputes and understanding sales, balanced against your rights. We keep records required by law to meet our legal obligations. Optional analytics depends on your consent.',
+      'Security checks can temporarily limit repeated requests. Authorised staff can see purchase totals and whether a customer has ordered before. Staff decide whether to accept an order. Contact us to question a result or request a human review.',
     ],
   },
   {
-    title: 'Service providers and sharing',
+    title: 'Cookies and browser storage',
     paragraphs: [
-      'Services supporting hosting, the application database, authentication and optional analytics process information needed for their functions. These include our hosting infrastructure, Neon authentication/database services, Google for chosen sign-in and Google Analytics where consented and enabled. Their involvement depends on the feature you use and the current configuration.',
-      'Relevant order, payment-reference and contact information is shared with the payment provider when sandbox checkout is used. Delivery booking is not activated. Where delivery services become available, relevant delivery information may be shared to perform that service. Information may be disclosed when required by law or necessary to address fraud, security incidents or legal claims.',
-      'Providers may process information outside Nigeria. We do not promise that all information stays within Nigeria; applicable transfer and safeguarding requirements must be considered for the services used.',
+      'Necessary cookies support sign-in and security checks. Guest checkout uses a cookie for up to 30 days. Use the original browser to access a guest order. Clearing cookies can end that access without deleting the order.',
+      'Your browser stores bag contents and recent completed order references to avoid removing purchased items twice. Temporary session storage helps recover interrupted checkouts and remembers whether you’ve seen the newsletter prompt.',
+      'Our services process technical details such as network addresses and request times to protect the store. We use coded identifiers to limit repeated sign-in and guest checkout attempts.',
     ],
   },
   {
-    title: 'Security and retention',
+    title: 'Optional analytics',
     paragraphs: [
-      'The application uses measures such as server-managed sessions, access controls and security checks to protect account functions. No internet service can promise absolute security. Keep your sign-in details private and do not send passwords, card PINs or verification codes to support.',
-      'Retention depends on the information and the purpose for which it is held, including account operation, resolving support issues and applicable legal or record-keeping obligations. We do not publish an unconfirmed retention deadline for account records, correspondence, provider logs or backups. Contact us for information about the records relevant to your request.',
+      'If enabled, Google Analytics loads only after you accept analytics. You can decline and still shop. We measure page visits, product interactions, checkout type and purchases. Events may include product IDs, quantities, naira values and a transaction ID. Our analytics events exclude contact details, passwords, verification codes and raw search queries.',
+      'Your browser remembers your choice for up to 180 days. This period applies to the choice, not to Google’s records. When available, open Analytics preferences in the footer to change your mind. Withdrawing consent stops future measurement, clears accessible analytics cookies and reloads the page. It does not undo earlier processing.',
     ],
   },
   {
-    title: 'Your choices and rights',
+    title: 'Who receives your information',
     paragraphs: [
-      'Subject to applicable conditions, Nigerian data protection law gives you rights concerning access, correction, erasure, restriction, objection and portability of personal information. You can withdraw consent where it is the basis for processing; withdrawal does not make earlier lawful processing unlawful.',
-      'Use Contact to make a privacy request. We may reasonably verify your identity to protect your information. A request does not automatically delete every record: legal obligations and other applicable grounds may affect what can be erased or retained. No automatic account-deletion tool is currently provided.',
-      'You may raise a concern with the Nigeria Data Protection Commission. Contacting us does not prevent you from using applicable complaint or legal channels.',
+      'Authorised staff and providers supporting hosting, database storage, authentication, payments, email and optional analytics process information needed for their tasks. Neon provides database and authentication services. We may share necessary recipient details with a courier when arranging delivery.',
+      'We may disclose information to meet a legal requirement, prevent fraud or handle a legal claim. Providers may process information outside Nigeria. Nigerian data protection requirements apply to these transfers. Contact us for details about the providers and safeguards relevant to your information.',
     ],
   },
   {
-    title: 'Updates',
+    title: 'Security and how long we keep records',
     paragraphs: [
-      'We may update this notice as services and processing change. The date above identifies the current revision. Material new uses of information will need appropriate information and, where required, a new choice before they begin.',
+      'We use access controls, server-managed sessions and security checks to protect information. Keep your sign-in details private and tell us if you suspect someone has used your account without permission.',
+      'We use your profile, wishlist and preferences while providing your account. If you ask to close it, we review what can be erased and what we still need for transactions, disputes or legal duties. Cookie expiry does not erase an order.',
+      'For tax purposes, we must keep required accounting records for at least six years after the relevant year of assessment. This applies to the necessary sales, payment and refund records. It does not mean we need every detail of your profile for that period.',
+      'Support messages help us resolve enquiries and follow up on disputes. Security logs help us investigate misuse, and backups help us restore service. Contact us about a specific record. Once information is erased or irreversibly anonymised, we can no longer retrieve it for an access request.',
+    ],
+  },
+  {
+    title: 'Your privacy rights',
+    paragraphs: [
+      'Under Nigerian law, you can ask to access, correct or erase your personal information, restrict or object to its use, or receive a portable copy where applicable. You can object to direct marketing and withdraw consent at any time. You can also challenge a significant decision made solely by automated means and request human intervention.',
+      'We may need to verify your identity before acting on a request. If we must keep certain records, we’ll explain why. You can lodge a complaint directly with the Nigeria Data Protection Commission (NDPC) by email or at its offices. Describe the issue and include relevant correspondence if available.',
+    ],
+    link: {
+      href: 'https://ndpc.gov.ng/wp-content/uploads/2024/03/Nigeria_Data_Protection_Act_2023.pdf',
+      label: 'Read the Nigeria Data Protection Act (PDF)',
+    },
+  },
+  {
+    title: 'Changes to this notice',
+    paragraphs: [
+      'The date above shows the latest revision. We’ll explain material changes and ask for fresh consent where required before using your information for a new purpose.',
     ],
   },
 ]
@@ -66,7 +103,8 @@ export function PrivacyContent() {
   return (
     <PolicyArticle
       title='Privacy Policy'
-      introduction='How we handle information when you browse, use your account or contact 0210 Gold, and the choices available to you.'
+      updatedOn='2026-12-31'
+      introduction='Here’s how 0210 Gold uses your information when you shop, manage an order or contact us, and how to exercise your privacy rights.'
       sections={sections}
       relatedPolicy={{ href: '/terms-and-conditions', label: 'Read our Terms and Conditions' }}
     />

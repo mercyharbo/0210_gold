@@ -3,7 +3,7 @@ import { publicMetadata } from '@/lib/seo'
 
 export const metadata = publicMetadata(
   'Privacy Policy',
-  'Learn how 0210 Gold handles account information, cookies, optional analytics and privacy requests.',
+  'See how 0210 Gold uses account and guest checkout details, sends order updates and handles cookies, optional analytics and privacy requests.',
   '/privacy-policy',
 )
 
