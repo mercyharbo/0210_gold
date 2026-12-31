@@ -67,7 +67,7 @@ def add_account_examples(schema):
         "bulkTransitionOrderFulfilment": ({"order_ids": [ID], "status": "processing"},
             [{**admin_order, "status": "paid", "acceptance_status": "accepted", "fulfilment_status": "processing"}]),
     }
-    examples["listCustomerNotifications"] = (None, page(NOTIFICATION))
+    examples["listCustomerNotifications"] = (None, {**page(NOTIFICATION), "account_id": PROFILE["id"], "unread_count": 1})
     examples["readCustomerNotification"] = ({"is_read": True}, {"changed": 1})
     examples["readAllCustomerNotifications"] = (None, {"changed": 1})
     for methods in schema["paths"].values():
@@ -87,7 +87,8 @@ def add_account_examples(schema):
                 "success": True, "status": int(status),
                 "message": REVIEW_MESSAGES.get(identifier, ACCOUNT_MESSAGES.get(identifier, ADDRESS_MESSAGES.get(identifier))),
                 "data": deepcopy(data)}
-            if identifier in {"addWishlistProduct", "removeWishlistProduct", "writePurchasedProductReview",
+            if identifier in {"readCustomerNotification", "readAllCustomerNotifications",
+                              "addWishlistProduct", "removeWishlistProduct", "writePurchasedProductReview",
                               "deleteOwnedProductReview", "moderateProductReview", "bulkModerateProductReviews"} and not any(
                 parameter["name"] == "X-CSRF-Token" for parameter in operation.get("parameters", [])
             ):

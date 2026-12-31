@@ -8,6 +8,7 @@ import { useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { ProfileAddressesTab } from './profile-addresses-tab'
 import { ProfileInformationCard } from './profile-information-card'
+import { ProfileNotificationsTab } from './profile-notifications-tab'
 import { ProfileOrdersTab } from './profile-orders-tab'
 import { ProfilePreferencesTab } from './profile-preferences-tab'
 import { ProfileReviewsTab } from './profile-reviews-tab'
@@ -19,6 +20,7 @@ import { ApiFeedback } from '@/components/ui/api-feedback'
 const tabs = [
   { value: 'personal-info', label: 'Personal information' },
   { value: 'orders', label: 'My orders' },
+  { value: 'notifications', label: 'Notifications' },
   { value: 'addresses', label: 'Manage addresses' },
   { value: 'reviews', label: 'My reviews' },
   { value: 'wishlist', label: 'Saved wishlist' },
@@ -77,7 +79,7 @@ export function CustomerProfile() {
   }
 
   const profile = data?.data
-  const denied = error && [401, 403, 404].includes(error.status)
+  const denied = error && [401, 403, 404, 409].includes(error.status)
 
   async function retryProfile() {
     try {
@@ -162,6 +164,10 @@ export function CustomerProfile() {
 
             <TabsContent value='orders'>
               <ProfileOrdersTab />
+            </TabsContent>
+
+            <TabsContent value='notifications'>
+              <ProfileNotificationsTab accountId={profile.id} onReviews={() => selectTab('reviews')} />
             </TabsContent>
 
             <TabsContent value='addresses'>

@@ -26,7 +26,7 @@ export function ProfileLoading() {
       </div>
       <div aria-hidden='true' className='grid min-w-0 gap-8 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-12'>
         <div className='scrollbar-hide flex min-w-0 gap-3 overflow-hidden lg:flex-col'>
-          {[0, 1, 2, 3, 4, 5, 6].map((tab) => <Skeleton key={tab} className='h-11 w-40 shrink-0 rounded-none motion-reduce:animate-none lg:w-full' />)}
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((tab) => <Skeleton key={tab} className='h-11 w-40 shrink-0 rounded-none motion-reduce:animate-none lg:w-full' />)}
         </div>
         <div className='flex flex-col gap-6'>
           <Skeleton className='h-7 w-60 rounded-none motion-reduce:animate-none' />

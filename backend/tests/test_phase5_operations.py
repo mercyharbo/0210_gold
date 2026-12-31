@@ -76,3 +76,7 @@ def test_fulfilment_atomicity_notifications_and_customer_boundaries(commerce):
     commerce.activate()
     assert commerce.call('PATCH', f"account/notifications/{notifications[0]['id']}", {'is_read': True})['data']['changed'] == 1
     assert commerce.call('PATCH', f"account/notifications/{notifications[0]['id']}", {'is_read': True})['data']['changed'] == 0
+    unread = commerce.call('GET', 'account/notifications?unread_only=true&page_size=1')['data']
+    assert unread['unread_count'] == unread['total'] >= 2 and len(unread['items']) == 1
+    assert commerce.call('POST', 'account/notifications/read-all')['data']['changed'] == unread['total']
+    assert commerce.call('GET', 'account/notifications')['data']['unread_count'] == 0

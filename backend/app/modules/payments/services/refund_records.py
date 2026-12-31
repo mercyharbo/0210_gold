@@ -50,8 +50,11 @@ async def record(session, order, row, status, actor=None, event=None):
         await enqueue(session, order, f"admin_refund_{status}")
         await admins(session, f"order:{order.id}:refund:{status}:{row.sequence if row else 0}", "refund",
                      "A refund requires administrator follow-up.", order.id)
+    if status == "processing" and order.customer_id:
+        await emit(session, order.customer_id, f"order:{order.id}:refund:processing", "refund",
+                   "Your refund is being processed.", order.id)
     if status == "confirmed" and order.customer_id:
-        await emit(session, order.customer_id, f"order:{order.id}:refund", "payment",
+        await emit(session, order.customer_id, f"order:{order.id}:refund", "refund",
                    "Bachs has sent your full refund. Your bank may take time to post it.", order.id)
     await session.flush()
     await session.refresh(row or order)

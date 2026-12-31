@@ -3,6 +3,7 @@ from typing import Literal
 from uuid import UUID
 from pydantic import Field, model_validator
 from app.modules.checkout.schemas.checkout import StrictBody
+from app.modules.customers.schemas.account import Page
 
 FulfilmentStatus = Literal["unfulfilled", "processing", "shipped", "delivered"]
 
@@ -53,6 +54,11 @@ class NotificationData(StrictBody):
     resource_id: str
     is_read: bool
     created_at: datetime
+
+
+class CustomerInbox(Page[NotificationData]):
+    account_id: str = Field(description="Authenticated profile ID for matching private inbox reads.")
+    unread_count: int = Field(ge=0, description="Unread customer messages across every page.")
 
 
 class ChangedData(StrictBody):

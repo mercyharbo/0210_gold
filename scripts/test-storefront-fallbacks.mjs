@@ -103,6 +103,7 @@ test('profile initial loading and SWR failures recover without clearing a restor
   }
   for (const [file, name] of [['profile-addresses-tab', 'ProfileAddressesTab'],
     ['profile-information-card', 'ProfileInformationCard'], ['profile-orders-tab', 'ProfileOrdersTab'],
+    ['profile-notifications-tab', 'ProfileNotificationsTab'],
     ['profile-preferences-tab', 'ProfilePreferencesTab'], ['profile-reviews-tab', 'ProfileReviewsTab'],
     ['profile-tab-content', 'ProfileSecurity'], ['profile-wishlist-tab', 'ProfileWishlistTab']]) {
     stubs[`./${file}`] = { [name]: () => null }
@@ -120,7 +121,8 @@ test('profile initial loading and SWR failures recover without clearing a restor
   element = CustomerProfile()
   assert.notEqual(element.type, ProfileLoading)
   assert.ok(findElement(element, (node) => node.type === 'tabs'))
-  for (const status of [401, 403, 404]) {
+  assert.ok(findElement(element, (node) => node.type === 'tab-trigger' && node.props.value === 'notifications'))
+  for (const status of [401, 403, 404, 409]) {
     state.error = { status, message: 'Access denied' }
     element = CustomerProfile()
     assert.ok(!findElement(element, (node) => node.type === 'tabs'))

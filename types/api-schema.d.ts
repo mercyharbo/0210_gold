@@ -2068,8 +2068,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Read your in-app notifications
-         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Newest first; unread_only filters read items. No delivery through email or SMS.
+         * Read your customer inbox
+         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Session or bearer token. Newest first by UTC creation time, then ID. Total counts filtered messages before pagination. Excludes staff messages. Reading leaves unread status unchanged. Order, payment, refund and fulfilment resource IDs identify orders. Review IDs identify reviews. Private, no-store.
          */
         get: operations["listCustomerNotifications"];
         put?: never;
@@ -2095,7 +2095,7 @@ export interface paths {
         head?: never;
         /**
          * Mark your notification read
-         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. JSON is_read=true only. Idempotent, changed is 0 or 1. Another recipient's ID returns 404.
+         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Session or bearer token. Cookie writes require trusted Origin and X-CSRF-Token. Notification UUID. JSON is_read defaults to true and cannot be false. Idempotent. Changed is 0 or 1. Missing, staff and other recipients' notifications return 404.
          */
         patch: operations["readCustomerNotification"];
         trace?: never;
@@ -2110,8 +2110,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Mark all your notifications read
-         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. No body. Only your unread customer notifications are changed; response counts affected rows.
+         * Mark your customer inbox read
+         * @description Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. Session or bearer token. Cookie writes require trusted Origin and X-CSRF-Token. No body. Idempotent. Returns the number of unread customer messages changed across all pages, including zero. Staff notifications remain unchanged.
          */
         post: operations["readAllCustomerNotifications"];
         delete?: never;
@@ -3589,6 +3589,20 @@ export interface components {
             /** Message */
             message?: string | null;
         };
+        /** ApiSuccess[CustomerInbox] */
+        ApiSuccess_CustomerInbox_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Status */
+            status: number;
+            data: components["schemas"]["CustomerInbox"];
+            /** Message */
+            message?: string | null;
+        };
         /** ApiSuccess[CustomerMetrics] */
         ApiSuccess_CustomerMetrics_: {
             /**
@@ -5046,6 +5060,27 @@ export interface components {
              * @description Sum of currently paid orders in NGN, two decimal places.
              */
             paid_total: string;
+        };
+        /** CustomerInbox */
+        CustomerInbox: {
+            /** Items */
+            items: components["schemas"]["NotificationData"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /**
+             * Account Id
+             * @description Authenticated profile ID for matching private inbox reads.
+             */
+            account_id: string;
+            /**
+             * Unread Count
+             * @description Unread customer messages across every page.
+             */
+            unread_count: number;
         };
         /** CustomerMetrics */
         CustomerMetrics: {
@@ -31904,6 +31939,7 @@ export interface operations {
                 page?: number;
                 /** @description Items per page; maximum 100. */
                 page_size?: number;
+                /** @description Only unread messages. */
                 unread_only?: boolean;
             };
             header?: never;
@@ -31922,7 +31958,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Notifications loaded.",
                      *       "data": {
                      *         "items": [
                      *           {
@@ -31936,14 +31972,16 @@ export interface operations {
                      *         ],
                      *         "total": 1,
                      *         "page": 1,
-                     *         "page_size": 24
+                     *         "page_size": 24,
+                     *         "account_id": "identity_example",
+                     *         "unread_count": 1
                      *       }
                      *     }
                      */
-                    "application/json": components["schemas"]["ApiSuccess_Page_NotificationData__"];
+                    "application/json": components["schemas"]["ApiSuccess_CustomerInbox_"];
                 };
             };
-            /** @description Valid customer authentication or same-browser guest access is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -31955,14 +31993,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Email verification or administrator access is required. */
+            /** @description Verify your email before continuing. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -31973,34 +32011,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 403,
                      *       "error": {
-                     *         "code": "FORBIDDEN",
-                     *         "message": "Email verification or administrator access is required."
+                     *         "code": "EMAIL_NOT_VERIFIED",
+                     *         "message": "Verify your email before continuing."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The requested resource was not found or does not belong to this customer. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 404,
-                     *       "error": {
-                     *         "code": "ORDER_NOT_FOUND",
-                     *         "message": "The requested resource was not found or does not belong to this customer."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-            /** @description Quote, stock, idempotency key or order state conflicts with the request. */
+            /** @description Initialize your profile to continue. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -32011,15 +32030,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 409,
                      *       "error": {
-                     *         "code": "ORDER_CONFLICT",
-                     *         "message": "Quote, stock, idempotency key or order state conflicts with the request."
+                     *         "code": "PROFILE_NOT_INITIALIZED",
+                     *         "message": "Initialize your profile to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Invalid fields; see error.fieldErrors. */
+            /** @description The request contains invalid fields. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -32031,10 +32050,10 @@ export interface operations {
                      *       "status": 422,
                      *       "error": {
                      *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; see error.fieldErrors.",
+                     *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "items.0.quantity": [
-                     *             "Quantity must be a positive whole number."
+                     *           "query.page": [
+                     *             "Input should be greater than or equal to 1"
                      *           ]
                      *         }
                      *       }
@@ -32083,7 +32102,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Database or payment provider is unavailable or not configured. */
+            /** @description This service is temporarily unavailable. Please contact support. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -32094,8 +32113,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *         "code": "DATABASE_NOT_CONFIGURED",
+                     *         "message": "This service is temporarily unavailable. Please contact support."
                      *       }
                      *     }
                      */
@@ -32108,7 +32127,9 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                /** @description Required trusted origin with cookie authentication. */
+                Origin?: string;
+                /** @description Required with cookie authentication; supplied automatically by useApiRequest. */
                 "X-CSRF-Token"?: string;
             };
             path: {
@@ -32137,7 +32158,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "Notification marked as read.",
                      *       "data": {
                      *         "changed": 1
                      *       }
@@ -32146,7 +32167,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiSuccess_ChangedData_"];
                 };
             };
-            /** @description Valid customer authentication or same-browser guest access is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -32158,14 +32179,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Email verification or administrator access is required. */
+            /** @description Verify your email before continuing. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -32176,15 +32197,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 403,
                      *       "error": {
-                     *         "code": "FORBIDDEN",
-                     *         "message": "Email verification or administrator access is required."
+                     *         "code": "EMAIL_NOT_VERIFIED",
+                     *         "message": "Verify your email before continuing."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The requested resource was not found or does not belong to this customer. */
+            /** @description Notification was not found. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -32195,15 +32216,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 404,
                      *       "error": {
-                     *         "code": "ORDER_NOT_FOUND",
-                     *         "message": "The requested resource was not found or does not belong to this customer."
+                     *         "code": "NOTIFICATION_NOT_FOUND",
+                     *         "message": "Notification was not found."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Quote, stock, idempotency key or order state conflicts with the request. */
+            /** @description Initialize your profile to continue. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -32214,8 +32235,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 409,
                      *       "error": {
-                     *         "code": "ORDER_CONFLICT",
-                     *         "message": "Quote, stock, idempotency key or order state conflicts with the request."
+                     *         "code": "PROFILE_NOT_INITIALIZED",
+                     *         "message": "Initialize your profile to continue."
                      *       }
                      *     }
                      */
@@ -32241,7 +32262,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Invalid fields; see error.fieldErrors. */
+            /** @description The request contains invalid fields. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -32253,10 +32274,10 @@ export interface operations {
                      *       "status": 422,
                      *       "error": {
                      *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; see error.fieldErrors.",
+                     *         "message": "The request contains invalid fields.",
                      *         "fieldErrors": {
-                     *           "items.0.quantity": [
-                     *             "Quantity must be a positive whole number."
+                     *           "is_read": [
+                     *             "Input should be True"
                      *           ]
                      *         }
                      *       }
@@ -32305,7 +32326,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Database or payment provider is unavailable or not configured. */
+            /** @description This service is temporarily unavailable. Please contact support. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -32316,8 +32337,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *         "code": "DATABASE_NOT_CONFIGURED",
+                     *         "message": "This service is temporarily unavailable. Please contact support."
                      *       }
                      *     }
                      */
@@ -32330,7 +32351,9 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Required for public checkout calculations and guest/customer cookie mutations; obtain from GET /v1/auth/csrf. Not required with bearer-only customer authentication. */
+                /** @description Required trusted origin with cookie authentication. */
+                Origin?: string;
+                /** @description Required with cookie authentication; supplied automatically by useApiRequest. */
                 "X-CSRF-Token"?: string;
             };
             path?: never;
@@ -32348,7 +32371,7 @@ export interface operations {
                      * @example {
                      *       "success": true,
                      *       "status": 200,
-                     *       "message": null,
+                     *       "message": "All notifications marked as read.",
                      *       "data": {
                      *         "changed": 1
                      *       }
@@ -32357,7 +32380,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiSuccess_ChangedData_"];
                 };
             };
-            /** @description Valid customer authentication or same-browser guest access is required. */
+            /** @description Sign in to continue. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -32369,14 +32392,14 @@ export interface operations {
                      *       "status": 401,
                      *       "error": {
                      *         "code": "UNAUTHENTICATED",
-                     *         "message": "Valid customer authentication or same-browser guest access is required."
+                     *         "message": "Sign in to continue."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Email verification or administrator access is required. */
+            /** @description Verify your email before continuing. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -32387,34 +32410,15 @@ export interface operations {
                      *       "success": false,
                      *       "status": 403,
                      *       "error": {
-                     *         "code": "FORBIDDEN",
-                     *         "message": "Email verification or administrator access is required."
+                     *         "code": "EMAIL_NOT_VERIFIED",
+                     *         "message": "Verify your email before continuing."
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description The requested resource was not found or does not belong to this customer. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 404,
-                     *       "error": {
-                     *         "code": "ORDER_NOT_FOUND",
-                     *         "message": "The requested resource was not found or does not belong to this customer."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-            /** @description Quote, stock, idempotency key or order state conflicts with the request. */
+            /** @description Initialize your profile to continue. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -32425,32 +32429,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 409,
                      *       "error": {
-                     *         "code": "ORDER_CONFLICT",
-                     *         "message": "Quote, stock, idempotency key or order state conflicts with the request."
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiFailure"];
-                };
-            };
-            /** @description Invalid fields; see error.fieldErrors. */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "status": 422,
-                     *       "error": {
-                     *         "code": "VALIDATION_ERROR",
-                     *         "message": "Invalid fields; see error.fieldErrors.",
-                     *         "fieldErrors": {
-                     *           "items.0.quantity": [
-                     *             "Quantity must be a positive whole number."
-                     *           ]
-                     *         }
+                     *         "code": "PROFILE_NOT_INITIALIZED",
+                     *         "message": "Initialize your profile to continue."
                      *       }
                      *     }
                      */
@@ -32497,7 +32477,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiFailure"];
                 };
             };
-            /** @description Database or payment provider is unavailable or not configured. */
+            /** @description This service is temporarily unavailable. Please contact support. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -32508,8 +32488,8 @@ export interface operations {
                      *       "success": false,
                      *       "status": 503,
                      *       "error": {
-                     *         "code": "DEPENDENCY_UNAVAILABLE",
-                     *         "message": "Database or payment provider is unavailable or not configured."
+                     *         "code": "DATABASE_NOT_CONFIGURED",
+                     *         "message": "This service is temporarily unavailable. Please contact support."
                      *       }
                      *     }
                      */

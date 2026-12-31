@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-31 - F48 customer notifications
+
+- Added a private Notifications tab at /profile?tab=notifications. Customers can filter unread messages, refresh, page through history, inspect an owned order and open My reviews. Opening the inbox leaves read status unchanged. Marking every page as read requires confirmation.
+- Customer inbox responses include the account ID, unread count and messages. Updated OpenAPI examples and generated types. Deploy the backend before the frontend. No database migration is needed.
+- Added a deduplicated processing update for verified refund processing. New confirmations use the refund category. Historical confirmations retain their original payment label. Payment and refund decisions remain unchanged.
+- Passed 42 backend checks including isolated PostgreSQL and simulated refund events, 69 frontend checks, scoped lint and the production build. Reviewed keyboard controls, private indexing, account isolation and analytics exclusions. No browser, assistive technology, live payment or production delivery verification.
+
 ## 2026-12-31 - F47 saved addresses at checkout
 
 - The existing signed-in address picker now waits for a fresh read before applying a default. It appears before the contact fields and includes a street preview so customers can distinguish similar locations. Refreshing preserves current edits. Failed reads hide saved choices and leave manual entry available.

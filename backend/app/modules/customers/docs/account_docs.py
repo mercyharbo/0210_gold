@@ -25,6 +25,9 @@ ERRORS = {key: value for key, value in RESPONSES.items() if key not in (400, 413
 
 PRIVATE = "Requires a verified Neon identity and initialized application profile. Customer data is owner-scoped; another customer's resource returns 404. "
 ACCOUNT_MESSAGES = {
+    "listCustomerNotifications": "Notifications loaded.",
+    "readCustomerNotification": "Notification marked as read.",
+    "readAllCustomerNotifications": "All notifications marked as read.",
     "listOwnedWishlist": "Wishlist loaded.",
     "addWishlistProduct": "Product saved to your wishlist.",
     "removeWishlistProduct": "Product removed from your wishlist.",

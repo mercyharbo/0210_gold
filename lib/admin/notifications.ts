@@ -7,19 +7,7 @@ export type StaffNotification = components['schemas']['NotificationData']
 export type InboxPage = components['schemas']['Page_NotificationData_']
 export type ReadResult = components['schemas']['ChangedData']
 
-export const inboxSchema: z.ZodType<InboxPage> = z.object({
-  items: z.array(z.object({
-    id: z.uuid(),
-    kind: z.string(),
-    resource_id: z.string(),
-    message: z.string().trim().min(1),
-    is_read: z.boolean(),
-    created_at: z.iso.datetime({ offset: true }),
-  })),
-  page: z.number().int().positive(),
-  page_size: z.number().int().min(1).max(100),
-  total: z.number().int().nonnegative(),
-})
+export { inboxSchema } from '@/lib/validations/notifications'
 
 export function isInboxKey(key: unknown) {
   return typeof key === 'string' && key.startsWith('/api/admin/notifications?')

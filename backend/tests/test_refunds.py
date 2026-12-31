@@ -5,6 +5,7 @@ import pytest
 from sqlalchemy import select
 
 from app.core.errors import AppError
+from app.modules.customers.models.account import Notification
 from app.modules.orders.services.acceptance import decide
 from app.modules.orders.schemas.acceptance import AcceptanceBody
 from app.modules.orders.services.orders import order_data
@@ -36,6 +37,8 @@ async def case(paid, monkeypatch):
 
 async def test_submit_duplicate_webhook_and_confirmation(case, monkeypatch):
     db, session, order, _ = case
+    order.guest_session_id = None
+    order.customer_id = "buyer"
     first = await refunds.start(session, order.id, None, "admin")
     assert first.status == "processing"
     assert await refunds.start(session, order.id, None, "other") == first
@@ -55,6 +58,10 @@ async def test_submit_duplicate_webhook_and_confirmation(case, monkeypatch):
     assert public.refund_status == "confirmed" and public.status == "paid" and not public.refund_required
     assert "rfnd_test" not in public.model_dump_json()
     assert db.query(PaymentAudit).filter_by(kind="refund_confirmed").count() == 1
+    messages = db.query(Notification).filter_by(recipient_id="buyer", audience="customer", kind="refund").all()
+    assert sorted(item.message for item in messages) == [
+        "Bachs has sent your full refund. Your bank may take time to post it.", "Your refund is being processed."]
+    assert all(item.resource_id == order.id for item in messages)
 
 
 @pytest.mark.parametrize("change", [{"currency": "USD"}, {"requested_amount": "90"}, {"refunded_amount": "99"},

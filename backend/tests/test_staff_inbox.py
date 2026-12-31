@@ -52,7 +52,19 @@ def test_staff_inbox():
             assert client.post(all_path).json() == example(all_path, "post")
             assert client.post(all_path).json()["data"]["changed"] == 0
             assert client.get(base + "?unread_only=true").json()["data"]["total"] == 0
-            assert client.get("/v1/account/notifications?unread_only=true").json()["data"]["total"] == 1
+            customer = "/v1/account/notifications"
+            owned = customer + "/" + EXAMPLE["id"][:-1] + "5"
+            response = client.get(customer + "?unread_only=true")
+            assert response.headers["cache-control"] == "private, no-store"
+            assert response.json()["message"] == example(customer, "get")["message"] == "Notifications loaded."
+            assert response.json()["data"]["account_id"] == actor.id
+            assert response.json()["data"]["unread_count"] == response.json()["data"]["total"] == 1
+            single = customer + "/{identifier}"
+            assert client.patch(customer + "/" + EXAMPLE["id"], json=body).json() == example(single, "patch", "404")
+            assert client.patch(owned, json={"is_read": False}).json() == example(single, "patch", "422")
+            assert client.patch(owned, json=body).json() == example(single, "patch")
+            assert client.get(customer).json()["data"]["unread_count"] == 0
+            assert client.post(customer + "/read-all").json()["data"]["changed"] == 0
             actor.id = "two"
             assert client.get(base + "?unread_only=true").json()["data"]["total"] == 1
             actor.role = "customer"

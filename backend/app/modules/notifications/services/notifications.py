@@ -1,4 +1,4 @@
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from app.modules.customers.models.account import Notification
 from app.modules.notifications.services.order_email import enqueue
@@ -43,6 +43,10 @@ async def listing(session, recipient_id, audience, page, page_size, unread_only=
     if unread_only:
         query = query.where(Notification.is_read.is_(False))
     rows, meta = await page_rows(session, query.order_by(Notification.created_at.desc(), Notification.id), page, page_size)
+    if audience == "customer":
+        unread = meta["total"] if unread_only else await session.scalar(
+            select(func.count()).select_from(query.where(Notification.is_read.is_(False)).subquery()))
+        meta.update(account_id=recipient_id, unread_count=unread)
     return {**meta, "items": [NotificationData.model_validate(row, from_attributes=True) for row in rows]}
 
 

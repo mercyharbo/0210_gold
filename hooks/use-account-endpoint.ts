@@ -1,5 +1,6 @@
 'use client'
 
+import { customerInboxSchema, type CustomerInbox } from '@/lib/validations/notifications'
 import { useApiRead } from './use-api-read'
 import { wishlistSchema } from '@/lib/validations/account-wishlist'
 import { accountProfileSchema } from '@/lib/validations/account-profile'
@@ -87,4 +88,28 @@ export function useAccountReviews(page = 1) {
     revalidateOnFocus: true,
     shouldRetryOnError: false,
   })
+}
+
+const notificationsPath = '/api/account/notifications?'
+
+export function isAccountInboxKey(key: unknown) {
+  return typeof key === 'string' && key.startsWith(notificationsPath)
+}
+
+export function useAccountNotifications(page: number, unreadOnly: boolean) {
+  const params = new URLSearchParams({ page: String(page), page_size: '24' })
+  if (unreadOnly) {
+    params.set('unread_only', 'true')
+  }
+
+  const key = notificationsPath + params
+  const inbox = useApiRead<CustomerInbox>(key, {
+    schema: customerInboxSchema,
+    keepPreviousData: false,
+    revalidateOnMount: true,
+    refreshWhenHidden: false,
+    shouldRetryOnError: false,
+  })
+
+  return { inbox, key }
 }
