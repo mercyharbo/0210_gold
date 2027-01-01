@@ -18,7 +18,7 @@ from app.modules.orders.models.commerce import Reservation
 from app.modules.orders.services import orders
 from app.modules.payments.models.payments import PaymentAttempt
 from app.modules.payments.services import payment_effects
-from gold_harness import fixture, FIRST, SECOND, PRODUCT, NOW, unpaid_order
+from gold_harness import fixture, FIRST, SECOND, PRODUCT, fixture_now, unpaid_order
 
 
 @pytest.fixture
@@ -89,7 +89,7 @@ async def test_supplier_flag_changes_do_not_rewrite_existing_payment_hold(suppli
 async def test_expired_supplier_payment_requires_review_not_fulfilment(supplier):
     db, session, product = supplier
     order = unpaid_order()
-    order.expires_at = NOW - timedelta(seconds=1)
+    order.expires_at = fixture_now() - timedelta(seconds=1)
     await inventory.reserve(session, order, {(PRODUCT, FIRST): 1}, {PRODUCT: product})
     db.flush()
     assert not await inventory.consume_order(session, order, {PRODUCT: product})
@@ -155,7 +155,7 @@ async def test_verified_payment_effects_keep_supplier_order_pending_acceptance(s
         items=[{"product_id": PRODUCT, "gold_option_id": FIRST, "quantity": 1}], shipping=SHIPPING))
     data = await orders.create_order(session, customer, OrderBody(quote_id=quote.id), "payment-fixture")
     attempt = PaymentAttempt(order_id=data.id, request_key="attempt-key", status="pending", checkout_id="checkout",
-                             provider_request={}, expires_at=NOW + timedelta(minutes=20))
+                             provider_request={}, expires_at=fixture_now() + timedelta(minutes=20))
     db.add(attempt)
     db.flush()
     payload = {"checkout_id": "checkout", "reference": attempt.id, "charge_id": "charge", "amount": str(data.total),

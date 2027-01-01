@@ -21,8 +21,8 @@ test('status badges share pill shape and semantic colors with explicit readable 
 test('overview sections stretch together and bottom panels have bounded, keyboard-accessible scrolling', () => {
   const source = fs.readFileSync('components/admin/overview/admin-overview.tsx', 'utf8')
   assert.match(source, /items-stretch/)
-  assert.match(source, /size='lg'/)
-  assert.match(source, /h-11 rounded-md/)
+  assert.match(source, /size='md'/)
+  assert.match(source, /h-10 rounded-md/)
   const layout = fs.readFileSync('app/(admin)/admin/layout.tsx', 'utf8')
   assert.ok(layout.includes('[&_h1]:font-sans') && layout.includes('[&_h2]:font-sans'))
   const load = sourceLoader({
@@ -33,10 +33,10 @@ test('overview sections stretch together and bottom panels have bounded, keyboar
   const { OverviewProducts } = load('components/admin/overview/overview-products.tsx')
   assert.match(OverviewProducts({ products: [] }).props.className, /h-full/)
   const { OverviewAttention } = load('components/admin/overview/overview-attention.tsx')
-  const attention = OverviewAttention({ attention: { awaiting_preparation: 1, payment_reviews: 0, low_stock_products: 1 } })
+  const attention = OverviewAttention({ attention: { awaiting_preparation: 1, payment_reviews: 0, pending_decisions: 1, inspection_holds: 0, refund_follow_up: 0, ready_to_dispatch: 1 }, access: { role: 'staff', permissions: [] } })
   assert.match(attention.props.className, /h-112/)
   const { OverviewOrders } = load('components/admin/overview/overview-orders.tsx')
-  const orders = OverviewOrders({ orders: [] })
+  const orders = OverviewOrders({ orders: [], canView: true })
   assert.match(orders.props.className, /h-112/)
   const region = findAll(orders, (node) => node.props?.role === 'region')[0]
   assert.equal(region.props.tabIndex, 0)

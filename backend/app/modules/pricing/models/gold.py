@@ -24,6 +24,7 @@ class GoldRateVersion(Base):
         CheckConstraint("rate IS NULL OR rate > 0", name="rate_version_positive"),
         CheckConstraint("basis IN ('supplier','selling')", name="rate_version_basis"),
         CheckConstraint("(action = 'set' AND rate IS NOT NULL) OR (action = 'removed' AND rate IS NULL)", name="rate_version_action"),
+        Index("ix_gold_history_pair", "karat", "basis", "recorded_at", "id"),
         Index("ix_gold_rate_versions_history", "recorded_at", "id"),
         Index("ix_gold_rate_versions_karat", "karat", "recorded_at"),
     )

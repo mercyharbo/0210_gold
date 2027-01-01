@@ -14,7 +14,7 @@ export type StorefrontReview = {
 }
 
 export async function getApprovedProductReviews(productId: string): Promise<StorefrontReview[]> {
-  let reviewsData: any[] = []
+  let reviewsData: StorefrontReview[] = []
 
   try {
     const adminSupabase = createSupabaseAdminClient()
@@ -38,8 +38,8 @@ export async function getApprovedProductReviews(productId: string): Promise<Stor
 
       reviewsData = fallbackData || []
     }
-  } catch (error: any) {
-    console.warn('Error fetching product reviews:', error?.message || error)
+  } catch {
+    return []
   }
 
   return reviewsData.map((r) => ({

@@ -30,6 +30,16 @@ export function CheckoutForm() {
           Back to bag
         </Link>
         <h1 className='text-2xl font-semibold leading-snug md:text-4xl'>Checkout</h1>
+        <aside aria-label='Test checkout' className='flex max-w-2xl flex-col gap-2 border-l-2 border-primary bg-gray-50 p-4 text-sm leading-relaxed'>
+          <p className='font-semibold'>Test checkout only</p>
+          <p>
+            Use test details only. No money will be taken and no items will be delivered.
+            For a real purchase,{' '}
+            <Link href='/contact' className='underline underline-offset-4'>
+              contact 0210 Gold
+            </Link>.
+          </p>
+        </aside>
       </div>
       {identity.ready ? (
         <CustomerCheckout

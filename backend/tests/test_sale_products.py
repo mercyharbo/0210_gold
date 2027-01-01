@@ -18,7 +18,7 @@ from app.modules.inventory.services.sale_products import sale_products
 from app.modules.media.models.media import Media, MediaLink
 from app.modules.orders.models.commerce import Reservation
 from app.schemas.envelope import ApiFailure, ApiSuccess
-from gold_harness import CATEGORY, FIRST, NOW, PRODUCT, fixture
+from gold_harness import CATEGORY, FIRST, fixture_now, PRODUCT, fixture
 
 PATH = "/v1/admin/inventory/sale-products"
 
@@ -84,9 +84,9 @@ async def test_shared_availability_and_gold_selling_prices_exclude_private_rates
     db.add(ProductOption(product_id=item.id, kind="colors", value="gold", position=0))
     for status, minutes in [("held", 30), ("held", -20), ("released", 30)]:
         db.add(Reservation(order_id=str(uuid4()), product_id=item.id, quantity=2,
-                           status=status, expires_at=NOW + timedelta(minutes=minutes)))
+                           status=status, expires_at=fixture_now() + timedelta(minutes=minutes)))
     db.add(Reservation(order_id="gold", product_id=PRODUCT, gold_option_id=FIRST,
-                       quantity=1, status="held", expires_at=NOW + timedelta(minutes=30)))
+                       quantity=1, status="held", expires_at=fixture_now() + timedelta(minutes=30)))
     db.add(GoldRate(karat="18k", basis="supplier", rate=82347, source_label="Private supplier"))
     db.commit()
     page = await sale_products(session, SaleProductFilters())
@@ -114,7 +114,7 @@ async def test_active_variant_sku_returns_siblings_and_queries_are_batched(catal
         db.add(row)
         if index == 1:
             db.add(Reservation(order_id="tee", product_id=item.id, variant_id=row.id, quantity=2,
-                               status="held", expires_at=NOW + timedelta(minutes=30)))
+                               status="held", expires_at=fixture_now() + timedelta(minutes=30)))
     shared(db)
     db.commit()
     result, = (await sale_products(session, SaleProductFilters(q="ts-0001-01"))).items

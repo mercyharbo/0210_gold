@@ -4,7 +4,9 @@ export function getCanonicalSiteUrl() {
 
     if (url.protocol !== 'https:' || url.username || url.password ||
       url.pathname !== '/' || url.search || url.hash ||
-      /^(localhost|127\.|\[::1\])/.test(url.hostname)) {
+      url.port || !url.hostname.includes('.') ||
+      /(?:^|\.)(?:localhost|local|internal)\.?$/.test(url.hostname) ||
+      /^\d+(?:\.\d+){3}$/.test(url.hostname)) {
       return undefined
     }
 

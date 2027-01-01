@@ -3,7 +3,7 @@ from datetime import timedelta
 from app.modules.catalog.schemas.catalog_filters import ProductFilters
 from app.modules.catalog.services.catalog_filters import product_query
 from app.modules.orders.models.commerce import Reservation
-from gold_harness import fixture, NOW, SECOND
+from gold_harness import fixture, fixture_now, SECOND
 
 
 def test_gold_filter_checks_remaining_pieces_per_karat():
@@ -15,12 +15,12 @@ def test_gold_filter_checks_remaining_pieces_per_karat():
 
     try:
         hold = Reservation(order_id="fixture", product_id=product.id, gold_option_id=SECOND,
-                           quantity=1, expires_at=NOW + timedelta(hours=1))
+                           quantity=1, expires_at=fixture_now() + timedelta(hours=1))
         db.add(hold)
         db.flush()
         assert matches("18k") and not matches("22k")
         assert matches("22k", False) and not matches("18k", False)
-        hold.expires_at = NOW - timedelta(hours=1)
+        hold.expires_at = fixture_now() - timedelta(hours=1)
         assert matches("22k")
         product.availability_mode = "supplier"
         product.supplier_available = False

@@ -1,5 +1,43 @@
 # 0210 Gold launch readiness
 
+## 1 January 2027 — L01–L09 follow-up
+
+The owner chose to keep the public checkout in **sandbox mode**. Use test accounts and test data only. Test payments can affect application records. Do not dispatch test orders or enable live Bachs credentials, customer email or indexing. The support destinations, product records and launch domain remain unchanged pending owner review.
+
+| ID | Completed and verified locally unless specified | Remaining release evidence |
+| --- | --- | --- |
+| L01 | 606 frontend tests passed. TypeScript, production build and lint with zero warnings passed. Database metadata now preserves the history index created in 0024. Fresh upgrade and comparison passed. 569 backend passes, three live checks skipped and one warning. | Run the release checks from a clean checkout before launch. |
+| L02 | Added framing, MIME type and referrer protection. Corrected the production origin example. The offline configuration check reports configuration categories without exposing credentials. | Verify hosted cookie flags, origin allowlist, authentication redirects, permissions and dependency review. Hosted settings require a separate check. |
+| L03 | Six public price lookups confirmed that the two published pieces share a 1 g minimum selection across the three listed purities. Added a read-only report for price and availability review. | Obtain supplier confirmation of weights, purity, costs, photos, stock and delivery charges. Check actual weighed totals against selling rates. |
+| L04 | Retired the old Paystack verification handler with HTTP 410 and removed its client. Added an early test checkout notice. Existing Bachs verification, duplicate-event handling and manual refund review remain in place. | Complete the hosted sandbox journey with test identities, signed callbacks, cancellations and refund evidence. Review and authorise a separate live-mode implementation and controlled test before commercial launch. |
+| L05 | Checked disabled email behaviour, sender configuration, queue delays and retry tests. Hid newsletter invitations while signup is unavailable. | Resend remains deferred. Assign manual order follow-up before any real sale. Confirm the public contact details, verified sender, scheduler and delivery separately. |
+| L06 | Five local bursts of ten simultaneous order attempts against five units each. 25 holds and 25 expected stock conflicts. In a focused run, p95 was 364 ms and maximum 384 ms. | The test uses an in-process API and disposable database with prepared quotes. Measure hosted latency, signup, browsing, cold starts, pool waits and sustained throughput in isolation. |
+| L07 | Restored a stopped local PostgreSQL snapshot into a separate directory, compared revision 0027 and synthetic probe counts, and exercised the monitoring SQL. | Verify hosted backup coverage, rehearse recovery on an isolated copy with reconciled orders and receipts, measure recovery time and test alerts. |
+| L08 | Reviewed checkout heading, warning, contact link, form labelling, keyboard navigation tests and zoom settings. | Browser testing is pending. On mobile and desktop check text zoom, focus order, address entry, bag changes, errors and payment return using test details. |
+| L09 | Blocked additional unsafe canonical host values. Tested prelaunch exclusions, private indexing controls, sitemap logic and consent-aware analytics. | Confirm the final domain, test consent and transaction deduplication on deployment, then separately approve indexing, Search Console and analytics activation. |
+
+### Public price evidence
+
+On 31 December 2026 the public API returned the following amounts for each item. The same 1 g starting selection explains the identical advertised minimum. These public selling prices still need supplier confirmation of availability and actual weight.
+
+| Product | Source | 18K | 22K | 24K |
+| --- | --- | --- | --- | --- |
+| Braid Gold Chain Necklace | Supplier | ₦135,700 | ₦148,230 | ₦168,340 |
+| Orbit Beaded Bracelet | Owned stock | ₦135,700 | ₦148,230 | ₦168,340 |
+
+### Repeatable checks
+
+From the backend directory, use the project virtual environment. See [local PostgreSQL setup](../backend/docs/reliability.md) for PG_TEST_BIN.
+
+- `python -m app.launch_check` inspects settings offline. Resolve any CHECK lines on the intended host. On the developer machine, production cookies, origin, CORS and payment returns were flagged as expected for a local setup.
+- `python tests/run_local_commerce.py tests` runs the suite on a disposable database with external integrations disabled. Run `python tests/run_local_commerce.py -s tests/test_launch_capacity.py` separately for the timing report.
+- `python tests/run_local_commerce.py --restore-drill` tests migrations, schema comparison, monitoring queries and recovery using an isolated loopback cluster. It never backs up the hosted database.
+- Review [launch monitoring SQL](../backend/docs/launch-monitor.sql) on an approved database with read-only access. Investigate missing rates and duplicate charges before selling. Review pending paid orders and unresolved refunds with operations. Check the worker if enabled email is more than five minutes overdue. This query does not send alerts.
+
+The initial broad runs had intermittent failures. Five operations and notification cases passed in isolation. Another run was interrupted for over 23 hours, leaving test holds expired. Time-sensitive fixtures now start at creation. Production hold durations are unchanged.
+
+## Original audit — 31 December 2026
+
 31 December 2026 · audited main at `d74e935` · engineering review
 
 **Hold real-money checkout.** The site can be demonstrated in test mode. For a public enquiry-only launch, first confirm who receives enquiries, review both listings and prevent customers from submitting test orders or entering real payment details. A working storefront alone does not clear either launch.

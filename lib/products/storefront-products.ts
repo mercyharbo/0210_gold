@@ -123,16 +123,12 @@ export async function getStorefrontWishlist(userId: string) {
       )
     `)
     .eq('user_id', userId)
+    .returns<{ id: string, product: AdminProductListItem | null }[]>()
 
   if (error) {
-    console.error('Failed to load wishlist:', error)
     return []
   }
 
   return (data ?? [])
-    .filter((item: any) => item.product !== null)
-    .map((item: any) => ({
-      wishlistId: item.id,
-      product: mapStorefrontProduct(item.product)
-    }))
+    .flatMap(({ id, product }) => product ? [{ wishlistId: id, product: mapStorefrontProduct(product) }] : [])
 }

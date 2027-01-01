@@ -1,5 +1,11 @@
 # Development journal
 
+## 2027-01-01 - L01–L09 sandbox preparation
+
+- [Launch checklist](launch-readiness.md) records the decision to keep checkout on the public sandbox, per-gram price observations, deferred owner decisions and deployment checks. Retired the Paystack verification path, preserved Bachs verification, added browser protections and an early checkout notice, removed newsletter invitations and tightened canonical host validation.
+- Repaired lint and outdated test fixtures, aligned pricing model metadata with migration 0024 and added offline launch settings checks, read-only operations SQL, checkout concurrency checks and a disposable snapshot restore drill. No new migration, configuration changes, customer communications, live money or indexing activation.
+- Passed 606 frontend tests, repository lint with zero warnings, type checking, production build and 569 backend tests. Three live checks skipped and one backend warning. Earlier failures were rechecked separately and in the complete backend suite. The local upgrade, schema check, report and recovery drill passed. No browser checks or hosted restore. The pre-existing scripts/test-api-read.mjs change was excluded.
+
 ## 2026-12-31 - Launch-readiness audit
 
 - [Launch review](launch-readiness.md) at d74e935 recommends holding paid launch. Read-only public responses showed two linked products, general contact destinations to confirm, no WhatsApp link and search indexing off. Bachs remains sandbox-only in source.

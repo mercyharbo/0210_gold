@@ -12,7 +12,14 @@ PRODUCT = "00000000-0000-4000-8000-000000000001"
 FIRST = "00000000-0000-4000-8000-000000000002"
 SECOND = "00000000-0000-4000-8000-000000000003"
 CATEGORY = "00000000-0000-4000-8000-000000000004"
-NOW = datetime.now(timezone.utc)
+
+
+def fixture_now():
+    """Anchor expiring fixtures at creation, even after a suspended test run."""
+    return datetime.now(timezone.utc)
+
+
+NOW = fixture_now()
 
 
 class Adapter:
@@ -77,4 +84,4 @@ def fixture():
 
 
 def unpaid_order():
-    return SimpleNamespace(id="fixture-order", status="awaiting_payment", expires_at=NOW + timedelta(minutes=30))
+    return SimpleNamespace(id="fixture-order", status="awaiting_payment", expires_at=fixture_now() + timedelta(minutes=30))

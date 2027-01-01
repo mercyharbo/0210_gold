@@ -17,8 +17,6 @@ type ShopControlsProps = {
   onResetFilters: () => void
 }
 
-const materials = ['All Materials', '18k Gold', '22k Gold', 'Sterling Silver', 'Luxury Fashion']
-
 export function ShopControls({
   activeCategory,
   categories,
@@ -32,7 +30,6 @@ export function ShopControls({
   onMinPriceChange,
   onMaxPriceChange,
   selectedMaterial,
-  onMaterialChange,
   onResetFilters,
 }: ShopControlsProps) {
   const hasActiveFilters =

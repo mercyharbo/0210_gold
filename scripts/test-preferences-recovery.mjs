@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { findAll } from './helpers/profile-address-harness.mjs'
-import { harness, find, RINGS, RETIRED } from './helpers/preferences-harness.mjs'
+import { harness, find, CHAINS, RINGS, RETIRED } from './helpers/preferences-harness.mjs'
 
-const formNode = (tree) => findAll(tree, (node) => typeof node.type === 'function')[0]
+const formNode = (tree) => findAll(tree, (node) => node.type?.name === 'PreferencesForm')[0]
 
 test('invalid server preference IDs are rejected before initializing a form', () => {
   const { accountPreferencesSchema } = harness().load('lib/validations/account-preferences.ts')
@@ -20,7 +20,9 @@ test('background failures preserve the form but block saves; authorization error
   assert.equal(after.key, before.key)
   assert.equal(after.type, before.type)
   assert.equal(after.props.readUnavailable, true)
-  assert.equal(findAll(h.renderForm(after.props), (node) => node.type === 'Button').at(-1).props.disabled, true)
+  const actions = find(h.renderForm(after.props), 'Actions')
+  const { ProfileFormActions } = h.load('components/profile/profile-form-actions.tsx')
+  assert.equal(find(ProfileFormActions({ ...actions.props, changed: true }), 'Button').props.disabled, true)
   h.reads.preferences.error = { status: 401, message: 'Sign in again.' }
   assert.equal(formNode(h.tab()), undefined)
 
@@ -39,21 +41,23 @@ test('an empty background catalog keeps the same form and requires explicit revi
   assert.equal(after.type, before.type)
   assert.equal(after.key, before.key)
   const tree = h.renderForm(after.props)
-  assert.equal(JSON.stringify(tree).includes('no longer available'), true)
-  await find(tree, 'form').props.onSubmit({ categoryIds: [RINGS] })
+  const { PreferenceSelection } = h.load('components/profile/preference-selection.tsx')
+  const panel = PreferenceSelection(find(tree, 'Selection').props)
+  assert.equal(JSON.stringify(panel).includes('no longer available'), true)
+  await find(tree, 'form').props.onSubmit({ preventDefault() {} })
   assert.equal(h.calls.filter((call) => call[0] === 'put').length, 0)
-  findAll(tree, (node) => node.type === 'Button')[0].props.onClick()
+  find(panel, 'Button').props.onClick()
   assert.deepEqual(h.calls.at(-1), ['setValue', 'categoryIds', [], { shouldDirty: true }])
 })
 
 test('save followed by refresh failure keeps successful feedback and never repeats the PUT', async () => {
-  const h = harness()
+  const h = harness({ selected: [CHAINS] })
   h.reads.preferences.mutate = async (...args) => {
     h.calls.push(['refresh', ...args])
     if (!args.length) throw new Error('Read failed')
   }
   const props = formNode(h.tab()).props
-  await find(h.renderForm(props), 'form').props.onSubmit({ categoryIds: [RINGS] })
+  await find(h.renderForm(props), 'form').props.onSubmit({ categoryIds: [CHAINS] })
   await new Promise((resolve) => setImmediate(resolve))
   assert.equal(h.calls.filter((call) => call[0] === 'put').length, 1)
   assert.equal(h.toasts[0][1], 'success')

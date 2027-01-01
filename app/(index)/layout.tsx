@@ -1,6 +1,5 @@
 import '@/components/auth/account.css'
 import { Suspense } from 'react'
-import { HomeNewsletter } from '@/components/home/newsletter'
 import { StorefrontFooter } from '@/components/storefront/footer'
 import { StorefrontHeader } from '@/components/storefront/header'
 import { StorefrontFooterSettings } from '@/components/storefront/footer-settings'
@@ -29,7 +28,6 @@ export default function IndexLayout({
       <Suspense fallback={<StorefrontFooter />}>
         <StorefrontFooterSettings />
       </Suspense>
-      <HomeNewsletter />
     </div>
   )
 }

@@ -2,7 +2,6 @@ import { privateRobots } from '@/lib/seo'
 
 import { StorefrontHeader } from '@/components/storefront/header'
 import { StorefrontFooter } from '@/components/storefront/footer'
-import { HomeNewsletter } from '@/components/home/newsletter'
 import { readStoreSettings } from '@/lib/catalog/home'
 import { generalSans } from '@/lib/fonts/storefront'
 import '@/components/auth/account.css'
@@ -33,7 +32,6 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
       className='mx-auto w-full max-w-md'>{children}</div>
       </main>
       <StorefrontFooter initial={settings} />
-      <HomeNewsletter autoOpen={false} />
     </div>
   )
 }

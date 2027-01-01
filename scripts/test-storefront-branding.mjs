@@ -8,41 +8,27 @@ import { sourceLoader } from './helpers/load-typescript.mjs'
 const require = createRequire(import.meta.url)
 const { createElement } = require('react')
 const { renderToStaticMarkup } = require('react-dom/server')
-let newsletterOpen = false
 let account
 let accountReads = 0
 const load = sourceLoader({
   '@/components/storefront/navigation-link': { default: ({ children, ...props }) => createElement('a', props, children) },
   '@/hooks/use-home-endpoint': { useStoreSettings: () => ({ data: { data: { store_name: '0210 Gold' } } }) },
   '@/hooks/use-account-endpoint': { useAccountProfile: () => { accountReads++; return account } },
-  '@/stores/hooks/use-storefront-navigation': { useStoreFooter: () => ({ setNewsletterOpen: (open) => { newsletterOpen = open } }) },
   '@/stores/hooks/use-store-analytics': { useStoreAnalytics: () => ({ openPreferences: () => {} }) },
 })
 const { StorefrontFooter } = load('components/storefront/footer.tsx')
 
-function findElement(element, predicate) {
-  if (!element || typeof element !== 'object') return undefined
-  if (Array.isArray(element)) {
-    return element.map((child) => findElement(child, predicate)).find(Boolean)
-  }
-  return predicate(element) ? element : findElement(element.props?.children, predicate)
-}
-
-test('newsletter stays visible for guest and authenticated account states and opens the same popup', () => {
+test('footer directs guests and customers to support while newsletter signup is unavailable', () => {
   for (const state of [{ error: { status: 401 } }, { data: { data: { id: 'signed-in' } } }]) {
     account = state
-    newsletterOpen = false
-    const element = StorefrontFooter({})
-    const button = findElement(element, (node) => node.type === 'button' && node.props.children === 'Join the newsletter')
-    assert.ok(button)
-    button.props.onClick()
-    assert.equal(newsletterOpen, true)
-    const html = renderToStaticMarkup(element)
+    const html = renderToStaticMarkup(StorefrontFooter({}))
+    assert.doesNotMatch(html, /Join the newsletter/)
+    assert.match(html, /Ask about a piece/)
     assert.match(html, /0210 Gold/)
     assert.match(html, /src="\/brand\/0210\.svg"/)
     assert.doesNotMatch(html, /FM LUXE|text-\[20vw\]/)
   }
-  assert.equal(accountReads, 0, 'newsletter visibility needs no new account/session request')
+  assert.equal(accountReads, 0, 'footer visibility needs no new account/session request')
 })
 
 test('footer uses the full-width decorative 0210 vector with its original proportions', () => {

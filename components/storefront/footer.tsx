@@ -7,12 +7,10 @@ import { useStoreSettings } from '@/hooks/use-home-endpoint'
 import { supportDetails } from '@/lib/catalog/support'
 import { analyticsMeasurementId } from '@/lib/analytics/config'
 import { useStoreAnalytics } from '@/stores/hooks/use-store-analytics'
-import { useStoreFooter } from '@/stores/hooks/use-storefront-navigation'
 import type { CatalogSettings } from '@/types/catalog'
 
 export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
   const { data } = useStoreSettings(initial)
-  const { setNewsletterOpen } = useStoreFooter()
   const { openPreferences } = useStoreAnalytics()
 
   const settings = data?.data
@@ -36,17 +34,12 @@ export function StorefrontFooter({ initial }: { initial?: CatalogSettings }) {
             you.
           </p>
 
-          <p className='max-w-[300px]'>
-            Receive updates on new collections, exclusive releases, and selected
-            pieces before anyone else.
-          </p>
-
-          <button
-            className='inline-flex min-h-11 w-fit items-center justify-center gap-2.5 bg-secondary px-4 text-sm font-medium leading-[1.6] text-primary-foreground transition-colors duration-200 hover:bg-primary motion-reduce:transition-none'
-            onClick={() => setNewsletterOpen(true)}
+          <Link
+            href='/contact'
+            className='inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 hover:text-primary'
           >
-            Join the newsletter
-          </button>
+            Ask about a piece
+          </Link>
         </div>
 
         <nav

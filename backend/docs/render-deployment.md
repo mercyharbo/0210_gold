@@ -10,7 +10,7 @@ In Render, open the existing backend service, select **Environment**, and set:
 
 ```dotenv
 APP_ENV=production
-CORS_ORIGINS=https://zero210-gold.vercel.app,http://localhost:4000,http://localhost:4100
+CORS_ORIGINS=https://zero210-gold.vercel.app
 AUTH_FRONTEND_URL=https://zero210-gold.vercel.app
 AUTH_PUBLIC_API_URL=https://zero210-gold.vercel.app/api
 AUTH_SUCCESS_PATH=/login
@@ -18,8 +18,8 @@ AUTH_SUCCESS_PATH=/login
 
 Save and redeploy the backend. These are exact origins: do not add a trailing
 slash, `/login`, or `/api` to `CORS_ORIGINS` or `AUTH_FRONTEND_URL`. Only
-`AUTH_PUBLIC_API_URL` includes `/api`. Existing localhost entries allow local
-frontend development against this backend; other preview domains remain rejected.
+`AUTH_PUBLIC_API_URL` includes `/api`. Keep local development origins on an isolated test deployment. Confirm the public
+site origin before changing the live allowlist.
 
 Keep existing database, Neon Auth, storage, encryption and sandbox payment
 credentials unchanged. Keep the Free instance and existing startup command:

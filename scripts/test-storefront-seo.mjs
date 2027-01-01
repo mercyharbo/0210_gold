@@ -20,7 +20,8 @@ function environment(t, values = {}) {
 test('indexing defaults off; missing or unsafe launch domains cannot enable it', (t) => {
   environment(t, { SITE_INDEXABLE: 'true' })
   for (const url of ['', 'not-url', 'http://shop.example', 'https://localhost',
-    'https://127.0.0.1', 'https://user:password@shop.example', 'https://shop.example/path', 'https://shop.example/?token=x']) {
+    'https://127.0.0.1', 'https://192.168.0.1', 'https://preview.localhost', 'https://shop.internal',
+    'https://shop.example:4443', 'https://user:password@shop.example', 'https://shop.example/path', 'https://shop.example/?token=x']) {
     process.env.SITE_URL = url
     assert.equal(site.isSiteIndexable(), false, url)
     assert.equal(site.getCanonicalSiteUrl(), undefined, url)
@@ -93,10 +94,14 @@ test('robots permits reading noindex pages and only advertises sitemap after lau
 test('HTTP noindex protects every prelaunch page and private routes after launch', async (t) => {
   environment(t)
   const config = load('next.config.ts').default
-  assert.deepEqual(await config.headers(), [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }])
+  const robots = async () => (await config.headers()).filter(rule => rule.headers.some(h => h.key === 'X-Robots-Tag'))
+  const protection = (await config.headers()).find(rule => rule.headers.some(h => h.key === 'X-Frame-Options'))
+  assert.equal(protection.source, '/:path*')
+  assert.equal(protection.headers.find(h => h.key === 'X-Content-Type-Options').value, 'nosniff')
+  assert.deepEqual(await robots(), [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }])
   process.env.SITE_URL = 'https://shop.example'
   process.env.SITE_INDEXABLE = 'true'
-  const sources = (await config.headers()).map((rule) => rule.source)
+  const sources = (await robots()).map((rule) => rule.source)
   for (const pathname of ['/admin', '/profile', '/login', '/verify-email', '/cart', '/checkout',
     '/order-success', '/payment-status', '/track-order']) {
     assert.ok(sources.includes(`${pathname}/:path*`))

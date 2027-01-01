@@ -23,7 +23,7 @@ const sections: PolicySection[] = [
     paragraphs: [
       'We use your email, selected pieces, quantities, prices and order reference to manage your purchase. We also need the recipient’s name, phone number, delivery address and any instructions you add. If you order for someone else, let them know how we use their details.',
       'Guest checkout uses the email you enter. Account orders use your account email. We need these details to prepare the order, provide updates and help with delivery or refunds. A guest order does not create an account.',
-      'For purchases arranged directly or through social media, staff may record your name, phone number or email alongside the items, payments and remaining balance. When you contact us directly, we receive the details and correspondence you send. Opening a draft on our Contact page passes the message to WhatsApp or your email app for you to review and send. The website does not save the draft. The newsletter form is currently disabled.',
+      'For purchases arranged directly or through social media, staff may record your name, phone number or email alongside the items, payments and remaining balance. When you contact us directly, we receive the details and correspondence you send. Opening a draft on our Contact page passes the message to WhatsApp or your email app for you to review and send. The website does not save the draft.',
     ],
   },
   {
@@ -53,7 +53,7 @@ const sections: PolicySection[] = [
     title: 'Cookies and browser storage',
     paragraphs: [
       'Necessary cookies support sign-in and security checks. Guest checkout uses a cookie for up to 30 days. Use the original browser to access a guest order. Clearing cookies can end that access without deleting the order.',
-      'Your browser stores bag contents and recent completed order references to avoid removing purchased items twice. Temporary session storage helps recover interrupted checkouts and remembers whether you’ve seen the newsletter prompt.',
+      'Your browser stores bag contents and recent completed order references to avoid removing purchased items twice. Temporary session storage helps recover interrupted checkouts.',
       'Our services process technical details such as network addresses and request times to protect the store. We use coded identifiers to limit repeated sign-in and guest checkout attempts.',
     ],
   },

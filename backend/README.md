@@ -265,3 +265,14 @@ Declined orders open a [refund case](docs/refunds.md) with migration
 `0015_order_refunds`. Eligible cards support full sandbox refunds. NGN transfers
 stay open for independent verification. See the guide for scopes and webhook setup.
 Frontend integration and generated website types are deferred during this backend phase.
+
+## Sandbox release checks
+
+Use `python -m app.launch_check` in the backend environment for offline configuration checks.
+It prints no credentials, makes no provider calls and exits with status 1 for incomplete
+public sandbox settings. Local development origins will be flagged. Leave real payments off.
+
+[Launch checklist](../docs/launch-readiness.md) covers catalogue monitoring, recovery,
+checkout concurrency and remaining deployment verification. The [read-only operations
+report](docs/launch-monitor.sql) assumes the current migrations. Neither check schedules
+work, sends email or changes hosted configuration.
